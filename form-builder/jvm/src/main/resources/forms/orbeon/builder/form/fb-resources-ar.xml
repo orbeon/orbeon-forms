@@ -733,6 +733,17 @@
         <new-form-title>نموذج جديد</new-form-title>
         <new-form-details-title>نموذج جديد — الاسم والتفاصيل</new-form-details-title>
         <start-editing>بدء التحرير</start-editing>
+        <source-templates>القوالب</source-templates>
+        <source-published>النماذج المنشورة</source-published>
+        <pull-and-edit>سحب وتحرير</pull-and-edit>
+        <published-version>الإصدار</published-version>
+        <select-published-output>اختر نموذجًا منشورًا لسحبه إلى Form Builder:</select-published-output>
+        <published-search>
+            <placeholder>تصفية النماذج المنشورة…</placeholder>
+            <count>{0} نماذج منشورة</count>
+            <filtered-count>{0} من أصل {1} نموذج منشور</filtered-count>
+            <empty>لا توجد نماذج منشورة تطابق عامل التصفية.</empty>
+        </published-search>
         <set-form-name>تحديد اسم النموذج…</set-form-name>
         <back>رجوع</back>
         <template-search>
@@ -2502,6 +2513,9 @@
             <missing-resource-subelement>يشير عنصر التحكم "{0}" إلى مورد مفقود \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>سحب إصدار منشور…</label>
+    </pull-published>
     <section-focus>
         <focus>التركيز على القسم</focus>
         <unfocus>الخروج من التركيز على القسم</unfocus>

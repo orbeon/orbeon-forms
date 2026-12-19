@@ -714,6 +714,17 @@
         <new-form-title>Nieuw formulier</new-form-title>
         <new-form-details-title>Nieuw formulier — Naam en details</new-form-details-title>
         <start-editing>Beginnen met bewerken</start-editing>
+        <source-templates>Sjablonen</source-templates>
+        <source-published>Gepubliceerde formulieren</source-published>
+        <pull-and-edit>Ophalen en bewerken</pull-and-edit>
+        <published-version>Versie</published-version>
+        <select-published-output>Selecteer een gepubliceerd formulier om op te halen naar Form Builder:</select-published-output>
+        <published-search>
+            <placeholder>Gepubliceerde formulieren filteren…</placeholder>
+            <count>{0} gepubliceerde formulieren</count>
+            <filtered-count>{0} van {1} gepubliceerde formulieren</filtered-count>
+            <empty>Geen gepubliceerde formulieren komen overeen met uw filter.</empty>
+        </published-search>
         <set-form-name>Formuliernaam instellen…</set-form-name>
         <back>Terug</back>
         <template-search>
@@ -2483,6 +2494,9 @@
             <missing-resource-subelement>Besturingselement "{0}" verwijst naar ontbrekende bron \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>Gepubliceerde versie ophalen…</label>
+    </pull-published>
     <section-focus>
         <focus>Focus op sectie</focus>
         <unfocus>Sectiefocus verlaten</unfocus>

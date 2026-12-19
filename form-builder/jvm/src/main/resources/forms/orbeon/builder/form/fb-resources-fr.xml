@@ -731,6 +731,17 @@
         <new-form-title>Nouveau formulaire</new-form-title>
         <new-form-details-title>Nouveau formulaire — Nom et détails</new-form-details-title>
         <start-editing>Commencer l'édition</start-editing>
+        <source-templates>Modèles</source-templates>
+        <source-published>Formulaires publiés</source-published>
+        <pull-and-edit>Importer et éditer</pull-and-edit>
+        <published-version>Version</published-version>
+        <select-published-output>Sélectionnez un formulaire publié à importer dans Form Builder :</select-published-output>
+        <published-search>
+            <placeholder>Filtrer les formulaires publiés…</placeholder>
+            <count>{0} formulaires publiés</count>
+            <filtered-count>{0} sur {1} formulaires publiés</filtered-count>
+            <empty>Aucun formulaire publié ne correspond à votre filtre.</empty>
+        </published-search>
         <set-form-name>Définir le nom…</set-form-name>
         <back>Retour</back>
         <template-search>
@@ -2521,6 +2532,9 @@
             <missing-resource-subelement>Le contrôle « {0} » référence une ressource \"{1}\" manquante</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>Importer une version publiée…</label>
+    </pull-published>
     <section-focus>
         <focus>Isoler la section</focus>
         <unfocus>Quitter le mode isolé</unfocus>

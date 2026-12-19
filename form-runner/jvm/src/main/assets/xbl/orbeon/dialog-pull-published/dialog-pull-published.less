@@ -1,0 +1,269 @@
+// Copyright (C) 2026 Orbeon, Inc.
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the
+// GNU Lesser General Public License as published by the Free Software Foundation; either version
+// 2.1 of the License, or (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+// without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU Lesser General Public License for more details.
+//
+// The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+
+@import (reference) "../../../apps/fr/style/form-runner-common";
+
+.orbeon {
+    .fr-dialog-pull-published {
+        width: 560px;
+        max-width: ~"calc(100dvw - 32px)";
+
+        .fr-pull-dialog-body {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .fr-pull-picker-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .fr-pull-picker-search {
+            position: relative;
+            display: flex;
+            align-items: center;
+
+            .fr-pull-picker-search-icon {
+                position: absolute;
+                inset-inline-start: 10px;
+                color: var(--orbeon-base-muted-color);
+                pointer-events: none;
+                z-index: 1;
+            }
+
+            .fr-pull-picker-search-input {
+                width: 100%;
+
+                input {
+                    width: 100%;
+                    box-sizing: border-box;
+                    padding-inline-start: 30px;
+                    margin-bottom: 0;
+                }
+            }
+        }
+
+        .fr-pull-picker-list {
+            display: flex;
+            flex-direction: column;
+            max-height: 210px;
+            overflow-y: auto;
+            border: 1px solid var(--orbeon-base-border-color);
+            border-radius: var(--orbeon-control-border-radius);
+            background-color: var(--orbeon-form-background-color);
+        }
+
+        .fr-pull-picker-row {
+            display: block;
+            width: 100%;
+
+            &:not(:last-child) {
+                border-bottom: 1px solid var(--orbeon-base-border-color);
+            }
+
+            button {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                width: 100%;
+                padding: 8px 12px;
+                text-align: start;
+                background: transparent;
+                border: none;
+                color: var(--orbeon-base-color);
+                text-decoration: none;
+
+                &:hover {
+                    background-color: var(--orbeon-choice-hover-background-color);
+                    text-decoration: none;
+                }
+            }
+
+            &.fr-pull-picker-row-selected button {
+                background-color: var(--orbeon-choice-selected-background-color);
+                box-shadow: inset 3px 0 0 var(--orbeon-accent-color);
+            }
+        }
+
+        .fr-pull-picker-row-main {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            gap: 2px;
+        }
+
+        .fr-pull-picker-row-title {
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .fr-pull-picker-row-slug {
+            font-size: 0.85em;
+            color: var(--orbeon-base-muted-color);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .fr-pull-picker-row-meta {
+            flex-shrink: 0;
+        }
+
+        .fr-pull-version-chip {
+            display: inline-block;
+            padding: 2px 7px;
+            font-size: 0.8em;
+            font-weight: 600;
+            border-radius: 999px;
+            background-color: var(--orbeon-pill-muted-background-color);
+            color: var(--orbeon-base-color);
+        }
+
+        .fr-pull-empty {
+            padding: 16px 12px;
+            text-align: center;
+            color: var(--orbeon-base-muted-color);
+            border: 1px solid var(--orbeon-base-border-color);
+            border-radius: var(--orbeon-control-border-radius);
+        }
+
+        .fr-pull-summary-table {
+            margin-bottom: 0;
+
+            table {
+                margin-bottom: 0;
+            }
+
+            th {
+                width: 35%;
+                white-space: nowrap;
+            }
+
+            .fr-pull-version-select select {
+                width: auto;
+                min-width: 90px;
+                margin-bottom: 0;
+            }
+
+            .fr-pull-unavailable-tag {
+                color: var(--orbeon-base-muted-color);
+            }
+        }
+
+        .fr-pull-loading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 4px;
+            color: var(--orbeon-base-muted-color);
+        }
+
+        .fr-pull-callouts {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .fr-pull-callout {
+            --fr-pull-accent: var(--orbeon-info-color);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--orbeon-alert-border-radius);
+            border: 1px solid color-mix(in oklab, var(--fr-pull-accent) 32%, var(--orbeon-base-border-color));
+            border-inline-start: 3px solid var(--fr-pull-accent);
+            background-color: color-mix(in oklab, var(--fr-pull-accent) 10%, var(--orbeon-dialog-background-color));
+            color: var(--orbeon-base-color);
+            line-height: 1.45;
+
+            &.fr-pull-callout-error {
+                --fr-pull-accent: var(--orbeon-error-color);
+            }
+
+            &.fr-pull-callout-warning {
+                --fr-pull-accent: var(--orbeon-warning-color);
+            }
+
+            &.fr-pull-callout-info {
+                --fr-pull-accent: var(--orbeon-info-color);
+            }
+
+            .fr-pull-callout-icon {
+                flex-shrink: 0;
+                margin-top: 2px;
+                font-size: 14px;
+                color: var(--fr-pull-accent);
+            }
+
+            .fr-pull-callout-content {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            .fr-pull-callout-title {
+                font-weight: 600;
+                margin-bottom: 4px;
+            }
+
+            .fr-pull-callout-list {
+                margin: 0;
+                padding-inline-start: 18px;
+            }
+        }
+
+        .fr-pull-open-existing-wrap,
+        .fr-pull-browse-all-wrap {
+            margin-top: 6px;
+        }
+
+        .fr-pull-open-existing-link,
+        .fr-pull-browse-all-btn button {
+            font-weight: 600;
+            color: var(--orbeon-link-color);
+        }
+
+        .fr-pull-target-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 4px;
+
+            .fr-pull-action-radios {
+                .xforms-label {
+                    font-weight: 600;
+                    margin-bottom: 4px;
+                }
+            }
+
+            .fr-pull-existing-select {
+                select {
+                    width: 100%;
+                    margin-bottom: 0;
+                }
+            }
+        }
+    }
+
+    .dark-mode({
+        .fr-dialog-pull-published .fr-pull-callout {
+            border-color: color-mix(in oklab, var(--fr-pull-accent) 38%, var(--orbeon-base-border-color));
+            border-inline-start-color: var(--fr-pull-accent);
+            background-color: color-mix(in oklab, var(--fr-pull-accent) 16%, var(--orbeon-dialog-background-color));
+        }
+    });
+}

@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Novo</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Criar novos dados</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Duplicar</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Obter publicado…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Assinar</sign>
 
         <!-- Standard process buttons -->
@@ -929,6 +930,7 @@
             <pull-from-remote>Tornar local</pull-from-remote>
             <navigate-summary>Ir para o Sumário</navigate-summary>
             <navigate-new>Ir para Novo</navigate-new>
+            <pull-to-builder>Obter no Form Builder</pull-to-builder>
             <upgrade-local>Actualizar definições de formulário local</upgrade-local>
             <upgrade-remote>Actualizar definições de formulário remoto</upgrade-remote>
             <delete-local>Apagar formulários locais</delete-local>
@@ -1222,4 +1224,39 @@
             <date-before>Antes de</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Obter formulário publicado</title>
+        <search-placeholder>Filtrar formulários publicados…</search-placeholder>
+        <no-forms>Não há formulários publicados disponíveis para obter.</no-forms>
+        <no-matching-forms>Nenhum formulário publicado corresponde ao seu filtro.</no-matching-forms>
+        <version-label>Versão publicada</version-label>
+        <not-published-yet>{0}/{1} ainda não foi publicado.</not-published-yet>
+        <browse-all>Explorar todos os formulários publicados</browse-all>
+        <checking>A verificar formulário publicado…</checking>
+        <library-warnings-title>Problemas na biblioteca de modelos de secção</library-warnings-title>
+        <library-missing>A biblioteca "{0}/library" não está publicada (usada por: {1}). Ainda pode obter o formulário, mas esses modelos de secção não serão apresentados até que a biblioteca seja publicada.</library-missing>
+        <library-version-missing>A biblioteca "{0}/library" v{1} não está publicada (versões disponíveis: {2}; usada por: {3}). O Form Builder utilizará a versão disponível mais recente.</library-version-missing>
+        <section-template-missing>O(s) modelo(s) de secção "{0}" já não estão presentes em "{1}/library" v{2}.</section-template-missing>
+        <section-template-updated>O(s) modelo(s) de secção "{0}" em "{1}/library" v{2} foram alterados desde que este formulário foi publicado. O Form Builder carregará a versão atualizada.</section-template-updated>
+        <identical-current>Este formulário do Form Builder já é idêntico à v{0} publicada.</identical-current>
+        <identical-existing>Já existe um formulário idêntico no Form Builder para a v{0} publicada.</identical-existing>
+        <open-existing>Abrir formulário existente</open-existing>
+        <destination-label>Destino no Form Builder</destination-label>
+        <action-overwrite-current>Substituir o formulário atual no Form Builder</action-overwrite-current>
+        <action-overwrite-existing>Substituir o formulário existente no Form Builder</action-overwrite-existing>
+        <action-create-new>Criar uma nova cópia no Form Builder</action-create-new>
+        <existing-form-label>Documento do Form Builder a substituir</existing-form-label>
+        <source-badge>origem da publicação</source-badge>
+        <overwrite-warning>Quaisquer alterações não publicadas no formulário do Form Builder selecionado serão substituídas pela versão publicada.</overwrite-warning>
+        <overwrite-unsaved-warning>As suas alterações não guardadas e não publicadas no formulário atual do Form Builder serão descartadas e substituídas pela versão publicada.</overwrite-unsaved-warning>
+        <pull-button>Obter no Form Builder</pull-button>
+        <pull-overwrite-button>Substituir e abrir</pull-overwrite-button>
+        <errors>
+            <load-failed>Não foi possível carregar os formulários publicados.</load-failed>
+            <check-failed>Não foi possível inspecionar o formulário publicado selecionado.</check-failed>
+            <pull-failed>Não foi possível obter o formulário publicado no Form Builder.</pull-failed>
+            <forbidden>Não tem permissão para obter este formulário no Form Builder.</forbidden>
+            <locked>O formulário de destino no Form Builder está atualmente bloqueado por outro utilizador.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

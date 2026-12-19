@@ -150,6 +150,44 @@ trait FormRunnerPlatformJVM extends FormRunnerPlatform {
     FormDefinitionWhitespace.formatXml(doc, omitXmlDeclaration)
 
   //@XPathFunction
+  def isAuthoringPullAvailable: Boolean =
+    AuthoringPullProvider.providerOpt.exists(p => p.isAvailable && p.isAuthorized)
+
+  //@XPathFunction
+  def authoringPullListServicePathOpt: Option[String] =
+    AuthoringPullProvider.providerOpt
+      .filter(p => p.isAvailable && p.isAuthorized)
+      .map(_.listServicePath)
+
+  //@XPathFunction
+  def authoringPullServicePathOpt(app: String, form: String): Option[String] =
+    for {
+      trimmedApp  <- Option(app).flatMap(_.trimAllToOpt)
+      trimmedForm <- Option(form).flatMap(_.trimAllToOpt)
+      provider    <- AuthoringPullProvider.providerOpt
+      if provider.isAvailable && provider.isAuthorized
+    } yield
+      provider.pullServicePath(trimmedApp, trimmedForm)
+
+  //@XPathFunction
+  def resolveAuthoringPullSummaryAppOpt(summaryDocument: om.NodeInfo): Option[String] =
+    for {
+      doc      <- Option(summaryDocument)
+      provider <- AuthoringPullProvider.providerOpt
+      appForm  <- provider.resolveSummaryTargetAppForm(doc)
+    } yield
+      appForm.app
+
+  //@XPathFunction
+  def resolveAuthoringPullSummaryFormOpt(summaryDocument: om.NodeInfo): Option[String] =
+    for {
+      doc      <- Option(summaryDocument)
+      provider <- AuthoringPullProvider.providerOpt
+      appForm  <- provider.resolveSummaryTargetAppForm(doc)
+    } yield
+      appForm.form
+
+  //@XPathFunction
   def hasAnyPublishedFormsForApps(appsSpaceSeparated: String): Boolean = {
     val apps = Option(appsSpaceSeparated).toList.flatMap(_.splitTo[List]()).distinct
     apps.nonEmpty && hasAnyPublishedForms(includeApps = apps, excludeApps = Nil)

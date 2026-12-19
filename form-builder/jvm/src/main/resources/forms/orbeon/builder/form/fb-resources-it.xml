@@ -721,6 +721,17 @@
         <new-form-title>Nuovo modulo</new-form-title>
         <new-form-details-title>Nuovo modulo — Nome e dettagli</new-form-details-title>
         <start-editing>Inizia a modificare</start-editing>
+        <source-templates>Modelli</source-templates>
+        <source-published>Moduli pubblicati</source-published>
+        <pull-and-edit>Importa e modifica</pull-and-edit>
+        <published-version>Versione</published-version>
+        <select-published-output>Seleziona un modulo pubblicato da importare in Form Builder:</select-published-output>
+        <published-search>
+            <placeholder>Filtra moduli pubblicati…</placeholder>
+            <count>{0} moduli pubblicati</count>
+            <filtered-count>{0} di {1} moduli pubblicati</filtered-count>
+            <empty>Nessun modulo pubblicato corrisponde al filtro.</empty>
+        </published-search>
         <set-form-name>Imposta nome modulo…</set-form-name>
         <back>Indietro</back>
         <template-search>
@@ -2455,6 +2466,9 @@
             <missing-resource-subelement>Il controllo "{0}" fa riferimento alla risorsa mancante \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>Importa versione pubblicata…</label>
+    </pull-published>
     <section-focus>
         <focus>Focus sulla sezione</focus>
         <unfocus>Esci dal focus sulla sezione</unfocus>

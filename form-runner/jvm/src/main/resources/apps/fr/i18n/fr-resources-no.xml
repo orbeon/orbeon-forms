@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Nytt skjema</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Opprett nye data</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Dupliser</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Hent publisert…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Signer</sign>
 
         <!-- Standard process buttons -->
@@ -929,6 +930,7 @@
             <pull-from-remote>Hent fra ekstern server</pull-from-remote>
             <navigate-summary>Gå til oppsummering</navigate-summary>
             <navigate-new>Gå til nytt</navigate-new>
+            <pull-to-builder>Hent til Form Builder</pull-to-builder>
             <upgrade-local>Oppgrader lokale skjemadefinisjoner</upgrade-local>
             <upgrade-remote>Oppgrader eksterne skjemadefinisjoner</upgrade-remote>
             <delete-local>Slett lokale skjema</delete-local>
@@ -1222,4 +1224,39 @@
             <date-before>Før</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Hent publisert skjema</title>
+        <search-placeholder>Filtrer publiserte skjemaer…</search-placeholder>
+        <no-forms>Ingen publiserte skjemaer er tilgjengelige for henting.</no-forms>
+        <no-matching-forms>Ingen publiserte skjemaer samsvarer med filteret ditt.</no-matching-forms>
+        <version-label>Publisert versjon</version-label>
+        <not-published-yet>{0}/{1} har ikke blitt publisert ennå.</not-published-yet>
+        <browse-all>Bla gjennom alle publiserte skjemaer</browse-all>
+        <checking>Kontrollerer publisert skjema…</checking>
+        <library-warnings-title>Problemer med seksjonsmalbibliotek</library-warnings-title>
+        <library-missing>Seksjonsbiblioteket «{0}/library» er ikke publisert (brukt av: {1}). Du kan fortsatt hente skjemaet, men disse seksjonsmalene vises ikke før biblioteket er publisert.</library-missing>
+        <library-version-missing>Seksjonsbiblioteket «{0}/library» v{1} er ikke publisert (tilgjengelige versjoner: {2}; brukt av: {3}). Form Builder vil falle tilbake til nyeste tilgjengelige versjon.</library-version-missing>
+        <section-template-missing>Seksjonsmal(er) «{0}» finnes ikke lenger i «{1}/library» v{2}.</section-template-missing>
+        <section-template-updated>Seksjonsmal(er) «{0}» i «{1}/library» v{2} har blitt endret siden dette skjemaet ble publisert. Form Builder vil laste den oppdaterte versjonen.</section-template-updated>
+        <identical-current>Dette Form Builder-skjemaet er allerede identisk med publisert v{0}.</identical-current>
+        <identical-existing>Et identisk skjema finnes allerede i Form Builder for publisert v{0}.</identical-existing>
+        <open-existing>Åpne eksisterende skjema</open-existing>
+        <destination-label>Mål i Form Builder</destination-label>
+        <action-overwrite-current>Overskriv gjeldende skjema i Form Builder</action-overwrite-current>
+        <action-overwrite-existing>Overskriv eksisterende skjema i Form Builder</action-overwrite-existing>
+        <action-create-new>Opprett en ny kopi i Form Builder</action-create-new>
+        <existing-form-label>Form Builder-dokument som skal overskrives</existing-form-label>
+        <source-badge>publiseringskilde</source-badge>
+        <overwrite-warning>Eventuelle upubliserte endringer i det valgte Form Builder-skjemaet vil bli erstattet med den publiserte versjonen.</overwrite-warning>
+        <overwrite-unsaved-warning>Dine ulagrede og upubliserte endringer i gjeldende Form Builder-skjema vil bli forkastet og erstattet med den publiserte versjonen.</overwrite-unsaved-warning>
+        <pull-button>Hent til Form Builder</pull-button>
+        <pull-overwrite-button>Overskriv og åpne</pull-overwrite-button>
+        <errors>
+            <load-failed>Kunne ikke laste publiserte skjemaer.</load-failed>
+            <check-failed>Kunne ikke kontrollere det valgte publiserte skjemaet.</check-failed>
+            <pull-failed>Kunne ikke hente det publiserte skjemaet til Form Builder.</pull-failed>
+            <forbidden>Du har ikke tillatelse til å hente dette skjemaet til Form Builder.</forbidden>
+            <locked>Målskjemaet i Form Builder er for øyeblikket låst av en annen bruker.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

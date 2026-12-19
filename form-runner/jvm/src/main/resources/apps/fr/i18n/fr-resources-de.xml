@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Neu</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Neue Daten erstellen</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Kopieren</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Veröffentlichtes abrufen…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Unterschreiben</sign>
 
         <!-- Standard process buttons -->
@@ -929,6 +930,7 @@
             <pull-from-remote>Aus dem Remote-System holen</pull-from-remote>
             <navigate-summary>Gehe zu Liste</navigate-summary>
             <navigate-new>Gehe zu Neu</navigate-new>
+            <pull-to-builder>In Form Builder abrufen</pull-to-builder>
             <upgrade-local>Lokale Formulardefinition aktualisieren</upgrade-local>
             <upgrade-remote>Formulardefinition auf Remote-System aktualisieren</upgrade-remote>
             <delete-local>Lokale Formulare löschen</delete-local>
@@ -1222,4 +1224,39 @@
             <date-before>Vor</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Veröffentlichtes Formular abrufen</title>
+        <search-placeholder>Veröffentlichte Formulare filtern…</search-placeholder>
+        <no-forms>Es sind keine veröffentlichten Formulare zum Abrufen verfügbar.</no-forms>
+        <no-matching-forms>Keine veröffentlichten Formulare entsprechen Ihrem Filter.</no-matching-forms>
+        <version-label>Veröffentlichte Version</version-label>
+        <not-published-yet>{0}/{1} wurde noch nicht veröffentlicht.</not-published-yet>
+        <browse-all>Alle veröffentlichten Formulare durchsuchen</browse-all>
+        <checking>Veröffentlichtes Formular wird geprüft…</checking>
+        <library-warnings-title>Probleme mit Abschnittsvorlagen-Bibliotheken</library-warnings-title>
+        <library-missing>Die Bibliothek „{0}/library“ ist nicht veröffentlicht (verwendet von: {1}). Sie können das Formular trotzdem abrufen, aber diese Abschnittsvorlagen werden erst angezeigt, wenn die Bibliothek veröffentlicht ist.</library-missing>
+        <library-version-missing>Die Bibliothek „{0}/library“ v{1} ist nicht veröffentlicht (verfügbare Versionen: {2}; verwendet von: {3}). Form Builder verwendet die neueste verfügbare Version.</library-version-missing>
+        <section-template-missing>Abschnittsvorlage(n) „{0}“ sind in „{1}/library“ v{2} nicht mehr vorhanden.</section-template-missing>
+        <section-template-updated>Abschnittsvorlage(n) „{0}“ in „{1}/library“ v{2} wurden seit der Veröffentlichung dieses Formulars geändert. Form Builder lädt die aktualisierte Version.</section-template-updated>
+        <identical-current>Dieses Form Builder-Formular ist bereits identisch mit der veröffentlichten v{0}.</identical-current>
+        <identical-existing>Für die veröffentlichte v{0} existiert bereits ein identisches Formular in Form Builder.</identical-existing>
+        <open-existing>Vorhandenes Formular öffnen</open-existing>
+        <destination-label>Ziel in Form Builder</destination-label>
+        <action-overwrite-current>Aktuelles Formular in Form Builder überschreiben</action-overwrite-current>
+        <action-overwrite-existing>Vorhandenes Formular in Form Builder überschreiben</action-overwrite-existing>
+        <action-create-new>Neue Kopie in Form Builder erstellen</action-create-new>
+        <existing-form-label>Zu überschreibendes Form Builder-Dokument</existing-form-label>
+        <source-badge>Veröffentlichungsquelle</source-badge>
+        <overwrite-warning>Alle unveröffentlichten Änderungen im ausgewählten Form Builder-Formular werden durch die veröffentlichte Version ersetzt.</overwrite-warning>
+        <overwrite-unsaved-warning>Ihre nicht gespeicherten und unveröffentlichten Änderungen im aktuellen Form Builder-Formular werden verworfen und durch die veröffentlichte Version ersetzt.</overwrite-unsaved-warning>
+        <pull-button>In Form Builder abrufen</pull-button>
+        <pull-overwrite-button>Überschreiben und öffnen</pull-overwrite-button>
+        <errors>
+            <load-failed>Veröffentlichte Formulare konnten nicht geladen werden.</load-failed>
+            <check-failed>Das ausgewählte veröffentlichte Formular konnte nicht geprüft werden.</check-failed>
+            <pull-failed>Das veröffentlichte Formular konnte nicht in Form Builder abgerufen werden.</pull-failed>
+            <forbidden>Sie haben keine Berechtigung, dieses Formular in Form Builder abzurufen.</forbidden>
+            <locked>Das Zielformular in Form Builder ist derzeit von einem anderen Benutzer gesperrt.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

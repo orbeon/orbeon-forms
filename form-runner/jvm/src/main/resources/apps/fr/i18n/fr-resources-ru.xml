@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Новая</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Создать новые данные</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; [Duplicate]</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Загрузить опубликованную…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Подписать</sign>
 
         <!-- Standard process buttons -->
@@ -922,6 +923,7 @@
             <pull-from-remote>Получить с удаленного сервера</pull-from-remote>
             <navigate-summary>Перейти к сводке</navigate-summary>
             <navigate-new>Перейти к созданию новой формы</navigate-new>
+            <pull-to-builder>Загрузить в Form Builder</pull-to-builder>
             <upgrade-local>Обновить локальные определения форм</upgrade-local>
             <upgrade-remote>Обновить удаленные определения форм</upgrade-remote>
             <delete-local>Удалить локальные формы</delete-local>
@@ -1215,4 +1217,39 @@
             <date-before>До</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Загрузить опубликованную форму</title>
+        <search-placeholder>Фильтровать опубликованные формы…</search-placeholder>
+        <no-forms>Нет доступных опубликованных форм для загрузки.</no-forms>
+        <no-matching-forms>Нет опубликованных форм, соответствующих фильтру.</no-matching-forms>
+        <version-label>Опубликованная версия</version-label>
+        <not-published-yet>Форма {0}/{1} ещё не опубликована.</not-published-yet>
+        <browse-all>Просмотреть все опубликованные формы</browse-all>
+        <checking>Проверка опубликованной формы…</checking>
+        <library-warnings-title>Проблемы с библиотеками шаблонов разделов</library-warnings-title>
+        <library-missing>Библиотека разделов «{0}/library» не опубликована (используется: {1}). Вы всё равно можете загрузить форму, но эти шаблоны разделов не будут отображаться, пока библиотека не будет опубликована.</library-missing>
+        <library-version-missing>Библиотека разделов «{0}/library» v{1} не опубликована (доступные версии: {2}; используется: {3}). Form Builder использует последнюю доступную версию.</library-version-missing>
+        <section-template-missing>Шаблон(ы) раздела «{0}» больше не присутствуют в «{1}/library» v{2}.</section-template-missing>
+        <section-template-updated>Шаблон(ы) раздела «{0}» в «{1}/library» v{2} изменились после публикации этой формы. Form Builder загрузит обновлённую версию.</section-template-updated>
+        <identical-current>Эта форма в Form Builder уже идентична опубликованной версии v{0}.</identical-current>
+        <identical-existing>В Form Builder уже существует идентичная форма для опубликованной версии v{0}.</identical-existing>
+        <open-existing>Открыть существующую форму</open-existing>
+        <destination-label>Назначение в Form Builder</destination-label>
+        <action-overwrite-current>Перезаписать текущую форму в Form Builder</action-overwrite-current>
+        <action-overwrite-existing>Перезаписать существующую форму в Form Builder</action-overwrite-existing>
+        <action-create-new>Создать новую копию в Form Builder</action-create-new>
+        <existing-form-label>Документ Form Builder для перезаписи</existing-form-label>
+        <source-badge>источник публикации</source-badge>
+        <overwrite-warning>Все неопубликованные изменения в выбранной форме Form Builder будут заменены опубликованной версией.</overwrite-warning>
+        <overwrite-unsaved-warning>Ваши несохранённые и неопубликованные изменения в текущей форме Form Builder будут отменены и заменены опубликованной версией.</overwrite-unsaved-warning>
+        <pull-button>Загрузить в Form Builder</pull-button>
+        <pull-overwrite-button>Перезаписать и открыть</pull-overwrite-button>
+        <errors>
+            <load-failed>Не удалось загрузить список опубликованных форм.</load-failed>
+            <check-failed>Не удалось проверить выбранную опубликованную форму.</check-failed>
+            <pull-failed>Не удалось загрузить опубликованную форму в Form Builder.</pull-failed>
+            <forbidden>У вас нет прав для загрузки этой формы в Form Builder.</forbidden>
+            <locked>Целевая форма в Form Builder в данный момент заблокирована другим пользователем.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; 新規</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; 新規データを作成</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; 複製</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; 公開済みを取得…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; 署名</sign>
 
         <!-- Standard process buttons -->
@@ -916,6 +917,7 @@
             <pull-from-remote>リモートからプル</pull-from-remote>
             <navigate-summary>一覧に移動</navigate-summary>
             <navigate-new>新規に移動</navigate-new>
+            <pull-to-builder>Form Builder に取得</pull-to-builder>
             <upgrade-local>ローカルフォーム定義をアップグレード</upgrade-local>
             <upgrade-remote>リモートフォーム定義をアップグレード</upgrade-remote>
             <delete-local>ローカルフォームを削除</delete-local>
@@ -1209,4 +1211,39 @@
             <date-before>以前</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>公開済みフォームを取得</title>
+        <search-placeholder>公開済みフォームを絞り込む…</search-placeholder>
+        <no-forms>取得可能な公開済みフォームはありません。</no-forms>
+        <no-matching-forms>条件に一致する公開済みフォームがありません。</no-matching-forms>
+        <version-label>公開バージョン</version-label>
+        <not-published-yet>{0}/{1} はまだ公開されていません。</not-published-yet>
+        <browse-all>すべての公開済みフォームを参照</browse-all>
+        <checking>公開済みフォームを確認しています…</checking>
+        <library-warnings-title>セクションテンプレートライブラリの問題</library-warnings-title>
+        <library-missing>セクションライブラリ「{0}/library」が公開されていません（使用箇所: {1}）。フォームを取得することはできますが、ライブラリが公開されるまでこれらのセクションテンプレートは表示されません。</library-missing>
+        <library-version-missing>セクションライブラリ「{0}/library」v{1} は公開されていません（利用可能なバージョン: {2}、使用箇所: {3}）。Form Builder は利用可能な最新バージョンを使用します。</library-version-missing>
+        <section-template-missing>セクションテンプレート「{0}」は「{1}/library」v{2} に存在しなくなりました。</section-template-missing>
+        <section-template-updated>「{1}/library」v{2} のセクションテンプレート「{0}」は、このフォームの公開後に変更されました。Form Builder は更新後のバージョンを読み込みます。</section-template-updated>
+        <identical-current>この Form Builder フォームは公開済み v{0} とすでに同一です。</identical-current>
+        <identical-existing>公開済み v{0} と同一のフォームが Form Builder にすでに存在します。</identical-existing>
+        <open-existing>既存のフォームを開く</open-existing>
+        <destination-label>Form Builder の保存先</destination-label>
+        <action-overwrite-current>Form Builder の現在のフォームを上書き</action-overwrite-current>
+        <action-overwrite-existing>Form Builder の既存フォームを上書き</action-overwrite-existing>
+        <action-create-new>Form Builder に新しいコピーを作成</action-create-new>
+        <existing-form-label>上書きする Form Builder ドキュメント</existing-form-label>
+        <source-badge>公開元</source-badge>
+        <overwrite-warning>選択した Form Builder フォームの未公開の変更は公開済みバージョンで置き換えられます。</overwrite-warning>
+        <overwrite-unsaved-warning>現在の Form Builder フォームの未保存および未公開の変更は破棄され、公開済みバージョンで置き換えられます。</overwrite-unsaved-warning>
+        <pull-button>Form Builder に取得</pull-button>
+        <pull-overwrite-button>上書きして開く</pull-overwrite-button>
+        <errors>
+            <load-failed>公開済みフォームを読み込めませんでした。</load-failed>
+            <check-failed>選択した公開済みフォームを確認できませんでした。</check-failed>
+            <pull-failed>公開済みフォームを Form Builder に取得できませんでした。</pull-failed>
+            <forbidden>このフォームを Form Builder に取得する権限がありません。</forbidden>
+            <locked>対象の Form Builder フォームは現在別のユーザーによってロックされています。</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

@@ -725,6 +725,17 @@
         <new-form-title>Neues Formular</new-form-title>
         <new-form-details-title>Neues Formular — Name und Details</new-form-details-title>
         <start-editing>Bearbeitung starten</start-editing>
+        <source-templates>Vorlagen</source-templates>
+        <source-published>Veröffentlichte Formulare</source-published>
+        <pull-and-edit>Abrufen &amp; bearbeiten</pull-and-edit>
+        <published-version>Version</published-version>
+        <select-published-output>Wählen Sie ein veröffentlichtes Formular aus, um es in Form Builder abzurufen:</select-published-output>
+        <published-search>
+            <placeholder>Veröffentlichte Formulare filtern…</placeholder>
+            <count>{0} veröffentlichte Formulare</count>
+            <filtered-count>{0} von {1} veröffentlichten Formularen</filtered-count>
+            <empty>Keine veröffentlichten Formulare entsprechen Ihrem Filter.</empty>
+        </published-search>
         <set-form-name>Formularnamen festlegen…</set-form-name>
         <back>Zurück</back>
         <template-search>
@@ -2453,6 +2464,9 @@
             <missing-resource-subelement>Steuerelement „{0}“ verweist auf fehlende Ressource \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>Veröffentlichte Version abrufen…</label>
+    </pull-published>
     <section-focus>
         <focus>Auf Abschnitt fokussieren</focus>
         <unfocus>Abschnittsfokus beenden</unfocus>

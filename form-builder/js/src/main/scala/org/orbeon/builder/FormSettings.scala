@@ -48,8 +48,14 @@ object FormSettings {
           if (idx > 0) idx else cards.size
         }
 
+      def visibleTemplateCards(): Vector[html.Element] =
+        containerElem
+          .querySelectorAllT(".tab-pane.active .fb-template-card")
+          .filter(_.closestOpt(".xforms-disabled, .xforms-hidden").isEmpty)
+          .toVector
+
       def findCardsForDirections(direction: Direction): Option[html.Element] = {
-        val cards = containerElem.querySelectorAllT(".fb-template-card")
+        val cards = visibleTemplateCards()
 
         val cols = cardsPerRow(cards)
 
@@ -105,7 +111,7 @@ object FormSettings {
               case elem: html.Element => Some(elem.tagName.toUpperCase)
               case _                  => None
             }
-            val isInput  = targetTagOpt.contains("INPUT")
+            val isInput  = targetTagOpt.exists(t => t == "INPUT" || t == "SELECT")
             val isAction = targetTagOpt.exists(t => t == "BUTTON" || t == "A")
 
             if (e.key == "Enter" && ! isInput && ! isAction) {
@@ -114,15 +120,16 @@ object FormSettings {
             } else {
               val directionOpt =
                 KeyMapping.get(e.key).filter {
+                  case _ if targetTagOpt.contains("SELECT")        => false
                   case Direction.Left | Direction.Right if isInput => false
                   case _                                           => true
                 }
 
               for {
                 direction              <- directionOpt
-                templateCardsContainer <- containerElem.querySelectorOpt(".fb-template-cards-container")
-                templateCards          <- containerElem.querySelectorOpt(".fb-template-cards")
                 card                   <- findCardsForDirections(direction)
+                templateCardsContainer <- card.closestOpt(".fb-template-cards-container")
+                templateCards          <- card.closestOpt(".fb-template-cards")
               } {
                 e.preventDefault()
                 moveIntoViewIfNeeded(

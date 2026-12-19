@@ -733,6 +733,17 @@
         <new-form-title>New Form</new-form-title>
         <new-form-details-title>New Form — Form Name &amp; Details</new-form-details-title>
         <start-editing>Start Editing</start-editing>
+        <source-templates>Templates</source-templates>
+        <source-published>Published Forms</source-published>
+        <pull-and-edit>Pull &amp; Edit</pull-and-edit>
+        <published-version>Version</published-version>
+        <select-published-output>Select a published form to pull into Form Builder:</select-published-output>
+        <published-search>
+            <placeholder>Filter published forms…</placeholder>
+            <count>{0} published forms</count>
+            <filtered-count>{0} of {1} published forms</filtered-count>
+            <empty>No published forms match your filter.</empty>
+        </published-search>
         <set-form-name>Set Form Name…</set-form-name>
         <back>Back</back>
         <template-search>
@@ -2520,6 +2531,9 @@
             <missing-resource-subelement>Control "{0}" references missing \"{1}\" resource</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>Pull Published Version…</label>
+    </pull-published>
     <section-focus>
         <focus>Focus on Section</focus>
         <unfocus>Exit Section Focus</unfocus>

@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; جديد</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; إنشاء بيانات جديدة</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; نسخ</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; سحب المنشور…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; توقيع</sign>
 
         <!-- Standard process buttons -->
@@ -929,6 +930,7 @@
             <pull-from-remote>السحب من البعيد</pull-from-remote>
             <navigate-summary>التنقل إلى الملخص</navigate-summary>
             <navigate-new>التنقل إلى الجديد</navigate-new>
+            <pull-to-builder>سحب إلى Form Builder</pull-to-builder>
             <upgrade-local>ترقية تعريفات النماذج المحلية</upgrade-local>
             <upgrade-remote>ترقية تعريفات النماذج البعيدة</upgrade-remote>
             <delete-local>حذف النماذج المحلية</delete-local>
@@ -1222,4 +1224,39 @@
             <date-before>قبل</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>سحب نموذج منشور</title>
+        <search-placeholder>تصفية النماذج المنشورة…</search-placeholder>
+        <no-forms>لا توجد نماذج منشورة متاحة للسحب.</no-forms>
+        <no-matching-forms>لا توجد نماذج منشورة تطابق عامل التصفية.</no-matching-forms>
+        <version-label>الإصدار المنشور</version-label>
+        <not-published-yet>لم يتم نشر {0}/{1} بعد.</not-published-yet>
+        <browse-all>استعراض جميع النماذج المنشورة</browse-all>
+        <checking>جارٍ فحص النموذج المنشور…</checking>
+        <library-warnings-title>مشكلات مكتبة قوالب الأقسام</library-warnings-title>
+        <library-missing>مكتبة الأقسام "{0}/library" غير منشورة (تستخدمها: {1}). لا يزال بإمكانك سحب النموذج، لكن قوالب الأقسام هذه لن تظهر حتى يتم نشر المكتبة.</library-missing>
+        <library-version-missing>مكتبة الأقسام "{0}/library" الإصدار v{1} غير منشورة (الإصدارات المتاحة: {2}؛ تستخدمها: {3}). سيعود Form Builder إلى أحدث إصدار متاح.</library-version-missing>
+        <section-template-missing>قوالب الأقسام "{0}" لم تعد موجودة في "{1}/library" الإصدار v{2}.</section-template-missing>
+        <section-template-updated>تغيّرت قوالب الأقسام "{0}" في "{1}/library" الإصدار v{2} منذ نشر هذا النموذج. سيقوم Form Builder بتحميل الإصدار المحدّث.</section-template-updated>
+        <identical-current>نموذج Form Builder هذا مطابق بالفعل للإصدار المنشور v{0}.</identical-current>
+        <identical-existing>يوجد بالفعل نموذج مطابق في Form Builder للإصدار المنشور v{0}.</identical-existing>
+        <open-existing>فتح النموذج الموجود</open-existing>
+        <destination-label>الوجهة في Form Builder</destination-label>
+        <action-overwrite-current>استبدال النموذج الحالي في Form Builder</action-overwrite-current>
+        <action-overwrite-existing>استبدال النموذج الموجود في Form Builder</action-overwrite-existing>
+        <action-create-new>إنشاء نسخة جديدة في Form Builder</action-create-new>
+        <existing-form-label>مستند Form Builder المراد استبداله</existing-form-label>
+        <source-badge>مصدر النشر</source-badge>
+        <overwrite-warning>سيتم استبدال أي تغييرات غير منشورة في نموذج Form Builder المحدد بالإصدار المنشور.</overwrite-warning>
+        <overwrite-unsaved-warning>سيتم تجاهل تغييراتك غير المحفوظة وغير المنشورة في نموذج Form Builder الحالي واستبدالها بالإصدار المنشور.</overwrite-unsaved-warning>
+        <pull-button>سحب إلى Form Builder</pull-button>
+        <pull-overwrite-button>استبدال وفتح</pull-overwrite-button>
+        <errors>
+            <load-failed>تعذّر تحميل النماذج المنشورة.</load-failed>
+            <check-failed>تعذّر فحص النموذج المنشور المحدد.</check-failed>
+            <pull-failed>تعذّر سحب النموذج المنشور إلى Form Builder.</pull-failed>
+            <forbidden>ليس لديك إذن لسحب هذا النموذج إلى Form Builder.</forbidden>
+            <locked>نموذج Form Builder المستهدف مقفل حاليًا بواسطة مستخدم آخر.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

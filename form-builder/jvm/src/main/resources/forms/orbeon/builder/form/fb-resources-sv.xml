@@ -733,6 +733,17 @@
         <new-form-title>Nytt formulär</new-form-title>
         <new-form-details-title>Nytt formulär — Namn och detaljer</new-form-details-title>
         <start-editing>Börja redigera</start-editing>
+        <source-templates>Mallar</source-templates>
+        <source-published>Publicerade formulär</source-published>
+        <pull-and-edit>Hämta och redigera</pull-and-edit>
+        <published-version>Version</published-version>
+        <select-published-output>Välj ett publicerat formulär att hämta till Form Builder:</select-published-output>
+        <published-search>
+            <placeholder>Filtrera publicerade formulär…</placeholder>
+            <count>{0} publicerade formulär</count>
+            <filtered-count>{0} av {1} publicerade formulär</filtered-count>
+            <empty>Inga publicerade formulär matchar ditt filter.</empty>
+        </published-search>
         <set-form-name>Ange formulärnamn…</set-form-name>
         <back>Tillbaka</back>
         <template-search>
@@ -2530,6 +2541,9 @@
             <missing-resource-subelement>Kontrollen "{0}" refererar till saknad resurs \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>Hämta publicerad version…</label>
+    </pull-published>
     <section-focus>
         <focus>Fokusera på sektion</focus>
         <unfocus>Avsluta sektionsfokus</unfocus>

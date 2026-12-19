@@ -314,6 +314,12 @@
                 </xf:action>
 
                 <!-- Load form templates -->
+                <xf:setvalue
+                    ref="instance('new-source-mode')"
+                    value="if (event('initial-source') = 'published') then 'published' else 'templates'"/>
+                <xf:setvalue ref="instance('published-filter')"           value="''"/>
+                <xf:setvalue ref="instance('selected-published-version')" value="''"/>
+                <xf:insert   ref="instance('published-forms')"            origin="xf:element('published-forms')"/>
                 <xf:send
                     if="$is-new-form and $show-templates and $max-templates gt count(instance('template-forms')/*)"
                     submission="search-form-templates-submission">
@@ -323,6 +329,9 @@
                         value="if ($app-chooser = ('select1', 'output')) then string-join($allowed-apps-if-has-roles, ' ') else ()"
                         xxf:tunnel="true"/>
                 </xf:send>
+                <xf:send
+                    if="$is-new-form and $show-templates and frf:isAuthoringPullAvailable()"
+                    submission="search-published-forms-list-submission"/>
                 <!-- Start on the templates page if it is shown, otherwise on the general settings page (#7735) -->
                 <xf:setvalue
                     ref="instance('navigation')"
@@ -381,11 +390,27 @@
 
             </xbl:handler>
 
+            <!-- Pull selected published form in New Form dialog (#750) -->
+            <xbl:handler
+                event="DOMActivate"
+                observer="fb-published-search-input fb-continue-button"
+                if="$i/mode = 'new' and instance('navigation') = 'templates' and instance('new-source-mode') = 'published' and exists($selected-published-form) and xxf:non-blank(instance('selected-published-version'))">
+                <xf:var name="pub-app"     value="$selected-published-form/@app/string()"/>
+                <xf:var name="pub-form"    value="$selected-published-form/@form/string()"/>
+                <xf:var name="pub-version" value="instance('selected-published-version')/string()"/>
+                <xxf:hide dialog="dialog"/>
+                <xf:dispatch name="fb-pull-published-form" targetid="fb-dialog-form-settings">
+                    <xf:property name="app"     value="$pub-app"/>
+                    <xf:property name="form"    value="$pub-form"/>
+                    <xf:property name="version" value="$pub-version"/>
+                </xf:dispatch>
+            </xbl:handler>
+
             <!-- Save and close if valid -->
             <xbl:handler
                 event="DOMActivate"
                 observer="fb-app-name-input fb-form-name-input fb-title-input fb-template-search-input fb-continue-button"
-                if="not($i/mode = 'new' and instance('navigation') = 'templates' and empty($filtered-templates))">
+                if="not($i/mode = 'new' and instance('navigation') = 'templates' and instance('new-source-mode') = 'published') and not($i/mode = 'new' and instance('navigation') = 'templates' and empty($filtered-templates))">
 
                 <!-- If we have an invalid title/description for another language, switch to that language -->
                 <xf:action if="$i/@valid = 'true' and not(valid($i))">
@@ -818,6 +843,22 @@
                     <_/>
                 </xf:instance>
 
+                <xf:instance id="new-source-mode">
+                    <_>templates</_>
+                </xf:instance>
+
+                <xf:instance id="published-filter">
+                    <_/>
+                </xf:instance>
+
+                <xf:instance id="published-forms" xxf:exclude-result-prefixes="#all">
+                    <published-forms/>
+                </xf:instance>
+
+                <xf:instance id="selected-published-version">
+                    <_/>
+                </xf:instance>
+
                 <xf:instance id="triggers">
                     <_>
                         <continue/>
@@ -864,12 +905,37 @@
                                     satisfies contains(lower-case($text), $template-filter-normalized)
                                 ]"/>
 
+                <xf:var
+                    name="published-filter-normalized"
+                    value="lower-case(normalize-space(instance('published-filter')))"/>
+
+                <xf:var
+                    name="filtered-published-forms"
+                    value="
+                        let $all := instance('published-forms')/form
+                        return
+                            if ($published-filter-normalized = '') then
+                                $all
+                            else
+                                $all[
+                                    contains(lower-case(@app), $published-filter-normalized)  or
+                                    contains(lower-case(@form), $published-filter-normalized) or
+                                    (some $t in title satisfies contains(lower-case($t), $published-filter-normalized))
+                                ]"/>
+
+                <xf:var
+                    name="selected-published-form"
+                    value="$filtered-published-forms[index('form-published-repeat')]"/>
+
                 <xf:bind
                     ref="instance('triggers')/continue"
-                    readonly="fr:is-readonly-mode() or ($i/mode = 'new' and instance('navigation') = 'templates' and empty($filtered-templates))"/>
+                    readonly="
+                        fr:is-readonly-mode() or
+                        ($i/mode = 'new' and instance('navigation') = 'templates' and instance('new-source-mode') != 'published' and empty($filtered-templates)) or
+                        ($i/mode = 'new' and instance('navigation') = 'templates' and instance('new-source-mode') = 'published' and (empty($filtered-published-forms) or xxf:is-blank(instance('selected-published-version'))))"/>
                 <xf:bind
                     ref="instance('triggers')/form-details"
-                    relevant="$i/mode = 'new' and instance('navigation') = 'templates' and $show-general-settings"
+                    relevant="$i/mode = 'new' and instance('navigation') = 'templates' and $show-general-settings and instance('new-source-mode') != 'published'"
                     readonly="fr:is-readonly-mode() or empty($filtered-templates)"/>
                 <xf:bind
                     ref="instance('triggers')/back"
@@ -1010,6 +1076,29 @@
                                 value="string-join($remaining-app-names, ' ')"
                                 xxf:tunnel="true"/>
                         </xf:send>
+                    </xf:action>
+                </xf:submission>
+
+                <xf:submission
+                    id="search-published-forms-list-submission"
+                    method="get"
+                    serialization="none"
+                    resource="{frf:authoringPullListServicePathOpt()}?lang={encode-for-uri(fr:lang())}"
+                    replace="instance"
+                    instance="published-forms"
+                    mode="asynchronous"
+                    xxf:response-must-await="200ms"
+                    xxf:show-progress="false">
+
+                    <xf:action event="xforms-submit-done">
+                        <xf:setindex repeat="form-published-repeat" index="1"/>
+                        <xf:setvalue
+                            ref="instance('selected-published-version')"
+                            value="instance('published-forms')/form[1]/versions/version[1]/@number/string()"/>
+                        <xf:setvalue
+                            if="instance('new-source-mode') = 'published' and empty(instance('published-forms')/form)"
+                            ref="instance('new-source-mode')"
+                            value="'templates'"/>
                     </xf:action>
                 </xf:submission>
 
@@ -1202,6 +1291,37 @@
                                 visible="$is-new-form and $show-templates"
                                 active="$is-new-form and $show-templates">
 
+                                <xf:var
+                                    name="lang"
+                                    value="fr:lang()"/>
+
+                                <!-- Switch between Templates and Published Forms (#750) when any published forms exist -->
+                                <xf:group
+                                    ref=".[exists(instance('published-forms')/form)]"
+                                    xxf:element="div"
+                                    class="fb-new-source-switch-bar">
+                                    <xf:select1
+                                        id="fb-new-source-mode-select"
+                                        ref="instance('new-source-mode')"
+                                        appearance="segmented"
+                                        class="fb-new-source-switch">
+                                        <xf:label class="xforms-hidden" ref="$resources/dialog-form-settings/new-form-title"/>
+                                        <xf:item>
+                                            <xf:label ref="$resources/dialog-form-settings/source-templates"/>
+                                            <xf:value>templates</xf:value>
+                                        </xf:item>
+                                        <xf:item>
+                                            <xf:label ref="$resources/dialog-form-settings/source-published"/>
+                                            <xf:value>published</xf:value>
+                                        </xf:item>
+                                    </xf:select1>
+                                </xf:group>
+
+                                <xf:group
+                                    ref=".[instance('new-source-mode') != 'published']"
+                                    xxf:element="div"
+                                    class="fb-new-source-panel">
+
                                 <xh:div class="fb-template-toolbar">
                                     <xh:p class="fb-template-instruction">
                                         <xf:output value="$resources/messages/select-template-output"/>
@@ -1253,10 +1373,6 @@
                                                         xxf:format-message($resources/dialog-form-settings/template-search/filtered-count, ($filtered, $total))"/>
                                     </xf:group>
                                 </xh:div>
-
-                                <xf:var
-                                    name="lang"
-                                    value="fr:lang()"/>
 
                                 <!-- Make this an `xf:group` so we can focus on it -->
                                 <xh:div class="fb-template-cards-scroll-wrapper">
@@ -1393,6 +1509,134 @@
                                             <xf:output value="$resources/dialog-form-settings/template-description/empty"/>
                                         </xf:group>
                                     </xh:div>
+                                </xf:group>
+
+                                </xf:group>
+
+                                <!-- Published Forms panel (#750) -->
+                                <xf:group
+                                    ref=".[instance('new-source-mode') = 'published']"
+                                    xxf:element="div"
+                                    class="fb-new-source-panel fb-published-source-panel">
+
+                                    <xh:div class="fb-template-toolbar">
+                                        <xh:p class="fb-template-instruction">
+                                            <xf:output value="$resources/dialog-form-settings/select-published-output"/>
+                                        </xh:p>
+
+                                        <xf:group
+                                            ref=".[count(instance('published-forms')/form) gt 8]"
+                                            class="fb-template-search-bar"
+                                            xxf:element="div">
+                                            <xh:div class="fb-template-search-box">
+                                                <xh:i class="fa fa-fw fa-search fb-template-search-icon" aria-hidden="true"/>
+                                                <xf:input
+                                                    id="fb-published-search-input"
+                                                    ref="instance('published-filter')"
+                                                    incremental="true"
+                                                    xxf:autocomplete="off"
+                                                    class="fb-template-search-input">
+                                                    <xf:label appearance="minimal" ref="$resources/dialog-form-settings/published-search/placeholder"/>
+                                                    <xf:action event="xforms-value-changed">
+                                                        <xf:setindex repeat="form-published-repeat" index="1"/>
+                                                        <xf:setvalue
+                                                            ref="instance('selected-published-version')"
+                                                            value="($filtered-published-forms[1]/versions/version[1]/@number/string(), '')[1]"/>
+                                                    </xf:action>
+                                                </xf:input>
+                                                <xf:trigger
+                                                    ref=".[xxf:non-blank(instance('published-filter'))]"
+                                                    appearance="minimal"
+                                                    class="fb-template-search-clear">
+                                                    <xf:label><xh:i class="fa fa-fw fa-times-circle" aria-hidden="true"/></xf:label>
+                                                    <xf:hint ref="$resources/dialog-form-settings/template-search/clear"/>
+                                                    <xf:action event="DOMActivate">
+                                                        <xf:setvalue ref="instance('published-filter')" value="''"/>
+                                                        <xf:setindex repeat="form-published-repeat" index="1"/>
+                                                        <xf:setvalue
+                                                            ref="instance('selected-published-version')"
+                                                            value="($filtered-published-forms[1]/versions/version[1]/@number/string(), '')[1]"/>
+                                                        <xf:setfocus control="fb-published-search-input"/>
+                                                    </xf:action>
+                                                </xf:trigger>
+                                            </xh:div>
+                                            <xf:output
+                                                class="fb-template-count"
+                                                value="
+                                                    let $total    := count(instance('published-forms')/form),
+                                                        $filtered := count($filtered-published-forms)
+                                                    return
+                                                        if ($filtered = $total) then
+                                                            xxf:format-message($resources/dialog-form-settings/published-search/count, $total)
+                                                        else
+                                                            xxf:format-message($resources/dialog-form-settings/published-search/filtered-count, ($filtered, $total))"/>
+                                        </xf:group>
+                                    </xh:div>
+
+                                    <xh:div class="fb-template-cards-scroll-wrapper">
+                                        <xf:group xxf:element="div" class="fb-template-cards-container" id="fb-published-cards-container" tabindex="-1">
+                                            <xh:div class="fb-template-cards">
+                                                <xf:repeat ref="$filtered-published-forms" id="form-published-repeat">
+                                                    <xf:var name="pub-app"    value="@app/string()"/>
+                                                    <xf:var name="pub-form"   value="@form/string()"/>
+                                                    <xf:var name="pub-title"  value="(title[@xml:lang = $lang][xxf:non-blank()], title[xxf:non-blank()], $pub-form)[1]/string()"/>
+                                                    <xf:var name="ver-count"  value="count(versions/version)"/>
+                                                    <xf:var name="latest-ver" value="versions/version[1]/@number/string()"/>
+                                                    <xh:div class="fb-template-card fb-published-form-card" title="{{$pub-title}} ({{$pub-app}}/{{$pub-form}})">
+                                                        <xf:output class="fb-template-title" value="$pub-title"/>
+                                                        <xh:div class="fb-template-placeholder fb-template-wireframe">
+                                                            <xh:svg viewBox="0 0 180 112" aria-hidden="true">
+                                                                <xh:rect class="fb-wf-frame" x="14" y="6" width="152" height="100" rx="8"/>
+                                                                <xh:path class="fb-wf-surface" d="M15 14C15 10.134 18.134 7 22 7H158C161.866 7 165 10.134 165 14V26H15V14Z"/>
+                                                                <xh:line class="fb-wf-divider" x1="15" y1="26" x2="165" y2="26"/>
+                                                                <xh:rect class="fb-wf-strong-fill" x="26" y="13.5" width="48" height="6" rx="3"/>
+                                                                <xh:rect class="fb-wf-field" x="26" y="36" width="60" height="12" rx="3"/>
+                                                                <xh:rect class="fb-wf-field" x="94" y="36" width="60" height="12" rx="3"/>
+                                                                <xh:rect class="fb-wf-field" x="26" y="55" width="128" height="12" rx="3"/>
+                                                                <xh:rect class="fb-wf-strong-fill" x="122" y="81" width="32" height="13" rx="6.5"/>
+                                                            </xh:svg>
+                                                        </xh:div>
+                                                        <xh:div class="fb-published-card-meta">
+                                                            <xh:span class="fb-published-card-slug"><xf:output value="concat($pub-app, '/', $pub-form)"/></xh:span>
+                                                            <xh:span class="fb-published-card-ver"><xf:output value="if ($ver-count gt 1) then concat('v1–v', $latest-ver) else concat('v', $latest-ver)"/></xh:span>
+                                                        </xh:div>
+                                                    </xh:div>
+                                                </xf:repeat>
+
+                                                <xf:setvalue
+                                                    event="xxforms-index-changed"
+                                                    observer="form-published-repeat"
+                                                    ref="instance('selected-published-version')"
+                                                    value="($filtered-published-forms[event('xxf:new-index')]/versions/version[1]/@number/string(), '')[1]"/>
+                                            </xh:div>
+
+                                            <xf:group ref=".[empty($filtered-published-forms)]" class="fb-template-empty" xxf:element="div">
+                                                <xf:output value="$resources/dialog-form-settings/published-search/empty"/>
+                                            </xf:group>
+                                        </xf:group>
+                                    </xh:div>
+
+                                    <xf:group ref=".[exists($selected-published-form)]" xxf:element="div" class="fb-published-version-bar">
+                                        <xh:span class="fb-published-selected-info">
+                                            <xf:output value="concat($selected-published-form/@app, ' / ', $selected-published-form/@form)"/>
+                                        </xh:span>
+                                        <xf:select1
+                                            id="fb-published-version-select"
+                                            ref="instance('selected-published-version')"
+                                            appearance="dropdown"
+                                            class="fb-published-version-select">
+                                            <xf:label ref="$resources/dialog-form-settings/published-version"/>
+                                            <xf:itemset ref="$selected-published-form/versions/version">
+                                                <xf:label value="
+                                                    if (@available = 'false') then
+                                                        concat('v', @number, ' (', $fr-resources/home/labels/unavailable, ')')
+                                                    else
+                                                        concat('v', @number)"/>
+                                                <xf:value ref="@number"/>
+                                            </xf:itemset>
+                                        </xf:select1>
+                                    </xf:group>
+
                                 </xf:group>
 
                             </fr:tab>
@@ -2406,7 +2650,9 @@
                             <xf:label
                                 mediatype="text/html"
                                 value="
-                                    if ($is-new-form) then
+                                    if ($is-new-form and instance('navigation') = 'templates' and instance('new-source-mode') = 'published') then
+                                        $resources/dialog-form-settings/pull-and-edit
+                                    else if ($is-new-form) then
                                         $resources/dialog-form-settings/start-editing
                                     else if ($is-app-form) then
                                         $resources/continue/label

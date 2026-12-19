@@ -734,6 +734,17 @@
         <new-form-title>Uusi lomake</new-form-title>
         <new-form-details-title>Uusi lomake — Nimi ja tiedot</new-form-details-title>
         <start-editing>Aloita muokkaus</start-editing>
+        <source-templates>Mallit</source-templates>
+        <source-published>Julkaistut lomakkeet</source-published>
+        <pull-and-edit>Tuo ja muokkaa</pull-and-edit>
+        <published-version>Versio</published-version>
+        <select-published-output>Valitse julkaistu lomake tuotavaksi Form Builderiin:</select-published-output>
+        <published-search>
+            <placeholder>Suodata julkaistuja lomakkeita…</placeholder>
+            <count>{0} julkaistua lomaketta</count>
+            <filtered-count>{0} / {1} julkaistusta lomakkeesta</filtered-count>
+            <empty>Yksikään julkaistu lomake ei vastaa suodatinta.</empty>
+        </published-search>
         <set-form-name>Aseta lomakkeen nimi…</set-form-name>
         <back>Takaisin</back>
         <template-search>
@@ -2496,6 +2507,9 @@
             <missing-resource-subelement>Kenttä "{0}" viittaa puuttuvaan resurssiin \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>Tuo julkaistu versio…</label>
+    </pull-published>
     <section-focus>
         <focus>Keskity osioon</focus>
         <unfocus>Poistu osiokeskityksestä</unfocus>

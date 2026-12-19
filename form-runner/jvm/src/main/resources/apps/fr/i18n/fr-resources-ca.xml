@@ -28,6 +28,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Nou</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Crear noves dades</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Duplicar</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Importar publicat…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Signar</sign>
 
         <!-- Standard process buttons -->
@@ -943,6 +944,7 @@
             <pull-from-remote>Baixar del remot</pull-from-remote>
             <navigate-summary>Anar al resum</navigate-summary>
             <navigate-new>Anar al nou</navigate-new>
+            <pull-to-builder>Importar a Form Builder</pull-to-builder>
             <upgrade-local>Actualitzar formularis locals</upgrade-local>
             <upgrade-remote>Actualitzar formularis remots</upgrade-remote>
             <delete-local>Esborrar formularis locals</delete-local>
@@ -1244,4 +1246,39 @@
             <date-before>Abans</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Importar formulari publicat</title>
+        <search-placeholder>Filtrar formularis publicats…</search-placeholder>
+        <no-forms>No hi ha formularis publicats disponibles per importar.</no-forms>
+        <no-matching-forms>Cap formulari publicat coincideix amb el filtre.</no-matching-forms>
+        <version-label>Versió publicada</version-label>
+        <not-published-yet>{0}/{1} encara no s'ha publicat.</not-published-yet>
+        <browse-all>Explorar tots els formularis publicats</browse-all>
+        <checking>Comprovant el formulari publicat…</checking>
+        <library-warnings-title>Problemes amb biblioteques de plantilles de secció</library-warnings-title>
+        <library-missing>La biblioteca «{0}/library» no està publicada (utilitzada per: {1}). Encara podeu importar el formulari, però aquestes plantilles de secció no es mostraran fins que es publiqui la biblioteca.</library-missing>
+        <library-version-missing>La biblioteca «{0}/library» v{1} no està publicada (versions disponibles: {2}; utilitzada per: {3}). Form Builder utilitzarà l'última versió disponible.</library-version-missing>
+        <section-template-missing>Les plantilles de secció «{0}» ja no són presents a «{1}/library» v{2}.</section-template-missing>
+        <section-template-updated>Les plantilles de secció «{0}» a «{1}/library» v{2} han canviat des que es va publicar aquest formulari. Form Builder carregarà la versió actualitzada.</section-template-updated>
+        <identical-current>Aquest formulari de Form Builder ja és idèntic a la v{0} publicada.</identical-current>
+        <identical-existing>Ja existeix un formulari idèntic a Form Builder per a la v{0} publicada.</identical-existing>
+        <open-existing>Obrir formulari existent</open-existing>
+        <destination-label>Destinació a Form Builder</destination-label>
+        <action-overwrite-current>Sobreescriure el formulari actual a Form Builder</action-overwrite-current>
+        <action-overwrite-existing>Sobreescriure el formulari existent a Form Builder</action-overwrite-existing>
+        <action-create-new>Crear una còpia nova a Form Builder</action-create-new>
+        <existing-form-label>Document de Form Builder a sobreescriure</existing-form-label>
+        <source-badge>origen de publicació</source-badge>
+        <overwrite-warning>Qualsevol canvi no publicat al formulari de Form Builder seleccionat serà substituït per la versió publicada.</overwrite-warning>
+        <overwrite-unsaved-warning>Els vostres canvis no desats i no publicats al formulari actual de Form Builder es descartaran i es substituiran per la versió publicada.</overwrite-unsaved-warning>
+        <pull-button>Importar a Form Builder</pull-button>
+        <pull-overwrite-button>Sobreescriure i obrir</pull-overwrite-button>
+        <errors>
+            <load-failed>No s'han pogut carregar els formularis publicats.</load-failed>
+            <check-failed>No s'ha pogut inspeccionar el formulari publicat seleccionat.</check-failed>
+            <pull-failed>No s'ha pogut importar el formulari publicat a Form Builder.</pull-failed>
+            <forbidden>No teniu permís per importar aquest formulari a Form Builder.</forbidden>
+            <locked>El formulari de destinació a Form Builder està bloquejat actualment per un altre usuari.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

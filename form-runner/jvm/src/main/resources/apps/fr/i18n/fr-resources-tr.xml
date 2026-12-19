@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Yeni</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Yeni Veri Oluştur</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Çoğalt</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Yayınlananı Çek…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; İmzala</sign>
 
         <!-- Standard process buttons -->
@@ -927,6 +928,7 @@
             <pull-from-remote>Uzaktan çek</pull-from-remote>
             <navigate-summary>Özete Git</navigate-summary>
             <navigate-new>Yeniye Git</navigate-new>
+            <pull-to-builder>Form Builder'a Çek</pull-to-builder>
             <upgrade-local>Yerel form tanımlarını yükselt</upgrade-local>
             <upgrade-remote>Uzak form tanımlarını yükselt</upgrade-remote>
             <delete-local>Yerel formları sil</delete-local>
@@ -1220,4 +1222,39 @@
             <date-before>Önce</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Yayınlanan Formu Çek</title>
+        <search-placeholder>Yayınlanan formları filtrele…</search-placeholder>
+        <no-forms>Çekilebilecek yayınlanmış form yok.</no-forms>
+        <no-matching-forms>Filtrenizle eşleşen yayınlanmış form yok.</no-matching-forms>
+        <version-label>Yayınlanan sürüm</version-label>
+        <not-published-yet>{0}/{1} henüz yayınlanmadı.</not-published-yet>
+        <browse-all>Tüm yayınlanan formlara göz at</browse-all>
+        <checking>Yayınlanan form denetleniyor…</checking>
+        <library-warnings-title>Bölüm şablonu kitaplığı sorunları</library-warnings-title>
+        <library-missing>"{0}/library" bölüm kitaplığı yayınlanmamış (kullanan: {1}). Formu yine de çekebilirsiniz ancak kitaplık yayınlanana kadar bu bölüm şablonları görüntülenmeyecektir.</library-missing>
+        <library-version-missing>"{0}/library" v{1} bölüm kitaplığı yayınlanmamış (mevcut sürümler: {2}; kullanan: {3}). Form Builder mevcut en son sürüme geri dönecektir.</library-version-missing>
+        <section-template-missing>"{0}" bölüm şablon(lar)ı artık "{1}/library" v{2} içinde mevcut değil.</section-template-missing>
+        <section-template-updated>"{1}/library" v{2} içindeki "{0}" bölüm şablon(lar)ı bu form yayınlandıktan sonra değişti. Form Builder güncellenmiş sürümü yükleyecektir.</section-template-updated>
+        <identical-current>Bu Form Builder formu yayınlanan v{0} ile zaten aynı.</identical-current>
+        <identical-existing>Yayınlanan v{0} için Form Builder'da zaten aynı bir form mevcut.</identical-existing>
+        <open-existing>Mevcut formu aç</open-existing>
+        <destination-label>Form Builder Hedefi</destination-label>
+        <action-overwrite-current>Form Builder'daki geçerli formun üzerine yaz</action-overwrite-current>
+        <action-overwrite-existing>Form Builder'daki mevcut formun üzerine yaz</action-overwrite-existing>
+        <action-create-new>Form Builder'da yeni bir kopya oluştur</action-create-new>
+        <existing-form-label>Üzerine yazılacak Form Builder belgesi</existing-form-label>
+        <source-badge>yayın kaynağı</source-badge>
+        <overwrite-warning>Seçilen Form Builder formundaki yayınlanmamış değişiklikler yayınlanan sürümle değiştirilecektir.</overwrite-warning>
+        <overwrite-unsaved-warning>Geçerli Form Builder formundaki kaydedilmemiş ve yayınlanmamış değişiklikleriniz atılacak ve yayınlanan sürümle değiştirilecektir.</overwrite-unsaved-warning>
+        <pull-button>Form Builder'a Çek</pull-button>
+        <pull-overwrite-button>Üzerine Yaz ve Aç</pull-overwrite-button>
+        <errors>
+            <load-failed>Yayınlanan formlar yüklenemedi.</load-failed>
+            <check-failed>Seçilen yayınlanan form incelenemedi.</check-failed>
+            <pull-failed>Yayınlanan form Form Builder'a çekilemedi.</pull-failed>
+            <forbidden>Bu formu Form Builder'a çekme izniniz yok.</forbidden>
+            <locked>Hedef Form Builder formu şu anda başka bir kullanıcı tarafından kilitlenmiş.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

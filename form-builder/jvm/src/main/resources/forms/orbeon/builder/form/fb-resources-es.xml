@@ -713,6 +713,17 @@
         <new-form-title>Nuevo formulario</new-form-title>
         <new-form-details-title>Nuevo formulario — Nombre y detalles</new-form-details-title>
         <start-editing>Empezar a editar</start-editing>
+        <source-templates>Plantillas</source-templates>
+        <source-published>Formularios publicados</source-published>
+        <pull-and-edit>Traer y editar</pull-and-edit>
+        <published-version>Versión</published-version>
+        <select-published-output>Seleccione un formulario publicado para traerlo a Form Builder:</select-published-output>
+        <published-search>
+            <placeholder>Filtrar formularios publicados…</placeholder>
+            <count>{0} formularios publicados</count>
+            <filtered-count>{0} de {1} formularios publicados</filtered-count>
+            <empty>Ningún formulario publicado coincide con su filtro.</empty>
+        </published-search>
         <set-form-name>Definir nombre…</set-form-name>
         <back>Atrás</back>
         <template-search>
@@ -2496,6 +2507,9 @@
             <missing-resource-subelement>El control "{0}" hace referencia a un recurso \"{1}\" faltante</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>Traer versión publicada…</label>
+    </pull-published>
     <section-focus>
         <focus>Enfocar la sección</focus>
         <unfocus>Salir del enfoque de sección</unfocus>

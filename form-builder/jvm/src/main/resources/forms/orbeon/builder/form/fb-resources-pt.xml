@@ -714,6 +714,17 @@
         <new-form-title>Novo formulário</new-form-title>
         <new-form-details-title>Novo formulário — Nome e detalhes</new-form-details-title>
         <start-editing>Começar a editar</start-editing>
+        <source-templates>Modelos</source-templates>
+        <source-published>Formulários publicados</source-published>
+        <pull-and-edit>Obter e editar</pull-and-edit>
+        <published-version>Versão</published-version>
+        <select-published-output>Selecione um formulário publicado para obter no Form Builder:</select-published-output>
+        <published-search>
+            <placeholder>Filtrar formulários publicados…</placeholder>
+            <count>{0} formulários publicados</count>
+            <filtered-count>{0} de {1} formulários publicados</filtered-count>
+            <empty>Nenhum formulário publicado corresponde ao seu filtro.</empty>
+        </published-search>
         <set-form-name>Definir nome…</set-form-name>
         <back>Voltar</back>
         <template-search>
@@ -2482,6 +2493,9 @@
             <missing-resource-subelement>O controle "{0}" referencia o recurso ausente \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>Obter versão publicada…</label>
+    </pull-published>
     <section-focus>
         <focus>Focar na secção</focus>
         <unfocus>Sair do foco da secção</unfocus>

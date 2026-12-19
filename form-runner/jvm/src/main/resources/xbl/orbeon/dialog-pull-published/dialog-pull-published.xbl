@@ -1,0 +1,690 @@
+<!--
+  Copyright (C) 2026 Orbeon, Inc.
+
+  This program is free software; you can redistribute it and/or modify it under the terms of the
+  GNU Lesser General Public License as published by the Free Software Foundation; either version
+  2.1 of the License, or (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+  without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+  See the GNU Lesser General Public License for more details.
+
+  The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+  -->
+<xbl:xbl
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:xbl="http://www.w3.org/ns/xbl"
+    xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+    xmlns:frf="java:org.orbeon.oxf.fr.FormRunner">
+
+    <xbl:binding
+        id="fr-dialog-pull-published"
+        element="fr|dialog-pull-published">
+
+        <xbl:resources>
+            <xbl:style src="/xbl/orbeon/dialog-pull-published/dialog-pull-published.css"/>
+        </xbl:resources>
+
+        <xbl:handlers>
+            <xbl:handler event="fr-show-dialog" phase="target">
+
+                <!-- Reset local state -->
+                <xf:setvalue ref="$i/mode"/>
+                <xf:setvalue ref="$i/allow-browse-all"       value="if (string(event('allow-browse-all')) = 'true') then 'true' else 'false'"/>
+                <xf:setvalue ref="$i/auto-pull-if-clean"     value="if (string(event('auto-pull-if-clean')) = 'true') then 'true' else 'false'"/>
+                <xf:setvalue ref="$i/has-unsaved-changes"    value="if (string(event('has-unsaved-changes')) = 'true') then 'true' else 'false'"/>
+                <xf:setvalue ref="$i/open-in-new-tab"        value="if (string(event('open-in-new-tab')) = 'true') then 'true' else 'false'"/>
+                <xf:setvalue ref="$i/completed"              value="'false'"/>
+                <xf:setvalue ref="$i/filter"/>
+                <xf:setvalue ref="$i/app"                    value="xxf:trim(string(event('app')))"/>
+                <xf:setvalue ref="$i/form"                   value="xxf:trim(string(event('form')))"/>
+                <xf:setvalue ref="$i/selected-version"       value="xxf:trim(string(event('version')))"/>
+                <xf:setvalue ref="$i/fixed-version"          value="'false'"/>
+                <xf:setvalue ref="$i/target-document-id"     value="xxf:trim(string(event('target-document-id')))"/>
+                <xf:setvalue ref="$i/default-action"         value="if (event('default-action') = 'overwrite') then 'overwrite' else 'create'"/>
+                <xf:setvalue ref="$i/action"                 value="'create'"/>
+                <xf:setvalue ref="$i/overwrite-document-id"/>
+                <xf:setvalue ref="$i/loading"                value="'false'"/>
+                <xf:setvalue ref="$i/pulling"                value="'false'"/>
+                <xf:setvalue ref="$i/no-published-versions"  value="'false'"/>
+                <xf:setvalue ref="$i/error-message"/>
+
+                <xf:insert ref="instance('published-forms-list')" origin="xf:element('published-forms')"/>
+                <xf:insert ref="instance('pull-check')"           origin="xf:element('_')"/>
+                <xf:insert ref="instance('pull-result')"          origin="xf:element('_')"/>
+
+                <xf:var name="has-app-form" value="xxf:non-blank($i/app) and xxf:non-blank($i/form)"/>
+                <xf:var name="has-version"  value="xxf:non-blank($i/selected-version)"/>
+
+                <!-- Case A: Fixed app, form, and version (Forms Admin or New Form dialog) -->
+                <xf:action if="$has-app-form and $has-version">
+                    <xf:setvalue ref="$i/mode"          value="'fixed'"/>
+                    <xf:setvalue ref="$i/fixed-version" value="'true'"/>
+                    <xxf:show if="$i/auto-pull-if-clean != 'true'" dialog="dialog"/>
+                    <xf:send submission="check-pull-submission"/>
+                </xf:action>
+
+                <!-- Case B: Fixed app and form, choose among published versions (Summary 1-row or Detail page) -->
+                <xf:action if="$has-app-form and not($has-version)">
+                    <xf:setvalue ref="$i/mode" value="'versions'"/>
+                    <xxf:show dialog="dialog"/>
+                    <xf:send submission="list-published-forms-submission"/>
+                </xf:action>
+
+                <!-- Case C: Picker mode (Summary 0-row) -->
+                <xf:action if="not($has-app-form)">
+                    <xf:setvalue ref="$i/mode" value="'picker'"/>
+                    <xxf:show dialog="dialog"/>
+                    <xf:send submission="list-published-forms-submission"/>
+                </xf:action>
+
+            </xbl:handler>
+
+            <xbl:handler observer="dialog" event="xxforms-dialog-close" phase="target">
+                <xf:action if="$i/completed != 'true'">
+                    <xf:dispatch name="fr-pull-published-cancelled" targetid="fr-dialog-pull-published"/>
+                </xf:action>
+            </xbl:handler>
+        </xbl:handlers>
+
+        <xbl:implementation>
+            <xf:model id="model">
+
+                <xf:instance id="local" xxf:exclude-result-prefixes="#all">
+                    <pull>
+                        <mode/>
+                        <allow-browse-all>false</allow-browse-all>
+                        <auto-pull-if-clean>false</auto-pull-if-clean>
+                        <has-unsaved-changes>false</has-unsaved-changes>
+                        <open-in-new-tab>false</open-in-new-tab>
+                        <completed>false</completed>
+
+                        <filter/>
+                        <app/>
+                        <form/>
+                        <selected-version/>
+                        <fixed-version>false</fixed-version>
+
+                        <target-document-id/>
+                        <default-action>create</default-action>
+                        <action>create</action>
+                        <overwrite-document-id/>
+
+                        <loading>false</loading>
+                        <pulling>false</pulling>
+                        <no-published-versions>false</no-published-versions>
+                        <error-message/>
+
+                        <pull-trigger/>
+                    </pull>
+                </xf:instance>
+
+                <xf:instance id="published-forms-list" xxf:exclude-result-prefixes="#all">
+                    <published-forms/>
+                </xf:instance>
+
+                <xf:instance id="pull-check" xxf:exclude-result-prefixes="#all">
+                    <_/>
+                </xf:instance>
+
+                <xf:instance id="pull-result" xxf:exclude-result-prefixes="#all">
+                    <_/>
+                </xf:instance>
+
+                <xf:var name="i" value="instance('local')"/>
+
+                <xf:var
+                    name="lang"
+                    value="(xxf:instance('fr-fr-language-instance')[xxf:non-blank()], 'en')[1]"/>
+
+                <xf:var
+                    name="filter-normalized"
+                    value="lower-case(normalize-space($i/filter))"/>
+
+                <xf:var
+                    name="filtered-published-forms"
+                    value="
+                        let $all := instance('published-forms-list')/form
+                        return
+                            if ($filter-normalized = '') then
+                                $all
+                            else
+                                $all[
+                                    contains(lower-case(@app), $filter-normalized)  or
+                                    contains(lower-case(@form), $filter-normalized) or
+                                    (some $t in title satisfies contains(lower-case($t), $filter-normalized))
+                                ]"/>
+
+                <xf:var
+                    name="selected-form-entry"
+                    value="instance('published-forms-list')/form[@app = $i/app and @form = $i/form][1]"/>
+
+                <xf:var
+                    name="available-versions"
+                    value="$selected-form-entry/versions/version"/>
+
+                <xf:var
+                    name="check-ready"
+                    value="exists(instance('pull-check')/self::pull-check)"/>
+
+                <xf:var
+                    name="updatable-existing-docs"
+                    value="instance('pull-check')/existing-documents/document[@can-update = 'true']"/>
+
+                <xf:var
+                    name="identical-existing-doc"
+                    value="instance('pull-check')/existing-documents/document[@matches-content = 'true'][1]"/>
+
+                <xf:var
+                    name="library-issues"
+                    value="instance('pull-check')/library-issues/issue"/>
+
+                <xf:bind ref="$i/pull-trigger"
+                         readonly="
+                             $i/loading = 'true' or
+                             $i/pulling = 'true' or
+                             $i/no-published-versions = 'true' or
+                             not($check-ready) or
+                             xxf:is-blank($i/app) or
+                             xxf:is-blank($i/form) or
+                             xxf:is-blank($i/selected-version) or
+                             ($i/action = 'overwrite' and xxf:is-blank($i/overwrite-document-id))"/>
+
+                <xf:bind ref="$i/overwrite-document-id"
+                         relevant="
+                             $i/action = 'overwrite' and
+                             count($updatable-existing-docs) gt 1 and
+                             not(xxf:non-blank($i/target-document-id) and exists($updatable-existing-docs[@id = $i/target-document-id]))"/>
+
+                <xf:submission
+                    id="list-published-forms-submission"
+                    method="get"
+                    serialization="none"
+                    resource="{frf:authoringPullListServicePathOpt()}?lang={encode-for-uri($lang)}"
+                    replace="instance"
+                    instance="published-forms-list"
+                    xxf:show-progress="false">
+
+                    <xf:action event="xforms-submit">
+                        <xf:setvalue ref="$i/loading"               value="'true'"/>
+                        <xf:setvalue ref="$i/no-published-versions" value="'false'"/>
+                        <xf:setvalue ref="$i/error-message"/>
+                    </xf:action>
+
+                    <xf:action event="xforms-submit-done">
+                        <xf:setvalue ref="$i/loading" value="'false'"/>
+
+                        <xf:action if="$i/mode = 'versions'">
+                            <xf:var name="match" value="instance('published-forms-list')/form[@app = $i/app and @form = $i/form][1]"/>
+                            <xf:action if="exists($match/versions/version)">
+                                <xf:setvalue ref="$i/selected-version" value="$match/versions/version[1]/@number"/>
+                                <xf:send submission="check-pull-submission"/>
+                            </xf:action>
+                            <xf:action if="empty($match/versions/version)">
+                                <xf:setvalue ref="$i/no-published-versions" value="'true'"/>
+                            </xf:action>
+                        </xf:action>
+
+                        <xf:action if="$i/mode = 'picker'">
+                            <xf:var name="first" value="instance('published-forms-list')/form[1]"/>
+                            <xf:action if="exists($first)">
+                                <xf:setvalue ref="$i/app"              value="$first/@app"/>
+                                <xf:setvalue ref="$i/form"             value="$first/@form"/>
+                                <xf:setvalue ref="$i/selected-version" value="$first/versions/version[1]/@number"/>
+                                <xf:send submission="check-pull-submission"/>
+                            </xf:action>
+                        </xf:action>
+                    </xf:action>
+
+                    <xf:action event="xforms-submit-error">
+                        <xf:setvalue ref="$i/loading"       value="'false'"/>
+                        <xf:setvalue ref="$i/error-message" value="xxf:r('dialog-pull-published.errors.load-failed', '|fr-fr-resources|')"/>
+                    </xf:action>
+                </xf:submission>
+
+                <xf:submission
+                    id="check-pull-submission"
+                    method="get"
+                    serialization="none"
+                    resource="{frf:authoringPullServicePathOpt($i/app, $i/form)}?form-version={encode-for-uri($i/selected-version)}&amp;lang={encode-for-uri($lang)}"
+                    replace="instance"
+                    instance="pull-check"
+                    xxf:show-progress="false">
+
+                    <xf:action event="xforms-submit">
+                        <xf:setvalue ref="$i/loading" value="'true'"/>
+                        <xf:setvalue ref="$i/error-message"/>
+                        <xf:insert   ref="instance('pull-check')" origin="xf:element('_')"/>
+                    </xf:action>
+
+                    <xf:action event="xforms-submit-done">
+                        <xf:setvalue ref="$i/loading" value="'false'"/>
+
+                        <xf:var name="updatable" value="instance('pull-check')/existing-documents/document[@can-update = 'true']"/>
+                        <xf:var
+                            name="preferred-doc"
+                            value="
+                                (
+                                    $updatable[@id = $i/target-document-id][1],
+                                    $updatable[@matches-source = 'true'][1],
+                                    $updatable[1]
+                                )[1]"/>
+
+                        <xf:setvalue ref="$i/overwrite-document-id" value="string($preferred-doc/@id)"/>
+                        <xf:setvalue
+                            ref="$i/action"
+                            value="
+                                if (exists($preferred-doc) and $i/default-action = 'overwrite') then
+                                    'overwrite'
+                                else
+                                    'create'"/>
+
+                        <xf:var
+                            name="is-clean"
+                            value="
+                                empty(instance('pull-check')/existing-documents/document) and
+                                empty(instance('pull-check')/library-issues/issue)"/>
+
+                        <xf:action if="$i/auto-pull-if-clean = 'true' and $is-clean">
+                            <xf:send submission="execute-pull-submission"/>
+                        </xf:action>
+                        <xf:action if="$i/auto-pull-if-clean = 'true' and not($is-clean)">
+                            <xf:setvalue ref="$i/auto-pull-if-clean" value="'false'"/>
+                            <xxf:show dialog="dialog"/>
+                        </xf:action>
+                    </xf:action>
+
+                    <xf:action event="xforms-submit-error">
+                        <xf:setvalue ref="$i/loading"       value="'false'"/>
+                        <xf:setvalue ref="$i/error-message" value="xxf:r('dialog-pull-published.errors.check-failed', '|fr-fr-resources|')"/>
+                        <xf:action if="$i/auto-pull-if-clean = 'true'">
+                            <xf:setvalue ref="$i/auto-pull-if-clean" value="'false'"/>
+                            <xxf:show dialog="dialog"/>
+                        </xf:action>
+                    </xf:action>
+                </xf:submission>
+
+                <xf:submission
+                    id="execute-pull-submission"
+                    method="post"
+                    serialization="none"
+                    resource="{
+                        concat(
+                            frf:authoringPullServicePathOpt($i/app, $i/form),
+                            '?form-version=',
+                            encode-for-uri($i/selected-version),
+                            if ($i/action = 'overwrite' and xxf:non-blank($i/overwrite-document-id)) then
+                                concat('&amp;document-id=', encode-for-uri($i/overwrite-document-id))
+                            else
+                                ''
+                        )
+                    }"
+                    replace="instance"
+                    instance="pull-result">
+
+                    <xf:action event="xforms-submit">
+                        <xf:setvalue ref="$i/pulling" value="'true'"/>
+                        <xf:setvalue ref="$i/error-message"/>
+                    </xf:action>
+
+                    <xf:action event="xforms-submit-done">
+                        <xf:setvalue ref="$i/pulling"   value="'false'"/>
+                        <xf:setvalue ref="$i/completed" value="'true'"/>
+                        <xf:var name="edit-url" value="instance('pull-result')/@edit-url/string()"/>
+                        <xf:var name="doc-id"   value="instance('pull-result')/@document-id/string()"/>
+                        <xxf:hide dialog="dialog"/>
+                        <xf:dispatch name="fr-pull-published-done" targetid="fr-dialog-pull-published">
+                            <xf:property name="document-id" value="$doc-id"/>
+                            <xf:property name="edit-url"    value="$edit-url"/>
+                        </xf:dispatch>
+                        <xf:load
+                            if="xxf:non-blank($edit-url) and $i/open-in-new-tab != 'true'"
+                            resource="{$edit-url}"
+                            show="replace"/>
+                        <xf:load
+                            if="xxf:non-blank($edit-url) and $i/open-in-new-tab = 'true'"
+                            resource="{$edit-url}"
+                            show="new"/>
+                    </xf:action>
+
+                    <xf:action event="xforms-submit-error">
+                        <xf:setvalue ref="$i/pulling" value="'false'"/>
+                        <xf:setvalue
+                            ref="$i/error-message"
+                            value="
+                                if (event('response-status-code') = 423) then
+                                    xxf:r('dialog-pull-published.errors.locked', '|fr-fr-resources|')
+                                else if (event('response-status-code') = 403) then
+                                    xxf:r('dialog-pull-published.errors.forbidden', '|fr-fr-resources|')
+                                else
+                                    xxf:r('dialog-pull-published.errors.pull-failed', '|fr-fr-resources|')"/>
+                        <xf:action if="$i/auto-pull-if-clean = 'true'">
+                            <xf:setvalue ref="$i/auto-pull-if-clean" value="'false'"/>
+                            <xxf:show dialog="dialog"/>
+                        </xf:action>
+                    </xf:action>
+                </xf:submission>
+
+            </xf:model>
+        </xbl:implementation>
+
+        <xbl:template>
+            <xxf:dialog
+                id="dialog"
+                level="modal"
+                close="true"
+                draggable="true"
+                class="fr-dialog-pull-published">
+
+                <xf:label value="xxf:r('dialog-pull-published.title', '|fr-fr-resources|')"/>
+
+                <xh:div class="fr-pull-dialog-body">
+
+                    <!-- Picker mode: search & choose a published form -->
+                    <xf:group ref=".[$i/mode = 'picker']" class="fr-pull-picker-section">
+                        <xh:div class="fr-pull-picker-search">
+                            <xh:i class="fa fa-fw fa-search fr-pull-picker-search-icon" aria-hidden="true"/>
+                            <xf:input
+                                id="fr-pull-picker-search-input"
+                                ref="$i/filter"
+                                incremental="true"
+                                xxf:autocomplete="off"
+                                class="fr-pull-picker-search-input">
+                                <xf:label appearance="minimal" value="xxf:r('dialog-pull-published.search-placeholder', '|fr-fr-resources|')"/>
+                            </xf:input>
+                        </xh:div>
+
+                        <xf:group ref=".[empty(instance('published-forms-list')/form) and $i/loading != 'true']" class="fr-pull-empty">
+                            <xf:output value="xxf:r('dialog-pull-published.no-forms', '|fr-fr-resources|')"/>
+                        </xf:group>
+
+                        <xf:group ref=".[exists(instance('published-forms-list')/form) and empty($filtered-published-forms)]" class="fr-pull-empty">
+                            <xf:output value="xxf:r('dialog-pull-published.no-matching-forms', '|fr-fr-resources|')"/>
+                        </xf:group>
+
+                        <xf:group ref=".[exists($filtered-published-forms)]" class="fr-pull-picker-list" xxf:element="div">
+                            <xf:repeat ref="$filtered-published-forms" id="fr-pull-picker-repeat">
+                                <xf:var name="item-app"   value="@app/string()"/>
+                                <xf:var name="item-form"  value="@form/string()"/>
+                                <xf:var name="item-title" value="(title[@xml:lang = $lang][xxf:non-blank()], title[xxf:non-blank()], $item-form)[1]/string()"/>
+                                <xf:var name="is-sel"     value="$item-app = $i/app and $item-form = $i/form"/>
+                                <xf:var name="ver-count"  value="count(versions/version)"/>
+                                <xf:var name="latest-ver" value="versions/version[1]/@number/string()"/>
+
+                                <xf:trigger
+                                    appearance="minimal"
+                                    class="fr-pull-picker-row{' fr-pull-picker-row-selected'[$is-sel]}">
+                                    <xf:label>
+                                        <xh:span class="fr-pull-picker-row-main">
+                                            <xh:span class="fr-pull-picker-row-title"><xf:output value="$item-title"/></xh:span>
+                                            <xh:span class="fr-pull-picker-row-slug"><xf:output value="concat($item-app, ' / ', $item-form)"/></xh:span>
+                                        </xh:span>
+                                        <xh:span class="fr-pull-picker-row-meta">
+                                            <xh:span class="fr-pull-version-chip">
+                                                <xf:output value="if ($ver-count gt 1) then concat('v1–v', $latest-ver) else concat('v', $latest-ver)"/>
+                                            </xh:span>
+                                        </xh:span>
+                                    </xf:label>
+                                    <xf:action event="DOMActivate" if="not($is-sel)">
+                                        <xf:setvalue ref="$i/app"              value="$item-app"/>
+                                        <xf:setvalue ref="$i/form"             value="$item-form"/>
+                                        <xf:setvalue ref="$i/selected-version" value="$latest-ver"/>
+                                        <xf:send submission="check-pull-submission"/>
+                                    </xf:action>
+                                </xf:trigger>
+                            </xf:repeat>
+                        </xf:group>
+                    </xf:group>
+
+                    <!-- Target summary table (shown when an app/form is selected) -->
+                    <xf:group ref=".[xxf:non-blank($i/app) and xxf:non-blank($i/form) and $i/no-published-versions != 'true']">
+                        <xh:div class="fr-table-frame fr-pull-summary-table">
+                            <xh:table class="table">
+                                <xh:tr>
+                                    <xh:th><xf:output value="xxf:r('home-summary.titles.application-name', '|fr-fr-resources|')"/></xh:th>
+                                    <xh:td><xf:output value="$i/app"/></xh:td>
+                                </xh:tr>
+                                <xh:tr>
+                                    <xh:th><xf:output value="xxf:r('home-summary.titles.form-name', '|fr-fr-resources|')"/></xh:th>
+                                    <xh:td><xf:output value="$i/form"/></xh:td>
+                                </xh:tr>
+                                <xh:tr>
+                                    <xh:th><xf:output value="xxf:r('dialog-pull-published.version-label', '|fr-fr-resources|')"/></xh:th>
+                                    <xh:td>
+                                        <!-- Fixed single version (e.g. from /fr/admin) -->
+                                        <xf:group ref=".[$i/fixed-version = 'true' or count($available-versions) le 1]">
+                                            <xf:output value="concat('v', $i/selected-version)"/>
+                                            <xf:group ref=".[$check-ready and instance('pull-check')/@available = 'false']" class="fr-pull-unavailable-tag">
+                                                <xf:output value="concat(' (', xxf:r('home.labels.unavailable', '|fr-fr-resources|'), ')')"/>
+                                            </xf:group>
+                                        </xf:group>
+
+                                        <!-- Version dropdown when multiple published versions exist -->
+                                        <xf:select1
+                                            ref="$i/selected-version[$i/fixed-version != 'true' and count($available-versions) gt 1]"
+                                            appearance="dropdown"
+                                            class="fr-pull-version-select">
+                                            <xf:label class="xforms-hidden" value="xxf:r('dialog-pull-published.version-label', '|fr-fr-resources|')"/>
+                                            <xf:itemset ref="$available-versions">
+                                                <xf:label value="
+                                                    if (@available = 'false') then
+                                                        concat('v', @number, ' (', xxf:r('home.labels.unavailable', '|fr-fr-resources|'), ')')
+                                                    else
+                                                        concat('v', @number)"/>
+                                                <xf:value ref="@number"/>
+                                            </xf:itemset>
+                                            <xf:action event="xforms-value-changed" if="xxf:non-blank($i/selected-version)">
+                                                <xf:send submission="check-pull-submission"/>
+                                            </xf:action>
+                                        </xf:select1>
+                                    </xh:td>
+                                </xh:tr>
+                            </xh:table>
+                        </xh:div>
+                    </xf:group>
+
+                    <!-- No published versions for this app/form -->
+                    <xf:group ref=".[$i/no-published-versions = 'true']">
+                        <xh:div class="fr-pull-callout fr-pull-callout-info">
+                            <xh:i class="fa fa-circle-info fr-pull-callout-icon" aria-hidden="true"/>
+                            <xh:div class="fr-pull-callout-content">
+                                <xf:output value="xxf:format-message(xxf:r('dialog-pull-published.not-published-yet', '|fr-fr-resources|'), ($i/app/string(), $i/form/string()))"/>
+                                <xf:group ref=".[$i/allow-browse-all = 'true' and exists(instance('published-forms-list')/form)]" class="fr-pull-browse-all-wrap">
+                                    <xf:trigger appearance="minimal" class="fr-pull-browse-all-btn">
+                                        <xf:label value="xxf:r('dialog-pull-published.browse-all', '|fr-fr-resources|')"/>
+                                        <xf:action event="DOMActivate">
+                                            <xf:setvalue ref="$i/mode"                  value="'picker'"/>
+                                            <xf:setvalue ref="$i/no-published-versions" value="'false'"/>
+                                            <xf:setvalue ref="$i/target-document-id"/>
+                                            <xf:setvalue ref="$i/default-action"        value="'create'"/>
+                                            <xf:var name="first" value="instance('published-forms-list')/form[1]"/>
+                                            <xf:setvalue ref="$i/app"              value="$first/@app"/>
+                                            <xf:setvalue ref="$i/form"             value="$first/@form"/>
+                                            <xf:setvalue ref="$i/selected-version" value="$first/versions/version[1]/@number"/>
+                                            <xf:send submission="check-pull-submission"/>
+                                        </xf:action>
+                                    </xf:trigger>
+                                </xf:group>
+                            </xh:div>
+                        </xh:div>
+                    </xf:group>
+
+                    <!-- Loading indicator -->
+                    <xf:group ref=".[$i/loading = 'true']" class="fr-pull-loading">
+                        <xh:i class="fa fa-spinner fa-spin fa-fw" aria-hidden="true"/>
+                        <xf:output value="xxf:r('dialog-pull-published.checking', '|fr-fr-resources|')"/>
+                    </xf:group>
+
+                    <!-- Error callout -->
+                    <xf:group ref=".[xxf:non-blank($i/error-message)]">
+                        <xh:div class="fr-pull-callout fr-pull-callout-error">
+                            <xh:i class="fa fa-circle-exclamation fr-pull-callout-icon" aria-hidden="true"/>
+                            <xh:div class="fr-pull-callout-content">
+                                <xf:output value="$i/error-message"/>
+                            </xh:div>
+                        </xh:div>
+                    </xf:group>
+
+                    <!-- Callout stack (once pre-flight check is ready) -->
+                    <xf:group ref=".[$check-ready and $i/loading != 'true']" class="fr-pull-callouts">
+
+                        <!-- Section template library warnings (missing library / version / template) -->
+                        <xf:group ref=".[exists($library-issues[@type != 'updated-section-template'])]">
+                            <xh:div class="fr-pull-callout fr-pull-callout-warning">
+                                <xh:i class="fa fa-triangle-exclamation fr-pull-callout-icon" aria-hidden="true"/>
+                                <xh:div class="fr-pull-callout-content">
+                                    <xh:div class="fr-pull-callout-title">
+                                        <xf:output value="xxf:r('dialog-pull-published.library-warnings-title', '|fr-fr-resources|')"/>
+                                    </xh:div>
+                                    <xh:ul class="fr-pull-callout-list">
+                                        <xf:repeat ref="$library-issues[@type != 'updated-section-template']">
+                                            <xh:li>
+                                                <xf:output value="
+                                                    if (@type = 'missing-library') then
+                                                        xxf:format-message(
+                                                            xxf:r('dialog-pull-published.library-missing', '|fr-fr-resources|'),
+                                                            (@app/string(), @templates/string())
+                                                        )
+                                                    else if (@type = 'missing-library-version') then
+                                                        xxf:format-message(
+                                                            xxf:r('dialog-pull-published.library-version-missing', '|fr-fr-resources|'),
+                                                            (@app/string(), @version/string(), @available-versions/string(), @templates/string())
+                                                        )
+                                                    else
+                                                        xxf:format-message(
+                                                            xxf:r('dialog-pull-published.section-template-missing', '|fr-fr-resources|'),
+                                                            (@templates/string(), @app/string(), @version/string())
+                                                        )"/>
+                                            </xh:li>
+                                        </xf:repeat>
+                                    </xh:ul>
+                                </xh:div>
+                            </xh:div>
+                        </xf:group>
+
+                        <!-- Section template library info (updated templates under same library version) -->
+                        <xf:group ref=".[exists($library-issues[@type = 'updated-section-template'])]">
+                            <xh:div class="fr-pull-callout fr-pull-callout-info">
+                                <xh:i class="fa fa-circle-info fr-pull-callout-icon" aria-hidden="true"/>
+                                <xh:div class="fr-pull-callout-content">
+                                    <xh:ul class="fr-pull-callout-list">
+                                        <xf:repeat ref="$library-issues[@type = 'updated-section-template']">
+                                            <xh:li>
+                                                <xf:output value="
+                                                    xxf:format-message(
+                                                        xxf:r('dialog-pull-published.section-template-updated', '|fr-fr-resources|'),
+                                                        (@templates/string(), @app/string(), @version/string())
+                                                    )"/>
+                                            </xh:li>
+                                        </xf:repeat>
+                                    </xh:ul>
+                                </xh:div>
+                            </xh:div>
+                        </xf:group>
+
+                        <!-- Identical Form Builder copy already exists -->
+                        <xf:group ref=".[exists($identical-existing-doc) and not($identical-existing-doc/@id = $i/target-document-id and $i/has-unsaved-changes = 'true')]">
+                            <xh:div class="fr-pull-callout fr-pull-callout-info">
+                                <xh:i class="fa fa-circle-info fr-pull-callout-icon" aria-hidden="true"/>
+                                <xh:div class="fr-pull-callout-content">
+                                    <xf:output value="
+                                        if ($identical-existing-doc/@id = $i/target-document-id) then
+                                            xxf:format-message(
+                                                xxf:r('dialog-pull-published.identical-current', '|fr-fr-resources|'),
+                                                $i/selected-version/string()
+                                            )
+                                        else
+                                            xxf:format-message(
+                                                xxf:r('dialog-pull-published.identical-existing', '|fr-fr-resources|'),
+                                                $i/selected-version/string()
+                                            )"/>
+                                    <xf:group ref=".[$identical-existing-doc/@id != $i/target-document-id and xxf:non-blank($identical-existing-doc/@edit-href)]" class="fr-pull-open-existing-wrap">
+                                        <xh:a href="{$identical-existing-doc/@edit-href}" class="fr-pull-open-existing-link">
+                                            <xf:output value="xxf:r('dialog-pull-published.open-existing', '|fr-fr-resources|')"/>
+                                        </xh:a>
+                                    </xf:group>
+                                </xh:div>
+                            </xh:div>
+                        </xf:group>
+
+                        <!-- Target action selector (Create new copy vs Overwrite existing) -->
+                        <xf:group ref=".[exists($updatable-existing-docs)]" class="fr-pull-target-section">
+                            <xf:select1 ref="$i/action" appearance="full" class="fr-pull-action-radios">
+                                <xf:label value="xxf:r('dialog-pull-published.destination-label', '|fr-fr-resources|')"/>
+                                <xf:item>
+                                    <xf:label value="
+                                        if (xxf:non-blank($i/target-document-id) and exists($updatable-existing-docs[@id = $i/target-document-id])) then
+                                            xxf:r('dialog-pull-published.action-overwrite-current', '|fr-fr-resources|')
+                                        else
+                                            xxf:r('dialog-pull-published.action-overwrite-existing', '|fr-fr-resources|')"/>
+                                    <xf:value>overwrite</xf:value>
+                                </xf:item>
+                                <xf:item>
+                                    <xf:label value="xxf:r('dialog-pull-published.action-create-new', '|fr-fr-resources|')"/>
+                                    <xf:value>create</xf:value>
+                                </xf:item>
+                            </xf:select1>
+
+                            <!-- Pick which existing Form Builder doc to overwrite when multiple exist -->
+                            <xf:select1 ref="$i/overwrite-document-id" appearance="dropdown" class="fr-pull-existing-select">
+                                <xf:label value="xxf:r('dialog-pull-published.existing-form-label', '|fr-fr-resources|')"/>
+                                <xf:itemset ref="$updatable-existing-docs">
+                                    <xf:label value="
+                                        concat(
+                                            if (xxf:non-blank(@title)) then @title else $i/form,
+                                            ' (',
+                                            substring(@id, 1, 8),
+                                            if (@matches-source = 'true') then concat(' — ', xxf:r('dialog-pull-published.source-badge', '|fr-fr-resources|')) else '',
+                                            ')'
+                                        )"/>
+                                    <xf:value ref="@id"/>
+                                </xf:itemset>
+                            </xf:select1>
+
+                            <!-- Overwrite warning -->
+                            <xf:group ref=".[$i/action = 'overwrite']">
+                                <xh:div class="fr-pull-callout fr-pull-callout-warning">
+                                    <xh:i class="fa fa-triangle-exclamation fr-pull-callout-icon" aria-hidden="true"/>
+                                    <xh:div class="fr-pull-callout-content">
+                                        <xf:output value="
+                                            if ($i/has-unsaved-changes = 'true' and $i/overwrite-document-id = $i/target-document-id) then
+                                                xxf:r('dialog-pull-published.overwrite-unsaved-warning', '|fr-fr-resources|')
+                                            else
+                                                xxf:r('dialog-pull-published.overwrite-warning', '|fr-fr-resources|')"/>
+                                    </xh:div>
+                                </xh:div>
+                            </xf:group>
+                        </xf:group>
+
+                    </xf:group>
+                </xh:div>
+
+                <xh:div class="fr-dialog-buttons">
+                    <xf:trigger
+                        id="fr-pull-confirm-button"
+                        ref="$i/pull-trigger"
+                        appearance="xxf:primary"
+                        xxf:modal="true">
+                        <xf:label value="
+                            if ($i/action = 'overwrite') then
+                                xxf:r('dialog-pull-published.pull-overwrite-button', '|fr-fr-resources|')
+                            else
+                                xxf:r('dialog-pull-published.pull-button', '|fr-fr-resources|')"/>
+                        <xf:action event="DOMActivate">
+                            <xf:send submission="execute-pull-submission"/>
+                        </xf:action>
+                    </xf:trigger>
+                    <xf:trigger appearance="minimal" id="fr-pull-cancel-button">
+                        <xf:label value="xxf:r('buttons.cancel', '|fr-fr-resources|')"/>
+                        <xxf:hide event="DOMActivate" dialog="dialog"/>
+                    </xf:trigger>
+                </xh:div>
+
+            </xxf:dialog>
+        </xbl:template>
+    </xbl:binding>
+</xbl:xbl>

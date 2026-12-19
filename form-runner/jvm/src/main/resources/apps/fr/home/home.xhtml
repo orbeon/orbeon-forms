@@ -245,6 +245,7 @@
                     <remote-to-local-action/>
                     <summary-action/>
                     <new-action/>
+                    <pull-to-authoring-action/>
                     <local-upgrade-action/>
                     <remote-upgrade-action/>
 
@@ -324,6 +325,7 @@
                 <xf:bind ref="remote-to-local-action"  readonly="not(exists($selection) and frf:canPublishRemoteToLocal(../selection, $forms))"/>
                 <xf:bind ref="summary-action"          readonly="not(count(xxf:split(../selection)) = 1 and frf:canNavigateSummary(../selection, $forms))"/>
                 <xf:bind ref="new-action"              readonly="not(count(xxf:split(../selection)) = 1 and frf:canNavigateNew(../selection, $forms))"/>
+                <xf:bind ref="pull-to-authoring-action" relevant="frf:isAuthoringPullAvailable()" readonly="not(count(xxf:split(../selection)) = 1 and frf:canPullToAuthoring(../selection, $forms))"/>
                 <xf:bind ref="local-upgrade-action"    readonly="not(exists($selection) and frf:canUpgradeLocal(../selection, $forms))"/>
                 <xf:bind ref="remote-upgrade-action"   readonly="not(exists($selection) and frf:canUpgradeRemote(../selection, $forms))"/>
 
@@ -1378,6 +1380,20 @@
                                             <xf:trigger appearance="minimal" role="menuitem" ref="summary-action" id="fr-new-button">
                                                 <xf:label ref="$fr-resources/home/buttons/navigate-new"/>
                                                 <xf:load event="DOMActivate" resource="/fr/{xxf:split($selection[1], '/')[1]}/{xxf:split($selection[1], '/')[2]}/new"/>
+                                            </xf:trigger>
+                                        </li>
+                                        <li role="presentation" class="{if (not(xxf:relevant(pull-to-authoring-action))) then 'xforms-hidden' else if (xxf:readonly(pull-to-authoring-action)) then 'disabled' else ()}">
+                                            <xf:trigger appearance="minimal" role="menuitem" ref="pull-to-authoring-action" id="fr-pull-to-authoring-button">
+                                                <xf:label ref="$fr-resources/home/buttons/pull-to-builder"/>
+                                                <xf:action event="DOMActivate">
+                                                    <xf:var name="parts" value="xxf:split($selection[1], '/')"/>
+                                                    <xf:dispatch name="fr-show-dialog" targetid="fr-pull-published-dialog">
+                                                        <xf:property name="app"            value="$parts[1]"/>
+                                                        <xf:property name="form"           value="$parts[2]"/>
+                                                        <xf:property name="version"        value="$parts[3]"/>
+                                                        <xf:property name="default-action" value="'create'"/>
+                                                    </xf:dispatch>
+                                                </xf:action>
                                             </xf:trigger>
                                         </li>
                                         <li role="presentation" class="divider"/>
@@ -2718,5 +2734,6 @@
             </xf:action>
 
         </xxf:dialog>
+        <fr:dialog-pull-published id="fr-pull-published-dialog"/>
     </xh:body>
 </xh:html>

@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; New</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Create New Data</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Duplicate</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Pull Published…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Sign</sign>
 
         <!-- Standard process buttons -->
@@ -929,6 +930,7 @@
             <pull-from-remote>Pull from remote</pull-from-remote>
             <navigate-summary>Navigate to Summary</navigate-summary>
             <navigate-new>Navigate to New</navigate-new>
+            <pull-to-builder>Pull into Form Builder</pull-to-builder>
             <upgrade-local>Upgrade local form definitions</upgrade-local>
             <upgrade-remote>Upgrade remote form definitions</upgrade-remote>
             <delete-local>Delete local forms</delete-local>
@@ -1222,4 +1224,39 @@
             <date-before>Before</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Pull Published Form</title>
+        <search-placeholder>Filter published forms…</search-placeholder>
+        <no-forms>No published forms are available to pull.</no-forms>
+        <no-matching-forms>No published forms match your filter.</no-matching-forms>
+        <version-label>Published version</version-label>
+        <not-published-yet>{0}/{1} has not been published yet.</not-published-yet>
+        <browse-all>Browse all published forms</browse-all>
+        <checking>Checking published form…</checking>
+        <library-warnings-title>Section template library issues</library-warnings-title>
+        <library-missing>Section library "{0}/library" is not published (used by: {1}). You can still pull the form, but those section templates will not render until the library is published.</library-missing>
+        <library-version-missing>Section library "{0}/library" v{1} is not published (available versions: {2}; used by: {3}). Form Builder will fall back to the latest available version.</library-version-missing>
+        <section-template-missing>Section template(s) "{0}" are no longer present in "{1}/library" v{2}.</section-template-missing>
+        <section-template-updated>Section template(s) "{0}" in "{1}/library" v{2} have changed since this form was published. Form Builder will load the updated version.</section-template-updated>
+        <identical-current>This Form Builder form is already identical to published v{0}.</identical-current>
+        <identical-existing>An identical form already exists in Form Builder for published v{0}.</identical-existing>
+        <open-existing>Open existing form</open-existing>
+        <destination-label>Destination in Form Builder</destination-label>
+        <action-overwrite-current>Overwrite current form in Form Builder</action-overwrite-current>
+        <action-overwrite-existing>Overwrite existing form in Form Builder</action-overwrite-existing>
+        <action-create-new>Create a new copy in Form Builder</action-create-new>
+        <existing-form-label>Form Builder document to overwrite</existing-form-label>
+        <source-badge>publish source</source-badge>
+        <overwrite-warning>Any unpublished changes in the selected Form Builder form will be replaced with the published version.</overwrite-warning>
+        <overwrite-unsaved-warning>Your unsaved and unpublished changes in the current Form Builder form will be discarded and replaced with the published version.</overwrite-unsaved-warning>
+        <pull-button>Pull into Form Builder</pull-button>
+        <pull-overwrite-button>Overwrite and Open</pull-overwrite-button>
+        <errors>
+            <load-failed>Could not load published forms.</load-failed>
+            <check-failed>Could not inspect the selected published form.</check-failed>
+            <pull-failed>Could not pull the published form into Form Builder.</pull-failed>
+            <forbidden>You do not have permission to pull this form into Form Builder.</forbidden>
+            <locked>The target Form Builder form is currently locked by another user.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

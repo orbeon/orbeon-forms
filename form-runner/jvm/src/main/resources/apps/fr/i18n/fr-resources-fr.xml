@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Nouveau</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Créer de nouvelles données</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Dupliquer</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Importer publié…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Signer</sign>
 
         <!-- Standard process buttons -->
@@ -932,6 +933,7 @@
             <pull-from-remote>Transférer depuis le serveur distant</pull-from-remote>
             <navigate-summary>Naviguer à la page de sommaire</navigate-summary>
             <navigate-new>Naviguer à la page de création</navigate-new>
+            <pull-to-builder>Importer dans Form Builder</pull-to-builder>
             <upgrade-local>Mettre à jour les formulaires locaux</upgrade-local>
             <upgrade-remote>Mettre à jour les formulaires distants</upgrade-remote>
             <delete-local>Supprimer les formulaires locaux</delete-local>
@@ -1225,4 +1227,39 @@
             <date-before>Avant le</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Importer un formulaire publié</title>
+        <search-placeholder>Filtrer les formulaires publiés…</search-placeholder>
+        <no-forms>Aucun formulaire publié n'est disponible pour l'importation.</no-forms>
+        <no-matching-forms>Aucun formulaire publié ne correspond à votre filtre.</no-matching-forms>
+        <version-label>Version publiée</version-label>
+        <not-published-yet>{0}/{1} n'a pas encore été publié.</not-published-yet>
+        <browse-all>Parcourir tous les formulaires publiés</browse-all>
+        <checking>Vérification du formulaire publié…</checking>
+        <library-warnings-title>Problèmes de bibliothèque de modèles de section</library-warnings-title>
+        <library-missing>La bibliothèque « {0}/library » n'est pas publiée (utilisée par : {1}). Vous pouvez tout de même importer le formulaire, mais ces modèles de section ne s'afficheront pas tant que la bibliothèque ne sera pas publiée.</library-missing>
+        <library-version-missing>La bibliothèque « {0}/library » v{1} n'est pas publiée (versions disponibles : {2} ; utilisée par : {3}). Form Builder utilisera la dernière version disponible.</library-version-missing>
+        <section-template-missing>Le(s) modèle(s) de section « {0} » ne sont plus présents dans « {1}/library » v{2}.</section-template-missing>
+        <section-template-updated>Le(s) modèle(s) de section « {0} » dans « {1}/library » v{2} ont été modifiés depuis la publication de ce formulaire. Form Builder chargera la version mise à jour.</section-template-updated>
+        <identical-current>Ce formulaire Form Builder est déjà identique à la version publiée v{0}.</identical-current>
+        <identical-existing>Un formulaire identique existe déjà dans Form Builder pour la version publiée v{0}.</identical-existing>
+        <open-existing>Ouvrir le formulaire existant</open-existing>
+        <destination-label>Destination dans Form Builder</destination-label>
+        <action-overwrite-current>Remplacer le formulaire actuel dans Form Builder</action-overwrite-current>
+        <action-overwrite-existing>Remplacer le formulaire existant dans Form Builder</action-overwrite-existing>
+        <action-create-new>Créer une nouvelle copie dans Form Builder</action-create-new>
+        <existing-form-label>Document Form Builder à remplacer</existing-form-label>
+        <source-badge>source de publication</source-badge>
+        <overwrite-warning>Toutes les modifications non publiées du formulaire Form Builder sélectionné seront remplacées par la version publiée.</overwrite-warning>
+        <overwrite-unsaved-warning>Vos modifications non enregistrées et non publiées dans le formulaire Form Builder actuel seront abandonnées et remplacées par la version publiée.</overwrite-unsaved-warning>
+        <pull-button>Importer dans Form Builder</pull-button>
+        <pull-overwrite-button>Remplacer et ouvrir</pull-overwrite-button>
+        <errors>
+            <load-failed>Impossible de charger les formulaires publiés.</load-failed>
+            <check-failed>Impossible d'analyser le formulaire publié sélectionné.</check-failed>
+            <pull-failed>Impossible d'importer le formulaire publié dans Form Builder.</pull-failed>
+            <forbidden>Vous n'avez pas l'autorisation d'importer ce formulaire dans Form Builder.</forbidden>
+            <locked>Le formulaire Form Builder cible est actuellement verrouillé par un autre utilisateur.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

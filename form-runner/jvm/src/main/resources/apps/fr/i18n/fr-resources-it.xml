@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Nuovo</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Crea nuovi dati</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Copia</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Importa pubblicato…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Firma</sign>
 
         <!-- Standard process buttons -->
@@ -930,6 +931,7 @@
             <pull-from-remote>Prendi da remoto</pull-from-remote>
             <navigate-summary>Passa al sommario</navigate-summary>
             <navigate-new>Passa a Nuovo</navigate-new>
+            <pull-to-builder>Importa in Form Builder</pull-to-builder>
             <upgrade-local>Aggiorna le definizioni dei moduli locali</upgrade-local>
             <upgrade-remote>Aggiorna le definizioni dei moduli remoti</upgrade-remote>
             <delete-local>Elimina moduli locali</delete-local>
@@ -1223,4 +1225,39 @@
             <date-before>Prima</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Importa modulo pubblicato</title>
+        <search-placeholder>Filtra moduli pubblicati…</search-placeholder>
+        <no-forms>Nessun modulo pubblicato disponibile per l'importazione.</no-forms>
+        <no-matching-forms>Nessun modulo pubblicato corrisponde al filtro.</no-matching-forms>
+        <version-label>Versione pubblicata</version-label>
+        <not-published-yet>{0}/{1} non è ancora stato pubblicato.</not-published-yet>
+        <browse-all>Sfoglia tutti i moduli pubblicati</browse-all>
+        <checking>Verifica del modulo pubblicato…</checking>
+        <library-warnings-title>Problemi con le librerie di modelli di sezione</library-warnings-title>
+        <library-missing>La libreria "{0}/library" non è pubblicata (usata da: {1}). Puoi comunque importare il modulo, ma questi modelli di sezione non verranno visualizzati finché la libreria non sarà pubblicata.</library-missing>
+        <library-version-missing>La libreria "{0}/library" v{1} non è pubblicata (versioni disponibili: {2}; usata da: {3}). Form Builder utilizzerà l'ultima versione disponibile.</library-version-missing>
+        <section-template-missing>I modelli di sezione "{0}" non sono più presenti in "{1}/library" v{2}.</section-template-missing>
+        <section-template-updated>I modelli di sezione "{0}" in "{1}/library" v{2} sono cambiati dalla pubblicazione di questo modulo. Form Builder caricherà la versione aggiornata.</section-template-updated>
+        <identical-current>Questo modulo in Form Builder è già identico alla v{0} pubblicata.</identical-current>
+        <identical-existing>Esiste già un modulo identico in Form Builder per la v{0} pubblicata.</identical-existing>
+        <open-existing>Apri modulo esistente</open-existing>
+        <destination-label>Destinazione in Form Builder</destination-label>
+        <action-overwrite-current>Sovrascrivi il modulo corrente in Form Builder</action-overwrite-current>
+        <action-overwrite-existing>Sovrascrivi il modulo esistente in Form Builder</action-overwrite-existing>
+        <action-create-new>Crea una nuova copia in Form Builder</action-create-new>
+        <existing-form-label>Documento Form Builder da sovrascrivere</existing-form-label>
+        <source-badge>origine pubblicazione</source-badge>
+        <overwrite-warning>Tutte le modifiche non pubblicate nel modulo Form Builder selezionato saranno sostituite dalla versione pubblicata.</overwrite-warning>
+        <overwrite-unsaved-warning>Le modifiche non salvate e non pubblicate nel modulo Form Builder corrente saranno scartate e sostituite dalla versione pubblicata.</overwrite-unsaved-warning>
+        <pull-button>Importa in Form Builder</pull-button>
+        <pull-overwrite-button>Sovrascrivi e apri</pull-overwrite-button>
+        <errors>
+            <load-failed>Impossibile caricare i moduli pubblicati.</load-failed>
+            <check-failed>Impossibile ispezionare il modulo pubblicato selezionato.</check-failed>
+            <pull-failed>Impossibile importare il modulo pubblicato in Form Builder.</pull-failed>
+            <forbidden>Non disponi dell'autorizzazione per importare questo modulo in Form Builder.</forbidden>
+            <locked>Il modulo Form Builder di destinazione è attualmente bloccato da un altro utente.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

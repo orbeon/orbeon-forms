@@ -194,6 +194,12 @@
              model="request-parameters.xpl"
              view="services/publish.xhtml"/>
 
+    <!-- Pull published form definition into Form Builder -->
+    <service
+        path="/fr/service/orbeon/builder/pull(/([^/^.]+)/([^/^.]+))?"
+        methods="GET POST"
+        class="org.orbeon.oxf.fb.PullPublishedFormRoute"/>
+
     <!-- ==== Pages ================================================================================================ -->
 
     <!-- NOTE: Put those here as some URLs starting with /fr/service or /fr/page can erroneously match on those -->

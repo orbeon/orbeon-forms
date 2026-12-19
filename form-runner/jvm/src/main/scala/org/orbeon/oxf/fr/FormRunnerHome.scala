@@ -182,6 +182,24 @@ trait FormRunnerHome {
     formsForSelection(selection, forms) exists (f => f.isLocalAvailable && f.isNewAllowed)
 
   //@XPathFunction
+  def canPullToAuthoring(selection: String, forms: SequenceIterator): Boolean =
+    canPullToAuthoringWith(selection, forms, AuthoringPullProvider.providerOpt)
+
+  private[fr] def canPullToAuthoringWith(
+    selection  : String,
+    forms      : SequenceIterator,
+    providerOpt: Option[AuthoringPullProvider]
+  ): Boolean =
+    providerOpt.exists { provider =>
+      provider.isAvailable &&
+      provider.isAuthorized && {
+        val selected = formsForSelection(selection, forms).toList
+        selected.size == 1 &&
+          selected.forall(f => f.isLocal && provider.isAuthorizedFor(f.appForm.app, f.appForm.form))
+      }
+    }
+
+  //@XPathFunction
   def canUpgradeLocal(selection: String, forms: SequenceIterator) =
     formsForSelection(selection, forms) forall (_.isLocal)
 

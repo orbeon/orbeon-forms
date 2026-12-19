@@ -268,6 +268,25 @@
                 <xf:dispatch name="fr-reset-search" targetid="fr-form-model"/>
             </xf:action>
 
+            <xf:action event="fr-summary-pull-published">
+                <xf:var
+                    name="selected-doc"
+                    value="
+                        if ($selection-is-one-document) then
+                            instance('fr-search-results-instance')/document[@name = $selection-document-id][1]
+                        else
+                            ()"/>
+                <xf:var name="target-app"  value="if (exists($selected-doc)) then frf:resolveAuthoringPullSummaryAppOpt($selected-doc)  else ()"/>
+                <xf:var name="target-form" value="if (exists($selected-doc)) then frf:resolveAuthoringPullSummaryFormOpt($selected-doc) else ()"/>
+                <xf:dispatch name="fr-show-dialog" targetid="fr-pull-published-dialog">
+                    <xf:property name="app"                value="$target-app"/>
+                    <xf:property name="form"               value="$target-form"/>
+                    <xf:property name="target-document-id" value="if ($selection-is-one-document and $selection-data-or-draft = 'data') then $selection-document-id else ''"/>
+                    <xf:property name="default-action"     value="if ($selection-is-one-document and $selection-data-or-draft = 'data') then 'overwrite' else 'create'"/>
+                    <xf:property name="allow-browse-all"   value="true()"/>
+                </xf:dispatch>
+            </xf:action>
+
             <xf:action event="fr-summary-export">
                 <xf:load
                     resource="{
@@ -1198,6 +1217,7 @@
                     <delete/>
                     <import/>
                     <duplicate/>
+                    <pull-published/>
                     <new/>
                 </_>
             </xf:instance>
@@ -1223,6 +1243,10 @@
                 <xf:bind
                     ref="duplicate"
                     readonly="not($duplicate-enabled)"/>
+                <xf:bind
+                    ref="pull-published"
+                    relevant="frf:isAuthoringPullAvailable()"
+                    readonly="count(xxf:split(instance('fr-selection-instance'))) gt 1"/>
                 <xf:bind
                     ref="new | import"
                     relevant="$new-visible"/>
@@ -2395,6 +2419,7 @@
 
         </fr:view>
         <!-- Delete confirmation dialog -->
+        <fr:dialog-pull-published id="fr-pull-published-dialog"/>
         <fr:alert-dialog id="delete-confirmation-dialog" close="true">
             <fr:label ref="$fr-resources/summary/titles/delete-confirmation"/>
             <fr:message value="$fr-resources/summary/messages/delete-confirmation"/>

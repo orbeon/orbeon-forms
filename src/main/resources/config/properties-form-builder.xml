@@ -184,7 +184,7 @@
 
     <!-- Form Builder summary page  -->
     <property as="xs:string"  name="oxf.fr.summary.buttons.orbeon.builder">
-        home delete duplicate excel-export-with-search new
+        home delete duplicate pull-published excel-export-with-search new
     </property>
 
     <!-- Available languages -->

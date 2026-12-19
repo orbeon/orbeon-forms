@@ -733,6 +733,17 @@
         <new-form-title>新規フォーム</new-form-title>
         <new-form-details-title>新規フォーム — フォーム名と詳細</new-form-details-title>
         <start-editing>編集を開始</start-editing>
+        <source-templates>テンプレート</source-templates>
+        <source-published>公開済みフォーム</source-published>
+        <pull-and-edit>取得して編集</pull-and-edit>
+        <published-version>バージョン</published-version>
+        <select-published-output>Form Builder に取得する公開済みフォームを選択してください：</select-published-output>
+        <published-search>
+            <placeholder>公開済みフォームを絞り込む…</placeholder>
+            <count>{0} 件の公開済みフォーム</count>
+            <filtered-count>{1} 件中 {0} 件の公開済みフォーム</filtered-count>
+            <empty>条件に一致する公開済みフォームがありません。</empty>
+        </published-search>
         <set-form-name>フォーム名を設定…</set-form-name>
         <back>戻る</back>
         <template-search>
@@ -2494,6 +2505,9 @@
             <missing-resource-subelement>コントロール「{0}」が欠落している \"{1}\" リソースを参照しています</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>公開済みバージョンを取得…</label>
+    </pull-published>
     <section-focus>
         <focus>セクションに集中</focus>
         <unfocus>セクション集中モードを終了</unfocus>

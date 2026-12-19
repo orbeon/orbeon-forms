@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; 新建</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; 創建新數據</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; 複製</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; 擷取已發佈表單…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; 簽</sign>
 
         <!-- 標準流程按鈕 -->
@@ -929,6 +930,7 @@
             <pull-from-remote>從遠程拉取</pull-from-remote>
             <navigate-summary>導航到摘要</navigate-summary>
             <navigate-new>導航到新建</navigate-new>
+            <pull-to-builder>擷取至 Form Builder</pull-to-builder>
             <upgrade-local>升級本地表單定義</upgrade-local>
             <upgrade-remote>升級遠程表單定義</upgrade-remote>
             <delete-local>刪除本地表單</delete-local>
@@ -1222,4 +1224,39 @@
             <date-before>之前</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>擷取已發佈表單</title>
+        <search-placeholder>篩選已發佈表單…</search-placeholder>
+        <no-forms>沒有可擷取的已發佈表單。</no-forms>
+        <no-matching-forms>沒有符合篩選條件的已發佈表單。</no-matching-forms>
+        <version-label>已發佈版本</version-label>
+        <not-published-yet>{0}/{1} 尚未發佈。</not-published-yet>
+        <browse-all>瀏覽所有已發佈表單</browse-all>
+        <checking>正在檢查已發佈表單…</checking>
+        <library-warnings-title>節範本庫問題</library-warnings-title>
+        <library-missing>節庫「{0}/library」尚未發佈（使用位置：{1}）。您仍可擷取此表單，但在發佈該庫之前，這些節範本將無法呈現。</library-missing>
+        <library-version-missing>節庫「{0}/library」v{1} 未發佈（可用版本：{2}；使用位置：{3}）。Form Builder 將改用最新可用版本。</library-version-missing>
+        <section-template-missing>節範本「{0}」已不在「{1}/library」v{2} 中。</section-template-missing>
+        <section-template-updated>「{1}/library」v{2} 中的節範本「{0}」自此表單發佈以來已變更。Form Builder 將載入更新後的版本。</section-template-updated>
+        <identical-current>此 Form Builder 表單已與已發佈的 v{0} 完全一致。</identical-current>
+        <identical-existing>Form Builder 中已存在與已發佈 v{0} 完全一致的表單。</identical-existing>
+        <open-existing>開啟現有表單</open-existing>
+        <destination-label>Form Builder 中的目標位置</destination-label>
+        <action-overwrite-current>覆寫 Form Builder 中的目前表單</action-overwrite-current>
+        <action-overwrite-existing>覆寫 Form Builder 中的現有表單</action-overwrite-existing>
+        <action-create-new>在 Form Builder 中建立新副本</action-create-new>
+        <existing-form-label>要覆寫的 Form Builder 文件</existing-form-label>
+        <source-badge>發佈來源</source-badge>
+        <overwrite-warning>所選 Form Builder 表單中任何未發佈的變更都將被已發佈版本取代。</overwrite-warning>
+        <overwrite-unsaved-warning>目前 Form Builder 表單中您未儲存及未發佈的變更將被捨棄，並取代為已發佈版本。</overwrite-unsaved-warning>
+        <pull-button>擷取至 Form Builder</pull-button>
+        <pull-overwrite-button>覆寫並開啟</pull-overwrite-button>
+        <errors>
+            <load-failed>無法載入已發佈表單。</load-failed>
+            <check-failed>無法檢查所選已發佈表單。</check-failed>
+            <pull-failed>無法將已發佈表單擷取至 Form Builder。</pull-failed>
+            <forbidden>您沒有權限將此表單擷取至 Form Builder。</forbidden>
+            <locked>目標 Form Builder 表單目前已遭其他使用者鎖定。</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Uusi</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Luo uudet tiedot</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Kopioi</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Tuo julkaistu…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Allekirjoita</sign>
 
         <!-- Standard process buttons -->
@@ -930,6 +931,7 @@
             <pull-from-remote>Hae palvelimelta</pull-from-remote>
             <navigate-summary>Siirry yhteenvetoon</navigate-summary>
             <navigate-new>Luo uusi</navigate-new>
+            <pull-to-builder>Tuo Form Builder -työkaluun</pull-to-builder>
             <upgrade-local>Päivitä paikallisen lomakkeen määritykset</upgrade-local>
             <upgrade-remote>Päivitä etälomakkeen määritykset</upgrade-remote>
             <delete-local>Poista paikalliset lomakkeet</delete-local>
@@ -1223,4 +1225,39 @@
             <date-before>Ennen</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Tuo julkaistu lomake</title>
+        <search-placeholder>Suodata julkaistuja lomakkeita…</search-placeholder>
+        <no-forms>Tuotavia julkaistuja lomakkeita ei ole saatavilla.</no-forms>
+        <no-matching-forms>Yksikään julkaistu lomake ei vastaa suodatinta.</no-matching-forms>
+        <version-label>Julkaistu versio</version-label>
+        <not-published-yet>{0}/{1} ei ole vielä julkaistu.</not-published-yet>
+        <browse-all>Selaa kaikkia julkaistuja lomakkeita</browse-all>
+        <checking>Tarkistetaan julkaistua lomaketta…</checking>
+        <library-warnings-title>Lohkomallikirjaston ongelmat</library-warnings-title>
+        <library-missing>Lohkokirjastoa "{0}/library" ei ole julkaistu (käyttäjät: {1}). Voit silti tuoda lomakkeen, mutta nämä lohkomallit eivät näy ennen kuin kirjasto julkaistaan.</library-missing>
+        <library-version-missing>Lohkokirjastoa "{0}/library" v{1} ei ole julkaistu (saatavilla olevat versiot: {2}; käyttäjät: {3}). Form Builder käyttää uusinta saatavilla olevaa versiota.</library-version-missing>
+        <section-template-missing>Lohkomallia "{0}" ei enää ole kirjastossa "{1}/library" v{2}.</section-template-missing>
+        <section-template-updated>Lohkomallia "{0}" kirjastossa "{1}/library" v{2} on muutettu tämän lomakkeen julkaisun jälkeen. Form Builder lataa päivitetyn version.</section-template-updated>
+        <identical-current>Tämä Form Builder -lomake on jo identtinen julkaistun version v{0} kanssa.</identical-current>
+        <identical-existing>Form Builderissa on jo identtinen lomake julkaistulle versiolle v{0}.</identical-existing>
+        <open-existing>Avaa olemassa oleva lomake</open-existing>
+        <destination-label>Kohde Form Builderissa</destination-label>
+        <action-overwrite-current>Korvaa nykyinen lomake Form Builderissa</action-overwrite-current>
+        <action-overwrite-existing>Korvaa olemassa oleva lomake Form Builderissa</action-overwrite-existing>
+        <action-create-new>Luo uusi kopio Form Builderissa</action-create-new>
+        <existing-form-label>Korvattava Form Builder -asiakirja</existing-form-label>
+        <source-badge>julkaisulähde</source-badge>
+        <overwrite-warning>Valitun Form Builder -lomakkeen julkaisemattomat muutokset korvataan julkaistulla versiolla.</overwrite-warning>
+        <overwrite-unsaved-warning>Nykyisen Form Builder -lomakkeen tallentamattomat ja julkaisemattomat muutokset hylätään ja korvataan julkaistulla versiolla.</overwrite-unsaved-warning>
+        <pull-button>Tuo Form Builderiin</pull-button>
+        <pull-overwrite-button>Korvaa ja avaa</pull-overwrite-button>
+        <errors>
+            <load-failed>Julkaistuja lomakkeita ei voitu ladata.</load-failed>
+            <check-failed>Valittua julkaistua lomaketta ei voitu tarkistaa.</check-failed>
+            <pull-failed>Julkaistua lomaketta ei voitu tuoda Form Builderiin.</pull-failed>
+            <forbidden>Sinulla ei ole oikeutta tuoda tätä lomaketta Form Builderiin.</forbidden>
+            <locked>Kohdelomake Form Builderissa on tällä hetkellä toisen käyttäjän lukitsema.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

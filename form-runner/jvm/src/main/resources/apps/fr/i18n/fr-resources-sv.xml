@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Skapa</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Skapa ny data</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Duplicera</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Hämta publicerat…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Signera</sign>
 
         <!-- Standard process buttons -->
@@ -929,6 +930,7 @@
             <pull-from-remote>Hämta från servern</pull-from-remote>
             <navigate-summary>Gå till sammanställning</navigate-summary>
             <navigate-new>Gå till Skapa</navigate-new>
+            <pull-to-builder>Hämta till Form Builder</pull-to-builder>
             <upgrade-local>Uppgradera lokala formulärdefinitioner</upgrade-local>
             <upgrade-remote>Uppgradera formulärdefinitioner på servern</upgrade-remote>
             <delete-local>Ta bort lokala formulär</delete-local>
@@ -1222,4 +1224,39 @@
             <date-before>Före</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Hämta publicerat formulär</title>
+        <search-placeholder>Filtrera publicerade formulär…</search-placeholder>
+        <no-forms>Inga publicerade formulär finns tillgängliga att hämta.</no-forms>
+        <no-matching-forms>Inga publicerade formulär matchar ditt filter.</no-matching-forms>
+        <version-label>Publicerad version</version-label>
+        <not-published-yet>{0}/{1} har inte publicerats ännu.</not-published-yet>
+        <browse-all>Bläddra bland alla publicerade formulär</browse-all>
+        <checking>Kontrollerar publicerat formulär…</checking>
+        <library-warnings-title>Problem med sektionsmallbibliotek</library-warnings-title>
+        <library-missing>Sektionsbiblioteket "{0}/library" är inte publicerat (används av: {1}). Du kan fortfarande hämta formuläret, men dessa sektionsmallar visas inte förrän biblioteket publiceras.</library-missing>
+        <library-version-missing>Sektionsbiblioteket "{0}/library" v{1} är inte publicerat (tillgängliga versioner: {2}; används av: {3}). Form Builder kommer att använda den senaste tillgängliga versionen.</library-version-missing>
+        <section-template-missing>Sektionsmall(ar) "{0}" finns inte längre i "{1}/library" v{2}.</section-template-missing>
+        <section-template-updated>Sektionsmall(ar) "{0}" i "{1}/library" v{2} har ändrats sedan formuläret publicerades. Form Builder läser in den uppdaterade versionen.</section-template-updated>
+        <identical-current>Detta Form Builder-formulär är redan identiskt med publicerad v{0}.</identical-current>
+        <identical-existing>Ett identiskt formulär finns redan i Form Builder för publicerad v{0}.</identical-existing>
+        <open-existing>Öppna befintligt formulär</open-existing>
+        <destination-label>Destination i Form Builder</destination-label>
+        <action-overwrite-current>Skriv över aktuellt formulär i Form Builder</action-overwrite-current>
+        <action-overwrite-existing>Skriv över befintligt formulär i Form Builder</action-overwrite-existing>
+        <action-create-new>Skapa en ny kopia i Form Builder</action-create-new>
+        <existing-form-label>Form Builder-dokument att skriva över</existing-form-label>
+        <source-badge>publiceringskälla</source-badge>
+        <overwrite-warning>Eventuella opublicerade ändringar i det valda Form Builder-formuläret ersätts med den publicerade versionen.</overwrite-warning>
+        <overwrite-unsaved-warning>Dina osparade och opublicerade ändringar i det aktuella Form Builder-formuläret kommer att kasseras och ersättas med den publicerade versionen.</overwrite-unsaved-warning>
+        <pull-button>Hämta till Form Builder</pull-button>
+        <pull-overwrite-button>Skriv över och öppna</pull-overwrite-button>
+        <errors>
+            <load-failed>Kunde inte läsa in publicerade formulär.</load-failed>
+            <check-failed>Kunde inte granska det valda publicerade formuläret.</check-failed>
+            <pull-failed>Kunde inte hämta det publicerade formuläret till Form Builder.</pull-failed>
+            <forbidden>Du har inte behörighet att hämta detta formulär till Form Builder.</forbidden>
+            <locked>Målformuläret i Form Builder är för närvarande låst av en annan användare.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

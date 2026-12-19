@@ -2383,7 +2383,25 @@ body.orbeon {
                     flex: 1 1 auto;
                     min-height: 0;
 
-                    & > .fb-template-toolbar {
+                    .fb-new-source-switch-bar:not(.xforms-disabled) {
+                        display: flex;
+                        justify-content: flex-start;
+                        margin-bottom: .75em;
+                        flex-shrink: 0;
+
+                        .fb-new-source-switch {
+                            margin-bottom: 0;
+                        }
+                    }
+
+                    .fb-new-source-panel:not(.xforms-disabled) {
+                        display: flex;
+                        flex-direction: column;
+                        flex: 1 1 auto;
+                        min-height: 0;
+                    }
+
+                    .fb-template-toolbar {
                         display: flex;
                         align-items: center;
                         justify-content: space-between;
@@ -2458,7 +2476,7 @@ body.orbeon {
                         }
                     }
 
-                    & > .fb-form-description-scroll-wrapper:not(.xforms-disabled) {
+                    .fb-form-description-scroll-wrapper:not(.xforms-disabled) {
                         position: relative;
                         display: flex;
                         flex-direction: column;
@@ -2524,6 +2542,73 @@ body.orbeon {
                         .fb-form-description-empty:not(.xforms-disabled) {
                             color: var(--orbeon-fb-muted-color);
                             font-style: italic;
+                        }
+                    }
+
+                    .fb-published-card-meta {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 6px;
+                        width: 100%;
+                        padding-top: 4px;
+                        font-size: .82em;
+                        color: var(--orbeon-fb-muted-color);
+
+                        .fb-published-card-slug {
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                            white-space: nowrap;
+                            min-width: 0;
+                        }
+
+                        .fb-published-card-ver {
+                            flex-shrink: 0;
+                            padding: 1px 6px;
+                            border-radius: 999px;
+                            font-weight: 600;
+                            background-color: var(--orbeon-pill-muted-background-color);
+                            color: var(--orbeon-base-color);
+                        }
+                    }
+
+                    .fb-published-version-bar:not(.xforms-disabled) {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 12px;
+                        margin-top: .75em;
+                        padding: 8px 12px;
+                        border: 1px solid var(--orbeon-base-border-color);
+                        border-radius: var(--orbeon-control-border-radius);
+                        background-color: var(--orbeon-base-muted-background-color);
+                        flex-shrink: 0;
+
+                        .fb-published-selected-info {
+                            font-weight: 600;
+                            color: var(--orbeon-base-color);
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                            white-space: nowrap;
+                        }
+
+                        .fb-published-version-select {
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 8px;
+                            margin-bottom: 0;
+
+                            .xforms-label {
+                                margin-bottom: 0;
+                                white-space: nowrap;
+                                color: var(--orbeon-fb-muted-color);
+                            }
+
+                            select {
+                                width: auto;
+                                min-width: 88px;
+                                margin-bottom: 0;
+                            }
                         }
                     }
                 }

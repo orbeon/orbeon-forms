@@ -713,6 +713,17 @@
         <new-form-title>Nytt skjema</new-form-title>
         <new-form-details-title>Nytt skjema — Navn og detaljer</new-form-details-title>
         <start-editing>Start redigering</start-editing>
+        <source-templates>Maler</source-templates>
+        <source-published>Publiserte skjemaer</source-published>
+        <pull-and-edit>Hent og rediger</pull-and-edit>
+        <published-version>Versjon</published-version>
+        <select-published-output>Velg et publisert skjema å hente til Form Builder:</select-published-output>
+        <published-search>
+            <placeholder>Filtrer publiserte skjemaer…</placeholder>
+            <count>{0} publiserte skjemaer</count>
+            <filtered-count>{0} av {1} publiserte skjemaer</filtered-count>
+            <empty>Ingen publiserte skjemaer samsvarer med filteret ditt.</empty>
+        </published-search>
         <set-form-name>Angi skjemanavn…</set-form-name>
         <back>Tilbake</back>
         <template-search>
@@ -2483,6 +2494,9 @@
             <missing-resource-subelement>Kontrollen «{0}» refererer til manglende ressurs \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>Hent publisert versjon…</label>
+    </pull-published>
     <section-focus>
         <focus>Fokuser på seksjon</focus>
         <unfocus>Avslutt seksjonsfokus</unfocus>

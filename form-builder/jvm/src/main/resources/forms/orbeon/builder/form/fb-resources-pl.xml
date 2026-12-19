@@ -733,6 +733,17 @@
         <new-form-title>Nowy formularz</new-form-title>
         <new-form-details-title>Nowy formularz — Nazwa i szczegóły</new-form-details-title>
         <start-editing>Rozpocznij edycję</start-editing>
+        <source-templates>Szablony</source-templates>
+        <source-published>Opublikowane formularze</source-published>
+        <pull-and-edit>Pobierz i edytuj</pull-and-edit>
+        <published-version>Wersja</published-version>
+        <select-published-output>Wybierz opublikowany formularz do pobrania do Form Builder:</select-published-output>
+        <published-search>
+            <placeholder>Filtruj opublikowane formularze…</placeholder>
+            <count>{0} opublikowanych formularzy</count>
+            <filtered-count>{0} z {1} opublikowanych formularzy</filtered-count>
+            <empty>Żaden opublikowany formularz nie pasuje do filtra.</empty>
+        </published-search>
         <set-form-name>Ustaw nazwę formularza…</set-form-name>
         <back>Wstecz</back>
         <template-search>
@@ -2499,6 +2510,9 @@
             <missing-resource-subelement>Kontrolka „{0}” odwołuje się do brakującego zasobu \"{1}\"</missing-resource-subelement>
         </issue>
     </dialog-check-form>
+    <pull-published>
+        <label>Pobierz opublikowaną wersję…</label>
+    </pull-published>
     <section-focus>
         <focus>Skup się na sekcji</focus>
         <unfocus>Zakończ skupienie na sekcji</unfocus>

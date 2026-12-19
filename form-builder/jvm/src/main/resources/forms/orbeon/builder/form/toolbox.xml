@@ -628,6 +628,27 @@
                                 <xxf:show event="DOMActivate" dialog="fb-check-form-dialog"/>
                             </fr:trigger>
                         </xh:div>
+                        <xh:div class="fb-tool">
+                            <fr:trigger
+                                    id="open-pull-published-trigger"
+                                    bind="fb-toolbox-pull-published-bind"
+                                    name="toolbox.open-pull-published"
+                                    class="fb-pull-published-button">
+                                <xf:label>
+                                    <xh:i class="fa fa-history fa-fw"/>
+                                    <xf:output value="$form-resources/pull-published/label"/>
+                                </xf:label>
+                                <xf:action event="DOMActivate">
+                                    <xf:dispatch name="fr-show-dialog" targetid="fb-pull-published-dialog">
+                                        <xf:property name="app"                 value="bind('application-name-bind')/string()"/>
+                                        <xf:property name="form"                value="bind('form-name-bind')/string()"/>
+                                        <xf:property name="target-document-id"  value="fr:document-id()"/>
+                                        <xf:property name="default-action"      value="'overwrite'"/>
+                                        <xf:property name="has-unsaved-changes" value="xxf:instance('fr-persistence-instance')/data-status != 'clean'"/>
+                                    </xf:dispatch>
+                                </xf:action>
+                            </fr:trigger>
+                        </xh:div>
                     </xf:group>
                 </xh:div>
 

@@ -182,6 +182,25 @@ object FormBuilderSummarySupport {
   def extractPageAppForms(documents: collection.Seq[NodeInfo]): Set[AppForm] =
     documents.iterator.flatMap(extractAppForm).toSet
 
+  private[fb] def extractAppForm(doc: NodeInfo): Option[AppForm] = {
+    val details = (doc / "details" / "detail").toList
+    val appOpt  =
+      details
+        .find(_.attValueOpt("path").exists(_.endsWith("/application-name")))
+        .orElse(details.headOption)
+        .flatMap(_.stringValue.trimAllToOpt)
+    val formOpt =
+      details
+        .find(_.attValueOpt("path").exists(_.endsWith("/form-name")))
+        .orElse(details.lift(1))
+        .flatMap(_.stringValue.trimAllToOpt)
+
+    for {
+      a <- appOpt
+      f <- formOpt
+    } yield AppForm(a, f)
+  }
+
   def withLibraryAppForms(appForms: Set[AppForm]): Set[AppForm] =
     if (appForms.isEmpty) {
       Set.empty
@@ -501,25 +520,6 @@ object FormBuilderSummarySupport {
         .maxByOption { case (v, ts) => (ts, v.version) }
         .map(_._1)
         .orElse(sorted.maxByOption(_.version))
-
-    def extractAppForm(doc: NodeInfo): Option[AppForm] = {
-      val details = (doc / "details" / "detail").toList
-      val appOpt  =
-        details
-          .find(_.attValueOpt("path").exists(_.endsWith("/application-name")))
-          .orElse(details.headOption)
-          .flatMap(_.stringValue.trimAllToOpt)
-      val formOpt =
-        details
-          .find(_.attValueOpt("path").exists(_.endsWith("/form-name")))
-          .orElse(details.lift(1))
-          .flatMap(_.stringValue.trimAllToOpt)
-
-      for {
-        a <- appOpt
-        f <- formOpt
-      } yield AppForm(a, f)
-    }
 
     def extractContentHash(doc: NodeInfo): Option[String] =
       (doc / "details" / "detail")

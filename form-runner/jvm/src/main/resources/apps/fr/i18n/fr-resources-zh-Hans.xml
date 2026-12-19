@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; 新建</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; 创建新数据</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; 复制</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; 拉取已发布表单…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; 标志</sign>
 
         <!-- Standard process buttons -->
@@ -924,6 +925,7 @@
             <pull-from-remote>从远程拉取</pull-from-remote>
             <navigate-summary>导航到摘要</navigate-summary>
             <navigate-new>导航到新建</navigate-new>
+            <pull-to-builder>拉取到 Form Builder</pull-to-builder>
             <upgrade-local>升级本地表单定义</upgrade-local>
             <upgrade-remote>升级远程表单定义</upgrade-remote>
             <delete-local>删除本地表单</delete-local>
@@ -1217,4 +1219,39 @@
             <date-before>之前</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>拉取已发布表单</title>
+        <search-placeholder>筛选已发布表单…</search-placeholder>
+        <no-forms>没有可拉取的已发布表单。</no-forms>
+        <no-matching-forms>没有符合筛选条件的已发布表单。</no-matching-forms>
+        <version-label>已发布版本</version-label>
+        <not-published-yet>{0}/{1} 尚未发布。</not-published-yet>
+        <browse-all>浏览所有已发布表单</browse-all>
+        <checking>正在检查已发布表单…</checking>
+        <library-warnings-title>节模板库问题</library-warnings-title>
+        <library-missing>节库“{0}/library”尚未发布（使用位置：{1}）。您仍可拉取此表单，但在发布该库之前，这些节模板将无法渲染。</library-missing>
+        <library-version-missing>节库“{0}/library”v{1} 未发布（可用版本：{2}；使用位置：{3}）。Form Builder 将回退到最新可用版本。</library-version-missing>
+        <section-template-missing>节模板“{0}”已不在“{1}/library”v{2} 中。</section-template-missing>
+        <section-template-updated>“{1}/library”v{2} 中的节模板“{0}”自此表单发布以来已更改。Form Builder 将加载更新后的版本。</section-template-updated>
+        <identical-current>此 Form Builder 表单已与已发布的 v{0} 完全一致。</identical-current>
+        <identical-existing>Form Builder 中已存在与已发布 v{0} 完全一致的表单。</identical-existing>
+        <open-existing>打开现有表单</open-existing>
+        <destination-label>Form Builder 中的目标位置</destination-label>
+        <action-overwrite-current>覆盖 Form Builder 中的当前表单</action-overwrite-current>
+        <action-overwrite-existing>覆盖 Form Builder 中的现有表单</action-overwrite-existing>
+        <action-create-new>在 Form Builder 中创建新副本</action-create-new>
+        <existing-form-label>要覆盖的 Form Builder 文档</existing-form-label>
+        <source-badge>发布来源</source-badge>
+        <overwrite-warning>所选 Form Builder 表单中任何未发布的更改都将被已发布版本替换。</overwrite-warning>
+        <overwrite-unsaved-warning>当前 Form Builder 表单中您未保存和未发布的更改将被放弃，并替换为已发布版本。</overwrite-unsaved-warning>
+        <pull-button>拉取到 Form Builder</pull-button>
+        <pull-overwrite-button>覆盖并打开</pull-overwrite-button>
+        <errors>
+            <load-failed>无法加载已发布表单。</load-failed>
+            <check-failed>无法检查所选已发布表单。</check-failed>
+            <pull-failed>无法将已发布表单拉取到 Form Builder。</pull-failed>
+            <forbidden>您没有权限将此表单拉取到 Form Builder。</forbidden>
+            <locked>目标 Form Builder 表单当前已被其他用户锁定。</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

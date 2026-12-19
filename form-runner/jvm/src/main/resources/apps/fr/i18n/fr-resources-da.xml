@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Ny blanket</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Opret nye data</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Duplikér</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Hent udgivet…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Underskriv</sign>
 
         <!-- Standard process buttons -->
@@ -924,6 +925,7 @@
             <pull-from-remote>Flyt fra central</pull-from-remote>
             <navigate-summary>Gå til oversigt</navigate-summary>
             <navigate-new>Gå til ny</navigate-new>
+            <pull-to-builder>Hent til Form Builder</pull-to-builder>
             <upgrade-local>Opgrader lokale blanketdefinitioner</upgrade-local>
             <upgrade-remote>Opgrader centrale blanketdefinitioner</upgrade-remote>
             <delete-local>Slet lokale blanketter</delete-local>
@@ -1217,4 +1219,39 @@
             <date-before>Før</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Hent udgivet formular</title>
+        <search-placeholder>Filtrer udgivne formularer…</search-placeholder>
+        <no-forms>Ingen udgivne formularer er tilgængelige til hentning.</no-forms>
+        <no-matching-forms>Ingen udgivne formularer matcher dit filter.</no-matching-forms>
+        <version-label>Udgivet version</version-label>
+        <not-published-yet>{0}/{1} er endnu ikke udgivet.</not-published-yet>
+        <browse-all>Gennemse alle udgivne formularer</browse-all>
+        <checking>Kontrollerer udgivet formular…</checking>
+        <library-warnings-title>Problemer med sektionsskabelonbiblioteker</library-warnings-title>
+        <library-missing>Sektionsbiblioteket "{0}/library" er ikke udgivet (bruges af: {1}). Du kan stadig hente formularen, men disse sektionsskabeloner vises ikke, før biblioteket er udgivet.</library-missing>
+        <library-version-missing>Sektionsbiblioteket "{0}/library" v{1} er ikke udgivet (tilgængelige versioner: {2}; bruges af: {3}). Form Builder falder tilbage på den nyeste tilgængelige version.</library-version-missing>
+        <section-template-missing>Sektionsskabelon(er) "{0}" findes ikke længere i "{1}/library" v{2}.</section-template-missing>
+        <section-template-updated>Sektionsskabelon(er) "{0}" i "{1}/library" v{2} er ændret, siden denne formular blev udgivet. Form Builder indlæser den opdaterede version.</section-template-updated>
+        <identical-current>Denne Form Builder-formular er allerede identisk med udgivet v{0}.</identical-current>
+        <identical-existing>En identisk formular findes allerede i Form Builder for udgivet v{0}.</identical-existing>
+        <open-existing>Åbn eksisterende formular</open-existing>
+        <destination-label>Destination i Form Builder</destination-label>
+        <action-overwrite-current>Overskriv aktuel formular i Form Builder</action-overwrite-current>
+        <action-overwrite-existing>Overskriv eksisterende formular i Form Builder</action-overwrite-existing>
+        <action-create-new>Opret en ny kopi i Form Builder</action-create-new>
+        <existing-form-label>Form Builder-dokument der skal overskrives</existing-form-label>
+        <source-badge>udgivelseskilde</source-badge>
+        <overwrite-warning>Eventuelle ikke-udgivne ændringer i den valgte Form Builder-formular erstattes med den udgivne version.</overwrite-warning>
+        <overwrite-unsaved-warning>Dine ikke-gemte og ikke-udgivne ændringer i den aktuelle Form Builder-formular kasseres og erstattes med den udgivne version.</overwrite-unsaved-warning>
+        <pull-button>Hent til Form Builder</pull-button>
+        <pull-overwrite-button>Overskriv og åbn</pull-overwrite-button>
+        <errors>
+            <load-failed>Kunne ikke indlæse udgivne formularer.</load-failed>
+            <check-failed>Kunne ikke kontrollere den valgte udgivne formular.</check-failed>
+            <pull-failed>Kunne ikke hente den udgivne formular til Form Builder.</pull-failed>
+            <forbidden>Du har ikke tilladelse til at hente denne formular til Form Builder.</forbidden>
+            <locked>Målformularen i Form Builder er i øjeblikket låst af en anden bruger.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

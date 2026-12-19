@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Nowy</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Utwórz nowe dane</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Duplikuj</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Pobierz opublikowany…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Podpisz</sign>
 
         <!-- Standard process buttons -->
@@ -930,6 +931,7 @@
             <pull-from-remote>Pobierz ze zdalnego serwera</pull-from-remote>
             <navigate-summary>Przejdź do podsumowania</navigate-summary>
             <navigate-new>Przejdź do nowych</navigate-new>
+            <pull-to-builder>Pobierz do Form Builder</pull-to-builder>
             <upgrade-local>Aktualizuj lokalne definicje formularzy</upgrade-local>
             <upgrade-remote>Aktualizuj zdalne definicje formularzy</upgrade-remote>
             <delete-local>Usuń lokalne formularze</delete-local>
@@ -1223,4 +1225,39 @@
             <date-before>Przed</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Pobierz opublikowany formularz</title>
+        <search-placeholder>Filtruj opublikowane formularze…</search-placeholder>
+        <no-forms>Brak opublikowanych formularzy dostępnych do pobrania.</no-forms>
+        <no-matching-forms>Żaden opublikowany formularz nie pasuje do filtra.</no-matching-forms>
+        <version-label>Opublikowana wersja</version-label>
+        <not-published-yet>Formularz {0}/{1} nie został jeszcze opublikowany.</not-published-yet>
+        <browse-all>Przeglądaj wszystkie opublikowane formularze</browse-all>
+        <checking>Sprawdzanie opublikowanego formularza…</checking>
+        <library-warnings-title>Problemy z biblioteką szablonów sekcji</library-warnings-title>
+        <library-missing>Biblioteka sekcji „{0}/library” nie jest opublikowana (używana przez: {1}). Nadal możesz pobrać formularz, ale te szablony sekcji nie będą wyświetlane do czasu opublikowania biblioteki.</library-missing>
+        <library-version-missing>Biblioteka sekcji „{0}/library” v{1} nie jest opublikowana (dostępne wersje: {2}; używana przez: {3}). Form Builder użyje najnowszej dostępnej wersji.</library-version-missing>
+        <section-template-missing>Szablon(y) sekcji „{0}” nie istnieją już w „{1}/library” v{2}.</section-template-missing>
+        <section-template-updated>Szablon(y) sekcji „{0}” w „{1}/library” v{2} uległy zmianie od czasu opublikowania tego formularza. Form Builder załaduje zaktualizowaną wersję.</section-template-updated>
+        <identical-current>Ten formularz w Form Builder jest już identyczny z opublikowaną wersją v{0}.</identical-current>
+        <identical-existing>W Form Builder istnieje już identyczny formularz dla opublikowanej wersji v{0}.</identical-existing>
+        <open-existing>Otwórz istniejący formularz</open-existing>
+        <destination-label>Miejsce docelowe w Form Builder</destination-label>
+        <action-overwrite-current>Nadpisz bieżący formularz w Form Builder</action-overwrite-current>
+        <action-overwrite-existing>Nadpisz istniejący formularz w Form Builder</action-overwrite-existing>
+        <action-create-new>Utwórz nową kopię w Form Builder</action-create-new>
+        <existing-form-label>Dokument Form Builder do nadpisania</existing-form-label>
+        <source-badge>źródło publikacji</source-badge>
+        <overwrite-warning>Wszystkie nieopublikowane zmiany w wybranym formularzu Form Builder zostaną zastąpione opublikowaną wersją.</overwrite-warning>
+        <overwrite-unsaved-warning>Twoje niezapisane i nieopublikowane zmiany w bieżącym formularzu Form Builder zostaną odrzucone i zastąpione opublikowaną wersją.</overwrite-unsaved-warning>
+        <pull-button>Pobierz do Form Builder</pull-button>
+        <pull-overwrite-button>Nadpisz i otwórz</pull-overwrite-button>
+        <errors>
+            <load-failed>Nie udało się załadować opublikowanych formularzy.</load-failed>
+            <check-failed>Nie udało się sprawdzić wybranego opublikowanego formularza.</check-failed>
+            <pull-failed>Nie udało się pobrać opublikowanego formularza do Form Builder.</pull-failed>
+            <forbidden>Nie masz uprawnień do pobrania tego formularza do Form Builder.</forbidden>
+            <locked>Docelowy formularz w Form Builder jest obecnie zablokowany przez innego użytkownika.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

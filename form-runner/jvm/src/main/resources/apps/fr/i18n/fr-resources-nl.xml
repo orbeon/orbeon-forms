@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Nieuw</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Nieuwe gegevens maken</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Dupliceren</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Gepubliceerd ophalen…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Ondertekenen</sign>
 
         <!-- Standard process buttons -->
@@ -929,6 +930,7 @@
             <pull-from-remote>Van extern ophalen</pull-from-remote>
             <navigate-summary>Naar samenvatting</navigate-summary>
             <navigate-new>Naar nieuw</navigate-new>
+            <pull-to-builder>Ophalen naar Form Builder</pull-to-builder>
             <upgrade-local>Upgrade lokale formdefinities</upgrade-local>
             <upgrade-remote>Upgrade externe formdefinities</upgrade-remote>
             <delete-local>Lokale forms verwijderen</delete-local>
@@ -1222,4 +1224,39 @@
             <date-before>Voor</date-before>
         </search>
     </home-summary>
+    <dialog-pull-published>
+        <title>Gepubliceerd formulier ophalen</title>
+        <search-placeholder>Gepubliceerde formulieren filteren…</search-placeholder>
+        <no-forms>Er zijn geen gepubliceerde formulieren beschikbaar om op te halen.</no-forms>
+        <no-matching-forms>Geen gepubliceerde formulieren komen overeen met uw filter.</no-matching-forms>
+        <version-label>Gepubliceerde versie</version-label>
+        <not-published-yet>{0}/{1} is nog niet gepubliceerd.</not-published-yet>
+        <browse-all>Alle gepubliceerde formulieren bekijken</browse-all>
+        <checking>Gepubliceerd formulier controleren…</checking>
+        <library-warnings-title>Problemen met sectiesjabloonbibliotheken</library-warnings-title>
+        <library-missing>Sectiebibliotheek "{0}/library" is niet gepubliceerd (gebruikt door: {1}). U kunt het formulier nog steeds ophalen, maar deze sectiesjablonen worden pas weergegeven wanneer de bibliotheek is gepubliceerd.</library-missing>
+        <library-version-missing>Sectiebibliotheek "{0}/library" v{1} is niet gepubliceerd (beschikbare versies: {2}; gebruikt door: {3}). Form Builder gebruikt de nieuwste beschikbare versie.</library-version-missing>
+        <section-template-missing>Sectiesjabloon/-sjablonen "{0}" zijn niet meer aanwezig in "{1}/library" v{2}.</section-template-missing>
+        <section-template-updated>Sectiesjabloon/-sjablonen "{0}" in "{1}/library" v{2} zijn gewijzigd sinds dit formulier is gepubliceerd. Form Builder laadt de bijgewerkte versie.</section-template-updated>
+        <identical-current>Dit Form Builder-formulier is al identiek aan gepubliceerde v{0}.</identical-current>
+        <identical-existing>Er bestaat al een identiek formulier in Form Builder voor gepubliceerde v{0}.</identical-existing>
+        <open-existing>Bestaand formulier openen</open-existing>
+        <destination-label>Bestemming in Form Builder</destination-label>
+        <action-overwrite-current>Huidig formulier in Form Builder overschrijven</action-overwrite-current>
+        <action-overwrite-existing>Bestaand formulier in Form Builder overschrijven</action-overwrite-existing>
+        <action-create-new>Nieuwe kopie maken in Form Builder</action-create-new>
+        <existing-form-label>Te overschrijven Form Builder-document</existing-form-label>
+        <source-badge>publicatiebron</source-badge>
+        <overwrite-warning>Alle niet-gepubliceerde wijzigingen in het geselecteerde Form Builder-formulier worden vervangen door de gepubliceerde versie.</overwrite-warning>
+        <overwrite-unsaved-warning>Uw niet-opgeslagen en niet-gepubliceerde wijzigingen in het huidige Form Builder-formulier worden verwijderd en vervangen door de gepubliceerde versie.</overwrite-unsaved-warning>
+        <pull-button>Ophalen naar Form Builder</pull-button>
+        <pull-overwrite-button>Overschrijven en openen</pull-overwrite-button>
+        <errors>
+            <load-failed>Kan gepubliceerde formulieren niet laden.</load-failed>
+            <check-failed>Kan het geselecteerde gepubliceerde formulier niet controleren.</check-failed>
+            <pull-failed>Kan het gepubliceerde formulier niet ophalen naar Form Builder.</pull-failed>
+            <forbidden>U hebt geen toestemming om dit formulier naar Form Builder op te halen.</forbidden>
+            <locked>Het doelformulier in Form Builder is momenteel vergrendeld door een andere gebruiker.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

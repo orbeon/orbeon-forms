@@ -25,6 +25,7 @@
         <new>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Új</new>
         <new-long>&lt;i class="fa fa-fw fa-plus"&gt;&lt;/i&gt; Új adat létrehozása</new-long>
         <duplicate>&lt;i class="fa fa-fw fa-copy"&gt;&lt;/i&gt; Másolás</duplicate>
+        <pull-published>&lt;i class="fa fa-fw fa-download"&gt;&lt;/i&gt; Közzétett lekérése…</pull-published>
         <sign>&lt;i class="fa fa-fw fa-file-signature"&gt;&lt;/i&gt; Aláír</sign>
 
         <!-- Szokásos folyamatgombok -->
@@ -930,6 +931,7 @@
             <pull-from-remote>Letöltés távolról</pull-from-remote>
             <navigate-summary>Ugrás az összegzéshez</navigate-summary>
             <navigate-new>Ugrás az újhoz</navigate-new>
+            <pull-to-builder>Lekérés a Form Builderbe</pull-to-builder>
             <upgrade-local>Helyi űrlapdefiníciók frissítése</upgrade-local>
             <upgrade-remote>Távoli űrlapdefiníciók frissítése</upgrade-remote>
             <delete-local>Helyi űrlapok törlése</delete-local>
@@ -1223,4 +1225,39 @@
             <date-before>Előtte</date-before>
         </search>
    </home-summary>
+    <dialog-pull-published>
+        <title>Közzétett űrlap lekérése</title>
+        <search-placeholder>Közzétett űrlapok szűrése…</search-placeholder>
+        <no-forms>Nincs lekérhető közzétett űrlap.</no-forms>
+        <no-matching-forms>Egyetlen közzétett űrlap sem felel meg a szűrőnek.</no-matching-forms>
+        <version-label>Közzétett verzió</version-label>
+        <not-published-yet>A(z) {0}/{1} űrlap még nem lett közzétéve.</not-published-yet>
+        <browse-all>Összes közzétett űrlap böngészése</browse-all>
+        <checking>Közzétett űrlap ellenőrzése…</checking>
+        <library-warnings-title>Szakaszsablon-könyvtár problémák</library-warnings-title>
+        <library-missing>A(z) „{0}/library” szakasz-könyvtár nincs közzétéve (használja: {1}). Az űrlapot ettől még lekérheti, de ezek a szakaszsablonok nem jelennek meg a könyvtár közzétételéig.</library-missing>
+        <library-version-missing>A(z) „{0}/library” v{1} szakasz-könyvtár nincs közzétéve (elérhető verziók: {2}; használja: {3}). A Form Builder a legújabb elérhető verziót fogja használni.</library-version-missing>
+        <section-template-missing>A(z) „{0}” szakaszsablon(ok) már nem találhatók meg a(z) „{1}/library” v{2} könyvtárban.</section-template-missing>
+        <section-template-updated>A(z) „{0}” szakaszsablon(ok) a(z) „{1}/library” v{2} könyvtárban megváltoztak az űrlap közzététele óta. A Form Builder a frissített verziót tölti be.</section-template-updated>
+        <identical-current>Ez a Form Builder-űrlap már megegyezik a közzétett v{0} verzióval.</identical-current>
+        <identical-existing>Már létezik azonos űrlap a Form Builderben a közzétett v{0} verzióhoz.</identical-existing>
+        <open-existing>Meglévő űrlap megnyitása</open-existing>
+        <destination-label>Cél a Form Builderben</destination-label>
+        <action-overwrite-current>Aktuális űrlap felülírása a Form Builderben</action-overwrite-current>
+        <action-overwrite-existing>Meglévő űrlap felülírása a Form Builderben</action-overwrite-existing>
+        <action-create-new>Új másolat létrehozása a Form Builderben</action-create-new>
+        <existing-form-label>Felülírandó Form Builder-dokumentum</existing-form-label>
+        <source-badge>közzétételi forrás</source-badge>
+        <overwrite-warning>A kiválasztott Form Builder-űrlap közzé nem tett módosításait a közzétett verzió váltja fel.</overwrite-warning>
+        <overwrite-unsaved-warning>Az aktuális Form Builder-űrlap nem mentett és közzé nem tett módosításai elvesznek, és a közzétett verzió váltja fel őket.</overwrite-unsaved-warning>
+        <pull-button>Lekérés a Form Builderbe</pull-button>
+        <pull-overwrite-button>Felülírás és megnyitás</pull-overwrite-button>
+        <errors>
+            <load-failed>Nem sikerült betölteni a közzétett űrlapokat.</load-failed>
+            <check-failed>Nem sikerült ellenőrizni a kiválasztott közzétett űrlapot.</check-failed>
+            <pull-failed>Nem sikerült lekérni a közzétett űrlapot a Form Builderbe.</pull-failed>
+            <forbidden>Nincs jogosultsága az űrlap Form Builderbe történő lekéréséhez.</forbidden>
+            <locked>A cél Form Builder-űrlapot jelenleg egy másik felhasználó zárolta.</locked>
+        </errors>
+    </dialog-pull-published>
 </resource>

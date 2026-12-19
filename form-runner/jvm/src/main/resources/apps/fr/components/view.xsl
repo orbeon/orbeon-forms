@@ -1258,9 +1258,13 @@
                         type="button"
                         class="btn btn-secondary dropdown-toggle"
                         data-orbeon-bs-toggle="dropdown"
-                        aria-expanded="false">
-                        <xh:i class="fa fa-fw fa-sliders me-1" aria-hidden="true"/>
-                        <xf:output value="xxf:r('landing.titles.admin', '|fr-fr-resources|')"/>
+                        aria-expanded="false"
+                        title="{{xxf:r('landing.titles.admin', '|fr-fr-resources|')}}"
+                        aria-label="{{xxf:r('landing.titles.admin', '|fr-fr-resources|')}}">
+                        <xh:i class="fa fa-fw fa-sliders fr-admin-nav-icon" aria-hidden="true"/>
+                        <xh:span class="fr-admin-nav-label">
+                            <xf:output value="xxf:r('landing.titles.admin', '|fr-fr-resources|')"/>
+                        </xh:span>
                     </xh:button>
                     <xh:ul class="dropdown-menu dropdown-menu-end" aria-labelledby="fr-admin-menu-button">
                         <xh:li class="dropdown-item {{'xforms-hidden'[not($show-forms-admin)]}}">

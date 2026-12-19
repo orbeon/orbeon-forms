@@ -98,7 +98,10 @@
 
   // Logo-to-title gap, measured against Bootstrap 2
   .navbar .navbar-brand {
-    margin-right: 20px;
+    flex-shrink: 0;
+    margin-right: 0;
+    margin-left: 0;
+    margin-inline-end: 20px;
   }
 
   // Form title in the navbar
@@ -335,6 +338,10 @@
     border-bottom: var(--orbeon-navbar-border-bottom);
     border-radius: 0.01px; // not visible: without it, Safari can show a black line below the bar, whose height is not a whole number of pixels
 
+    @media screen {
+      container: fr-navbar / inline-size;
+    }
+
     .navbar-brand {
       padding: 0;
       font-size: 1em;
@@ -366,6 +373,22 @@
   .fr-admin-nav {
     .dropdown-toggle {
       color: var(--orbeon-navbar-color);
+
+      .fr-admin-nav-icon {
+        margin-inline-end: 0.25em;
+      }
+
+      .fr-admin-nav-label {
+        .xforms-output,
+        .xforms-output-output {
+          display: inline;
+        }
+      }
+
+      &::after {
+        margin-left: 0;
+        margin-inline-start: 0.255em;
+      }
     }
 
     .dropdown-menu {
@@ -395,6 +418,30 @@
             visibility: visible;
           }
         }
+      }
+    }
+  }
+
+  @media screen {
+    @container fr-navbar (inline-size < 45em) {
+      .navbar .navbar-brand {
+        display: none;
+      }
+
+      .navbar .fr-admin-nav .dropdown-toggle {
+        .fr-admin-nav-icon {
+          margin-inline-end: 0;
+        }
+
+        .fr-admin-nav-label {
+          display: none;
+        }
+      }
+
+      .navbar .fr-admin-nav .dropdown-menu {
+        --bs-position: start;
+        inset-inline-start: 0;
+        inset-inline-end: auto;
       }
     }
   }

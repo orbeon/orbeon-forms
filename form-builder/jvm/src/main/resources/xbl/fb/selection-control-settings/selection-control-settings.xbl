@@ -465,7 +465,6 @@
                                     <xf:setvalue if="$s/appearance = 'segmented'"   ref="$s/appearance">full</xf:setvalue>
                                     <xf:setvalue if="$s/choices-source = 'service'" ref="$s/dropdown-style">search</xf:setvalue>
                                 </xf:action>
-                                <xf:setvalue if="$item-value != 'false()'" ref="$s/auto-select-unique-choice">false</xf:setvalue>
                             </xf:action>
                         </xf:action>
                     </xf:select1>

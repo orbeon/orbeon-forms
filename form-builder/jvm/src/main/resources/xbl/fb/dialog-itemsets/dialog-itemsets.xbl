@@ -354,7 +354,7 @@
                         required="../choices-source = 'service' and ../cardinality = 'single' and string(../service-performs-search) = 'true' and string(../service-supports-paging) = 'true'"/>
                     <xf:bind
                         ref="auto-select-unique-choice"
-                        readonly="fr:is-readonly-mode() or string(../service-performs-search) = 'true' or ../open-selection != 'false()'"/>
+                        readonly="fr:is-readonly-mode() or string(../service-performs-search) = 'true'"/>
                     <xf:bind
                         ref="store-label"
                         readonly="fr:is-readonly-mode() or string(../service-performs-search) = 'true'"/>

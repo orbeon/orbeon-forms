@@ -1657,9 +1657,12 @@
                                             ]/resources[
                                                 @lang = xxf:instance('fr-language-instance')
                                             ]/label"/>
+                                <xf:var
+                                    name="html-label"
+                                    value="if ($label/@mediatype = 'text/html') then string($label) else xxf:escape-xml-minimal(string($label))"/>
                                 <xf:select1 ref="." class="fr-app-name-select xforms-enable-hint-as-tooltip">
                                     <xf:label class="xforms-hidden">
-                                        <xf:output mediatype="text/html" value="$label"/>
+                                        <xf:output mediatype="text/html" value="$html-label"/>
                                     </xf:label>
                                     <xf:hint ref="$label" appearance="minimal"/>
                                     <xf:itemset ref="xxf:instance('fb-permissions')/app">
@@ -1892,7 +1895,10 @@
                                                     ]/resources[
                                                         @lang = xxf:instance('fr-language-instance')
                                                     ]/label"/>
-                                        <xf:label for="fr-summary-application-input" mediatype="text/html" value="$label"/>
+                                        <xf:var
+                                            name="html-label"
+                                            value="if ($label/@mediatype = 'text/html') then string($label) else xxf:escape-xml-minimal(string($label))"/>
+                                        <xf:label for="fr-summary-application-input" mediatype="text/html" value="$html-label"/>
                                         <xh:div class="fr-match-input-group">
                                             <xf:trigger
                                                 id="fr-summary-app-match-toggle"
@@ -1928,9 +1934,12 @@
                                                     ]/resources[
                                                         @lang = xxf:instance('fr-language-instance')
                                                     ]/label"/>
+                                        <xf:var
+                                            name="html-label"
+                                            value="if ($label/@mediatype = 'text/html') then string($label) else xxf:escape-xml-minimal(string($label))"/>
                                         <!-- Use an input if app name or form name is a wildcard -->
                                         <xf:group ref=".[not($form-is-dropdown)]">
-                                            <xf:label for="fr-summary-form-input" mediatype="text/html" value="$label"/>
+                                            <xf:label for="fr-summary-form-input" mediatype="text/html" value="$html-label"/>
                                             <xh:div class="fr-match-input-group">
                                                 <xf:trigger
                                                     id="fr-summary-form-match-toggle"
@@ -1955,7 +1964,7 @@
                                             </xh:div>
                                         </xf:group>
                                         <xf:select1 ref=".[$form-is-dropdown]">
-                                            <xf:label mediatype="text/html" value="$label"/>
+                                            <xf:label mediatype="text/html" value="$html-label"/>
                                             <xf:itemset ref="$current-app/form">
                                                 <xf:label ref="@name"/>
                                                 <xf:value ref="@name"/>
@@ -1978,7 +1987,8 @@
                                                     ]/resources[
                                                         @lang = xxf:instance('fr-language-instance')
                                                     ]"/>
-                                        <xf:var name="label" value="$resources/label"/>
+                                        <xf:var name="label"      value="$resources/label"/>
+                                        <xf:var name="html-label" value="if ($label/@mediatype = 'text/html') then string($label) else xxf:escape-xml-minimal(string($label))"/>
 
                                         <xf:group
                                             ref="
@@ -1997,33 +2007,33 @@
                                             <!-- input -->
                                             <!-- Testing on control name is not ideal, see https://github.com/orbeon/orbeon-forms/issues/2077 -->
                                             <xf:input ref=".[@control = ('input', 'inplace-input', 'output')]">
-                                                <xf:label mediatype="text/html" value="$label"/>
+                                                <xf:label mediatype="text/html" value="$html-label"/>
                                             </xf:input>
                                             <fr:number ref=".[@control = 'number']">
-                                                <xf:label mediatype="text/html" value="$label"/>
+                                                <xf:label mediatype="text/html" value="$html-label"/>
                                             </fr:number>
                                             <fr:currency ref=".[@control ='currency']">
-                                                <xf:label mediatype="text/html" value="$label"/>
+                                                <xf:label mediatype="text/html" value="$html-label"/>
                                             </fr:currency>
                                             <fr:percentage ref=".[@control ='percentage']">
-                                                <xf:label mediatype="text/html" value="$label"/>
+                                                <xf:label mediatype="text/html" value="$html-label"/>
                                             </fr:percentage>
                                             <fr:date ref=".[@control ='date']">
-                                                <xf:label mediatype="text/html" value="$label"/>
+                                                <xf:label mediatype="text/html" value="$html-label"/>
                                             </fr:date>
                                             <fr:time ref=".[@control ='time']">
-                                                <xf:label mediatype="text/html" value="$label"/>
+                                                <xf:label mediatype="text/html" value="$html-label"/>
                                             </fr:time>
                                             <fr:datetime ref=".[@control ='datetime']">
-                                                <xf:label mediatype="text/html" value="$label"/>
+                                                <xf:label mediatype="text/html" value="$html-label"/>
                                             </fr:datetime>
                                             <!-- textarea -->
                                             <xf:input ref=".[@control = 'textarea']">
-                                                <xf:label mediatype="text/html" value="$label"/>
+                                                <xf:label mediatype="text/html" value="$html-label"/>
                                             </xf:input>
                                             <!-- select1 -->
                                             <xf:select1 ref=".[not($control-control = 'open-select1') and frf:isSingleSelectionControl(@control)]" id="search-select1">
-                                                <xf:label mediatype="text/html" value="$label"/>
+                                                <xf:label mediatype="text/html" value="$html-label"/>
                                                 <xf:item>
                                                     <xf:label ref="$fr-resources/home-summary/search/any"/>
                                                     <xf:value/>
@@ -2035,7 +2045,7 @@
                                             </xf:select1>
                                             <!-- open select1 -->
                                             <fr:open-select1 ref=".[$control-control = 'open-select1']" id="search-open-select1" appearance="minimal">
-                                                <xf:label mediatype="text/html" value="$label"/>
+                                                <xf:label mediatype="text/html" value="$html-label"/>
                                                 <!-- Static values -->
                                                 <xf:itemset ref="$resources/item">
                                                     <xf:label ref="label"/>
@@ -2061,7 +2071,7 @@
                                             </fr:open-select1>
                                             <!-- select -->
                                             <fr:box-select ref=".[frf:isMultipleSelectionControl(@control)]" id="search-select">
-                                                <xf:label mediatype="text/html" value="$label"/>
+                                                <xf:label mediatype="text/html" value="$html-label"/>
                                                 <xf:item>
                                                     <xf:label ref="$fr-resources/home-summary/search/any"/>
                                                     <xf:value/>
@@ -2121,7 +2131,8 @@
                                                 ]/resources[
                                                     @lang = xxf:instance('fr-language-instance')
                                                 ]"/>
-                                        <xf:var name="label" value="$resources/label"/>
+                                        <xf:var name="label"      value="$resources/label"/>
+                                        <xf:var name="html-label" value="if ($label/@mediatype = 'text/html') then string($label) else xxf:escape-xml-minimal(string($label))"/>
 
                                         <xf:var name="is-input-output" value="@control = ('input', 'inplace-input', 'output')"/>
                                         <xf:var name="is-number"       value="@control = 'number'"/>
@@ -2148,31 +2159,31 @@
                                             <xh:div class="fr-component-group">
 
                                                 <xf:input ref=".[$is-input-output]">
-                                                    <xf:label mediatype="text/html" value="$label"/>
+                                                    <xf:label mediatype="text/html" value="$html-label"/>
                                                 </xf:input>
                                                 <fr:number ref=".[$is-number]">
-                                                    <xf:label mediatype="text/html" value="$label"/>
+                                                    <xf:label mediatype="text/html" value="$html-label"/>
                                                 </fr:number>
                                                 <fr:currency ref=".[$is-currency]">
-                                                    <xf:label mediatype="text/html" value="$label"/>
+                                                    <xf:label mediatype="text/html" value="$html-label"/>
                                                 </fr:currency>
                                                 <fr:percentage ref=".[$is-percentage]">
-                                                    <xf:label mediatype="text/html" value="$label"/>
+                                                    <xf:label mediatype="text/html" value="$html-label"/>
                                                 </fr:percentage>
                                                 <fr:date ref=".[$is-date]">
-                                                    <xf:label mediatype="text/html" value="$label"/>
+                                                    <xf:label mediatype="text/html" value="$html-label"/>
                                                 </fr:date>
                                                 <fr:time ref=".[$is-time]">
-                                                    <xf:label mediatype="text/html" value="$label"/>
+                                                    <xf:label mediatype="text/html" value="$html-label"/>
                                                 </fr:time>
                                                 <fr:datetime ref=".[$is-datetime]">
-                                                    <xf:label mediatype="text/html" value="$label"/>
+                                                    <xf:label mediatype="text/html" value="$html-label"/>
                                                 </fr:datetime>
                                                 <xf:input ref=".[$is-textarea]">
-                                                    <xf:label mediatype="text/html" value="$label"/>
+                                                    <xf:label mediatype="text/html" value="$html-label"/>
                                                 </xf:input>
                                                 <xf:select1 ref=".[$is-select1]" id="bulk-select1">
-                                                    <xf:label mediatype="text/html" value="$label"/>
+                                                    <xf:label mediatype="text/html" value="$html-label"/>
                                                     <xf:itemset ref="instance('fr-bulk-edit-clear-value-item')[not($control-required)]">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -2183,7 +2194,7 @@
                                                     </xf:itemset>
                                                 </xf:select1>
                                                 <fr:open-select1 ref=".[$is-open-select1]" id="bulk-open-select1" appearance="minimal">
-                                                    <xf:label mediatype="text/html" value="$label"/>
+                                                    <xf:label mediatype="text/html" value="$html-label"/>
                                                     <xf:itemset ref="instance('fr-bulk-edit-clear-value-item')[not($control-required)]">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -2210,7 +2221,7 @@
                                                     </xf:itemset>
                                                 </fr:open-select1>
                                                 <fr:box-select ref=".[$is-select]" id="bulk-select">
-                                                    <xf:label mediatype="text/html" value="$label"/>
+                                                    <xf:label mediatype="text/html" value="$html-label"/>
                                                     <xf:itemset ref="instance('fr-bulk-edit-clear-value-item')[not($control-required)]">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>

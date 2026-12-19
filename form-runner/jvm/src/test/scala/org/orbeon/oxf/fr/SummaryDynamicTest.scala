@@ -16,6 +16,7 @@ package org.orbeon.oxf.fr
 import org.orbeon.dom
 import org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary
 import org.orbeon.oxf.fr.persistence.relational.RelationalUtils
+import org.orbeon.oxf.fr.persistence.relational.index.Index
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, XFormsSupport}
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{IndentedLogger, StaticXPath}
@@ -1717,6 +1718,211 @@ class SummaryDynamicTest
       withTestExternalContext { _ =>
         val doc = setupDocument(summaryDom)
         assert(doc != null)
+      }
+    }
+
+    it("must not double-escape `&` in Summary column headings for plain-text and HTML labels (#8245)") {
+      assert(FormRunner.removeHtmlTags("<b>Insured Vehicle (Year, Make &amp; Model)</b>") == "Insured Vehicle (Year, Make & Model)")
+      assert(FormRunner.removeHtmlTags("<span>A &lt; B &amp; C &gt; D</span><script>alert(1)</script>") == "A < B & C > D")
+
+      val sourceFormDoc = elemToDocumentInfo(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <main>
+                    <vehicle/>
+                    <html-vehicle/>
+                  </main>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="main-bind" ref="main">
+                  <xf:bind id="vehicle-bind" name="vehicle" ref="vehicle"/>
+                  <xf:bind id="html-vehicle-bind" name="html-vehicle" ref="html-vehicle"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-resources">
+                <resources>
+                  <resource xml:lang="en">
+                    <vehicle>
+                      <label>Insured Vehicle (Year, Make &amp; Model)</label>
+                    </vehicle>
+                    <html-vehicle>
+                      <label>&lt;b&gt;HTML Vehicle (Year, Make &amp;amp; Model)&lt;/b&gt;</label>
+                    </html-vehicle>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="main-section" bind="main-bind">
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="6">
+                      <xf:input id="vehicle-control" bind="vehicle-bind">
+                        <fr:index>
+                          <fr:summary-show/>
+                        </fr:index>
+                        <xf:label ref="$form-resources/vehicle/label"/>
+                      </xf:input>
+                    </fr:c>
+                    <fr:c x="7" y="1" w="6">
+                      <xf:input id="html-vehicle-control" bind="html-vehicle-bind">
+                        <fr:index>
+                          <fr:summary-show/>
+                        </fr:index>
+                        <xf:label ref="$form-resources/html-vehicle/label" mediatype="text/html"/>
+                      </xf:input>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val searchableValuesXml =
+        Index.searchableValues(
+          formDoc                   = sourceFormDoc,
+          appForm                   = AppForm("acme", "claim"),
+          searchVersionOpt          = None,
+          databaseDataFormatVersion = DataFormatVersion.V400
+        ).toXML
+
+      val plainLabelNode =
+        (searchableValuesXml / "query").find(_.attValue("path") == "main/vehicle").get / "resources" / "label"
+      assert(plainLabelNode.stringValue == "Insured Vehicle (Year, Make & Model)")
+
+      val builtDynamicNode =
+        FormRunnerSummary.buildSummaryDynamicFormImpl(
+          formDoc                   = sourceFormDoc,
+          templateNode              = summaryTemplateNode,
+          appForm                   = AppForm("acme", "claim"),
+          databaseDataFormatVersion = DataFormatVersion.V400,
+          resourcesRootElemOpt      = None,
+          functionLibrary           = FormRunnerFunctionLibrary
+        )
+
+      val searchableValuesScalaElem =
+        scala.xml.XML.loadString(StaticXPath.tinyTreeToString(searchableValuesXml))
+
+      val hostDocDom =
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:frf="java:org.orbeon.oxf.fr.FormRunner">
+          <xh:head>
+            <xf:model
+              id="fr-form-model"
+              xxf:lang="en"
+              xxf:function-library="org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary">
+              <xf:instance id="fr-parameters-instance">
+                <parameters>
+                  <app>acme</app>
+                  <form>claim</form>
+                  <form-version>1</form-version>
+                  <document/>
+                  <mode>summary</mode>
+                </parameters>
+              </xf:instance>
+              <xf:instance id="fr-language-instance"><lang>en</lang></xf:instance>
+              <xf:instance id="fr-authorized-operations"><operations>*</operations></xf:instance>
+              <xf:instance id="fr-selection-instance"><selection/></xf:instance>
+              <xf:instance id="fr-order-by">
+                <order-by>
+                  <column>last-modified</column>
+                  <direction>desc</direction>
+                </order-by>
+              </xf:instance>
+              <xf:instance id="fr-search-instance">
+                <search>
+                  <query/>
+                  <query path="main/vehicle"/>
+                  <query path="main/html-vehicle"/>
+                </search>
+              </xf:instance>
+              <xf:instance id="fr-search-labels-instance">
+                {searchableValuesScalaElem}
+              </xf:instance>
+              <xf:instance id="fr-source-form-instance">
+                <xh:html><xh:head><xf:model><xf:instance id="fr-form-metadata"><metadata/></xf:instance></xf:model></xh:head></xh:html>
+              </xf:instance>
+              <xf:instance id="fr-fr-resources">
+                <resources>
+                  <resource xml:lang="en">
+                    <summary>
+                      <titles><edit>Edit</edit><view>View</view><last-modified>Modified</last-modified><selected>Selected</selected></titles>
+                      <labels><draft>Draft</draft><read-only>Read-only</read-only><select-all>Select all</select-all></labels>
+                    </summary>
+                  </resource>
+                </resources>
+              </xf:instance>
+              <xf:instance id="fr-dynamic-instance"/>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <xxf:dynamic id="fr-summary-dynamic" ref="instance('fr-dynamic-instance')"/>
+          </xh:body>
+        </xh:html>.toDocument
+
+      val dynamicRootElem = StaticXPath.tinyTreeToOrbeonDom(builtDynamicNode).getRootElement.createCopy
+      val innerFormInstance =
+        dynamicRootElem
+          .descendantElementIterator(includeSelf = true)
+          .find(e => e.getName == "instance" && e.attributeValue("id") == "fr-form-instance")
+          .get
+      innerFormInstance.clearContent()
+      innerFormInstance.add(
+        <documents search-total="1">
+          <document
+            name="doc-1"
+            created="2026-05-01T10:00:00Z"
+            last-modified="2026-05-02T12:00:00Z"
+            operations="*">
+            <details>
+              <detail path="main/vehicle">Weather &amp; Natural Event</detail>
+              <detail path="main/html-vehicle">Weather &amp; Natural Event</detail>
+            </details>
+          </document>
+        </documents>.toDocument.getRootElement.createCopy
+      )
+      val hostDynamicInst =
+        hostDocDom.getRootElement
+          .descendantElementIterator(includeSelf = true)
+          .find(e => e.getName == "instance" && e.attributeValue("id") == "fr-dynamic-instance")
+          .get
+      hostDynamicInst.add(dynamicRootElem)
+
+      withTestExternalContext { implicit ec =>
+        withXFormsDocument(hostDocDom) { doc =>
+          withActionAndDoc(doc) {
+            val template = AnnotatedTemplate(PartAnalysisBuilder.createFromDocument(hostDocDom)(XFormsStateManager.newIndentedLogger)._1)
+            val receiver = new LocationSAXContentHandler
+            XHTMLOutput.send(doc, template, ec)(receiver)
+            val rendered = receiver.getDocument
+
+            val thButtons =
+              rendered.getRootElement
+                .descendantElementIterator(includeSelf = true)
+                .filter(_.getName == "button")
+                .map(_.getStringValue.trimAllToEmpty)
+                .toList
+
+            assert(thButtons.exists(_.contains("Insured Vehicle (Year, Make & Model)")))
+            assert(thButtons.exists(_.contains("HTML Vehicle (Year, Make & Model)")))
+            assert(! thButtons.exists(_.contains("&amp;")))
+          }
+        }
       }
     }
   }

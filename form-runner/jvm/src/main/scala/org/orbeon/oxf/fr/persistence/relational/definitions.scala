@@ -5,7 +5,6 @@ import org.orbeon.oxf.fr.FormRunnerParams.AppFormVersion
 import org.orbeon.oxf.fr.datamigration.PathElem
 import org.orbeon.oxf.fr.persistence.relational.FormStorageDetails.IndexInfo
 import org.orbeon.oxf.fr.persistence.relational.index.Index.matchForControl
-import org.orbeon.oxf.util.MarkupUtils.*
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.NodeConversions.*
@@ -129,7 +128,7 @@ case class IndexedControl(
                   if (htmlLabel)
                     <label mediatype="text/html">{label}</label>
                   else
-                    <label>{label.escapeXmlMinimal}</label>
+                    <label>{label}</label>
                 }
 
             val itemElems = (resourceHolder descendant "item").filter(i => (i / "value").nonEmpty).map { item =>

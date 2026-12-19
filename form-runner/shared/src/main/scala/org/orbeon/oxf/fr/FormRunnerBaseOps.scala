@@ -36,7 +36,7 @@ import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.oxf.xforms.action.XFormsAPI.*
 import org.orbeon.oxf.xforms.function.XFormsFunction
 import org.orbeon.oxf.xforms.model.{XFormsInstance, XFormsModel}
-import org.orbeon.oxf.xml.{ElemFilter, ForwardingXMLReceiver, HTMLBodyXMLReceiver, SaxonUtils, SimpleHtmlSerializer}
+import org.orbeon.oxf.xml.{ElemFilter, ForwardingXMLReceiver, HTMLBodyXMLReceiver, SaxonUtils, SimpleHtmlSerializer, XMLReceiverAdapter}
 import org.xml.sax.Attributes
 import org.orbeon.saxon.om.{Item, NodeInfo, SequenceIterator}
 import org.orbeon.scaxon.Implicits.*
@@ -981,11 +981,20 @@ trait FormRunnerBaseOps extends FormRunnerPlatform {
   }
 
   //@XPathFunction
-  def removeHtmlTags(html: String): String =
-    HtmlParsing.sanitizeHtmlString(
+  def removeHtmlTags(html: String): String = {
+    val sb = new java.lang.StringBuilder
+    HtmlParsing.sanitizeHtmlStringToReceiver(
       value           = html,
+      xhtmlPrefix     = "",
       extraElemFilter = _ => ElemFilter.Remove
+    )(
+      new XMLReceiverAdapter {
+        override def characters(chars: Array[Char], start: Int, length: Int): Unit =
+          sb.append(chars, start, length)
+      }
     )
+    sb.toString
+  }
 
   //@XPathFunction
   def removeAnchorTags(html: String): String =

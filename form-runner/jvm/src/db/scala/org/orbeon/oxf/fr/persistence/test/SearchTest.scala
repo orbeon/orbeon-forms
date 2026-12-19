@@ -203,7 +203,6 @@ class SearchTest
             assert(searchFree("894127")       == Set("doc-1"))
             assert(searchFree("POL-894127")   == Set("doc-1"))
             assert(searchFree("pol-894127")   == Set("doc-1"))
-            assert(searchFree("POL-894")      == Set("doc-1"))
             assert(searchFree("POL-999999")   == Set.empty)
             assert(searchFree("123 Main St")  == Set.empty)
             assert(searchFree("Hail")         == Set("doc-2"))

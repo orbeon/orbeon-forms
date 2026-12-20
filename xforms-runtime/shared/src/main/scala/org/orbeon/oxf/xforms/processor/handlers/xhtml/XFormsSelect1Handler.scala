@@ -507,7 +507,12 @@ class XFormsSelect1Handler(
 
         // https://github.com/orbeon/orbeon-forms/issues/6302
         if (control ne null)
-          XFormsBaseHandler.handleAriaAttributes(control.isRequired, control.isValid, control.visited, containerAttributes)
+          XFormsBaseHandler.handleAriaAttributes(
+            required       = ! isMultiple && control.isRequired,
+            valid          = control.isValid,
+            visited        = control.visited,
+            destAttributes = containerAttributes
+          )
       }
 
       openElement(localName = containingElementName, prefix = xhtmlPrefix, uri = XHTML, atts = containerAttributes)

@@ -79,6 +79,9 @@ class XFormsGroupDefaultHandler(
         atts.addOrReplace(XFormsNames.TABINDEX_QNAME, "0")
     }
 
+    // After the above so that attributes can be overridden
+    forwardAccessibilityAttributes(attributes, atts, handlerContext)
+
     // https://github.com/orbeon/orbeon-forms/issues/6279
     // The scenario is that this group is used to implement an `xf:input` or other `xxf:control="true"` HTML markup.
     // If this group is the target of an `xxf:label-for`, find the outermost control that references it, and use the
@@ -87,15 +90,13 @@ class XFormsGroupDefaultHandler(
       (staticRc, concreteRc) <- currentControl.referencingControl
       concreteSnRc           <- concreteRc.cast[XFormsSingleNodeControl]
     } locally {
-      handleAriaAttributes(concreteSnRc.isRequired, concreteSnRc.isValid, concreteRc.visited, atts)
+      val isGroupRole = atts.getValue(XFormsNames.ROLE_QNAME.localName) == "group"
+      handleAriaAttributes(! isGroupRole && concreteSnRc.isRequired, concreteSnRc.isValid, concreteRc.visited, atts)
       // https://github.com/orbeon/orbeon-forms/issues/6304
       if (containingElementName == "input" || containingElementName == "textarea")
         PlaceHolderInfo.placeHolderValueOpt(staticRc, concreteRc)
           .foreach(info => atts.addOrReplace("placeholder", info.value))
     }
-
-    // After the above so that attributes can be overridden
-    forwardAccessibilityAttributes(attributes, atts, handlerContext)
   }
 
   override protected def handleLabel(lhhaAnalysis: LHHAAnalysis): Unit = {

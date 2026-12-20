@@ -35,7 +35,7 @@ import org.orbeon.oxf.xml.{SaxonUtils, XMLReceiver, XMLReceiverHelper}
 import org.orbeon.saxon.om
 import org.orbeon.scaxon.Implicits.stringToStringValue
 import org.orbeon.scaxon.NodeInfoConversions.unsafeUnwrapElement
-import org.orbeon.xforms.XFormsId
+import org.orbeon.xforms.{XFormsId, XFormsNames}
 import org.orbeon.xml.NamespaceMapping
 import org.w3c.dom.Node.ELEMENT_NODE
 import shapeless.syntax.typeable.*
@@ -185,7 +185,13 @@ class XFormsValueComponentControl(
 
       implicit val receiver: XMLReceiver = ch.getXmlReceiver
 
-      outputAriaDiff(previousControl, this, concreteRc.effectiveId)
+      val isGroupRole =
+        staticRc.cast[GroupControl].exists { staticRg =>
+          staticRg.elementQNameOrDefault.localName == "div" &&
+            staticRg.extensionAttributes.get(XFormsNames.ROLE_QNAME).forall(_ == "group")
+        }
+
+      outputAriaDiff(previousControl, this, concreteRc.effectiveId, outputRequired = ! isGroupRole)
 
       // https://github.com/orbeon/orbeon-forms/issues/6304
       staticRc.cast[GroupControl].foreach { staticRg =>

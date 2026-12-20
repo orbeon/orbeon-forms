@@ -333,7 +333,8 @@ object ControlAjaxSupport {
   def outputAriaDiff(
     previousControlOpt          : Option[XFormsValueControl],
     currentControl              : XFormsValueControl,
-    referencedControlEffectiveId: String
+    referencedControlEffectiveId: String,
+    outputRequired              : Boolean = true
   )(implicit
     xmlReceiver: XMLReceiver
   ): Unit = {
@@ -360,10 +361,11 @@ object ControlAjaxSupport {
         )
     }
 
-    outputXxfAttributeIf(
-      AriaRequired,
-      _.isRequired
-    )
+    if (outputRequired)
+      outputXxfAttributeIf(
+        AriaRequired,
+        _.isRequired
+      )
 
     outputXxfAttributeIf(
       AriaInvalid,

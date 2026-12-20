@@ -410,7 +410,8 @@ class XFormsSelect1Control(
     outputAriaDiff(
       previousControl,
       this,
-      ariaElemId
+      ariaElemId,
+      outputRequired = ! (staticControl.isFull && staticControl.isMultiple && ! staticControl.singleItemItemset)
     )(
       ch.getXmlReceiver
     )

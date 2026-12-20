@@ -2820,7 +2820,7 @@
                 </xh:div>
                 <xh:div id="wrapped-div-required" class="xforms-invalid xforms-required xbl-component xbl-fr-wrapped-div">
                     <xh:span class="xforms-label" id="wrapped-div-required≡≡l">My label</xh:span>
-                    <xh:div id="wrapped-div-required≡my-div" class="xforms-group" aria-labelledby="wrapped-div-required≡≡l" role="group" aria-required="true"/>
+                    <xh:div id="wrapped-div-required≡my-div" class="xforms-group" aria-labelledby="wrapped-div-required≡≡l" role="group"/>
                 </xh:div>
                 <xh:div id="wrapped-div-invalid" class="xforms-invalid xbl-component xbl-fr-wrapped-div">
                     <xh:span class="xforms-label" id="wrapped-div-invalid≡≡l">My label</xh:span>
@@ -3028,7 +3028,7 @@
                     <xh:span class="xforms-label" id="my-multiple-checkbox≡≡l">My label</xh:span>
                     <xh:span id="my-multiple-checkbox≡≡c" class="xforms-items xforms-help-popover-control" role="group"
                              aria-labelledby="my-multiple-checkbox≡≡l"
-                             aria-describedby="my-multiple-checkbox≡≡t" aria-required="true">
+                             aria-describedby="my-multiple-checkbox≡≡t">
                         <xh:span class="xforms-deselected">
                             <xh:label class="checkbox">
                                 <xh:input id="my-multiple-checkbox≡≡e0" type="checkbox" name="my-multiple-checkbox"
@@ -3080,8 +3080,7 @@
                              class="xforms-items xforms-help-popover-control"
                              role="group"
                              aria-labelledby="my-multiple-checkbox-external-label"
-                             aria-describedby="my-multiple-checkbox-with-external-label≡≡t"
-                             aria-required="true">
+                             aria-describedby="my-multiple-checkbox-with-external-label≡≡t">
                         <xh:span class="xforms-deselected">
                             <xh:label class="checkbox">
                                 <xh:input id="my-multiple-checkbox-with-external-label≡≡e0"

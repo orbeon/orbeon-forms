@@ -120,7 +120,7 @@
             .fr-rating-value-group {
                 display    : inline-flex;
                 align-items: center;
-                gap        : 0.2rem;
+                gap        : 0.5em;
                 flex-shrink: 0;
 
                 &:not(:has(> :not(.xforms-hidden))) {
@@ -154,11 +154,13 @@
                 display        : inline-flex;
                 align-items    : center;
                 justify-content: center;
-                padding        : 0.15rem;
-                min-inline-size: 24px;
-                min-block-size : 24px;
+                inline-size    : 1.5em;
+                block-size     : 1.5em;
+                min-inline-size: 0;
+                min-block-size : 0;
+                padding        : 0;
                 border         : 0;
-                border-radius  : var(--orbeon-control-border-radius);
+                border-radius  : 50%;
                 background     : transparent;
                 box-shadow     : none;
                 color          : var(--orbeon-control-placeholder-color);
@@ -166,6 +168,8 @@
                 cursor         : pointer;
 
                 @media (pointer: coarse) {
+                    inline-size    : auto;
+                    block-size     : auto;
                     min-inline-size: 44px;
                     min-block-size : 44px;
                 }
@@ -177,9 +181,7 @@
                 }
 
                 &:focus-visible {
-                    outline       : 2px solid var(--orbeon-focus-border-color);
-                    outline-offset: 2px;
-                    box-shadow    : var(--orbeon-focus-ring);
+                    .focusDecorations(1px);
                 }
 
                 &.xforms-hidden {

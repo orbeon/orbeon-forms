@@ -39,8 +39,8 @@
             align-items    : center;
             position       : relative;
             min-height     : 20px;
-            padding        : 0 0 0 20px;
-            margin         : 0;
+            padding        : 2px 8px 2px 24px;
+            margin         : -2px 0 -2px -4px;
             border         : 0;
             background     : transparent;
             box-shadow     : none;
@@ -53,7 +53,7 @@
 
             > i.fa-plus-circle {
                 position  : absolute;
-                left      : 0;
+                left      : 4px;
                 width     : 13px;
                 font-size : 1.15em;
                 line-height: 1;
@@ -94,7 +94,7 @@
                 display: none;
             }
 
-            &:focus-within:not(.fr-open-select-tags-disabled) {
+            &:has(input:focus):not(.fr-open-select-tags-disabled) {
                 .focusFieldDecorations();
             }
 
@@ -163,7 +163,7 @@
         }
 
         &.xforms-invalid.xforms-visited {
-            .fr-open-select-tags-container:not(:focus-within) {
+            .fr-open-select-tags-container:not(:has(input:focus)) {
                 border-color: var(--orbeon-invalid-control-border-color);
                 border-width: var(--orbeon-invalid-control-border-width);
             }

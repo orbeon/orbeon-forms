@@ -35,6 +35,7 @@
 
   a {
     color: var(--orbeon-link-color);
+    border-radius: 3px;
   }
 
   a:hover,
@@ -44,7 +45,7 @@
 
   a:focus-visible {
     outline       : var(--orbeon-link-focus-outline);
-    outline-offset: var(--orbeon-focus-outline-offset);
+    outline-offset: 1px;
   }
 
   // ***** Navbar ******************************************************************************************************
@@ -1143,18 +1144,10 @@
       .focusDecorations();
     }
   }
-  .btn-group:has(> .btn + .dropdown-toggle) {
-    > .btn:focus {
-      box-shadow: none;
-      outline   : none;
-    }
-    &:has(> .btn:focus) {
-      box-shadow   : var(--orbeon-focus-ring);
-      border-radius: var(--orbeon-button-border-radius);
-    }
-    &:has(> .btn:focus-visible) {
-      .focusDecorations();
-    }
+  .btn-group > .btn:focus-visible {
+    position: relative;
+    z-index : 2;
+    .focusDecorations();
   }
 
   // Bootstrap 2's 5px gap between adjacent button groups (e.g. the search toolbar buttons)

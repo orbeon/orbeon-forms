@@ -144,11 +144,14 @@
                 display        : inline-flex;
                 align-items    : center;
                 justify-content: center;
-                padding        : 0.15rem;
-                min-inline-size: 24px;
-                min-block-size : var(--orbeon-control-height);
+                inline-size    : 1.5em;
+                block-size     : 1.5em;
+                min-inline-size: 0;
+                min-block-size : 0;
+                padding        : 0;
+                margin-top     : ~"calc((var(--orbeon-control-height) - 1.5em) / 2)";
                 border         : 0;
-                border-radius  : var(--orbeon-control-border-radius);
+                border-radius  : 50%;
                 background     : transparent;
                 box-shadow     : none;
                 color          : var(--orbeon-control-placeholder-color);
@@ -157,8 +160,11 @@
                 flex-shrink    : 0;
 
                 @media (pointer: coarse) {
+                    inline-size    : auto;
+                    block-size     : auto;
                     min-inline-size: 44px;
                     min-block-size : 44px;
+                    margin-top     : 0;
                 }
 
                 &:hover, &:focus {
@@ -168,9 +174,7 @@
                 }
 
                 &:focus-visible {
-                    outline       : 2px solid var(--orbeon-focus-border-color);
-                    outline-offset: 2px;
-                    box-shadow    : var(--orbeon-focus-ring);
+                    .focusDecorations(1px);
                 }
 
                 &.xforms-hidden {

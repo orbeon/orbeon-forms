@@ -364,18 +364,24 @@
 
                     .fr-image-attachment-carousel-footer {
                         display: flex;
-                        align-items: baseline;
+                        align-items: center;
                         gap: 0.5rem;
                         padding: 6px 10px;
 
                         .fr-image-attachment-carousel-filename {
                             flex: 0 1 auto;
+                            margin-inline-start: -4px;
                             margin-inline-end: auto;
                             min-inline-size: 0;
-                            border-radius: var(--orbeon-control-border-radius);
+                            padding: 1px 4px;
+                            border-radius: 4px;
                             white-space: nowrap;
                             overflow: hidden;
                             text-overflow: ellipsis;
+
+                            &:focus-visible {
+                                .focusDecorations(1px);
+                            }
 
                             &.fr-image-attachment-carousel-filename-disabled {
                                 color: inherit;
@@ -398,13 +404,23 @@
 
                         .fr-image-attachment-carousel-remove {
                             flex: 0 0 auto;
+                            display: inline-flex;
+                            align-items: center;
+                            justify-content: center;
+                            width: 22px;
+                            height: 22px;
+                            padding: 0;
                             margin-inline-start: 4px;
                             border: none;
-                            border-radius: var(--orbeon-control-border-radius);
+                            border-radius: 50%;
                             background-color: transparent;
                             color: inherit;
                             text-decoration: none;
                             .focusHighlightGroup();
+
+                            &:focus-visible {
+                                .focusDecorations(1px);
+                            }
                         }
                     }
                 }

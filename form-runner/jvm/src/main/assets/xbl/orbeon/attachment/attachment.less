@@ -28,7 +28,7 @@
             margin: 2px 0;
 
             display: flex;
-            align-items: baseline;
+            align-items: center;
 
             .fr-attachment-icon {
                 flex-grow: 0;
@@ -59,7 +59,13 @@
                             text-overflow: ellipsis;
                             white-space: nowrap;
                             margin-left: 0;
+                            padding: 1px 4px;
+                            border-radius: 4px;
                             line-height: normal;
+
+                            &:focus-visible {
+                                .focusDecorations(1px);
+                            }
                         }
                     }
                 }
@@ -73,7 +79,22 @@
 
             .fr-attachment-remove {
                 flex-grow: 0;
-                margin-left: 4px;
+                margin-left: 6px;
+
+                > button {
+                    display        : inline-flex;
+                    align-items    : center;
+                    justify-content: center;
+                    width          : 22px;
+                    height         : 22px;
+                    padding        : 0;
+                    border-radius  : 50%;
+                    text-decoration: none;
+
+                    &:focus-visible {
+                        .focusDecorations(1px);
+                    }
+                }
             }
         }
 

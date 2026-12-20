@@ -216,9 +216,9 @@
     --orbeon-focus-field-outline-offset    : 0;
     --orbeon-focus-ring                    : 0 0 0 0 transparent;
     --orbeon-focus-field-ring              : inset 0 0 0 1px var(--orbeon-focus-border-color);
-    --orbeon-focus-segmented-outline       : 2px solid transparent;
-    --orbeon-focus-segmented-outline-offset: 0;
-    --orbeon-focus-segmented-ring          : inset 0 0 0 2px var(--orbeon-focus-border-color);
+    --orbeon-focus-segmented-outline       : var(--orbeon-focus-outline);
+    --orbeon-focus-segmented-outline-offset: var(--orbeon-focus-outline-offset);
+    --orbeon-focus-segmented-ring          : var(--orbeon-focus-ring);
     --orbeon-link-focus-outline            : var(--orbeon-focus-outline);
 
     /* Motion */
@@ -885,7 +885,8 @@
       --orbeon-focus-highlight-color                           : color-mix(in oklab, var(--orbeon-accent-color) 25%, transparent);
       --orbeon-focus-outline                                   : 2px solid var(--orbeon-focus-border-color);
       --orbeon-focus-field-ring                                : inset 0 0 0 1px var(--orbeon-focus-border-color);
-      --orbeon-focus-segmented-ring                            : inset 0 0 0 2px var(--orbeon-focus-border-color);
+      --orbeon-focus-segmented-outline                         : var(--orbeon-focus-outline);
+      --orbeon-focus-segmented-ring                            : var(--orbeon-focus-ring);
       --orbeon-link-focus-outline                              : var(--orbeon-focus-outline);
       --orbeon-checkable-background-color                      : var(--orbeon-control-background-color);
       --orbeon-checkable-border-color                          : var(--orbeon-control-border-color);

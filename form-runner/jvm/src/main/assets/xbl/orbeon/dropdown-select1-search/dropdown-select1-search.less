@@ -133,10 +133,18 @@
                 display: none;
             }
 
+            &:focus {
+                outline: none;
+            }
+
             &:hover,
             &:focus-visible {
                 color: var(--orbeon-base-color);
                 background-color: color-mix(in oklab, var(--orbeon-base-color) 8%, transparent);
+            }
+
+            &:focus-visible {
+                .focusDecorations(1px);
             }
         }
 

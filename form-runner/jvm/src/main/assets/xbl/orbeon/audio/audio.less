@@ -10,6 +10,8 @@
 //
 // The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
 
+@import (reference) "../../../apps/fr/style/form-runner-common";
+
 .orbeon {
 
     .fr-grid-td {
@@ -36,6 +38,15 @@
         width: 100%;
         max-width: 100%;
         box-sizing: border-box;
+        border-radius: 9999px;
+
+        &:focus {
+            outline: none;
+        }
+
+        &:focus-visible {
+            .focusDecorations();
+        }
     }
 
     audio.xforms-output-output.empty-source {

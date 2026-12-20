@@ -284,7 +284,7 @@
             <refresh>Oppdater</refresh>
             <close-box>[lukk]</close-box>
             <help-back>Tilbake</help-back>
-            <goto-content>Gå til innhold</goto-content>
+            <goto-content>Hopp til hovedinnholdet</goto-content>
         </labels>
         <formats>
             <date>[D] [MNn], [Y]</date>

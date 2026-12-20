@@ -3828,10 +3828,10 @@
                                             <xf:trigger
                                                 id="navbar-items-reset-all-btn"
                                                 appearance="minimal"
-                                                ref=".[exists((navbar-home-link | navbar-admin-menu | navbar-language-selector | navbar-color-scheme-selector | navbar-share-button | navbar-revision-history | navbar-workflow-stage | navbar-search-navigation | navbar-attachment-quota)[string(@override) = 'true'])]"
+                                                ref=".[exists((navbar-home-link | navbar-admin-menu | navbar-language-selector | navbar-skip-to-main-content | navbar-color-scheme-selector | navbar-share-button | navbar-revision-history | navbar-workflow-stage | navbar-search-navigation | navbar-attachment-quota)[string(@override) = 'true'])]"
                                                 class="fr-config-toggle-reset">
                                                 <xf:label ref="$form-resources/fb-visibility/reset-all"/>
-                                                <xf:action event="DOMActivate" iterate="navbar-home-link | navbar-admin-menu | navbar-language-selector | navbar-color-scheme-selector | navbar-share-button | navbar-revision-history | navbar-workflow-stage | navbar-search-navigation | navbar-attachment-quota">
+                                                <xf:action event="DOMActivate" iterate="navbar-home-link | navbar-admin-menu | navbar-language-selector | navbar-skip-to-main-content | navbar-color-scheme-selector | navbar-share-button | navbar-revision-history | navbar-workflow-stage | navbar-search-navigation | navbar-attachment-quota">
                                                     <xf:setvalue ref="@selection" value="'__default__'"/>
                                                     <xf:setvalue ref="@override"  value="'false'"/>
                                                     <xf:setvalue ref="@value"     value="@default"/>
@@ -3867,6 +3867,18 @@
                                                 <xf:label ref="$form-resources/navbar-language-selector/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
                                                 <xf:itemset ref="$form-resources/navbar-language-selector/item">
+                                                    <xf:label ref="label"/>
+                                                    <xf:value ref="value"/>
+                                                </xf:itemset>
+                                                <xf:action event="xforms-value-changed">
+                                                    <xf:setvalue ref="../@override" value="if (context() = '__default__') then 'false' else 'true'"/>
+                                                    <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
+                                                </xf:action>
+                                            </xf:select1>
+                                            <xf:select1 id="navbar-skip-to-main-content-value-control" appearance="segmented" ref="navbar-skip-to-main-content/@selection" class="fr-config-tristate">
+                                                <xf:label ref="$form-resources/navbar-skip-to-main-content/label"/>
+                                                <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                <xf:itemset ref="$form-resources/navbar-skip-to-main-content/item">
                                                     <xf:label ref="label"/>
                                                     <xf:value ref="value"/>
                                                 </xf:itemset>

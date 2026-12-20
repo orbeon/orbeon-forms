@@ -278,7 +278,7 @@
             <refresh>更新</refresh>
             <close-box>[閉じる]</close-box>
             <help-back>戻る</help-back>
-            <goto-content>コンテンツへ移動</goto-content>
+            <goto-content>メインコンテンツへスキップ</goto-content>
         </labels>
         <formats>
             <date>[Y]年[M]月[D]日</date>

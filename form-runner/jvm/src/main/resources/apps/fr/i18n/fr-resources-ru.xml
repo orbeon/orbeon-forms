@@ -278,7 +278,7 @@
             <refresh>Обновить</refresh>
             <close-box>закрыть</close-box>
             <help-back>Назад</help-back>
-            <goto-content>Перейти к материалам</goto-content>
+            <goto-content>Перейти к основному содержимому</goto-content>
         </labels>
         <formats>
             <date>[D] [MNn] [Y]</date>

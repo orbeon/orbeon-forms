@@ -284,7 +284,7 @@
             <refresh>تحديث</refresh>
             <close-box>[إغلاق]</close-box>
             <help-back>رجوع</help-back>
-            <goto-content>انتقل إلى المحتوى</goto-content>
+            <goto-content>انتقل إلى المحتوى الرئيسي</goto-content>
         </labels>
         <formats>
             <date>[MNn] [D], [Y]</date>

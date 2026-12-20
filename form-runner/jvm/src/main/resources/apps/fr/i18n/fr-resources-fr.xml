@@ -287,7 +287,7 @@
             <refresh>Rafraîchir</refresh>
             <close-box>[fermer]</close-box>
             <help-back>Retour</help-back>
-            <goto-content>Aller au contenu</goto-content>
+            <goto-content>Aller au contenu principal</goto-content>
         </labels>
         <formats>
             <date>Le [D] [Mn] [Y]</date>

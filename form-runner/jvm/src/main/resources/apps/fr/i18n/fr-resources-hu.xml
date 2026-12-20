@@ -284,7 +284,7 @@
             <refresh>Frissítés</refresh>
             <close-box>[bezárás]</close-box>
             <help-back>Vissza</help-back>
-            <goto-content>Ugrás a tartalomhoz</goto-content>
+            <goto-content>Ugrás a fő tartalomhoz</goto-content>
         </labels>
         <formats>
             <date>[Y]. [MNn] [D].</date>

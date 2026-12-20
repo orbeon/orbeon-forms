@@ -1265,6 +1265,14 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       defaultValue = "true"
     ),
     CuratedPropertyDef(
+      key          = "navbar-skip-to-main-content",
+      category     = "navbar",
+      baseName     = "oxf.fr.navbar.skip-to-main-content.enable",
+      xsType       = XsBoolean,
+      hasAppForm   = false,
+      defaultValue = "true"
+    ),
+    CuratedPropertyDef(
       key          = "navbar-color-scheme-selector",
       category     = "navbar",
       baseName     = "oxf.fr.navbar.color-scheme-selector.enable",

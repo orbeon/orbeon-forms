@@ -703,6 +703,22 @@
             <value>false</value>
         </item>
     </navbar-language-selector>
+    <navbar-skip-to-main-content>
+        <label>Ugrás a fő tartalomhoz hivatkozás</label>
+        <hint>Az Ugrás a fő tartalomhoz hivatkozás engedélyezése a navigációs sávban &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.skip-to-main-content.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Alapértelmezett (Igen)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Igen</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nem</label>
+            <value>false</value>
+        </item>
+    </navbar-skip-to-main-content>
     <navbar-color-scheme-selector>
         <label>Színséma-választó</label>
         <hint>A világos/sötét mód választójának engedélyezése a navigációs sávon &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.color-scheme-selector.enable.*.*&lt;/code&gt;</hint>

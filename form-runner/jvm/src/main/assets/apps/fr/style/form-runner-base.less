@@ -461,8 +461,64 @@
 
     // ***** General Layout ********************************************************************************************
 
+    // Skip to main content link
+    .fr-goto-content {
+        position: fixed;
+        top: 0;
+        inset-inline-start: 0;
+        z-index: 1040; // above the fixed navbar (1030)
+    }
+
+    a.fr-skip-to-main-content {
+        position: fixed;
+        top: 11px;
+        inset-inline-start: 15px;
+        z-index: 1040; // above the fixed navbar (1030)
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+
+        &:focus,
+        &:focus-visible {
+            width: auto;
+            height: auto;
+            margin: 0;
+            overflow: visible;
+            clip-path: none;
+            padding: var(--orbeon-button-padding);
+            background-color: var(--orbeon-button-primary-background-color);
+            color: var(--orbeon-button-primary-color);
+            border-radius: var(--orbeon-button-border-radius);
+            font-size: var(--orbeon-button-font-size);
+            font-weight: var(--orbeon-label-font-weight);
+            line-height: 1.4;
+            text-decoration: none;
+            box-shadow: var(--orbeon-focus-ring), 0 4px 12px rgba(0, 0, 0, 0.2);
+            outline: var(--orbeon-focus-outline);
+            outline-offset: var(--orbeon-focus-outline-offset);
+
+            &:hover {
+                color: var(--orbeon-button-primary-color);
+                background-color: var(--orbeon-button-primary-highlight-background-color);
+            }
+        }
+    }
+
+    #fr-main-content {
+        scroll-margin-top: 70px;
+
+        &:focus {
+            outline: none;
+        }
+    }
+
     // Language and mode selectors
-    .fr-goto-content, .fr-status-icons, .fr-revision-history {
+    .fr-status-icons, .fr-revision-history {
 
         .navbar-inverse & {
             .btn-link .fa {
@@ -1303,6 +1359,7 @@
 
     .orbeon #xforms-form { // make contained rules strong
 
+        .fr-skip-to-main-content,                                      // no skip link
         .fr-status-icons,                                              // no status icons
         .fr-navbar-search-navigation,                                  // no search navigation
         .fr-revision-history,

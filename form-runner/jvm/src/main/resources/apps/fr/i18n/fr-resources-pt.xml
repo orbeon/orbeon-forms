@@ -284,7 +284,7 @@
             <refresh>Refrescar</refresh>
             <close-box>[fechar]</close-box>
             <help-back>Voltar</help-back>
-            <goto-content>Ir para conteúdo</goto-content>
+            <goto-content>Ir para o conteúdo principal</goto-content>
         </labels>
         <formats>
             <date>[D] [MNn], [Y]</date>

@@ -703,6 +703,22 @@
             <value>false</value>
         </item>
     </navbar-language-selector>
+    <navbar-skip-to-main-content>
+        <label>Spring til hovedindhold-link</label>
+        <hint>Aktivér linket Spring til hovedindhold i navigationslinjen &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.skip-to-main-content.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Ja)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Ja</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nej</label>
+            <value>false</value>
+        </item>
+    </navbar-skip-to-main-content>
     <navbar-color-scheme-selector>
         <label>Farveskemavælger</label>
         <hint>Aktivér vælgeren for lys/mørk tilstand i navigationslinjen &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.color-scheme-selector.enable.*.*&lt;/code&gt;</hint>

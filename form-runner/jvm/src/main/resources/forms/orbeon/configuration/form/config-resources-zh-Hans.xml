@@ -703,6 +703,22 @@
             <value>false</value>
         </item>
     </navbar-language-selector>
+    <navbar-skip-to-main-content>
+        <label>跳至主要内容链接</label>
+        <hint>在导航栏中启用“跳至主要内容”链接 &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.skip-to-main-content.enable&lt;/code&gt;</hint>
+        <item>
+            <label>默认 (是)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>是</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>否</label>
+            <value>false</value>
+        </item>
+    </navbar-skip-to-main-content>
     <navbar-color-scheme-selector>
         <label>配色方案选择器</label>
         <hint>在导航栏中启用浅色/深色模式选择器 &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.color-scheme-selector.enable.*.*&lt;/code&gt;</hint>

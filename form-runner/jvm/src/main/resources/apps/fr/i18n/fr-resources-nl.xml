@@ -284,7 +284,7 @@
             <refresh>Verversen</refresh>
             <close-box>sluiten</close-box>
             <help-back>Terug</help-back>
-            <goto-content>Ga naar inhoud</goto-content>
+            <goto-content>Naar de hoofdinhoud gaan</goto-content>
         </labels>
         <formats>
             <date>[D] [MNn] [Y]</date>

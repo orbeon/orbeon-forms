@@ -165,6 +165,7 @@
     <property as="xs:boolean" name="oxf.fr.navbar.home-link.enable"                                value="true"/>
     <property as="xs:boolean" name="oxf.fr.navbar.admin-menu.enable"                               value="true"/>
     <property as="xs:boolean" name="oxf.fr.navbar.language-selector.enable"                        value="true"/>
+    <property as="xs:boolean" name="oxf.fr.navbar.skip-to-main-content.enable"                     value="true"/>
     <property as="xs:boolean" name="oxf.fr.navbar.color-scheme-selector.enable.*.*"                value="true"/>
     <property as="xs:boolean" name="oxf.fr.navbar.color-scheme-selector.enable"                    value="true"/>
     <property as="xs:boolean" name="oxf.fr.navbar.share-button.enable.*.*"                         value="false"/>

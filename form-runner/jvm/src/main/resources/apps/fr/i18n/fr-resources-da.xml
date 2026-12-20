@@ -278,7 +278,7 @@
             <refresh>Opdatér</refresh>
             <close-box>Luk</close-box>
             <help-back>Tilbage</help-back>
-            <goto-content>Gå til indhold</goto-content>
+            <goto-content>Spring til hovedindholdet</goto-content>
         </labels>
         <formats>
             <date>[D]. [MNn] [Y]</date>

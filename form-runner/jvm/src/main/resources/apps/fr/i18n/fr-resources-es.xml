@@ -297,7 +297,7 @@
             <refresh>Actualizar</refresh>
             <close-box>Cerrar</close-box>
             <help-back>Anterior</help-back>
-            <goto-content>Ir al Contenido</goto-content>
+            <goto-content>Ir al contenido principal</goto-content>
         </labels>
         <formats>
             <date>[MNn] [D], [Y]</date>

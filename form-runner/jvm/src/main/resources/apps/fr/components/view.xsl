@@ -429,6 +429,9 @@
                         ' '
                     )"/>
             <xsl:apply-templates select="@* except @class"/>
+            <xsl:variable
+                name="has-navbar"
+                select="(($is-detail or $is-import or $is-validate) and not($is-form-builder)) or exists(fr:view/fr:navbar)"/>
             <xf:group
                 model="fr-form-model"
                 id="fr-view"
@@ -483,12 +486,17 @@
                         else
                             ''
                 }}"
-                role="main"
                 xxf:element="div">
+                <xsl:if test="not($has-navbar)">
+                    <xsl:attribute name="role">main</xsl:attribute>
+                </xsl:if>
                 <xsl:choose>
                     <xsl:when test="($is-detail or $is-import or $is-validate) and not($is-form-builder)">
                         <xsl:call-template name="fr-detail-page-global-variables"/>
-                        <xsl:apply-templates select="$default-page-template"/>
+                        <xsl:apply-templates select="$default-page-template[self::fr:navbar]"/>
+                        <xh:div id="fr-main-content" role="main" tabindex="-1">
+                            <xsl:apply-templates select="$default-page-template[not(self::fr:navbar)]"/>
+                        </xh:div>
                     </xsl:when>
                     <xsl:otherwise>
                         <xsl:apply-templates select="node()"/>
@@ -500,15 +508,22 @@
         </xsl:copy>
     </xsl:template>
 
+    <xsl:template match="fr:view[exists(fr:navbar)]">
+        <xsl:apply-templates select="fr:navbar"/>
+        <xh:div id="fr-main-content" role="main" tabindex="-1">
+            <xsl:apply-templates select="node() except fr:navbar"/>
+        </xh:div>
+    </xsl:template>
+
     <xsl:template match="fr:navbar" name="fr-navbar">
         <xf:group
             xxf:element="nav"
             model="fr-form-model"
             ref=".[not(xxf:property(string-join(('oxf.fr.detail.hide-header', fr:app-name(), fr:form-name()), '.')))]"
             class="navbar navbar-expand fixed-top">
+            <xsl:call-template name="fr-goto-content"/>
             <xh:div class="container-fluid">
                 <xsl:variable name="default-objects" as="element()+">
-                    <fr:goto-content/>
                     <!-- These are typically to the left -->
                     <xh:div class="fr-navbar-start">
                         <fr:logo/>
@@ -891,18 +906,21 @@
         </xf:group>
     </xsl:template>
 
-    <xsl:template match="fr:goto-content">
-        <xf:group model="fr-form-model" class="xforms-hidden">
-            <!-- Group to scope variables -->
-            <xf:group appearance="xxf:internal" model="fr-error-summary-model">
-                <!-- Link to form content or to errors if any -->
-                <!-- See https://github.com/orbeon/orbeon-forms/issues/4993 -->
-                <xh:a class="fr-goto-content" href="#{{if (xs:integer(counts/@error) gt 0) then 'fr-errors' else 'fr-form'}}">
-<!--                <xh:a class="fr-goto-content" href="#{{if (counts/@error gt 0) then 'fr-errors' else 'fr-form'}}">-->
-                    <xf:output model="fr-form-model" value="$fr-resources/summary/labels/goto-content"/>
+    <xsl:template match="fr:goto-content" name="fr-goto-content">
+        <xsl:if test="not($is-pdf-mode) and not($is-theme-preview)">
+            <xf:group
+                model="fr-form-model"
+                xxf:element="div"
+                class="fr-goto-content"
+                ref=".[
+                    xxf:property('oxf.fr.navbar.skip-to-main-content.enable') and
+                    not(fr:is-embedded())
+                ]">
+                <xh:a class="fr-skip-to-main-content" href="#fr-main-content">
+                    <xf:output value="xxf:r('summary.labels.goto-content', '|fr-fr-resources|')"/>
                 </xh:a>
             </xf:group>
-        </xf:group>
+        </xsl:if>
     </xsl:template>
 
     <xsl:template name="fr-user-nav-dropdown-content">

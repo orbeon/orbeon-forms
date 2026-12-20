@@ -290,7 +290,7 @@
             <refresh>Actualitzar</refresh>
             <close-box>Tancar</close-box>
             <help-back>Anterior</help-back>
-            <goto-content>Anar al contingut</goto-content>
+            <goto-content>Anar al contingut principal</goto-content>
         </labels>
         <formats>
             <date>[MNn] [D], [Y]</date>

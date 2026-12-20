@@ -703,6 +703,22 @@
             <value>false</value>
         </item>
     </navbar-language-selector>
+    <navbar-skip-to-main-content>
+        <label>メインコンテンツへスキップリンク</label>
+        <hint>ナビゲーションバーにメインコンテンツへスキップリンクを有効にする &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.skip-to-main-content.enable&lt;/code&gt;</hint>
+        <item>
+            <label>デフォルト (はい)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>はい</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>いいえ</label>
+            <value>false</value>
+        </item>
+    </navbar-skip-to-main-content>
     <navbar-color-scheme-selector>
         <label>カラースキーム切替</label>
         <hint>ナビゲーションバーのライト/ダークモード切り替えを有効にする &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.color-scheme-selector.enable.*.*&lt;/code&gt;</hint>

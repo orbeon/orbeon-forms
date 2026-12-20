@@ -703,6 +703,22 @@
             <value>false</value>
         </item>
     </navbar-language-selector>
+    <navbar-skip-to-main-content>
+        <label>Siirry pääsisältöön -linkki</label>
+        <hint>Ota Siirry pääsisältöön -linkki käyttöön navigointipalkissa &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.skip-to-main-content.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Oletus (Kyllä)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Kyllä</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Ei</label>
+            <value>false</value>
+        </item>
+    </navbar-skip-to-main-content>
     <navbar-color-scheme-selector>
         <label>Väriteeman valitsin</label>
         <hint>Ota vaalean/tumman tilan valitsin käyttöön navigointipalkissa &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.color-scheme-selector.enable.*.*&lt;/code&gt;</hint>

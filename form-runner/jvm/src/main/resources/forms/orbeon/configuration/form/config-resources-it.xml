@@ -703,6 +703,22 @@
             <value>false</value>
         </item>
     </navbar-language-selector>
+    <navbar-skip-to-main-content>
+        <label>Link Vai al contenuto principale</label>
+        <hint>Abilita il link Vai al contenuto principale nella barra di navigazione &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.skip-to-main-content.enable&lt;/code&gt;</hint>
+        <item>
+            <label>Predefinito (Sì)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Sì</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>No</label>
+            <value>false</value>
+        </item>
+    </navbar-skip-to-main-content>
     <navbar-color-scheme-selector>
         <label>Selettore tema chiaro/scuro</label>
         <hint>Abilita il selettore della modalità chiara/scura nella barra di navigazione &lt;code class="fr-config-prop-name"&gt;oxf.fr.navbar.color-scheme-selector.enable.*.*&lt;/code&gt;</hint>

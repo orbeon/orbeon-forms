@@ -284,7 +284,7 @@
             <refresh>Odśwież</refresh>
             <close-box>zamknij</close-box>
             <help-back>Wstecz</help-back>
-            <goto-content>Idź do treści</goto-content>
+            <goto-content>Przejdź do głównej treści</goto-content>
         </labels>
         <formats>
             <date>[Y]-[M]-[D]</date>

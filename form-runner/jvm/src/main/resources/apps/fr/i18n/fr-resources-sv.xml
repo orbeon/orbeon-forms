@@ -284,7 +284,7 @@
             <refresh>Visa på nytt</refresh>
             <close-box>[stäng]</close-box>
             <help-back>Tillbaka</help-back>
-            <goto-content>Gå till innehåll</goto-content>
+            <goto-content>Hoppa till huvudinnehållet</goto-content>
         </labels>
         <formats>
             <date>[Y0001]-[M01]-[D01]</date>

@@ -284,7 +284,7 @@
             <refresh>Aktualisieren</refresh>
             <close-box>[Schließen]</close-box>
             <help-back>Zurück</help-back>
-            <goto-content>Gehe zu Inhalt</goto-content>
+            <goto-content>Zum Hauptinhalt springen</goto-content>
         </labels>
         <formats>
             <date>[D]. [MNn] [Y]</date>

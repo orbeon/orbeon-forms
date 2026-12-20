@@ -279,7 +279,7 @@
             <refresh>刷新</refresh>
             <close-box>[关闭]</close-box>
             <help-back>返回</help-back>
-            <goto-content>转到内容</goto-content>
+            <goto-content>跳至主要内容</goto-content>
         </labels>
         <formats>
             <date>[MNn] [D], [Y]</date>

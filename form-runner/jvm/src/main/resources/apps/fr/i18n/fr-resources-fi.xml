@@ -284,7 +284,7 @@
             <refresh>Lataa sivu uudelleen</refresh>
             <close-box>[sulje]</close-box>
             <help-back>Paluu</help-back>
-            <goto-content>Siirry sisältöön</goto-content>
+            <goto-content>Siirry pääsisältöön</goto-content>
         </labels>
         <formats>
             <date>[MNn] [D], [Y]</date>

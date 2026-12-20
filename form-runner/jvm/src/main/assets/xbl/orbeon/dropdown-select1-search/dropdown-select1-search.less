@@ -81,7 +81,7 @@
                 margin-left: 2px;
             }
 
-            &:focus-visible,
+            &:focus,
             &.fr-select1-picker-trigger-open {
                 .focusFieldDecorations();
             }
@@ -209,7 +209,7 @@
                     }
                 }
 
-                &:focus-visible,
+                &:focus,
                 &.fr-select1-picker-trigger-open {
                     .focusFieldDecorations();
                 }
@@ -246,8 +246,8 @@
         .xbl-fr-databound-select1-search,
         .xbl-fr-databound-select-search
     ).xforms-invalid.xforms-visited {
-        .fr-select1-picker .fr-select1-picker-trigger:not(:focus-visible):not(.fr-select1-picker-trigger-open),
-        .fr-select1-picker .fr-select-picker-box:not(:focus-visible):not(.fr-select1-picker-trigger-open) {
+        .fr-select1-picker .fr-select1-picker-trigger:not(:focus):not(.fr-select1-picker-trigger-open),
+        .fr-select1-picker .fr-select-picker-box:not(:focus):not(.fr-select1-picker-trigger-open) {
             border-color: var(--orbeon-invalid-control-border-color);
             border-width: var(--orbeon-invalid-control-border-width);
         }

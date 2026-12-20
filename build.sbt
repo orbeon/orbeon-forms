@@ -168,7 +168,7 @@ val CoreLibraryDependencies = Seq(
   "com.fasterxml.jackson.core"  % "jackson-databind"                % JacksonVersion, // for Sendgrid, Infinispan, also pulls `jackson-annotations` and `jackson-core`
   "me.gosimple"                 % "nbvcxz"                          % "1.5.1",
   "bsf"                         % "bsf"                             % "2.4.0"           % Test,
-  "com.icegreen"                % "greenmail"                       % "2.1.3"           % Test,
+  "com.icegreen"                % "greenmail"                       % "2.1.18"           % Test,
   "org.apache.commons"          % "commons-exec"                    % "1.3"             % Test,
   "org.apache.commons"          % "commons-dbcp2"                   % "2.9.0"           % Test,
   "org.mockito"                 % "mockito-core"                    % "5.23.0"          % Test,
@@ -1569,7 +1569,7 @@ lazy val orbeonWarJVM = (project in file("orbeon-war/jvm"))
     libraryDependencies ++= WebJarDependencies,
     libraryDependencies ++= Seq(
       "com.microsoft.playwright" % "playwright"       % PlaywrightVersion % Test,
-      "com.icegreen"             % "greenmail"        % "2.1.3"           % Test,
+      "com.icegreen"             % "greenmail"        % "2.1.18"           % Test,
       "org.apache.poi"           % "poi"              % ApachePOIVersion  % Test,
       "org.apache.poi"           % "poi-ooxml"        % ApachePOIVersion  % Test,
       "org.apache.commons"       % "commons-compress" % "1.28.0"          % Test,

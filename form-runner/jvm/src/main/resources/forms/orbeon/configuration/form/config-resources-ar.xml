@@ -258,6 +258,7 @@
         <import-boot-secret-hint>تشفير القيمة الحالية من properties-local.xml في قاعدة البيانات دون تغييرها</import-boot-secret-hint>
         <status-overrides-boot-hint>مشفّر في قاعدة البيانات؛ بعد الحفظ يمكنك إزالة الإدخال النصي الصريح من properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>تغيير كلمة المرور المعلّقة</change-pending-password>
+        <cancel-rotation>إلغاء التدوير</cancel-rotation>
         <fallback-already-staged-note>تم بالفعل تجهيز كلمة المرور النشطة السابقة ككلمة مرور احتياطية للقراءة في هذه الجلسة. تغيير كلمة المرور الجديدة مرة أخرى يحافظ على هذه الكلمة الاحتياطية.</fallback-already-staged-note>
         <open-forms-admin>إدارة النماذج</open-forms-admin>
         <reencrypt-reminder-unsaved-title>احفظ وأعد تشفير بيانات النماذج قريبًا</reencrypt-reminder-unsaved-title>

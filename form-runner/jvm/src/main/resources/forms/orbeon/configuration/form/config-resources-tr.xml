@@ -258,6 +258,7 @@
         <import-boot-secret-hint>properties-local.xml içindeki mevcut değeri değiştirmeden veritabanında şifreleyin</import-boot-secret-hint>
         <status-overrides-boot-hint>Veritabanında şifrelendi; kaydettikten sonra düz metin girdisini properties-local.xml dosyasından kaldırabilirsiniz</status-overrides-boot-hint>
         <change-pending-password>Bekleyen Parolayı Değiştir</change-pending-password>
+        <cancel-rotation>Döndürmeyi İptal Et</cancel-rotation>
         <fallback-already-staged-note>Önceki etkin parola bu oturum için salt okunur yedek parola olarak zaten hazırlandı. Yeni parolayı tekrar değiştirmek bu yedek parolayı korur.</fallback-already-staged-note>
         <open-forms-admin>Form Yönetimi</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Kaydedin ve Form Verilerini Yakında Yeniden Şifreleyin</reencrypt-reminder-unsaved-title>

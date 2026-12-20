@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Kryptér den aktuelle værdi fra properties-local.xml i databasen uden at ændre den</import-boot-secret-hint>
         <status-overrides-boot-hint>Krypteret i databasen; når der er gemt, kan du fjerne klartekstværdien fra properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>Skift afventende adgangskode</change-pending-password>
+        <cancel-rotation>Annuller rotation</cancel-rotation>
         <fallback-already-staged-note>Den tidligere aktive adgangskode er allerede klargjort som skrivebeskyttet faldbag-adgangskode for denne session. Ændring af den nye adgangskode igen bevarer denne faldbag.</fallback-already-staged-note>
         <open-forms-admin>Formularadministration</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Gem og genkryptér formulardata snarest</reencrypt-reminder-unsaved-title>

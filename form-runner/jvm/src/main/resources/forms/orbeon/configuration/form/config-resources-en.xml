@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Encrypt the current value from properties-local.xml in the database without changing it</import-boot-secret-hint>
         <status-overrides-boot-hint>Encrypted in the database; once saved, you can remove the clear-text entry from properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>Change Pending Password</change-pending-password>
+        <cancel-rotation>Cancel Rotation</cancel-rotation>
         <fallback-already-staged-note>The previous active password is already staged as the read-only fallback for this session. Changing the new password again keeps that fallback intact.</fallback-already-staged-note>
         <open-forms-admin>Forms Admin</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Save and Re-encrypt Form Data Soon</reencrypt-reminder-unsaved-title>

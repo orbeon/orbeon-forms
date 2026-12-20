@@ -1791,6 +1791,11 @@
                     <theme-page-style/>
                     <kek-ready/>
                     <field-encryption-rotated-in-session>false</field-encryption-rotated-in-session>
+                    <field-encryption-fallback-auto-staged>false</field-encryption-fallback-auto-staged>
+                    <field-encryption-rotation-snapshot>
+                        <active envelope="" kek-status="none" kek-scheme="" kek-kid="" bound-property-name=""/>
+                        <fallback envelope="" kek-status="none" kek-scheme="" kek-kid="" bound-property-name=""/>
+                    </field-encryption-rotation-snapshot>
                     <verify-encryption-polling>false</verify-encryption-polling>
                     <boot-import-error/>
                     <system-password-dialog>
@@ -1933,6 +1938,10 @@
                         <xf:setvalue ref="$target-el/@kek-kid"               value="$res/@kek-kid"/>
                         <xf:setvalue ref="$sys-node/@kek-available"          value="'true'"/>
                         <xf:setvalue ref="$sys-node/@active-kek"             value="frf:activeConfigurationKekDisplay()"/>
+                        <xf:setvalue
+                            if="$imp-key = 'field-encryption-password-read-fallback'"
+                            ref="instance('fr-configuration-ui-instance')/field-encryption-fallback-auto-staged"
+                            value="'false'"/>
                     </xf:action>
                     <xf:action if="string($res/@ok) != 'true'">
                         <xf:setvalue ref="instance('fr-configuration-ui-instance')/boot-import-error" value="string($res/@error)"/>
@@ -1999,6 +2008,78 @@
                     </xf:action>
                 </xf:action>
 
+                <xf:rebuild/>
+                <xf:recalculate/>
+                <xf:refresh/>
+            </xf:action>
+
+            <xf:action event="fr-reset-field-encryption-rotation-state">
+                <xf:var name="ui" value="instance('fr-configuration-ui-instance')"/>
+                <xf:setvalue ref="$ui/field-encryption-rotated-in-session"   value="'false'"/>
+                <xf:setvalue ref="$ui/field-encryption-fallback-auto-staged" value="'false'"/>
+                <xf:action iterate="$ui/field-encryption-rotation-snapshot/(active | fallback)">
+                    <xf:setvalue ref="@envelope"            value="''"/>
+                    <xf:setvalue ref="@kek-status"          value="'none'"/>
+                    <xf:setvalue ref="@kek-scheme"          value="''"/>
+                    <xf:setvalue ref="@kek-kid"             value="''"/>
+                    <xf:setvalue ref="@bound-property-name" value="''"/>
+                </xf:action>
+            </xf:action>
+
+            <xf:action event="fr-cancel-field-encryption-rotation">
+                <xf:var name="ui"          value="instance('fr-configuration-ui-instance')"/>
+                <xf:var name="sys-secrets" value="instance('fr-configuration-instance')/system-secrets"/>
+                <xf:var name="fep-node"    value="$sys-secrets/field-encryption-password"/>
+                <xf:var name="fb-node"     value="$sys-secrets/field-encryption-password-read-fallback"/>
+                <xf:var name="snap-active" value="$ui/field-encryption-rotation-snapshot/active"/>
+                <xf:var name="snap-fb"     value="$ui/field-encryption-rotation-snapshot/fallback"/>
+                <xf:setvalue ref="$fep-node/@envelope"   value="$snap-active/@envelope"/>
+                <xf:setvalue ref="$fep-node/@kek-status" value="$snap-active/@kek-status"/>
+                <xf:setvalue ref="$fep-node/@kek-scheme" value="$snap-active/@kek-scheme"/>
+                <xf:setvalue ref="$fep-node/@kek-kid"    value="$snap-active/@kek-kid"/>
+                <xf:setvalue
+                    if="exists($fep-node/@bound-property-name)"
+                    ref="$fep-node/@bound-property-name"
+                    value="if (xxf:non-blank($snap-active/@bound-property-name)) then $snap-active/@bound-property-name else $fep-node/@name"/>
+                <xf:action if="$ui/field-encryption-fallback-auto-staged = 'true'">
+                    <xf:setvalue ref="$fb-node/@envelope"   value="$snap-fb/@envelope"/>
+                    <xf:setvalue ref="$fb-node/@kek-status" value="$snap-fb/@kek-status"/>
+                    <xf:setvalue ref="$fb-node/@kek-scheme" value="$snap-fb/@kek-scheme"/>
+                    <xf:setvalue ref="$fb-node/@kek-kid"    value="$snap-fb/@kek-kid"/>
+                    <xf:setvalue
+                        if="exists($fb-node/@bound-property-name)"
+                        ref="$fb-node/@bound-property-name"
+                        value="if (xxf:non-blank($snap-fb/@bound-property-name)) then $snap-fb/@bound-property-name else $fb-node/@name"/>
+                </xf:action>
+                <xf:dispatch name="fr-reset-field-encryption-rotation-state" targetid="fr-form-model"/>
+                <xf:rebuild/>
+                <xf:recalculate/>
+                <xf:refresh/>
+            </xf:action>
+
+            <xf:action event="fr-clear-field-encryption-password">
+                <xf:var name="ui"          value="instance('fr-configuration-ui-instance')"/>
+                <xf:var name="sys-secrets" value="instance('fr-configuration-instance')/system-secrets"/>
+                <xf:var name="fep-node"    value="$sys-secrets/field-encryption-password"/>
+                <xf:var name="fb-node"     value="$sys-secrets/field-encryption-password-read-fallback"/>
+                <xf:var name="snap-fb"     value="$ui/field-encryption-rotation-snapshot/fallback"/>
+                <xf:setvalue ref="$fep-node/@envelope"              value="''"/>
+                <xf:setvalue ref="$fep-node/@session-base-envelope" value="$fep-node/@saved-envelope"/>
+                <xf:setvalue ref="$fep-node/@kek-status"            value="'none'"/>
+                <xf:setvalue ref="$fep-node/@kek-scheme"            value="''"/>
+                <xf:setvalue ref="$fep-node/@kek-kid"               value="''"/>
+                <xf:setvalue if="exists($fep-node/@bound-property-name)" ref="$fep-node/@bound-property-name" value="$fep-node/@name"/>
+                <xf:action if="$ui/field-encryption-fallback-auto-staged = 'true'">
+                    <xf:setvalue ref="$fb-node/@envelope"   value="$snap-fb/@envelope"/>
+                    <xf:setvalue ref="$fb-node/@kek-status" value="$snap-fb/@kek-status"/>
+                    <xf:setvalue ref="$fb-node/@kek-scheme" value="$snap-fb/@kek-scheme"/>
+                    <xf:setvalue ref="$fb-node/@kek-kid"    value="$snap-fb/@kek-kid"/>
+                    <xf:setvalue
+                        if="exists($fb-node/@bound-property-name)"
+                        ref="$fb-node/@bound-property-name"
+                        value="if (xxf:non-blank($snap-fb/@bound-property-name)) then $snap-fb/@bound-property-name else $fb-node/@name"/>
+                </xf:action>
+                <xf:dispatch name="fr-reset-field-encryption-rotation-state" targetid="fr-form-model"/>
                 <xf:rebuild/>
                 <xf:recalculate/>
                 <xf:refresh/>
@@ -2378,7 +2459,7 @@
             <xf:action
                 event="xforms-model-construct-done fr-data-ready fr-data-reset"
                 if="event('xxf:type') != 'xforms-model-construct-done' or empty(instance('fr-configuration-instance')/*)">
-                <xf:setvalue ref="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session" value="'false'"/>
+                <xf:dispatch name="fr-reset-field-encryption-rotation-state" targetid="fr-form-model"/>
                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/boot-import-error" value="''"/>
                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/theme-editor" value="frf:isThemeEditorEnabled()"/>
                 <xf:insert
@@ -2410,7 +2491,7 @@
             <xf:action event="fr-data-save-done fr-configuration-saved">
                 <xf:action type="xpath">frf:invalidatePersistencePropertiesCache()</xf:action>
                 <xxf:invalidate-instances/>
-                <xf:setvalue ref="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session" value="'false'"/>
+                <xf:dispatch name="fr-reset-field-encryption-rotation-state" targetid="fr-form-model"/>
                 <xf:setvalue ref="instance('fr-configuration-ui-instance')/boot-import-error" value="''"/>
                 <xf:action iterate="instance('fr-configuration-instance')/system-secrets/*">
                     <xf:var name="secret-el" value="."/>
@@ -9908,17 +9989,32 @@
                                                                         </xf:action>
                                                                     </xf:trigger>
                                                                     <xf:trigger
+                                                                        id="cancel-field-encryption-rotation-button"
+                                                                        ref=".[$rotated-in-session]"
+                                                                        appearance="xxf:outline xxf:small">
+                                                                        <xf:label>
+                                                                            <xh:i class="fa fa-fw fa-rotate-left" aria-hidden="true"/>
+                                                                            <xf:output value="concat(' ', $form-resources/encryption-section/cancel-rotation)"/>
+                                                                        </xf:label>
+                                                                        <xf:dispatch event="DOMActivate" name="fr-cancel-field-encryption-rotation" targetid="fr-form-model"/>
+                                                                    </xf:trigger>
+                                                                    <xf:trigger
                                                                         id="delete-field-encryption-password-button"
-                                                                        ref=".[$fep-has-db]"
+                                                                        ref=".[$fep-has-db and not($rotated-in-session)]"
                                                                         appearance="xxf:outline xxf:danger xxf:small">
                                                                         <xf:label>
                                                                             <xh:i class="fa fa-fw fa-trash" aria-hidden="true"/>
                                                                             <xf:output value="concat(' ', $form-resources/encryption-section/remove-password)"/>
                                                                         </xf:label>
                                                                         <xf:action event="DOMActivate">
-                                                                            <xf:setvalue ref="instance('fr-configuration-ui-instance')/delete-encryption-dialog/confirm-text" value="''"/>
-                                                                            <xf:setvalue ref="instance('fr-configuration-ui-instance')/delete-encryption-dialog/open"         value="'true'"/>
-                                                                            <xxf:show dialog="fr-config-delete-encryption-password-dialog"/>
+                                                                            <xf:action if="xxf:is-blank(@saved-envelope)">
+                                                                                <xf:dispatch name="fr-clear-field-encryption-password" targetid="fr-form-model"/>
+                                                                            </xf:action>
+                                                                            <xf:action if="xxf:non-blank(@saved-envelope)">
+                                                                                <xf:setvalue ref="instance('fr-configuration-ui-instance')/delete-encryption-dialog/confirm-text" value="''"/>
+                                                                                <xf:setvalue ref="instance('fr-configuration-ui-instance')/delete-encryption-dialog/open"         value="'true'"/>
+                                                                                <xxf:show dialog="fr-config-delete-encryption-password-dialog"/>
+                                                                            </xf:action>
                                                                         </xf:action>
                                                                     </xf:trigger>
                                                                 </xh:div>
@@ -11631,15 +11727,17 @@
                         <xf:var name="is-fep"                        value="$target-scope != 'scoped' and $target = 'field-encryption-password'"/>
                         <xf:var name="is-fbp"                        value="$target-scope != 'scoped' and $target = 'field-encryption-password-read-fallback'"/>
                         <xf:var name="rotated-in-session"            value="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session = 'true'"/>
+                        <xf:var name="fallback-auto-staged"          value="instance('fr-configuration-ui-instance')/field-encryption-fallback-auto-staged = 'true'"/>
                         <xf:var name="prev-fep"                      value="instance('fr-configuration-instance')/system-secrets/field-encryption-password"/>
                         <xf:var name="prev-fbp"                      value="instance('fr-configuration-instance')/system-secrets/field-encryption-password-read-fallback"/>
-                        <xf:var name="has-rotatable-db"              value="xxf:non-blank($prev-fep/@session-base-envelope) and $prev-fep/@kek-status = ('active', 'fallback')"/>
+                        <xf:var name="base-fep-kek-status"           value="if ($rotated-in-session) then string(instance('fr-configuration-ui-instance')/field-encryption-rotation-snapshot/active/@kek-status) else string($prev-fep/@kek-status)"/>
+                        <xf:var name="has-rotatable-db"              value="xxf:non-blank($prev-fep/@session-base-envelope) and $base-fep-kek-status = ('active', 'fallback')"/>
                         <xf:var name="has-rotatable-boot"            value="xxf:is-blank($prev-fep/@session-base-envelope) and $prev-fep/@external-source = 'boot'"/>
                         <xf:var name="has-existing-fep"              value="$has-rotatable-db or $has-rotatable-boot or $prev-fep/@saved-configured = 'true'"/>
                         <xf:var name="has-existing-fbp"              value="xxf:non-blank($prev-fbp/@envelope) or string($prev-fbp/@external-source) != 'none'"/>
-                        <xf:var name="can-rotate-to-fallback"        value="$is-fep and not($rotated-in-session) and ($has-rotatable-db or $has-rotatable-boot)"/>
-                        <xf:var name="high-risk-no-fallback"         value="$is-fep and not($rotated-in-session) and $has-existing-fep and (not($can-rotate-to-fallback) or string(move-old-to-fallback) != 'true')"/>
-                        <xf:var name="high-risk-overwrite-fallback"  value="$is-fep and not($rotated-in-session) and $can-rotate-to-fallback and string(move-old-to-fallback) = 'true' and $prev-fbp/@saved-configured = 'true'"/>
+                        <xf:var name="can-rotate-to-fallback"        value="$is-fep and not($fallback-auto-staged) and ($has-rotatable-db or $has-rotatable-boot)"/>
+                        <xf:var name="high-risk-no-fallback"         value="$is-fep and not($fallback-auto-staged) and $has-existing-fep and (not($can-rotate-to-fallback) or string(move-old-to-fallback) != 'true')"/>
+                        <xf:var name="high-risk-overwrite-fallback"  value="$is-fep and not($fallback-auto-staged) and $can-rotate-to-fallback and string(move-old-to-fallback) = 'true' and ($prev-fbp/@saved-configured = 'true' or $has-existing-fbp)"/>
                         <xf:var name="high-risk-replace-fallback"    value="$is-fbp and $has-existing-fbp"/>
                         <xf:var name="is-high-risk-change"           value="$high-risk-no-fallback or $high-risk-overwrite-fallback or $high-risk-replace-fallback"/>
                         <xf:var name="requires-reencrypt-confirm"    value="$is-fep and ($has-existing-fep or $rotated-in-session) and not($is-high-risk-change)"/>
@@ -11784,7 +11882,7 @@
                         </xf:group>
 
                         <!-- Note When Previous Active Password Was Already Staged as Read-Fallback in This Session -->
-                        <xf:group ref=".[$is-fep and $rotated-in-session]" class="fr-config-scope-dialog-field">
+                        <xf:group ref=".[$is-fep and $fallback-auto-staged]" class="fr-config-scope-dialog-field">
                             <xh:div class="fr-config-dialog-callout fr-config-dialog-callout-info">
                                 <xh:i class="fa fa-fw fa-circle-info" aria-hidden="true"/>
                                 <xh:div>
@@ -11897,8 +11995,10 @@
                                         <xf:var name="sys-secrets"       value="instance('fr-configuration-instance')/system-secrets"/>
                                         <xf:var name="cur-prev-fep"      value="$sys-secrets/field-encryption-password"/>
                                         <xf:var name="cur-rotated-sess"  value="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session = 'true'"/>
-                                        <xf:var name="cur-rot-db"        value="$cur-scope != 'scoped' and $cur-target = 'field-encryption-password' and not($cur-rotated-sess) and string($cur-dlg/move-old-to-fallback) = 'true' and xxf:non-blank($cur-prev-fep/@session-base-envelope) and $cur-prev-fep/@kek-status = ('active', 'fallback')"/>
-                                        <xf:var name="cur-rot-boot"      value="$cur-scope != 'scoped' and $cur-target = 'field-encryption-password' and not($cur-rotated-sess) and string($cur-dlg/move-old-to-fallback) = 'true' and xxf:is-blank($cur-prev-fep/@session-base-envelope) and $cur-prev-fep/@external-source = 'boot'"/>
+                                        <xf:var name="cur-fb-auto-staged" value="instance('fr-configuration-ui-instance')/field-encryption-fallback-auto-staged = 'true'"/>
+                                        <xf:var name="cur-base-fep-status" value="if ($cur-rotated-sess) then string(instance('fr-configuration-ui-instance')/field-encryption-rotation-snapshot/active/@kek-status) else string($cur-prev-fep/@kek-status)"/>
+                                        <xf:var name="cur-rot-db"        value="$cur-scope != 'scoped' and $cur-target = 'field-encryption-password' and not($cur-fb-auto-staged) and string($cur-dlg/move-old-to-fallback) = 'true' and xxf:non-blank($cur-prev-fep/@session-base-envelope) and $cur-base-fep-status = ('active', 'fallback')"/>
+                                        <xf:var name="cur-rot-boot"      value="$cur-scope != 'scoped' and $cur-target = 'field-encryption-password' and not($cur-fb-auto-staged) and string($cur-dlg/move-old-to-fallback) = 'true' and xxf:is-blank($cur-prev-fep/@session-base-envelope) and $cur-prev-fep/@external-source = 'boot'"/>
                                         <xf:var
                                             name="fb-res"
                                             value="
@@ -11935,16 +12035,33 @@
                                                 <xf:setvalue ref="$cur-dlg/show-errors" value="'true'"/>
                                             </xf:action>
                                             <xf:action if="string($enc-res/@ok) = 'true'">
+                                                <xf:action if="$cur-scope != 'scoped' and $cur-target = 'field-encryption-password' and $has-existing-fep and not($cur-rotated-sess)">
+                                                    <xf:var name="snap-active" value="instance('fr-configuration-ui-instance')/field-encryption-rotation-snapshot/active"/>
+                                                    <xf:var name="snap-fb"     value="instance('fr-configuration-ui-instance')/field-encryption-rotation-snapshot/fallback"/>
+                                                    <xf:var name="fb-prev"     value="$sys-secrets/field-encryption-password-read-fallback"/>
+                                                    <xf:setvalue ref="$snap-active/@envelope"            value="$cur-prev-fep/@envelope"/>
+                                                    <xf:setvalue ref="$snap-active/@kek-status"          value="$cur-prev-fep/@kek-status"/>
+                                                    <xf:setvalue ref="$snap-active/@kek-scheme"          value="$cur-prev-fep/@kek-scheme"/>
+                                                    <xf:setvalue ref="$snap-active/@kek-kid"             value="$cur-prev-fep/@kek-kid"/>
+                                                    <xf:setvalue ref="$snap-active/@bound-property-name" value="$cur-prev-fep/@bound-property-name"/>
+                                                    <xf:setvalue ref="$snap-fb/@envelope"                value="$fb-prev/@envelope"/>
+                                                    <xf:setvalue ref="$snap-fb/@kek-status"              value="$fb-prev/@kek-status"/>
+                                                    <xf:setvalue ref="$snap-fb/@kek-scheme"              value="$fb-prev/@kek-scheme"/>
+                                                    <xf:setvalue ref="$snap-fb/@kek-kid"                 value="$fb-prev/@kek-kid"/>
+                                                    <xf:setvalue ref="$snap-fb/@bound-property-name"     value="$fb-prev/@bound-property-name"/>
+                                                    <xf:setvalue ref="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session" value="'true'"/>
+                                                </xf:action>
                                                 <xf:action if="exists($fb-res)">
                                                     <xf:var name="fb-node" value="$sys-secrets/field-encryption-password-read-fallback"/>
                                                     <xf:setvalue ref="$fb-node/@envelope"   value="$fb-res/@envelope"/>
                                                     <xf:setvalue ref="$fb-node/@kek-status" value="$fb-res/@kek-status"/>
                                                     <xf:setvalue ref="$fb-node/@kek-scheme" value="$fb-res/@kek-scheme"/>
                                                     <xf:setvalue ref="$fb-node/@kek-kid"    value="$fb-res/@kek-kid"/>
-                                                    <xf:setvalue ref="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session" value="'true'"/>
+                                                    <xf:setvalue if="exists($fb-node/@bound-property-name)" ref="$fb-node/@bound-property-name" value="$fb-node/@name"/>
+                                                    <xf:setvalue ref="instance('fr-configuration-ui-instance')/field-encryption-fallback-auto-staged" value="'true'"/>
                                                 </xf:action>
-                                                <xf:action if="$cur-scope != 'scoped' and $cur-target = 'field-encryption-password' and $has-existing-fep and not($cur-rotated-sess) and not(exists($fb-res))">
-                                                    <xf:setvalue ref="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session" value="'true'"/>
+                                                <xf:action if="$cur-scope != 'scoped' and $cur-target = 'field-encryption-password-read-fallback'">
+                                                    <xf:setvalue ref="instance('fr-configuration-ui-instance')/field-encryption-fallback-auto-staged" value="'false'"/>
                                                 </xf:action>
                                                 <xf:setvalue ref="$cur-node/@envelope"   value="$enc-res/@envelope"/>
                                                 <xf:setvalue ref="$cur-node/@kek-status" value="$enc-res/@kek-status"/>
@@ -12027,16 +12144,9 @@
                                 appearance="xxf:danger">
                                 <xf:label ref="$form-resources/encryption-section/delete-encryption-confirm-button"/>
                                 <xf:action event="DOMActivate">
-                                    <xf:var name="fep-node" value="instance('fr-configuration-instance')/system-secrets/field-encryption-password"/>
-                                    <xf:setvalue ref="$fep-node/@envelope"   value="''"/>
-                                    <xf:setvalue ref="$fep-node/@kek-status" value="'none'"/>
-                                    <xf:setvalue ref="$fep-node/@kek-scheme" value="''"/>
-                                    <xf:setvalue ref="$fep-node/@kek-kid"    value="''"/>
-                                    <xf:setvalue ref="confirm-text"          value="''"/>
-                                    <xf:setvalue ref="open"                  value="'false'"/>
-                                    <xf:rebuild/>
-                                    <xf:recalculate/>
-                                    <xf:refresh/>
+                                    <xf:dispatch name="fr-clear-field-encryption-password" targetid="fr-form-model"/>
+                                    <xf:setvalue ref="confirm-text" value="''"/>
+                                    <xf:setvalue ref="open"         value="'false'"/>
                                     <xxf:hide dialog="fr-config-delete-encryption-password-dialog"/>
                                 </xf:action>
                             </xf:trigger>
@@ -12197,7 +12307,7 @@
                                             <xf:setvalue if="exists($clear-node/@bound-property-name)" ref="$clear-node/@bound-property-name" value="$clear-node/@name"/>
                                             <xf:setvalue
                                                 if="$ctarget = 'field-encryption-password-read-fallback'"
-                                                ref="instance('fr-configuration-ui-instance')/field-encryption-rotated-in-session"
+                                                ref="instance('fr-configuration-ui-instance')/field-encryption-fallback-auto-staged"
                                                 value="'false'"/>
                                         </xf:action>
                                     </xf:action>

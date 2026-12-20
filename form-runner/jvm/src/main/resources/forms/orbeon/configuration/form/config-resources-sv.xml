@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Kryptera det aktuella värdet från properties-local.xml i databasen utan att ändra det</import-boot-secret-hint>
         <status-overrides-boot-hint>Krypterat i databasen; när du har sparat kan du ta bort klartextposten från properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>Ändra väntande lösenord</change-pending-password>
+        <cancel-rotation>Avbryt rotation</cancel-rotation>
         <fallback-already-staged-note>Det tidigare aktiva lösenordet är redan förberett som skrivskyddat reservlösenord för denna session. Att ändra det nya lösenordet igen behåller detta reservlösenord.</fallback-already-staged-note>
         <open-forms-admin>Formuläradministration</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Spara och omkryptera formulärdata snart</reencrypt-reminder-unsaved-title>

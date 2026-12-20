@@ -258,6 +258,7 @@
         <import-boot-secret-hint>properties-local.xml の現在の値を変更せずに暗号化してデータベースへ保存します</import-boot-secret-hint>
         <status-overrides-boot-hint>データベース内で暗号化されています。保存後、properties-local.xml から平文の設定を削除できます</status-overrides-boot-hint>
         <change-pending-password>保留中のパスワードを変更</change-pending-password>
+        <cancel-rotation>ローテーションをキャンセル</cancel-rotation>
         <fallback-already-staged-note>以前の有効なパスワードは、このセッションの読み取り専用フォールバックとして既に設定されています。新しいパスワードを再度変更してもフォールバックは維持されます。</fallback-already-staged-note>
         <open-forms-admin>フォーム管理</open-forms-admin>
         <reencrypt-reminder-unsaved-title>保存後にフォームデータを速やかに再暗号化してください</reencrypt-reminder-unsaved-title>

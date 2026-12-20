@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Crittografa nel database il valore attuale di properties-local.xml senza modificarlo</import-boot-secret-hint>
         <status-overrides-boot-hint>Crittografato nel database; dopo il salvataggio puoi rimuovere la voce in chiaro da properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>Modifica password in sospeso</change-pending-password>
+        <cancel-rotation>Annulla rotazione</cancel-rotation>
         <fallback-already-staged-note>La password attiva precedente è già impostata come fallback in sola lettura per questa sessione. Modificare di nuovo la nuova password mantiene intatto tale fallback.</fallback-already-staged-note>
         <open-forms-admin>Amministrazione moduli</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Salva e ricrittografa presto i dati dei moduli</reencrypt-reminder-unsaved-title>

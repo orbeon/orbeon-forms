@@ -258,6 +258,7 @@
         <import-boot-secret-hint>将 properties-local.xml 中的当前值原样加密保存到数据库</import-boot-secret-hint>
         <status-overrides-boot-hint>已在数据库中加密；保存后即可从 properties-local.xml 中移除明文配置</status-overrides-boot-hint>
         <change-pending-password>更改待保存密码</change-pending-password>
+        <cancel-rotation>取消轮换</cancel-rotation>
         <fallback-already-staged-note>原活动密码已在本会话中暂存为只读回退密码。再次修改新密码仍会保留该回退密码。</fallback-already-staged-note>
         <open-forms-admin>表单管理</open-forms-admin>
         <reencrypt-reminder-unsaved-title>保存后请尽快重新加密表单数据</reencrypt-reminder-unsaved-title>

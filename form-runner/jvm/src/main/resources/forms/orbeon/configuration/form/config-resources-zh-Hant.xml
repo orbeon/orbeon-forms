@@ -258,6 +258,7 @@
         <import-boot-secret-hint>將 properties-local.xml 中的目前值原樣加密儲存至資料庫</import-boot-secret-hint>
         <status-overrides-boot-hint>已在資料庫中加密；儲存後即可從 properties-local.xml 移除明文設定</status-overrides-boot-hint>
         <change-pending-password>變更待儲存密碼</change-pending-password>
+        <cancel-rotation>取消輪替</cancel-rotation>
         <fallback-already-staged-note>先前的有效密碼已在此工作階段暫存為唯讀備援密碼。再次變更新密碼仍會保留該備援密碼。</fallback-already-staged-note>
         <open-forms-admin>表單管理</open-forms-admin>
         <reencrypt-reminder-unsaved-title>儲存後請儘快重新加密表單資料</reencrypt-reminder-unsaved-title>

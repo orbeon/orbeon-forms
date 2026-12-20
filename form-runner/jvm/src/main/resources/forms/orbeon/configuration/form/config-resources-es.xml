@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Cifrar el valor actual de properties-local.xml en la base de datos sin modificarlo</import-boot-secret-hint>
         <status-overrides-boot-hint>Cifrado en la base de datos; una vez guardado, puede eliminar la entrada en texto plano de properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>Cambiar contraseña pendiente</change-pending-password>
+        <cancel-rotation>Cancelar rotación</cancel-rotation>
         <fallback-already-staged-note>La contraseña activa anterior ya está preparada como respaldo de solo lectura para esta sesión. Cambiar de nuevo la contraseña nueva mantiene intacto ese respaldo.</fallback-already-staged-note>
         <open-forms-admin>Administración de formularios</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Guarde y vuelva a cifrar pronto los datos de formularios</reencrypt-reminder-unsaved-title>

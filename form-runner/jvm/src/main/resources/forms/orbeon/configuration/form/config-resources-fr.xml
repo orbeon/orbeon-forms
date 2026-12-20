@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Chiffrer la valeur actuelle de properties-local.xml dans la base de données sans la modifier</import-boot-secret-hint>
         <status-overrides-boot-hint>Chiffré dans la base de données ; après enregistrement, vous pouvez supprimer l'entrée en clair de properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>Modifier le mot de passe en attente</change-pending-password>
+        <cancel-rotation>Annuler la rotation</cancel-rotation>
         <fallback-already-staged-note>L'ancien mot de passe actif est déjà conservé comme mot de passe de secours en lecture pour cette session. Modifier à nouveau le nouveau mot de passe préserve ce secours.</fallback-already-staged-note>
         <open-forms-admin>Administration des formulaires</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Enregistrez puis rechiffrez rapidement les données</reencrypt-reminder-unsaved-title>

@@ -3306,5 +3306,206 @@ class ConfigurationUiE2eTest
         }
       }
     }
+
+    it("must cancel unsaved field-level encryption password rotations cleanly and handle import/remove and clear-fallback edge cases (#8262)") {
+      val rootKey      = "Issue-8262-Root-Key-2026-Strong-Enough!"
+      val bootFep      = "Boot-Field-Encryption-Pass-1-2026!"
+      val rotatedPass2 = "Rotated-Field-Encryption-Pass-2-8262!"
+      val rotatedPass3 = "Rotated-Field-Encryption-Pass-3-8262!"
+      val rotatedPass4 = "Rotated-Field-Encryption-Pass-4-8262!"
+      val savedPass1   = "Saved-Db-Field-Encryption-Pass-1-8262!"
+      val savedFb0     = "Saved-Db-Fallback-Pass-0-8262!"
+
+      val allPlaintext = List(rootKey, bootFep, rotatedPass2, rotatedPass3, rotatedPass4, savedPass1, savedFb0)
+
+      val bootPs =
+        PropertySet.forTests(
+          List(
+            PropertyParams(Map.empty, ConfigurationSecretCrypto.RootKeyProperty, XMLConstants.XS_STRING_QNAME, rootKey),
+            PropertyParams(Map.empty, "oxf.crypto.kdf.iterations", XMLConstants.XS_INTEGER_QNAME, "1000"),
+            PropertyParams(Map.empty, "oxf.fr.field-encryption.password", XMLConstants.XS_STRING_QNAME, bootFep, fromBootProvider = true)
+          )
+        )
+
+      ConfigurationSecretCrypto.withTestEnvironment(Map.empty) {
+        ConfigurationSecretCrypto.withTestBootPropertySet(bootPs) {
+          withTempSQLite { _ =>
+            PersistencePropertyProvider.invalidateCache()
+
+            val (processorService, docOpt, _) =
+              runFormRunner(
+                app  = "orbeon",
+                form = "configuration",
+                mode = "new"
+              )
+            val doc = docOpt.get
+
+            withTestExternalContext { implicit ec =>
+              withFormRunnerDocument(processorService, doc) {
+                def checkBooleanCheckbox(ctrlId: String): Unit = {
+                  val ctrl   = resolveObject[XFormsSingleNodeControl](ctrlId).get
+                  val select = ControlsIterator(ctrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
+                  val encYes = select.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).next()._1.externalValue(select.mustEncodeValues)
+                  setControlValueWithEventSearchNested(select.effectiveId, encYes)
+                }
+
+                def uncheckBooleanCheckbox(ctrlId: String): Unit = {
+                  val ctrl   = resolveObject[XFormsSingleNodeControl](ctrlId).get
+                  val select = ControlsIterator(ctrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
+                  setControlValueWithEventSearchNested(select.effectiveId, "")
+                }
+
+                def uiRoot  = instance("fr-configuration-ui-instance").get.rootElement
+                def sysRoot = instance("fr-configuration-instance").get.rootElement / "system-secrets"
+                def fepEnv  = (sysRoot / "field-encryption-password" /@ "envelope").stringValue
+                def fbpEnv  = (sysRoot / "field-encryption-password-read-fallback" /@ "envelope").stringValue
+
+                mountCategoryTabs(doc, "encryption-tab")
+
+                // 1. Core #8262 scenario: Boot password -> Rotate -> Cancel Rotation returns cleanly to initial state
+                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass2)
+                checkBooleanCheckbox("confirm-reencrypt-encryption-password-control")
+                checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((uiRoot / "system-password-dialog" / "open").stringValue == "false")
+                assert((uiRoot / "field-encryption-rotated-in-session").stringValue == "true")
+                assert((uiRoot / "field-encryption-fallback-auto-staged").stringValue == "true")
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", fepEnv).get._1 == rotatedPass2)
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", fbpEnv).get._1 == bootFep)
+                assert(resolveObject[XFormsControl]("cancel-field-encryption-rotation-button").exists(_.isRelevant))
+                assert(resolveObject[XFormsControl]("delete-field-encryption-password-button").forall(! _.isRelevant))
+
+                // Cancel Rotation -> restores initial boot state with no pending rotation and no staged fallback
+                activateControlWithEvent(resolveObject[XFormsControl]("cancel-field-encryption-rotation-button").get.effectiveId)
+                assert((uiRoot / "field-encryption-rotated-in-session").stringValue == "false")
+                assert((uiRoot / "field-encryption-fallback-auto-staged").stringValue == "false")
+                assert(fepEnv.isEmpty)
+                assert(fbpEnv.isEmpty)
+                assert(resolveObject[XFormsControl]("cancel-field-encryption-rotation-button").forall(! _.isRelevant))
+                assert(resolveObject[XFormsControl]("import-field-encryption-password-button").exists(_.isRelevant))
+
+                // Saving now must not persist either active or read-fallback password into DB
+                SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+                doc.afterExternalEvents(None)
+                val propsAfterCancel = (instance("fr-form-instance").get.rootElement / "property").map(p => (p /@ "name").stringValue).toSet
+                assert(! propsAfterCancel.contains("oxf.fr.field-encryption.password"))
+                assert(! propsAfterCancel.contains("oxf.fr.field-encryption.password.read-fallback"))
+
+                // 2. Edge case 1: Import to Database -> Remove (no DELETE modal since unsaved) -> Rotate still promotes boot password
+                activateControlWithEvent(resolveObject[XFormsControl]("import-field-encryption-password-button").get.effectiveId)
+                assert(fepEnv.nonEmpty)
+                assert((sysRoot / "field-encryption-password" /@ "session-base-envelope").stringValue.nonEmpty)
+                assert(resolveObject[XFormsControl]("delete-field-encryption-password-button").exists(_.isRelevant))
+
+                activateControlWithEvent(resolveObject[XFormsControl]("delete-field-encryption-password-button").get.effectiveId)
+                assert((uiRoot / "delete-encryption-dialog" / "open").stringValue == "false")
+                assert(fepEnv.isEmpty)
+                assert((sysRoot / "field-encryption-password" /@ "session-base-envelope").stringValue.isEmpty)
+
+                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                assert(resolveObject[XFormsControl]("move-old-encryption-password-to-fallback-control").exists(_.isRelevant))
+                assert(resolveObject[XFormsControl]("danger-confirm-system-password-input").forall(! _.isRelevant))
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass2)
+                checkBooleanCheckbox("confirm-reencrypt-encryption-password-control")
+                checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((uiRoot / "system-password-dialog" / "open").stringValue == "false")
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", fbpEnv).get._1 == bootFep)
+
+                // 3. Edge case 2a: Clear Fallback during pending rotation keeps rotation pending and allows re-staging fallback
+                activateControlWithEvent(resolveObject[XFormsControl]("clear-field-encryption-fallback-button").get.effectiveId)
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-clear-secret-dialog-button").get.effectiveId)
+                assert(fbpEnv.isEmpty)
+                assert((uiRoot / "field-encryption-fallback-auto-staged").stringValue == "false")
+                assert((uiRoot / "field-encryption-rotated-in-session").stringValue == "true")
+                assert(resolveObject[XFormsControl]("cancel-field-encryption-rotation-button").exists(_.isRelevant))
+
+                // Opening Change Pending Password offers the fallback checkbox again and re-promotes the original boot password
+                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                assert(resolveObject[XFormsControl]("move-old-encryption-password-to-fallback-control").exists(_.isRelevant))
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass3)
+                checkBooleanCheckbox("confirm-reencrypt-encryption-password-control")
+                checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((uiRoot / "field-encryption-fallback-auto-staged").stringValue == "true")
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", fepEnv).get._1 == rotatedPass3)
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", fbpEnv).get._1 == bootFep)
+
+                activateControlWithEvent(resolveObject[XFormsControl]("cancel-field-encryption-rotation-button").get.effectiveId)
+                assert(fepEnv.isEmpty && fbpEnv.isEmpty)
+
+                // 4. Edge case 2b: Rotate WITHOUT fallback -> Change Pending Password must still show fallback option (not false "already staged" note)
+                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass2)
+                uncheckBooleanCheckbox("move-old-encryption-password-to-fallback-control")
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("danger-confirm-system-password-input").get.effectiveId, "ROTATE")
+                checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert((uiRoot / "field-encryption-rotated-in-session").stringValue == "true")
+                assert((uiRoot / "field-encryption-fallback-auto-staged").stringValue == "false")
+                assert(fbpEnv.isEmpty)
+
+                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                assert(resolveObject[XFormsControl]("move-old-encryption-password-to-fallback-control").exists(_.isRelevant))
+                activateControlWithEvent(resolveObject[XFormsControl]("cancel-system-password-dialog-button").get.effectiveId)
+                activateControlWithEvent(resolveObject[XFormsControl]("cancel-field-encryption-rotation-button").get.effectiveId)
+                assert(fepEnv.isEmpty && fbpEnv.isEmpty)
+
+                // 5. Saved DB password `savedPass1` + saved fallback `savedFb0` -> Rotate (overwriting fallback) -> Cancel restores BOTH `savedPass1` and `savedFb0`
+                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, savedPass1)
+                checkBooleanCheckbox("confirm-reencrypt-encryption-password-control")
+                checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+
+                activateControlWithEvent(resolveObject[XFormsControl]("replace-field-encryption-fallback-button").get.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, savedFb0)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("danger-confirm-system-password-input").get.effectiveId, "REPLACE")
+                checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+
+                SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+                doc.afterExternalEvents(None)
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", fepEnv).get._1 == savedPass1)
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", fbpEnv).get._1 == savedFb0)
+
+                // Rotate savedPass1 -> rotatedPass4 (requiring ROTATE because savedFb0 is configured)
+                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass4)
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("danger-confirm-system-password-input").get.effectiveId, "ROTATE")
+                checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", fepEnv).get._1 == rotatedPass4)
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", fbpEnv).get._1 == savedPass1)
+
+                // Cancel Rotation must restore BOTH savedPass1 and savedFb0 (not wipe savedFb0!)
+                activateControlWithEvent(resolveObject[XFormsControl]("cancel-field-encryption-rotation-button").get.effectiveId)
+                assert((uiRoot / "field-encryption-rotated-in-session").stringValue == "false")
+                assert((uiRoot / "field-encryption-fallback-auto-staged").stringValue == "false")
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", fepEnv).get._1 == savedPass1)
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", fbpEnv).get._1 == savedFb0)
+
+                // Removing an actually SAVED DB password still requires typing DELETE
+                activateControlWithEvent(resolveObject[XFormsControl]("delete-field-encryption-password-button").get.effectiveId)
+                assert((uiRoot / "delete-encryption-dialog" / "open").stringValue == "true")
+                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("delete-encryption-confirm-input").get.effectiveId, "DELETE")
+                activateControlWithEvent(resolveObject[XFormsControl]("confirm-delete-encryption-password-button").get.effectiveId)
+                assert((uiRoot / "delete-encryption-dialog" / "open").stringValue == "false")
+                assert(fepEnv.isEmpty)
+                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", fbpEnv).get._1 == savedFb0)
+
+                for (instId <- List("fr-form-instance", "fr-configuration-instance", "fr-configuration-ui-instance")) {
+                  val xmlDump = instanceToString(instance(instId).get)
+                  for (plain <- allPlaintext)
+                    assert(! xmlDump.contains(plain), s"Plaintext `$plain` leaked into XForms instance `$instId`")
+                }
+              }
+            }
+          }
+          PersistencePropertyProvider.invalidateCache()
+        }
+      }
+    }
   }
 }

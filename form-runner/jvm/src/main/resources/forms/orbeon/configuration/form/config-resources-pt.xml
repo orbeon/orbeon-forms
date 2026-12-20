@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Encriptar o valor atual de properties-local.xml na base de dados sem o alterar</import-boot-secret-hint>
         <status-overrides-boot-hint>Encriptado na base de dados; após guardar, pode remover a entrada em texto simples de properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>Alterar palavra-passe pendente</change-pending-password>
+        <cancel-rotation>Cancelar rotação</cancel-rotation>
         <fallback-already-staged-note>A palavra-passe ativa anterior já está preparada como palavra-passe de recurso só de leitura para esta sessão. Alterar novamente a nova palavra-passe mantém esse recurso intacto.</fallback-already-staged-note>
         <open-forms-admin>Administração de formulários</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Guarde e desencripte/reencripte brevemente os dados</reencrypt-reminder-unsaved-title>

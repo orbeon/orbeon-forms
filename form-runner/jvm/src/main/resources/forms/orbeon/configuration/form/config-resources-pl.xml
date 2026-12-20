@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Zaszyfruj bieżącą wartość z properties-local.xml w bazie danych bez jej zmiany</import-boot-secret-hint>
         <status-overrides-boot-hint>Zaszyfrowano w bazie danych; po zapisaniu możesz usunąć wpis otwartym tekstem z properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>Zmień oczekujące hasło</change-pending-password>
+        <cancel-rotation>Anuluj rotację</cancel-rotation>
         <fallback-already-staged-note>Poprzednie aktywne hasło jest już przygotowane jako zapasowe hasło tylko do odczytu w tej sesji. Ponowna zmiana nowego hasła zachowuje to hasło zapasowe.</fallback-already-staged-note>
         <open-forms-admin>Administracja formularzami</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Zapisz i wkrótce ponownie zaszyfruj dane formularzy</reencrypt-reminder-unsaved-title>

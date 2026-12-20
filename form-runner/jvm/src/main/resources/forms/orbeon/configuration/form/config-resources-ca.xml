@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Xifra el valor actual de properties-local.xml a la base de dades sense canviar-lo</import-boot-secret-hint>
         <status-overrides-boot-hint>Xifrat a la base de dades; un cop desat, podeu suprimir l'entrada en text clar de properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>Canvia la contrasenya pendent</change-pending-password>
+        <cancel-rotation>Cancel·la la rotació</cancel-rotation>
         <fallback-already-staged-note>La contrasenya activa anterior ja està preparada com a contrasenya de reserva de només lectura per a aquesta sessió. Tornar a canviar la contrasenya nova manté aquesta reserva intacta.</fallback-already-staged-note>
         <open-forms-admin>Administració de formularis</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Deseu i torneu a xifrar aviat les dades dels formularis</reencrypt-reminder-unsaved-title>

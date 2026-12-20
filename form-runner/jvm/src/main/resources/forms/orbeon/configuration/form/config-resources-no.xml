@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Krypter gjeldende verdi fra properties-local.xml i databasen uten å endre den</import-boot-secret-hint>
         <status-overrides-boot-hint>Kryptert i databasen; etter lagring kan du fjerne klartekstoppføringen fra properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>Endre ventende passord</change-pending-password>
+        <cancel-rotation>Avbryt rotasjon</cancel-rotation>
         <fallback-already-staged-note>Det forrige aktive passordet er allerede klargjort som skrivebeskyttet reservepassord for denne økten. Å endre det nye passordet på nytt beholder dette reservepassordet.</fallback-already-staged-note>
         <open-forms-admin>Skjemaadministrasjon</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Lagre og krypter skjemadata på nytt snart</reencrypt-reminder-unsaved-title>

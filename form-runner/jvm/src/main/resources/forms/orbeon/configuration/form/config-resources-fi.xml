@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Salaa nykyinen arvo tiedostosta properties-local.xml tietokantaan muuttamatta sitä</import-boot-secret-hint>
         <status-overrides-boot-hint>Salattu tietokantaan; tallennuksen jälkeen voit poistaa selväkielisen merkinnän tiedostosta properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>Vaihda odottava salasana</change-pending-password>
+        <cancel-rotation>Peruuta kierrätys</cancel-rotation>
         <fallback-already-staged-note>Edellinen aktiivinen salasana on jo asetettu vain luku -varasalasanaksi tässä istunnossa. Uuden salasanan vaihtaminen uudelleen säilyttää tämän varasalasanan.</fallback-already-staged-note>
         <open-forms-admin>Lomakkeiden hallinta</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Tallenna ja salaa lomaketiedot pian uudelleen</reencrypt-reminder-unsaved-title>

@@ -258,6 +258,7 @@
         <import-boot-secret-hint>A properties-local.xml jelenlegi értékének titkosítása az adatbázisba változtatás nélkül</import-boot-secret-hint>
         <status-overrides-boot-hint>Az adatbázisban titkosítva; mentés után eltávolíthatja a nyílt szövegű bejegyzést a properties-local.xml fájlból</status-overrides-boot-hint>
         <change-pending-password>Függőben lévő jelszó módosítása</change-pending-password>
+        <cancel-rotation>Forgatás visszavonása</cancel-rotation>
         <fallback-already-staged-note>A korábbi aktív jelszó már be van állítva csak olvasható tartalék jelszóként erre a munkamenetre. Az új jelszó ismételt módosítása érintetlenül hagyja ezt a tartalékot.</fallback-already-staged-note>
         <open-forms-admin>Űrlapok felügyelete</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Mentse és mielőbb titkosítsa újra az űrlapadatokat</reencrypt-reminder-unsaved-title>

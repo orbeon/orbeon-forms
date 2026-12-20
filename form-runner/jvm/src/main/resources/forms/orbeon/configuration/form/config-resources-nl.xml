@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Versleutel de huidige waarde uit properties-local.xml in de database zonder deze te wijzigen</import-boot-secret-hint>
         <status-overrides-boot-hint>Versleuteld in de database; na opslaan kunt u de onversleutelde vermelding uit properties-local.xml verwijderen</status-overrides-boot-hint>
         <change-pending-password>Wachtwoord in behandeling wijzigen</change-pending-password>
+        <cancel-rotation>Rotatie annuleren</cancel-rotation>
         <fallback-already-staged-note>Het vorige actieve wachtwoord staat voor deze sessie al klaar als alleen-lezen terugvalwachtwoord. Het nieuwe wachtwoord opnieuw wijzigen houdt dat terugvalwachtwoord intact.</fallback-already-staged-note>
         <open-forms-admin>Formulierbeheer</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Sla op en versleutel formuliergegevens snel opnieuw</reencrypt-reminder-unsaved-title>

@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Зашифровать текущее значение из properties-local.xml в базе данных без его изменения</import-boot-secret-hint>
         <status-overrides-boot-hint>Зашифровано в базе данных; после сохранения вы можете удалить открытую запись из properties-local.xml</status-overrides-boot-hint>
         <change-pending-password>Изменить ожидающий пароль</change-pending-password>
+        <cancel-rotation>Отменить ротацию</cancel-rotation>
         <fallback-already-staged-note>Предыдущий активный пароль уже подготовлен как резервный пароль только для чтения в этом сеансе. Повторное изменение нового пароля сохранит этот резервный пароль.</fallback-already-staged-note>
         <open-forms-admin>Администрирование форм</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Сохраните и в ближайшее время перешифруйте данные форм</reencrypt-reminder-unsaved-title>

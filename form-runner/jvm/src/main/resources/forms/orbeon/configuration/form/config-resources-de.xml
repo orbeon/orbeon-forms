@@ -258,6 +258,7 @@
         <import-boot-secret-hint>Aktuellen Wert aus properties-local.xml unverändert verschlüsselt in die Datenbank übernehmen</import-boot-secret-hint>
         <status-overrides-boot-hint>In der Datenbank verschlüsselt; nach dem Speichern kann der Klartext-Eintrag aus properties-local.xml entfernt werden</status-overrides-boot-hint>
         <change-pending-password>Ausstehendes Passwort ändern</change-pending-password>
+        <cancel-rotation>Rotation abbrechen</cancel-rotation>
         <fallback-already-staged-note>Das bisherige aktive Passwort ist in dieser Sitzung bereits als schreibgeschütztes Fallback vorgemerkt. Eine erneute Änderung des neuen Passworts lässt dieses Fallback unverändert.</fallback-already-staged-note>
         <open-forms-admin>Formularverwaltung</open-forms-admin>
         <reencrypt-reminder-unsaved-title>Speichern und Formulardaten zeitnah neu verschlüsseln</reencrypt-reminder-unsaved-title>

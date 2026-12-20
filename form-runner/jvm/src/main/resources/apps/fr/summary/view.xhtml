@@ -94,9 +94,10 @@
                     else
                         ()"/>
 
-            <xf:var name="selection-is-one-document" value="count(xxf:split(instance('fr-selection-instance'))) = 1"/>
-            <xf:var name="selection-data-or-draft"   value="if ($selection-is-one-document) then substring-before(instance('fr-selection-instance'), '/') else ()"/>
-            <xf:var name="selection-document-id"     value="if ($selection-is-one-document) then substring-after (instance('fr-selection-instance'), '/') else ()"/>
+            <xf:var name="selection-tokens"          value="xxf:split(instance('fr-selection-instance'))"/>
+            <xf:var name="selection-is-one-document" value="count($selection-tokens) = 1"/>
+            <xf:var name="selection-data-or-draft"   value="if ($selection-is-one-document) then substring-before($selection-tokens[1], '/') else ()"/>
+            <xf:var name="selection-document-id"     value="if ($selection-is-one-document) then substring-after ($selection-tokens[1], '/') else ()"/>
 
             <!-- Source form -->
             <xf:instance id="fr-source-form-instance" xxf:readonly="false" xxf:exclude-result-prefixes="#all"><!-- Set to false so that `xf:insert` works -->
@@ -246,7 +247,7 @@
                     value="
                         index-of(
                             instance('fr-search-results-instance')/document/concat(if (@draft = 'true') then 'draft' else 'data', '/', @name),
-                            instance('fr-selection-instance')
+                            $selection-tokens[1]
                         )[1]"/>
                 <xf:var
                     name="params"
@@ -273,7 +274,9 @@
                     name="selected-doc"
                     value="
                         if ($selection-is-one-document) then
-                            instance('fr-search-results-instance')/document[@name = $selection-document-id][1]
+                            instance('fr-selected-documents-instance')/document[
+                                concat(if (@draft = 'true') then 'draft' else 'data', '/', @name) = $selection-tokens[1]
+                            ][1]
                         else
                             ()"/>
                 <xf:var name="target-app"  value="if (exists($selected-doc)) then frf:resolveAuthoringPullSummaryAppOpt($selected-doc)  else ()"/>
@@ -461,6 +464,43 @@
             <xf:instance id="fr-selection-instance" xxf:exclude-result-prefixes="#all">
                 <_/>
             </xf:instance>
+
+            <!-- Selected `<document>` elements cached across pages so buttons and bulk actions reflect all selections -->
+            <xf:instance id="fr-selected-documents-instance" xxf:exclude-result-prefixes="#all">
+                <documents/>
+            </xf:instance>
+
+            <xf:action
+                observer="fr-selection-instance"
+                event="xxforms-value-changed">
+
+                <xf:var
+                    name="selected-tokens"
+                    value="xxf:split(instance('fr-selection-instance'))"/>
+
+                <!-- Remove cached documents that are no longer selected -->
+                <xf:delete
+                    ref="
+                        instance('fr-selected-documents-instance')/document[
+                            not(concat(if (@draft = 'true') then 'draft' else 'data', '/', @name) = $selected-tokens)
+                        ]"/>
+
+                <!-- Cache newly selected documents from the current page -->
+                <xf:var
+                    name="cached-tokens"
+                    value="
+                        instance('fr-selected-documents-instance')/document/
+                            concat(if (@draft = 'true') then 'draft' else 'data', '/', @name)"/>
+
+                <xf:insert
+                    context="instance('fr-selected-documents-instance')"
+                    ref="document"
+                    origin="
+                        instance('fr-search-results-instance')/document[
+                            let $token := concat(if (@draft = 'true') then 'draft' else 'data', '/', @name)
+                            return $token = $selected-tokens and not($token = $cached-tokens)
+                        ]"/>
+            </xf:action>
 
             <xf:instance id="fr-dynamic-instance">
                 <_/>
@@ -1128,13 +1168,10 @@
                             for $selection in xxf:split(instance('fr-selection-instance'))
                             return
                                 let
-                                    $draft        := if (substring-before($selection, '/') = 'draft') then 'true' else 'false',
-                                    $name         := substring-after($selection, '/'),
                                     $still-exists :=
                                         exists(
                                             instance('fr-search-results-instance')/document[
-                                                @name = $name and
-                                                @draft = $draft
+                                                concat(if (@draft = 'true') then 'draft' else 'data', '/', @name) = $selection
                                             ]
                                         )
                                 return
@@ -1171,40 +1208,28 @@
 
             <xf:var
                 name="documents-selected"
-                value="
-                    instance('fr-search-results-instance')/
-                        document[
-                            concat(
-                                if (@draft = 'true') then 'draft' else 'data',
-                                '/',
-                                @name
-                            ) = xxf:split(instance('fr-selection-instance'))
-                        ]"/>
+                value="instance('fr-selected-documents-instance')/document"/>
 
             <!-- Take into account the global operations but also the operations returned by the persistence
                  layer for each selected form. This can only add to permissions, for example if the user is the
                  document owner. -->
-            <!-- TODO: If the user pages, then the `<document>` for the given selection is no longer there, and
-                  therefore the operations not available. Should store the operations associated with each
-                  selected document too, otherwise less documents might be found. -->
             <xf:var name="documents-can-view"      value="empty($documents-selected[not(distinct-values(($global-operations, xxf:split(@operations))) = ('*', 'read'))])"/>
+            <xf:var name="documents-can-update"    value="empty($documents-selected[not(distinct-values(($global-operations, xxf:split(@operations))) = ('*', 'update'))])"/>
             <xf:var name="documents-can-delete"    value="empty($documents-selected[not(distinct-values(($global-operations, xxf:split(@operations))) = ('*', 'delete'))])"/>
             <xf:var name="doc-count"               value="count(instance('fr-search-results-instance')/document)"/>
             <xf:var name="is-singleton"            value="$source-form-metadata/singleton = 'true'"/>
             <xf:var name="singleton-limit-reached" value="$is-singleton and $doc-count > 0"/>
 
             <xf:var name="new-visible"             value="$global-operations = ('*', 'create') and not($singleton-limit-reached)"/>
-            <xf:var name="view-enabled"            value="count($documents-selected)  = 1 and $documents-can-view"/>
-            <xf:var name="delete-enabled"          value="count($documents-selected) != 0 and $documents-can-delete"/>
-            <xf:var name="duplicate-enabled"       value="count($documents-selected) != 0 and
-                                                          $documents-can-view             and
-                                                          $new-visible                    and
+            <xf:var name="view-enabled"            value="$selection-is-one-document and count($documents-selected) = 1 and $documents-can-view"/>
+            <xf:var name="delete-enabled"          value="exists($documents-selected) and $documents-can-delete"/>
+            <xf:var name="duplicate-enabled"       value="exists($documents-selected) and
+                                                          $documents-can-view         and
+                                                          $new-visible                and
                                                           (: None of the selected documents is auto-saved :)
-                                                          count (
-                                                              for $selection in xxf:split(instance('fr-selection-instance'))
-                                                              return if (substring-before($selection, '/') = 'draft') then 1 else ()
-                                                          ) = 0"/>
-            <xf:var name="pull-published-enabled"  value="count($documents-selected) = 1 and
+                                                          empty($documents-selected[@draft = 'true'])"/>
+            <xf:var name="pull-published-enabled"  value="$selection-is-one-document and
+                                                          count($documents-selected) = 1 and
                                                           frf:canPullAuthoringSummaryDocument($documents-selected[1])"/>
 
             <xf:instance id="fr-buttons-logic-instance" xxf:exclude-result-prefixes="#all">
@@ -1296,6 +1321,30 @@
                     <xf:insert
                         context="$i"
                         origin="instance('fr-search-results-instance')/*"/>
+                    <!-- Refresh cached metadata for any selected documents present in the new search results -->
+                    <xf:var
+                        name="selected-tokens"
+                        value="xxf:split(instance('fr-selection-instance'))"/>
+                    <xf:var
+                        name="refreshed-selected-docs"
+                        value="
+                            instance('fr-search-results-instance')/document[
+                                concat(if (@draft = 'true') then 'draft' else 'data', '/', @name) = $selected-tokens
+                            ]"/>
+                    <xf:action if="exists($refreshed-selected-docs)">
+                        <xf:var
+                            name="refreshed-tokens"
+                            value="$refreshed-selected-docs/concat(if (@draft = 'true') then 'draft' else 'data', '/', @name)"/>
+                        <xf:delete
+                            ref="
+                                instance('fr-selected-documents-instance')/document[
+                                    concat(if (@draft = 'true') then 'draft' else 'data', '/', @name) = $refreshed-tokens
+                                ]"/>
+                        <xf:insert
+                            context="instance('fr-selected-documents-instance')"
+                            ref="document"
+                            origin="$refreshed-selected-docs"/>
+                    </xf:action>
                     <!-- Keep the browser URL's `fr-search` query parameter in sync with active search/sort options -->
                     <xf:var
                         name="default-sort-query"
@@ -1565,23 +1614,8 @@
                                 )"/>
 
                         <xf:var
-                            name="non-editable-documents-selected"
-                            value="
-                                let
-                                    $document-names := for $document in xxf:split(instance('fr-selection-instance'))
-                                                       return xxf:split($document, '/')[position() = last()],
-                                    $document-operations := for $name in $document-names
-                                                            return instance('fr-search-results-instance')/document[@name = $name]/@operations,
-                                    $document-editable-statuses := for $operations in $document-operations
-                                                                   return xxf:split($operations) = ('*', 'update'),
-                                    $non-editable-document-count := count($document-editable-statuses[. = false()])
-                                return
-                                    $non-editable-document-count > 0
-                            "/>
-
-                        <xf:var
                             name="bulk-edit-enabled"
-                            value="count(xxf:split(instance('fr-selection-instance'))) > 0 and not($non-editable-documents-selected)"/>
+                            value="exists($documents-selected) and $documents-can-update"/>
 
                         <xh:div class="fr-main-top-fields">
                             <xh:div class="fr-summary-top-controls">
@@ -2301,12 +2335,11 @@
                                                             <xf:property name="control-path"  value="$control-path"/>
                                                             <xf:property name="control-value" value="."/>
                                                             <xf:property name="documents"     value="
-                                                                for        $document-type-and-id in xxf:split(instance('fr-selection-instance'))
+                                                                for $doc in $documents-selected
                                                                 return
-                                                                    let    $document-id := xxf:split($document-type-and-id, '/')[position() = last()]
-                                                                    return xf:element(
+                                                                    xf:element(
                                                                         'document',
-                                                                        instance('fr-search-results-instance')/document[@name = $document-id]/@*[local-name() = ('name', 'operations')]
+                                                                        $doc/@*[local-name() = ('name', 'operations')]
                                                                     )"/>
                                                         </xf:dispatch>
                                                     </xf:action>

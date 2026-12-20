@@ -274,6 +274,10 @@
 
                 <xf:dispatch name="fr-reset" targetid="fb-control-settings-editor"/>
 
+                <xf:action iterate="instance('fr-counts-instance')/*">
+                    <xf:setvalue ref="." value="''"/>
+                </xf:action>
+
                 <xxf:show dialog="dialog"/>
 
                 <xf:var name="form" value="xxf:instance('fb-form-instance')"/>
@@ -726,44 +730,6 @@
                     id="app-bind"
                     ref="app"
                     constraint="not($has-roles and not($allowed-apps-if-has-roles = ('*', .)))"/>
-                <xf:bind
-                    id="form-bind"
-                    ref="form">
-                    <xf:constraint
-                        level="info"
-                        value="xxf:non-blank() and xxf:non-blank(../app)"
-                        id="blank-form-alert-constraint"/>
-                    <xf:constraint
-                        level="info"
-                        value="
-                            not(
-                                xxf:non-blank()                                                         and
-                                xxf:non-blank(../app)                                                   and
-                                instance('fr-counts-instance')/published-forms castable as xs:integer   and
-                                instance('fr-counts-instance')/in-progress-forms castable as xs:integer and
-                                instance('fr-counts-instance')/published-forms = 0                      and
-                                instance('fr-counts-instance')/in-progress-forms = 0
-                            )"
-                        id="no-form-alert-constraint"/>
-                    <xf:constraint
-                        level="info"
-                        value="
-                            not(
-                                xxf:non-blank()                                                         and
-                                instance('fr-counts-instance')/published-forms castable as xs:integer   and
-                                instance('fr-counts-instance')/published-forms != 0
-                            )"
-                        id="form-published-constraint"/>
-                    <xf:constraint
-                        level="info"
-                        value="
-                            not(
-                                xxf:non-blank()                                                         and
-                                instance('fr-counts-instance')/in-progress-forms castable as xs:integer and
-                                instance('fr-counts-instance')/in-progress-forms != 0
-                            )"
-                        id="form-in-progress-constraint"/>
-                </xf:bind>
                 <xf:bind
                     ref="allow-template-use"
                     calculate="if (string() = '') then 'false' else ."
@@ -1697,49 +1663,79 @@
                                         </xf:input>
                                     </fr:c>
                                     <fr:c x="1" y="2" w="12" h="1">
-                                        <xh:div class="fb-info-alerts">
-                                            <xf:alert
-                                                id="no-form-alert-external"
-                                                for="fb-form-name-input"
-                                                validation="no-form-alert-constraint"
-                                                value="xxf:r('form-name.no-form-alert', '|fr-form-resources|')"/>
-                                            <xf:alert
-                                                id="form-published-alert-external"
-                                                for="fb-form-name-input"
-                                                validation="form-published-constraint"
-                                                mediatype="text/html"
-                                                value="
-                                                    xxf:format-message(
-                                                        xxf:r('form-name.form-published-alert', '|fr-form-resources|'),
-                                                        (
-                                                            instance('fr-counts-instance')/published-forms/xs:integer(.),
-                                                            concat(
-                                                                '/fr/admin?fr-search-app=exact:',
-                                                                bind('app-bind'),
-                                                                '&amp;fr-search-form=exact:',
-                                                                bind('form-bind')
-                                                            )
-                                                        )
-                                                    )"/>
-                                            <xf:alert
-                                                id="form-in-progress-alert-external"
-                                                for="fb-form-name-input"
-                                                validation="form-in-progress-constraint"
-                                                mediatype="text/html"
-                                                value="
-                                                    xxf:format-message(
-                                                        xxf:r('form-name.form-in-progress-alert', '|fr-form-resources|'),
-                                                        (
-                                                            instance('fr-counts-instance')/in-progress-forms/xs:integer(.),
-                                                            concat(
-                                                                '/fr/orbeon/builder/summary?fr-search-app=exact:',
-                                                                bind('app-bind'),
-                                                                '&amp;fr-search-form=exact:',
-                                                                bind('form-bind')
-                                                            )
-                                                        )
-                                                    )"/>
-                                        </xh:div>
+                                        <xf:var
+                                            name="has-valid-app-form"
+                                            value="xxf:non-blank($i/app) and xxf:non-blank($i/form) and valid($i/app) and valid($i/form)"/>
+                                        <xf:var
+                                            name="published-forms-count"
+                                            value="instance('fr-counts-instance')/published-forms[. castable as xs:integer]/xs:integer(.)"/>
+                                        <xf:var
+                                            name="in-progress-forms-count"
+                                            value="instance('fr-counts-instance')/in-progress-forms[. castable as xs:integer]/xs:integer(.)"/>
+                                        <xf:var
+                                            name="has-published-forms"
+                                            value="$has-valid-app-form and exists($published-forms-count) and $published-forms-count gt 0"/>
+                                        <xf:var
+                                            name="has-in-progress-forms"
+                                            value="$has-valid-app-form and exists($in-progress-forms-count) and $in-progress-forms-count gt 0"/>
+                                        <xf:var
+                                            name="has-no-forms"
+                                            value="$has-valid-app-form and exists($published-forms-count) and exists($in-progress-forms-count) and $published-forms-count = 0 and $in-progress-forms-count = 0"/>
+                                        <xf:group
+                                            id="fb-form-counts-callout"
+                                            xxf:element="div"
+                                            ref=".[$has-no-forms or $has-published-forms or $has-in-progress-forms]"
+                                            class="fb-validation-callout fb-validation-info fb-form-counts-callout">
+                                            <xh:i class="fa fa-circle-info fb-validation-callout-icon" aria-hidden="true"/>
+                                            <xh:div class="fb-validation-callout-content" role="status">
+                                                <xf:group
+                                                    id="no-form-alert-external"
+                                                    xxf:element="div"
+                                                    ref=".[$has-no-forms]">
+                                                    <xf:output value="xxf:r('form-name.no-form-alert', '|fr-form-resources|')"/>
+                                                </xf:group>
+                                                <xf:group
+                                                    id="form-published-alert-external"
+                                                    xxf:element="div"
+                                                    ref=".[$has-published-forms]">
+                                                    <xf:output
+                                                        mediatype="text/html"
+                                                        value="
+                                                            xxf:format-message(
+                                                                xxf:r('form-name.form-published-alert', '|fr-form-resources|'),
+                                                                (
+                                                                    $published-forms-count,
+                                                                    concat(
+                                                                        '/fr/admin?fr-search-app=exact:',
+                                                                        $i/app,
+                                                                        '&amp;fr-search-form=exact:',
+                                                                        $i/form
+                                                                    )
+                                                                )
+                                                            )"/>
+                                                </xf:group>
+                                                <xf:group
+                                                    id="form-in-progress-alert-external"
+                                                    xxf:element="div"
+                                                    ref=".[$has-in-progress-forms]">
+                                                    <xf:output
+                                                        mediatype="text/html"
+                                                        value="
+                                                            xxf:format-message(
+                                                                xxf:r('form-name.form-in-progress-alert', '|fr-form-resources|'),
+                                                                (
+                                                                    $in-progress-forms-count,
+                                                                    concat(
+                                                                        '/fr/orbeon/builder/summary?fr-search-app=exact:',
+                                                                        $i/app,
+                                                                        '&amp;fr-search-form=exact:',
+                                                                        $i/form
+                                                                    )
+                                                                )
+                                                            )"/>
+                                                </xf:group>
+                                            </xh:div>
+                                        </xf:group>
                                     </fr:c>
                                     <fr:c x="1" y="3" w="12" h="1">
                                         <!-- Title -->

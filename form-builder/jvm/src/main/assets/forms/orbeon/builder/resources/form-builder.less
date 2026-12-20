@@ -2330,18 +2330,18 @@ body.orbeon {
             margin-bottom: 10px;
         }
 
-        .fb-info-alerts {
-            display: flex;
-            flex-direction: column;
-            row-gap: .5em;
-            margin: 0;
-            padding: 0;
-            .xforms-alert.xforms-active {
-                margin: 0;
-                &::after {
-                    content: none;
-                }
+        .fb-form-counts-callout {
+            margin-bottom: 0;
+
+            .fb-validation-callout-content {
+                display: flex;
+                flex-direction: column;
+                row-gap: 4px;
             }
+        }
+
+        .fr-grid-td > .fb-form-counts-callout:not(.xforms-disabled):not(.xforms-hidden) {
+            display: flex;
         }
 
         .fr-grid-td > .alert {

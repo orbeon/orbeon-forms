@@ -87,7 +87,7 @@ val LibPhoneNumberVersion            = "9.0.42"
 val PlaywrightVersion                = "1.65.2"
 
 // Only on PE for now
-val ApachePOIVersion                 = "6.0.0"
+val ApachePOIVersion                 = "6.0.1"
 val SendGridVersion                  = "4.10.3"
 val JolVersion                       = "0.17"
 

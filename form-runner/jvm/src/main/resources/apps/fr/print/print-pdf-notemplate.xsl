@@ -476,7 +476,8 @@
                 p:has-class('xforms-template')        or
                 p:has-class('xbl-fr-pager')           or
                 p:has-class('fr-repeat-menu')         or
-                p:has-class('fr-navbar-title-icon')]"
+                p:has-class('fr-navbar-title-icon')   or
+                p:has-class('fr-goto-content')]"
        />
 
     <!-- We could remove the nested `div` but it doesn't seem to make a difference for page breaks -->

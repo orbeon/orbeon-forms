@@ -907,7 +907,7 @@
     </xsl:template>
 
     <xsl:template match="fr:goto-content" name="fr-goto-content">
-        <xsl:if test="not($is-pdf-mode) and not($is-theme-preview)">
+        <xsl:if test="not($is-theme-preview)">
             <xf:group
                 model="fr-form-model"
                 xxf:element="div"

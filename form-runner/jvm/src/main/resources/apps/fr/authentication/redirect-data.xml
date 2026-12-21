@@ -12,5 +12,6 @@
   The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
   -->
 <redirect-url>
-    <path-info/>
+    <!-- Used when the `source` parameter is missing, for example after logging in from `/fr/auth` -->
+    <path-info>/fr/</path-info>
 </redirect-url>

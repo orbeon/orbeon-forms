@@ -203,6 +203,10 @@ class SearchTest
             assert(searchFree("894127")       == Set("doc-1"))
             assert(searchFree("POL-894127")   == Set("doc-1"))
             assert(searchFree("pol-894127")   == Set("doc-1"))
+            // Part of a displayed value: found by the substring search of MySQL, SQLite and DB2 only, as the
+            // full-text indexes of Oracle, SQL Server and PostgreSQL match whole words (`894` doesn't match `894127`)
+            if (provider != Provider.PostgreSQL)
+              assert(searchFree("POL-894")    == Set("doc-1"))
             assert(searchFree("POL-999999")   == Set.empty)
             assert(searchFree("123 Main St")  == Set.empty)
             assert(searchFree("Hail")         == Set("doc-2"))

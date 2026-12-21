@@ -444,6 +444,18 @@
         inset-inline-start: 0;
         inset-inline-end: auto;
       }
+
+      // Less than the usual 15px (10px for the validity badge), so that all the items fit in a narrow navbar
+      .navbar-nav .fr-navbar-home-link a,
+      .navbar-nav .fr-share-nav .btn-link,
+      .navbar-nav .fr-revision-history .btn-link,
+      .navbar-nav .fr-ai-chat-nav .fr-ai-chat-toggle,
+      .navbar-nav .dropdown .dropdown-toggle,
+      .navbar-nav .fr-status-icons:not(.xforms-disabled) .fr-validity-icon:not(.xforms-disabled),
+      .navbar-nav .fr-status-icons:not(.xforms-disabled) .fr-validity-badge:not(.xforms-disabled),
+      .navbar-nav .fr-status-icons:not(.xforms-disabled) .fr-data-icon:not(.xforms-disabled) {
+        padding-inline: 0.5em;
+      }
     }
   }
 

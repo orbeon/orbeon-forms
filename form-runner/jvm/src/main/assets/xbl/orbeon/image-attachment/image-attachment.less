@@ -119,11 +119,11 @@
                 .xbl-fr-dnd-repeat {
                     display: grid;
                     grid-template-columns: repeat(auto-fill, minmax(min(100%, 135px), 1fr));
-                    gap: 0.75rem;
+                    gap: 12px; // same value as in ImageAttachment.scala
                     inline-size: 100%;
 
                     &:has(.xforms-dnd-item:not(.xforms-disabled)) {
-                        margin-block-end: 0.5rem;
+                        margin-block-end: 0.571em;
                     }
 
                     & > :not(.xforms-dnd-item) {
@@ -255,7 +255,7 @@
                 }
 
                 &.fr-image-attachment-has-max-rows .fr-attachment-image-preview .xbl-fr-dnd-repeat {
-                    max-block-size: calc(var(--fr-image-attachment-max-rows, 2) * 10.5rem);
+                    max-block-size: calc(var(--fr-image-attachment-max-rows, 2) * 168px);
                     overflow-y: auto;
                     overscroll-behavior: contain;
                     scrollbar-gutter: stable;
@@ -282,7 +282,7 @@
                     .fieldBorder();
                     border-radius: var(--orbeon-control-border-radius);
                     background-color: var(--orbeon-control-background-color);
-                    margin-block-end: 0.5rem;
+                    margin-block-end: 0.571em;
                     overflow: clip;
 
                     &.xforms-hidden {
@@ -299,7 +299,7 @@
                         display: flex;
                         align-items: center;
                         justify-content: center;
-                        padding: 0.75rem 3.5rem;
+                        padding: 0.857em 4em;
                         box-sizing: border-box;
 
                         .fr-image-attachment-carousel-img {
@@ -316,9 +316,9 @@
 
                         .fr-image-attachment-carousel-zoom {
                             position: absolute;
-                            inset-block-start: 0.5rem;
-                            inset-inline-end: 0.5rem;
-                            padding: 0.35rem 0.5rem;
+                            inset-block-start: 0.571em;
+                            inset-inline-end: 0.571em;
+                            padding: 0.4em 0.571em;
                             line-height: 1;
                             border: none;
                             border-radius: var(--orbeon-control-border-radius);
@@ -338,7 +338,7 @@
                             position: absolute;
                             inset-block-start: 50%;
                             transform: translateY(-50%);
-                            padding: 0.45rem 0.6rem;
+                            padding: 0.514em 0.686em;
                             line-height: 1;
                             border: none;
                             border-radius: var(--orbeon-control-border-radius);
@@ -354,18 +354,18 @@
                         }
 
                         .fr-image-attachment-carousel-prev {
-                            inset-inline-start: 0.5rem;
+                            inset-inline-start: 0.571em;
                         }
 
                         .fr-image-attachment-carousel-next {
-                            inset-inline-end: 0.5rem;
+                            inset-inline-end: 0.571em;
                         }
                     }
 
                     .fr-image-attachment-carousel-footer {
                         display: flex;
                         align-items: center;
-                        gap: 0.5rem;
+                        gap: 0.571em;
                         padding: 6px 10px;
 
                         .fr-image-attachment-carousel-filename {
@@ -431,7 +431,7 @@
                         display: flex;
                         flex-direction: row;
                         flex-wrap: nowrap;
-                        gap: 0.5rem;
+                        gap: 0.571em;
                         overflow-x: auto;
                         overscroll-behavior-x: contain;
                         scroll-padding-inline: 2px;

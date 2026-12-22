@@ -74,25 +74,28 @@
     min-width  : 0;
   }
 
+  // A narrow navbar hides the search navigation (see the @container block below), so the grid is for a wide navbar only
   @media screen {
-    .navbar .container-fluid:has(> .fr-navbar-search-navigation:not(.xforms-disabled)) {
-      display              : grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(auto, 1fr);
-      align-items          : center;
-      column-gap           : 0.75em;
+    @container fr-navbar (inline-size >= 45em) {
+      .navbar .container-fluid:has(> .fr-navbar-search-navigation:not(.xforms-disabled)) {
+        display              : grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(auto, 1fr);
+        align-items          : center;
+        column-gap           : 0.75em;
 
-      > .fr-navbar-start {
-        grid-column: 1;
-      }
+        > .fr-navbar-start {
+          grid-column: 1;
+        }
 
-      > .fr-navbar-search-navigation {
-        grid-column : 2;
-        justify-self: center;
-      }
+        > .fr-navbar-search-navigation {
+          grid-column : 2;
+          justify-self: center;
+        }
 
-      > .navbar-collapse {
-        grid-column : 3;
-        justify-self: end;
+        > .navbar-collapse {
+          grid-column : 3;
+          justify-self: end;
+        }
       }
     }
   }
@@ -455,6 +458,11 @@
       .navbar-nav .fr-status-icons:not(.xforms-disabled) .fr-validity-badge:not(.xforms-disabled),
       .navbar-nav .fr-status-icons:not(.xforms-disabled) .fr-data-icon:not(.xforms-disabled) {
         padding-inline: 0.5em;
+      }
+
+      // No room for the search navigation (previous and next document) in a narrow navbar
+      .navbar .fr-navbar-search-navigation:not(.xforms-disabled) {
+        display: none;
       }
     }
   }

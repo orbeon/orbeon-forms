@@ -169,10 +169,13 @@ object ResourcesPatcher {
 
   def resourcesFromProperties(properties: PropertySet, appForm: AppForm): Seq[Resource] = {
 
+    // `propertiesStartsWith` only lists the leaves of the properties tree: when `x.html` exists, it lists `x.html` but
+    // not `x`, so we get `x` from `x.html`
     val propertyNames =
       properties
         .propertiesStartsWith((Prefix :: appForm.toList).mkString("."))
-        .filterNot(_.endsWith(".html"))
+        .map(_.stripSuffix(".html"))
+        .distinct
 
     // In 4.6 summary/detail buttons are at the top level
     def filterPathForBackwardCompatibility(path: List[String]): List[String] = path match {
@@ -193,9 +196,8 @@ object ResourcesPatcher {
         // Had a case where value was null (more details would be useful)
         val value = properties.getNonBlankString(expandedPropertyName)
 
-        // TODO: this doesn't work, as the base (i.e. suffix-less) property doesn't seem to be listed by
-        //  propertiesStartsWith if a property with the .html suffix exists
-        val isHtml = properties.getBoolean(expandedPropertyName + ".html", default = false)
+        // Don't throw if the `.html` property is not an `xs:boolean`
+        val isHtml = properties.getObjectOpt(expandedPropertyName + ".html").contains(java.lang.Boolean.TRUE)
 
         value.map(Resource(lang, filterPathForBackwardCompatibility(resourceTokens), _, isHtml))
       }

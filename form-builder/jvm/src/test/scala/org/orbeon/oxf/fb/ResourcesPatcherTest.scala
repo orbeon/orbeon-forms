@@ -121,6 +121,91 @@ class ResourcesPatcherTest
       assertXMLDocumentsIgnoreNamespacesInScope(expected, initial)
     }
 
+    it("must patch HTML resources from properties") {
+
+      val propertySet = {
+        val properties =
+          <properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+            <property as="xs:string"  name="oxf.fr.resource.*.*.*.buttons.summary"      value="&lt;i class=&quot;fa fa-fw fa-star&quot;&gt;&lt;/i&gt; List"/>
+            <property as="xs:boolean" name="oxf.fr.resource.*.*.*.buttons.summary.html" value="true"/>
+            <property as="xs:string"  name="oxf.fr.resource.*.*.fr.buttons.clear"       value="&lt;b&gt;Effacer&lt;/b&gt;"/>
+            <property as="xs:boolean" name="oxf.fr.resource.*.*.fr.buttons.clear.html"  value="true"/>
+            <property as="xs:string"  name="oxf.fr.resource.*.*.*.buttons.review"       value="Check"/>
+          </properties>.toDocument
+
+        PropertyStore.parse(properties, "").globalPropertySet
+      }
+
+      def newDoc =
+        <resources>
+          <resource xml:lang="en">
+            <buttons>
+              <summary>OVERRIDE ME</summary>
+              <clear>Clear</clear>
+              <review>OVERRIDE ME</review>
+            </buttons>
+          </resource>
+          <resource xml:lang="fr">
+            <buttons>
+              <summary>OVERRIDE ME</summary>
+              <clear>OVERRIDE ME</clear>
+              <review>OVERRIDE ME</review>
+            </buttons>
+          </resource>
+        </resources>.toDocument
+
+      val expected =
+        <resources>
+          <resource xml:lang="en">
+            <buttons>
+              <summary html="true">&lt;i class="fa fa-fw fa-star"&gt;&lt;/i&gt; List</summary>
+              <clear>Clear</clear>
+              <review>Check</review>
+            </buttons>
+          </resource>
+          <resource xml:lang="fr">
+            <buttons>
+              <summary html="true">&lt;i class="fa fa-fw fa-star"&gt;&lt;/i&gt; List</summary>
+              <clear html="true">&lt;b&gt;Effacer&lt;/b&gt;</clear>
+              <review>Check</review>
+            </buttons>
+          </resource>
+        </resources>.toDocument
+
+      val initial = newDoc
+
+      ResourcesPatcher.transform(initial, emptyFormMetadata, AppForm("*", "*"))(propertySet)
+
+      assertXMLDocumentsIgnoreNamespacesInScope(expected, initial)
+    }
+
+    it("must read HTML resources from properties for a concrete app and form") {
+
+      val propertySet = {
+        val properties =
+          <properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+            <property as="xs:string"  name="oxf.fr.resource.acme.*.*.buttons.save"             value="&lt;b&gt;Save&lt;/b&gt;"/>
+            <property as="xs:boolean" name="oxf.fr.resource.acme.*.*.buttons.save.html"        value="true"/>
+            <property as="xs:string"  name="oxf.fr.resource.*.*.en.detail.messages.saved"      value="Saved &amp; done"/>
+            <property as="xs:boolean" name="oxf.fr.resource.*.*.en.detail.messages.saved.html" value="false"/>
+            <property as="xs:string"  name="oxf.fr.resource.*.*.en.buttons.clear"              value="Reset"/>
+            <property as="xs:string"  name="oxf.fr.resource.*.*.en.buttons.clear.html"         value="true"/>
+            <property as="xs:boolean" name="oxf.fr.resource.*.*.*.buttons.orphan.html"         value="true"/>
+          </properties>.toDocument
+
+        PropertyStore.parse(properties, "").globalPropertySet
+      }
+
+      assert(
+        ResourcesPatcher.resourcesFromProperties(propertySet, AppForm("acme", "order")).toSet ==
+          Set(
+            ResourcesPatcher.Resource("*",  List("buttons", "save"),             "<b>Save</b>",  isHtml = true),
+            ResourcesPatcher.Resource("en", List("detail", "messages", "saved"), "Saved & done", isHtml = false),
+            ResourcesPatcher.Resource("en", List("buttons", "clear"),            "Reset",        isHtml = false)
+          )
+      )
+    }
+
     it("must patch resources as expected (properties and metadata)") {
 
       val propertySet = {

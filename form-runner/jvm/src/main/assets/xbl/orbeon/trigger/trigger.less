@@ -26,8 +26,10 @@
         display: inline-flex;
     }
 
-    .btn-group.open button.btn.dropdown-toggle {
-        background-color: var(--orbeon-dropdown-open-toggle-background-color);
+    // Bootstrap 5 paints the toggle of an open dropdown with --bs-btn-active-bg, which the default button doesn't set.
+    // :where() keeps the specificity low, so a button variant which sets this variable keeps its own color.
+    :where(.btn-group .btn.dropdown-toggle) {
+        --bs-btn-active-bg: var(--orbeon-dropdown-open-toggle-background-color);
     }
 
     button.btn.dropdown-toggle .caret {

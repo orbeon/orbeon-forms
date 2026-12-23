@@ -1724,8 +1724,9 @@
                 color: var(--orbeon-button-danger-color);
                 border-color: var(--orbeon-button-danger-background-color);
             }
-            .orbeon .fr-config-danger-trigger button.btn:hover,
-            .orbeon .fr-config-danger-trigger button.btn:focus-visible {
+            .orbeon .fr-config-danger-trigger button.btn:not(.disabled):not([disabled]):hover,
+            .orbeon .fr-config-danger-trigger button.btn:not(.disabled):not([disabled]):focus-visible,
+            .orbeon .fr-config-danger-trigger button.btn:not(.disabled):not([disabled]):active {
                 background-color: var(--orbeon-button-danger-highlight-background-color);
                 color: var(--orbeon-button-danger-color);
                 border-color: var(--orbeon-button-danger-highlight-background-color);

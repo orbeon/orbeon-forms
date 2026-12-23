@@ -2811,6 +2811,7 @@
                                                 count(instance('fr-configuration-instance')/processes/process) +
                                                 count(instance('fr-configuration-instance')/control-settings/*) +
                                                 count(instance('fr-configuration-instance')/themes/theme[xxf:non-blank(@base) or exists(variable)]) +
+                                                count(instance('fr-configuration-instance')/s3-configs/s3-config) +
                                                 count(instance('fr-configuration-instance')/system-secrets/*[xxf:non-blank(@envelope)]) +
                                                 count(instance('fr-configuration-instance')/scoped-secrets/*[xxf:non-blank(@envelope)]) +
                                                 count(instance('fr-configuration-instance')/secrets/secret[xxf:non-blank(@envelope)]) +

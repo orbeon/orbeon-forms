@@ -167,6 +167,23 @@ class PdfProductionTest
       }
     }
 
+    it("#8289: automatic PDF must include value of formatted text area with character counter") {
+      val (_, content, _) =
+        runFormRunnerReturnContent("issue", "8289", "pdf")
+
+      withTestExternalContext { _ =>
+        val extractedText =
+          useAndClose(Loader.loadPDF(new RandomAccessReadBuffer(content.stream))) { pdd =>
+            (new PDFTextStripper)
+              .tap(_.setSortByPosition(true))
+              .pipe(_.getText(pdd))
+          }
+
+        assert(extractedText.contains("Formatted Text With Counter"))
+        assert(extractedText.contains("Formatted with counter value"))
+      }
+    }
+
     it("PDF template for PTA form must contain data text") {
       assume(Version.isPE)
 

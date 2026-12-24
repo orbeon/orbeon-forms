@@ -53,7 +53,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                             <numeric-stepper>5</numeric-stepper>
                             <currency>10.99</currency>
                             <currency-right>10.99</currency-right>
-                            <percentage>42</percentage>
+                            <percentage>0.42</percentage>
                             <slider>50</slider>
                             <quantity-weight unit="lb">12.5</quantity-weight>
                             <quantity-temperature unit="C">20</quantity-temperature>
@@ -582,7 +582,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                     
                     
-                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><content-hash>5ea72bdbc43618c836767e430d464fdc</content-hash></metadata>
+                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><content-hash>e2afea10b7b255b49ca5553e13469e04</content-hash></metadata>
             </xf:instance>
             <xf:instance id="fr-form-attachments">
                 <attachments>

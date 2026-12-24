@@ -24,7 +24,8 @@
 
             &> .xforms-input, &> .xforms-textarea, &> .xbl-fr-tinymce, &> .xforms-output {
                 width: 100%;
-                word-break: break-all;
+                overflow-wrap: break-word;
+                word-wrap: break-word; // keep also `word-wrap`, even if it's deprecated in favor of `overflow-wrap`, for the PDF renderer
 
                 input, textarea, output, .xforms-output-output {
                     padding-right: 32px;

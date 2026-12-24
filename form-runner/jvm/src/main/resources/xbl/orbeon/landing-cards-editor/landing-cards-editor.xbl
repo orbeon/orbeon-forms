@@ -399,7 +399,7 @@
                             <icon-mode-custom>Benutzerdefinierte Bild-URL</icon-mode-custom>
                             <icon-custom-label>Bildpfad oder URL</icon-custom-label>
                             <icon-book>Checkliste</icon-book>
-                            <icon-sports-car>Hervorgehoben / Stern</icon-sports-car>
+                            <icon-showcase>Präsentation</icon-showcase>
                             <icon-checkboxes>Funktionsraster</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Verwaltung</icon-cogwheels>
@@ -513,7 +513,7 @@
                             <icon-mode-custom>URL de imagen personalizada</icon-mode-custom>
                             <icon-custom-label>Ruta o URL de la imagen</icon-custom-label>
                             <icon-book>Lista de verificación</icon-book>
-                            <icon-sports-car>Destacado / Estrella</icon-sports-car>
+                            <icon-showcase>Presentación</icon-showcase>
                             <icon-checkboxes>Cuadrícula de funciones</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Administración</icon-cogwheels>
@@ -627,7 +627,7 @@
                             <icon-mode-custom>URL di immagine personalizzata</icon-mode-custom>
                             <icon-custom-label>Percorso o URL dell'immagine</icon-custom-label>
                             <icon-book>Elenco di controllo</icon-book>
-                            <icon-sports-car>In evidenza / Stella</icon-sports-car>
+                            <icon-showcase>Presentazione</icon-showcase>
                             <icon-checkboxes>Griglia delle funzionalità</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Amministrazione</icon-cogwheels>
@@ -741,7 +741,7 @@
                             <icon-mode-custom>URL de imagem personalizada</icon-mode-custom>
                             <icon-custom-label>Caminho ou URL da imagem</icon-custom-label>
                             <icon-book>Lista de verificação</icon-book>
-                            <icon-sports-car>Destaque / Estrela</icon-sports-car>
+                            <icon-showcase>Apresentação</icon-showcase>
                             <icon-checkboxes>Grelha de funcionalidades</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Administração</icon-cogwheels>
@@ -855,7 +855,7 @@
                             <icon-mode-custom>Aangepaste afbeeldings-URL</icon-mode-custom>
                             <icon-custom-label>Afbeeldingspad of URL</icon-custom-label>
                             <icon-book>Checklist</icon-book>
-                            <icon-sports-car>Uitgelicht / ster</icon-sports-car>
+                            <icon-showcase>Presentatie</icon-showcase>
                             <icon-checkboxes>Functieraster</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Beheer</icon-cogwheels>
@@ -969,7 +969,7 @@
                             <icon-mode-custom>رابط URL لصورة مخصصة</icon-mode-custom>
                             <icon-custom-label>مسار الصورة أو عنوان URL</icon-custom-label>
                             <icon-book>قائمة مراجعة</icon-book>
-                            <icon-sports-car>مميز / نجمة</icon-sports-car>
+                            <icon-showcase>عرض</icon-showcase>
                             <icon-checkboxes>شبكة الميزات</icon-checkboxes>
                             <icon-library>منشئ النماذج</icon-library>
                             <icon-cogwheels>الإدارة</icon-cogwheels>
@@ -1083,7 +1083,7 @@
                             <icon-mode-custom>URL d'imatge personalitzada</icon-mode-custom>
                             <icon-custom-label>Camí o URL de la imatge</icon-custom-label>
                             <icon-book>Llista de comprovació</icon-book>
-                            <icon-sports-car>Destacat / estrella</icon-sports-car>
+                            <icon-showcase>Presentació</icon-showcase>
                             <icon-checkboxes>Graella de funcions</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Administració</icon-cogwheels>
@@ -1197,7 +1197,7 @@
                             <icon-mode-custom>Brugerdefineret billed-URL</icon-mode-custom>
                             <icon-custom-label>Billedsti eller URL</icon-custom-label>
                             <icon-book>Tjekliste</icon-book>
-                            <icon-sports-car>Fremhævet / stjerne</icon-sports-car>
+                            <icon-showcase>Præsentation</icon-showcase>
                             <icon-checkboxes>Funktionsoversigt</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Administration</icon-cogwheels>
@@ -1311,7 +1311,7 @@
                             <icon-mode-custom>Oman kuvan URL</icon-mode-custom>
                             <icon-custom-label>Kuvan polku tai URL</icon-custom-label>
                             <icon-book>Tarkistuslista</icon-book>
-                            <icon-sports-car>Esittely / tähti</icon-sports-car>
+                            <icon-showcase>Esittely</icon-showcase>
                             <icon-checkboxes>Ominaisuusruudukko</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Ylläpito</icon-cogwheels>
@@ -1425,7 +1425,7 @@
                             <icon-mode-custom>Egyéni kép URL-címe</icon-mode-custom>
                             <icon-custom-label>Kép elérési útja vagy URL-címe</icon-custom-label>
                             <icon-book>Ellenőrzőlista</icon-book>
-                            <icon-sports-car>Kiemelt / csillag</icon-sports-car>
+                            <icon-showcase>Bemutató</icon-showcase>
                             <icon-checkboxes>Funkciórács</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Adminisztráció</icon-cogwheels>
@@ -1539,7 +1539,7 @@
                             <icon-mode-custom>カスタム画像のURL</icon-mode-custom>
                             <icon-custom-label>画像のパスまたはURL</icon-custom-label>
                             <icon-book>チェックリスト</icon-book>
-                            <icon-sports-car>おすすめ / スター</icon-sports-car>
+                            <icon-showcase>ショーケース</icon-showcase>
                             <icon-checkboxes>機能グリッド</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>管理</icon-cogwheels>
@@ -1653,7 +1653,7 @@
                             <icon-mode-custom>Tilpasset bilde-URL</icon-mode-custom>
                             <icon-custom-label>Bildebane eller URL</icon-custom-label>
                             <icon-book>Sjekkliste</icon-book>
-                            <icon-sports-car>Utvalgt / stjerne</icon-sports-car>
+                            <icon-showcase>Presentasjon</icon-showcase>
                             <icon-checkboxes>Funksjonsrutenett</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Administrasjon</icon-cogwheels>
@@ -1767,7 +1767,7 @@
                             <icon-mode-custom>Własny adres URL obrazu</icon-mode-custom>
                             <icon-custom-label>Ścieżka lub adres URL obrazu</icon-custom-label>
                             <icon-book>Lista kontrolna</icon-book>
-                            <icon-sports-car>Wyróżnione / gwiazdka</icon-sports-car>
+                            <icon-showcase>Prezentacja</icon-showcase>
                             <icon-checkboxes>Siatka funkcji</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Administracja</icon-cogwheels>
@@ -1881,7 +1881,7 @@
                             <icon-mode-custom>URL пользовательского изображения</icon-mode-custom>
                             <icon-custom-label>Путь или URL изображения</icon-custom-label>
                             <icon-book>Контрольный список</icon-book>
-                            <icon-sports-car>Избранное / звезда</icon-sports-car>
+                            <icon-showcase>Презентация</icon-showcase>
                             <icon-checkboxes>Сетка возможностей</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Администрирование</icon-cogwheels>
@@ -1995,7 +1995,7 @@
                             <icon-mode-custom>Anpassad bild-URL</icon-mode-custom>
                             <icon-custom-label>Bildsökväg eller URL</icon-custom-label>
                             <icon-book>Checklista</icon-book>
-                            <icon-sports-car>Utvald / stjärna</icon-sports-car>
+                            <icon-showcase>Presentation</icon-showcase>
                             <icon-checkboxes>Funktionsrutnät</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>Administration</icon-cogwheels>
@@ -2109,7 +2109,7 @@
                             <icon-mode-custom>Özel resim URL'si</icon-mode-custom>
                             <icon-custom-label>Resim Yolu veya URL'si</icon-custom-label>
                             <icon-book>Kontrol listesi</icon-book>
-                            <icon-sports-car>Öne çıkan / Yıldız</icon-sports-car>
+                            <icon-showcase>Sunum</icon-showcase>
                             <icon-checkboxes>Özellik Izgarası</icon-checkboxes>
                             <icon-library>Form Oluşturucu</icon-library>
                             <icon-cogwheels>Yönetim</icon-cogwheels>
@@ -2223,7 +2223,7 @@
                             <icon-mode-custom>自定义图片 URL</icon-mode-custom>
                             <icon-custom-label>图片路径或 URL</icon-custom-label>
                             <icon-book>清单</icon-book>
-                            <icon-sports-car>精选 / 星标</icon-sports-car>
+                            <icon-showcase>展示</icon-showcase>
                             <icon-checkboxes>功能网格</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>管理</icon-cogwheels>
@@ -2337,7 +2337,7 @@
                             <icon-mode-custom>自訂圖片 URL</icon-mode-custom>
                             <icon-custom-label>圖片路徑或 URL</icon-custom-label>
                             <icon-book>檢查清單</icon-book>
-                            <icon-sports-car>精選 / 星號</icon-sports-car>
+                            <icon-showcase>展示</icon-showcase>
                             <icon-checkboxes>功能網格</icon-checkboxes>
                             <icon-library>Form Builder</icon-library>
                             <icon-cogwheels>管理</icon-cogwheels>

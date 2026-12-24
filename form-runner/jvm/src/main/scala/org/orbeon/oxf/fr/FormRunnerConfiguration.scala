@@ -3748,7 +3748,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         val value         = propElem.attributeValueOpt("value").getOrElse(propElem.getText)
         val profiles      = propElem.attributeValueOpt("profiles").orElse(propElem.attributeValueOpt("profile")).map(_.splitTo[List]().mkString(" ")).getOrElse("")
         val processorName = propElem.attributeValueOpt("processor-name").flatMap(_.trimAllToOpt).getOrElse("")
-        val isEncrypted   = asType == "xs:string" && propElem.attributeValueOpt("encrypted").exists(v => v.trim == "true" || v.trim == "1")
+        val isEncrypted   = asType == XsString && propElem.attributeValueOpt("encrypted").exists(v => v.trim == "true" || v.trim == "1")
         val foreignAttrs  = extractForeignAttributes(propElem)
 
         if (isEncrypted && name.nonEmpty) {

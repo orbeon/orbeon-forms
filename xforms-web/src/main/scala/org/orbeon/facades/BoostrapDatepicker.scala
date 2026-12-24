@@ -47,6 +47,7 @@ object BoostrapDatepicker {
     def setDate(date: js.Date)              : Unit              = datePicker.datepicker("setDate", date)
     def setUTCDate(date: js.Date)           : Unit              = datePicker.datepicker("setUTCDate", date)
     def clearDates()                        : Unit              = datePicker.datepicker("clearDates", Nil)
+    def clearDatesWithoutHiding()           : Unit              = datePicker.datepicker("update", "")
     def update()                            : Unit              = datePicker.datepicker("update")
     def showDatepicker()                    : Unit              = datePicker.datepicker("show")
     def options                             : DatePickerOptions = datePicker.data("datepicker").get.asInstanceOf[DatePickerOptions]

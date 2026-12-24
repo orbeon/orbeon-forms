@@ -224,7 +224,7 @@ object PartialDate {
           case Some(iso) =>
             datePicker.setUTCDate(new js.Date(js.Date.UTC(iso.year, iso.month - 1, iso.day)))
           case None =>
-            datePicker.clearDates()
+            datePicker.clearDatesWithoutHiding()
         }
         // Always restore the actual formatted partial-date text so bootstrap-datepicker doesn't overwrite e.g. "1961" or "192X"
         if (inputElem.value != formatted)

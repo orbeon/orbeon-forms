@@ -1,6 +1,6 @@
 package org.orbeon.sbt
 
-import sbt.FilesInfo.{exists, lastModified}
+import sbt.FilesInfo.{exists, hash, lastModified}
 import sbt.Keys.*
 import sbt.librarymanagement.LibraryManagementCodec.given
 import sbt.nio.Keys.{watchTriggers, *}
@@ -449,13 +449,39 @@ object OrbeonWebappPlugin {
         IO.delete((webappPrepare / target).value)
       }
     ) ++
-      Defaults.packageTaskSettings(Keys.`package`, webappPrepare)
+      Defaults.packageTaskSettings(Keys.`package`, webappPrepare) ++
+      Seq(
+        // Use `.war` extension so `Keys.`package`` doesn't collide with `Compile / packageBin`'s `.jar`,
+        // and override `Defaults.packageTask` with an uncached task so large WAR archives
+        // (~220 MB for `orbeon-war`) aren't written to sbt 2's machine-wide `v2/cas` disk cache.
+        Keys.`package` / artifact ~= (_.withType("war").withExtension("war")),
+        Keys.`package`            := Def.uncached(uncachedPackageTask.value)
+      )
+
+  private def uncachedPackageTask: Def.Initialize[Task[HashedVirtualFileRef]] = Def.task {
+    val conf   = (Keys.`package` / packageConfiguration).value
+    val conv   = fileConverter.value
+    val log    = streams.value.log
+    val jar    = conv.toPath(conf.jar).toFile
+    val inputs = conf.sources.iterator.map((vf, _) => conv.toPath(vf).toFile).toSet
+
+    Compat.cached(
+      streams.value.cacheStoreFactory / "xsbt-orbeon-web-plugin" / "package" / jar.getName,
+      lastModified,
+      lastModified
+    ) { (_, _) =>
+      Pkg(conf, conv, log, Pkg.timeFromConfiguration(conf))
+      Set(jar)
+    }(inputs)
+
+    conv.toVirtualFile(jar.toPath)
+  }
 
   private def webappPrepareTask: Def.Initialize[Task[Seq[(HashedVirtualFileRef, String)]]] = Def.task {
     given conv: FileConverter = fileConverter.value
 
-    def cacheify(name: String, dest: File => Option[File], in: Set[File]): Set[File] =
-      Compat.cached(streams.value.cacheStoreFactory / "xsbt-orbeon-web-plugin" / name, lastModified, exists)({
+    def cacheify(name: String, dest: File => Option[File], in: Set[File], inStyle: sbt.util.FileInfo.Style = lastModified): Set[File] =
+      Compat.cached(streams.value.cacheStoreFactory / "xsbt-orbeon-web-plugin" / name, inStyle, exists)({
         (inChanges, outChanges) =>
           // toss out removed files
           for {
@@ -494,7 +520,7 @@ object OrbeonWebappPlugin {
       (webappSrcDir ** "*").get().toSet
     )
 
-    val thisArtifact = (Compile / packageBin / packagedArtifact).value._1
+    val thisArtifact = (Compile / packageBin / artifact).value
 
     // We assume `exportJars := true` in projects. `fullClasspath` then contains JAR files. From there, we collect those
     // whose `artifact` metadata contains the `Compile` configuration (our own subproject JARs) vs external/unmanaged JARs.
@@ -519,13 +545,21 @@ object OrbeonWebappPlugin {
     val (compiled, notCompiled) =
       candidates.partition(_._2.isDefined)
 
-    for {
-      (file, artifactOpt) <- compiled
-      artifact            <- artifactOpt
-      if artifact.name != thisArtifact.name
-    } locally {
-      IO.copyFile(file, webappLibDir / (artifact.name + ".jar"))
-    }
+    val compiledDestByFile: Map[File, File] =
+      (for {
+        (file, artifactOpt) <- compiled
+        artifact            <- artifactOpt
+        if artifact.name != thisArtifact.name
+      } yield
+        file -> (webappLibDir / (artifact.name + ".jar"))
+      ).toMap
+
+    cacheify(
+      "compiled-deps",
+      compiledDestByFile.get,
+      compiledDestByFile.keySet,
+      inStyle = hash
+    )
 
     val providedClasspath =
       myFindUnmanagedJars(

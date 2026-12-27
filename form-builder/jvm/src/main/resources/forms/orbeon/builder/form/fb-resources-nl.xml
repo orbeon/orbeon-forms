@@ -1881,6 +1881,8 @@
         </destination-xpath>
         <parameters-group>URL-parameters</parameters-group>
         <headers-group>HTTP-headers</headers-group>
+        <url-parameter>URL-parameter</url-parameter>
+        <http-header>HTTP-header</http-header>
         <secret>
             <label>Geheim</label>
             <format-label>Indeling</format-label>
@@ -2040,6 +2042,7 @@
             <size>Grootte</size>
         </attachment-metadata>
         <add-param>+ Parameter</add-param>
+        <add-header>+ Header</add-header>
         <add-mapping>+ Koppeling</add-mapping>
         <select-step>Selecteer een stap…</select-step>
         <step-label>Stap</step-label>

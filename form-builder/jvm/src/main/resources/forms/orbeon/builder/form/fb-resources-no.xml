@@ -1881,6 +1881,8 @@
         </destination-xpath>
         <parameters-group>URL-parametre</parameters-group>
         <headers-group>HTTP-hoder</headers-group>
+        <url-parameter>URL-parameter</url-parameter>
+        <http-header>HTTP-hode</http-header>
         <secret>
             <label>Hemmelighet</label>
             <format-label>Format</format-label>
@@ -2040,6 +2042,7 @@
             <size>Størrelse</size>
         </attachment-metadata>
         <add-param>+ Parameter</add-param>
+        <add-header>+ HTTP-hode</add-header>
         <add-mapping>+ Kobling</add-mapping>
         <select-step>Velg et steg…</select-step>
         <step-label>Steg</step-label>

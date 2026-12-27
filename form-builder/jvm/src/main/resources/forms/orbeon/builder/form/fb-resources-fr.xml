@@ -1919,6 +1919,8 @@
         </destination-xpath>
         <parameters-group>Paramètres d'URL</parameters-group>
         <headers-group>En-têtes HTTP</headers-group>
+        <url-parameter>Paramètre d'URL</url-parameter>
+        <http-header>En-tête HTTP</http-header>
         <secret>
             <label>Secret</label>
             <format-label>Format</format-label>
@@ -2078,6 +2080,7 @@
             <size>Taille</size>
         </attachment-metadata>
         <add-param>+ Paramètre</add-param>
+        <add-header>+ En-tête</add-header>
         <add-mapping>+ Correspondance</add-mapping>
         <select-step>Sélectionner une étape…</select-step>
         <step-label>Étape</step-label>

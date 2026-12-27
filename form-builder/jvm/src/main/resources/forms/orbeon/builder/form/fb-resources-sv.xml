@@ -1928,6 +1928,8 @@
         </destination-xpath>
         <parameters-group>URL-parametrar</parameters-group>
         <headers-group>HTTP-huvuden</headers-group>
+        <url-parameter>URL-parameter</url-parameter>
+        <http-header>HTTP-huvud</http-header>
         <secret>
             <label>Hemlighet</label>
             <format-label>Format</format-label>
@@ -2087,6 +2089,7 @@
             <size>Storlek</size>
         </attachment-metadata>
         <add-param>+ Parameter</add-param>
+        <add-header>+ HTTP-huvud</add-header>
         <add-mapping>+ Mappning</add-mapping>
         <select-step>Välj ett steg…</select-step>
         <step-label>Steg</step-label>

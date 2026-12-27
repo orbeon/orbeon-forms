@@ -1900,6 +1900,8 @@
         </destination-xpath>
         <parameters-group>معلمات URL</parameters-group>
         <headers-group>ترويسات HTTP</headers-group>
+        <url-parameter>معامل URL</url-parameter>
+        <http-header>ترويسة HTTP</http-header>
         <secret>
             <label>سر</label>
             <format-label>التنسيق</format-label>
@@ -2059,6 +2061,7 @@
             <size>الحجم</size>
         </attachment-metadata>
         <add-param>+ معامل</add-param>
+        <add-header>+ ترويسة</add-header>
         <add-mapping>+ ربط</add-mapping>
         <select-step>اختر خطوة…</select-step>
         <step-label>الخطوة</step-label>

@@ -1894,6 +1894,8 @@
         </destination-xpath>
         <parameters-group>Parámetros de URL</parameters-group>
         <headers-group>Encabezados HTTP</headers-group>
+        <url-parameter>Parámetro de URL</url-parameter>
+        <http-header>Encabezado HTTP</http-header>
         <secret>
             <label>Secreto</label>
             <format-label>Formato</format-label>
@@ -2053,6 +2055,7 @@
             <size>Tamaño</size>
         </attachment-metadata>
         <add-param>+ Parámetro</add-param>
+        <add-header>+ Encabezado</add-header>
         <add-mapping>+ Asignación</add-mapping>
         <select-step>Seleccione un paso…</select-step>
         <step-label>Step</step-label>

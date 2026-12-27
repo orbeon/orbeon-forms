@@ -1850,6 +1850,8 @@
         </destination-xpath>
         <parameters-group>URL-Parameter</parameters-group>
         <headers-group>HTTP-Header</headers-group>
+        <url-parameter>URL-Parameter</url-parameter>
+        <http-header>HTTP-Header</http-header>
         <secret>
             <label>Geheimnis</label>
             <format-label>Format</format-label>
@@ -2009,6 +2011,7 @@
             <size>Größe</size>
         </attachment-metadata>
         <add-param>+ Parameter</add-param>
+        <add-header>+ Header</add-header>
         <add-mapping>+ Zuordnung</add-mapping>
         <select-step>Schritt auswählen…</select-step>
         <step-label>Step</step-label>

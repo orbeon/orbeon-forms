@@ -1892,6 +1892,8 @@
         </destination-xpath>
         <parameters-group>URL-параметры</parameters-group>
         <headers-group>HTTP-заголовки</headers-group>
+        <url-parameter>URL-параметр</url-parameter>
+        <http-header>HTTP-заголовок</http-header>
         <secret>
             <label>Секрет</label>
             <format-label>Формат</format-label>
@@ -2051,6 +2053,7 @@
             <size>Размер</size>
         </attachment-metadata>
         <add-param>+ Параметр</add-param>
+        <add-header>+ Заголовок</add-header>
         <add-mapping>+ Сопоставление</add-mapping>
         <select-step>Выберите шаг…</select-step>
         <step-label>Шаг</step-label>

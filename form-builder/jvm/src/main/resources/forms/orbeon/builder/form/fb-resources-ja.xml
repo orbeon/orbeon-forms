@@ -1892,6 +1892,8 @@
         </destination-xpath>
         <parameters-group>URLパラメーター</parameters-group>
         <headers-group>HTTPヘッダー</headers-group>
+        <url-parameter>URLパラメーター</url-parameter>
+        <http-header>HTTPヘッダー</http-header>
         <secret>
             <label>シークレット</label>
             <format-label>形式</format-label>
@@ -2051,6 +2053,7 @@
             <size>サイズ</size>
         </attachment-metadata>
         <add-param>+ パラメーター</add-param>
+        <add-header>+ ヘッダー</add-header>
         <add-mapping>+ マッピング</add-mapping>
         <select-step>ステップを選択…</select-step>
         <step-label>ステップ</step-label>

@@ -1894,6 +1894,8 @@
         </destination-xpath>
         <parameters-group>URL-parametrit</parameters-group>
         <headers-group>HTTP-otsakkeet</headers-group>
+        <url-parameter>URL-parametri</url-parameter>
+        <http-header>HTTP-otsake</http-header>
         <secret>
             <label>Salaisuus</label>
             <format-label>Muoto</format-label>
@@ -2053,6 +2055,7 @@
             <size>Koko</size>
         </attachment-metadata>
         <add-param>+ Parametri</add-param>
+        <add-header>+ Otsake</add-header>
         <add-mapping>+ Kohdistus</add-mapping>
         <select-step>Valitse vaihe…</select-step>
         <step-label>Vaihe</step-label>

@@ -1853,6 +1853,8 @@
         </destination-xpath>
         <parameters-group>Parametri URL</parameters-group>
         <headers-group>Intestazioni HTTP</headers-group>
+        <url-parameter>Parametro URL</url-parameter>
+        <http-header>Intestazione HTTP</http-header>
         <secret>
             <label>Segreto</label>
             <format-label>Formato</format-label>
@@ -2012,6 +2014,7 @@
             <size>Dimensione</size>
         </attachment-metadata>
         <add-param>+ Parametro</add-param>
+        <add-header>+ Intestazione</add-header>
         <add-mapping>+ Associazione</add-mapping>
         <select-step>Seleziona un passaggio…</select-step>
         <step-label>Passaggio</step-label>

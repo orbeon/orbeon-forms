@@ -1880,6 +1880,8 @@
         </destination-xpath>
         <parameters-group>Parâmetros de URL</parameters-group>
         <headers-group>Cabeçalhos HTTP</headers-group>
+        <url-parameter>Parâmetro de URL</url-parameter>
+        <http-header>Cabeçalho HTTP</http-header>
         <secret>
             <label>Segredo</label>
             <format-label>Formato</format-label>
@@ -2039,6 +2041,7 @@
             <size>Tamanho</size>
         </attachment-metadata>
         <add-param>+ Parâmetro</add-param>
+        <add-header>+ Cabeçalho</add-header>
         <add-mapping>+ Mapeamento</add-mapping>
         <select-step>Selecione uma etapa…</select-step>
         <step-label>Etapa</step-label>

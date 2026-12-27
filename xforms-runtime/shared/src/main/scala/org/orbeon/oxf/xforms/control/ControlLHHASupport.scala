@@ -47,7 +47,8 @@ trait ControlLHHASupport {
     alerts.foreach { case (separate, local, combined) =>
       separate.foreach(_.handleMarkDirty())
       local.handleMarkDirty()
-      combined.handleMarkDirty()
+      if (combined ne local)
+        combined.handleMarkDirty()
     }
   }
 
@@ -119,19 +120,27 @@ trait ControlLHHASupport {
                     case head :: Nil =>
                       head
                     case head :: tail =>
+                      val all = head :: tail
                       // Combine multiple values as a single HTML value using `ul`/`li`
                       new MutableLHHAProperty(self, head.lhhaAnalysis) { // NOTE: `head.lhhaAnalysis` will not be used
                         override def isHTML: Boolean = true
-                        override protected def evaluateValue(collector: ErrorEventCollector)(implicit indentedLogger: IndentedLogger): String = combinePropertiesAsUl(head :: tail, collector)(indentedLogger)
-                        // These shouldn't need to be implemented as the aggregated value is simply set to `None` when needed
-                        override protected def requireUpdate: Boolean = false
-                        override def handleMarkDirty(force: Boolean): Unit = () // (head :: tail).foreach(_.handleMarkDirty(force))
+                        override protected def evaluateValue(collector: ErrorEventCollector)(implicit indentedLogger: IndentedLogger): String =
+                          combinePropertiesAsUl(all, collector)(indentedLogger)
+                        override protected def requireUpdate: Boolean =
+                          all.exists(! _.lhhaAnalysis.isLocal) || super.requireUpdate
+                        override def handleMarkDirty(force: Boolean): Unit = {
+                          if (force)
+                            all.foreach(_.handleMarkDirty(force = true))
+                          super.handleMarkDirty(force)
+                        }
                       }
                     }
 
-                val local = activeAlertsList.filter(_.lhhaAnalysis.isLocal)
+                val local         = activeAlertsList.filter(_.lhhaAnalysis.isLocal)
+                val combinedLocal = combine(local)
+                val combinedAll   = if (local.size == activeAlertsList.size) combinedLocal else combine(activeAlertsList)
 
-                (activeAlertsList, combine(local), combine(activeAlertsList))
+                (activeAlertsList, combinedLocal, combinedAll)
               }
 
             val alertsOrDefault =

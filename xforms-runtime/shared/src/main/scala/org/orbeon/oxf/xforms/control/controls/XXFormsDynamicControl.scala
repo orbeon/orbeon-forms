@@ -368,16 +368,47 @@ class XXFormsDynamicControl(container: XBLContainer, parent: XFormsControl, _eff
 
     val tree = containingDocument.controls.getCurrentControlTree
 
-    for ((prefixedId, elemInSource) <- groupChanges(xblChanges)) {
-      tree.findControl(prefixedId) match { // TODO: should use effective id if in repeat and process all
-        case Some(componentControl: XFormsComponentControl) =>
-          withDynamicStateToRestore(gatherInstanceControls(componentControl.nestedContainerOpt, componentControl)) {
-            removeDynamicShadowTree(componentControl)
-            createOrUpdateStaticShadowTree(partAnalysis, componentControl, elemInSource.some)
-            componentControl.recreateNestedContainer()
-            updateDynamicShadowTree(componentControl, collector)
-          }
-        case _ =>
+    val updates =
+      groupChanges(xblChanges).flatMap { case (prefixedId, elemInSource) =>
+        tree.findControl(prefixedId).collect { // TODO: should use effective id if in repeat and process all
+          case componentControl: XFormsComponentControl =>
+            (componentControl, elemInSource)
+        }
+      }
+
+    if (updates.nonEmpty) {
+      val gathered =
+        updates.map { case (componentControl, _) =>
+          gatherInstanceControls(componentControl.nestedContainerOpt, componentControl)
+        }
+
+      val combinedState =
+        InstancesControls(
+          containers = ContainersState.Some(
+            gathered.iterator.flatMap {
+              case InstancesControls(ContainersState.Some(c), _, _) => c
+              case _                                                => Set.empty
+            }.toSet
+          ),
+          instances  = gathered.flatMap(_.instances),
+          controls   = gathered.foldLeft(Map.empty[String, ControlState])(_ ++ _.controls)
+        )
+
+      updates.foreach { case (componentControl, _) =>
+        removeDynamicShadowTree(componentControl)
+        if (componentControl.staticControl.hasConcreteBinding)
+          ElementAnalysisTreeBuilder.clearShadowTree(partAnalysis, componentControl.staticControl)
+      }
+
+      updates.foreach { case (componentControl, elemInSource) =>
+        createOrUpdateStaticShadowTree(partAnalysis, componentControl, elemInSource.some)
+      }
+
+      withDynamicStateToRestore(combinedState) {
+        updates.foreach { case (componentControl, _) =>
+          componentControl.recreateNestedContainer()
+          updateDynamicShadowTree(componentControl, collector)
+        }
       }
     }
 

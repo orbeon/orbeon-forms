@@ -1985,7 +1985,7 @@
             <same-window>Sama ikkuna</same-window>
             <new-window>Uusi ikkuna</new-window>
         </target>
-        <set-control-value-unavailable>Aseta kontrollin arvo on käytettävissä vain, kun "kontrollien valmistumisen jälkeen" on valittu</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} on käytettävissä vain, kun "kontrollien valmistumisen jälkeen" on valittu</step-unavailable-before-controls-ready>
         <data-iterate>Iteroi tietojen yli</data-iterate>
         <if>Ehto (if)</if>
         <repeat-clear>Tyhjennä toisto</repeat-clear>

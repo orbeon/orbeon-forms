@@ -2019,7 +2019,7 @@
             <same-window>Samma fönster</same-window>
             <new-window>Nytt fönster</new-window>
         </target>
-        <set-control-value-unavailable>Ange kontrollvärde är endast tillgängligt när "efter att kontrollerna är klara" har valts</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} är endast tillgängligt när "efter att kontrollerna är klara" har valts</step-unavailable-before-controls-ready>
         <data-iterate>Iterera över data</data-iterate>
         <if>Villkor (if)</if>
         <repeat-clear>Rensa upprepning</repeat-clear>

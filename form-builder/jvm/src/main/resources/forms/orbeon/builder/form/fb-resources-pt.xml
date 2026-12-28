@@ -1971,7 +1971,7 @@
             <same-window>Mesma janela</same-window>
             <new-window>Nova janela</new-window>
         </target>
-        <set-control-value-unavailable>Definir valor de controle está disponível apenas quando "após os controles estarem prontos" estiver selecionado</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} está disponível apenas quando "após os controles estarem prontos" estiver selecionado</step-unavailable-before-controls-ready>
         <data-iterate>Iterar sobre dados</data-iterate>
         <if>Condição (if)</if>
         <repeat-clear>Limpar a repetição</repeat-clear>

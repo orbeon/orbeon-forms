@@ -1983,7 +1983,7 @@
             <same-window>То же окно</same-window>
             <new-window>Новое окно</new-window>
         </target>
-        <set-control-value-unavailable>Установить значение элемента управления доступно только при выборе «после подготовки элементов управления»</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} доступно только при выборе «после подготовки элементов управления»</step-unavailable-before-controls-ready>
         <data-iterate>Перебор данных</data-iterate>
         <if>Условие (if)</if>
         <repeat-clear>Очистить повторяющуюся сетку/секцию</repeat-clear>

@@ -1983,7 +1983,7 @@
             <same-window>同じウィンドウ</same-window>
             <new-window>新しいウィンドウ</new-window>
         </target>
-        <set-control-value-unavailable>「コントロール準備後」の場合のみコントロール値の設定が可能です</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>「{0}」は「コントロール準備後」が選択されている場合のみ利用可能です</step-unavailable-before-controls-ready>
         <data-iterate>データを反復処理</data-iterate>
         <if>条件 (if)</if>
         <repeat-clear>繰り返しをクリア</repeat-clear>

@@ -2010,7 +2010,7 @@
             <same-window>Même fenêtre</same-window>
             <new-window>Nouvelle fenêtre</new-window>
         </target>
-        <set-control-value-unavailable>Définir la valeur du contrôle est uniquement disponible lorsque "après la préparation des contrôles" est sélectionné</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} est uniquement disponible lorsque "après la préparation des contrôles" est sélectionné</step-unavailable-before-controls-ready>
         <data-iterate>Itérer sur des données</data-iterate>
         <if>Exécuter seulement si la condition est remplie</if>
         <repeat-clear>Vider la répétition</repeat-clear>

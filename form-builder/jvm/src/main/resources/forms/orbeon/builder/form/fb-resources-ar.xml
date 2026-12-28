@@ -1991,7 +1991,7 @@
             <same-window>نفس النافذة</same-window>
             <new-window>نافذة جديدة</new-window>
         </target>
-        <set-control-value-unavailable>تعيين قيمة عنصر التحكم متاح فقط عند اختيار "بعد جاهزية عناصر التحكم"</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} متاح فقط عند اختيار "بعد جاهزية عناصر التحكم"</step-unavailable-before-controls-ready>
         <data-iterate>التكرار على البيانات</data-iterate>
         <if>الشرط (if)</if>
         <repeat-clear>مسح التكرار</repeat-clear>

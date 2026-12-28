@@ -1972,7 +1972,7 @@
             <same-window>Zelfde venster</same-window>
             <new-window>Nieuw venster</new-window>
         </target>
-        <set-control-value-unavailable>Bedieningswaarde instellen is alleen beschikbaar wanneer "nadat de besturingselementen klaar zijn" is geselecteerd</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} is alleen beschikbaar wanneer "nadat de besturingselementen klaar zijn" is geselecteerd</step-unavailable-before-controls-ready>
         <data-iterate>Itereren over gegevens</data-iterate>
         <if>Voorwaarde (if)</if>
         <repeat-clear>Herhaling wissen</repeat-clear>

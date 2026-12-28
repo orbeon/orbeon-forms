@@ -1985,7 +1985,7 @@
             <same-window>Misma ventana</same-window>
             <new-window>Nueva ventana</new-window>
         </target>
-        <set-control-value-unavailable>Establecer valor de control solo está disponible cuando se selecciona "después de que los controles estén listos"</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} solo está disponible cuando se selecciona "después de que los controles estén listos"</step-unavailable-before-controls-ready>
         <data-iterate>Iterate over data</data-iterate>
         <if>Run only if condition is met</if>
         <repeat-clear>Clear repeat</repeat-clear>

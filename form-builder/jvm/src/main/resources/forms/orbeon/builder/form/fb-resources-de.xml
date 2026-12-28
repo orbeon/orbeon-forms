@@ -1941,7 +1941,7 @@
             <same-window>Gleiches Fenster</same-window>
             <new-window>Neues Fenster</new-window>
         </target>
-        <set-control-value-unavailable>Kontrollwert festlegen ist nur verfügbar, wenn "nachdem die Steuerelemente bereit sind" ausgewählt ist</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} ist nur verfügbar, wenn "nachdem die Steuerelemente bereit sind" ausgewählt ist</step-unavailable-before-controls-ready>
         <data-iterate>Iterate over data</data-iterate>
         <if>Run only if condition is met</if>
         <repeat-clear>Clear repeat</repeat-clear>

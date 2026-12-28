@@ -1972,7 +1972,7 @@
             <same-window>Samme vindu</same-window>
             <new-window>Nytt vindu</new-window>
         </target>
-        <set-control-value-unavailable>Angi kontrollverdi er bare tilgjengelig når "etter at kontrollene er klare" er valgt</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} er bare tilgjengelig når "etter at kontrollene er klare" er valgt</step-unavailable-before-controls-ready>
         <data-iterate>Iterer over data</data-iterate>
         <if>Betingelse (if)</if>
         <repeat-clear>Tøm gjentakelse</repeat-clear>

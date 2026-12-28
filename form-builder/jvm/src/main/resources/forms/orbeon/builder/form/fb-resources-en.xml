@@ -2009,7 +2009,7 @@
             <same-window>Same window</same-window>
             <new-window>New window</new-window>
         </target>
-        <set-control-value-unavailable>Set Control Value is only available when "after the controls are ready" is selected</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} is only available when "after the controls are ready" is selected</step-unavailable-before-controls-ready>
         <data-iterate>Iterate over Data</data-iterate>
         <if>Condition (if)</if>
         <repeat-clear>Clear Repeat</repeat-clear>

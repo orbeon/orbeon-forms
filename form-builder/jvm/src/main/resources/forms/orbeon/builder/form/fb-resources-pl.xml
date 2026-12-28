@@ -1988,7 +1988,7 @@
             <same-window>To samo okno</same-window>
             <new-window>Nowe okno</new-window>
         </target>
-        <set-control-value-unavailable>Ustaw wartość kontrolki jest dostępne tylko, gdy wybrano opcję "po przygotowaniu kontrolek"</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} jest dostępne tylko, gdy wybrano opcję "po przygotowaniu kontrolek"</step-unavailable-before-controls-ready>
         <data-iterate>Iteruj po danych</data-iterate>
         <if>Warunek (if)</if>
         <repeat-clear>Wyczyść powtarzaną sekcję/siatkę</repeat-clear>

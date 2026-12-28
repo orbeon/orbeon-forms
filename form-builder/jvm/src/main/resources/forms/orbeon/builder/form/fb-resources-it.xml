@@ -1944,7 +1944,7 @@
             <same-window>Stessa finestra</same-window>
             <new-window>Nuova finestra</new-window>
         </target>
-        <set-control-value-unavailable>Imposta valore di controllo è disponibile solo quando è selezionato "dopo che i controlli sono pronti"</set-control-value-unavailable>
+        <step-unavailable-before-controls-ready>{0} è disponibile solo quando è selezionato "dopo che i controlli sono pronti"</step-unavailable-before-controls-ready>
         <data-iterate>Iterate over data</data-iterate>
         <if>Run only if condition is met</if>
         <repeat-clear>Clear repeat</repeat-clear>

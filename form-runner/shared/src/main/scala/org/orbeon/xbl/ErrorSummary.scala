@@ -23,7 +23,7 @@ import org.orbeon.oxf.xforms.NodeInfoFactory.*
 import org.orbeon.oxf.xforms.XFormsContainingDocument
 import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.oxf.xforms.action.XFormsAPI.*
-import org.orbeon.oxf.xforms.control.{Focus, VisitableTrait, XFormsComponentControl, XFormsValueControl}
+import org.orbeon.oxf.xforms.control.{Focus, VisitableTrait, XFormsComponentControl, XFormsControl, XFormsValueControl}
 import org.orbeon.oxf.xforms.event.XFormsEvent.xxfName
 import org.orbeon.oxf.xforms.event.events.*
 import org.orbeon.oxf.xforms.model.InstanceData
@@ -166,6 +166,9 @@ object ErrorSummary {
     val alertOpt =
       xxfProperty[String](allow = enabled, "alert")
 
+    def alertIsHtml =
+      event.targetObject.narrowTo[XFormsControl].exists(_.isHTMLAlert)
+
     def bindingFromEventOpt =
       xxfProperty[Seq[Item]](allow = enabled, "binding") flatMap (_.headOption)
 
@@ -207,7 +210,8 @@ object ErrorSummary {
 
         // Maybe update the alert
         currentErrorOpt.lazyZip(alertOpt).foreach { (currentError, alert) =>
-          XFormsAPI.setvalue(currentError /@ AlertAttName, alert)
+          XFormsAPI.setvalue(currentError /@ AlertAttName      , alert)
+          XFormsAPI.setvalue(currentError /@ AlertIsHtmlAttName, alertIsHtml.toString)
         }
 
         if (visitValueChanged)
@@ -220,6 +224,7 @@ object ErrorSummary {
 
         XFormsAPI.setvalue(levelAtt                            , actualEventLevel.entryName)
         XFormsAPI.setvalue(currentError /@ AlertAttName        , alert)
+        XFormsAPI.setvalue(currentError /@ AlertIsHtmlAttName  , alertIsHtml.toString)
         XFormsAPI.setvalue(currentError /@ LabelAttName        , labelFromEventOpt getOrElse "")
         XFormsAPI.setvalue(currentError /@ RequiredEmptyAttName, requiredEmpty.toString)
 
@@ -249,6 +254,7 @@ object ErrorSummary {
             controlPosition  = controlPositionFromEvent,
             level            = actualEventLevel,
             alert            = alert,
+            alertIsHtml      = alertIsHtml,
             labelOpt         = labelFromEventOpt,
             requiredEmpty    = requiredEmpty
           )
@@ -329,6 +335,7 @@ object ErrorSummary {
           controlPosition  = e attValue    PositionAttName toInt,
           level            = ValidationLevel.withNameInsensitive(e attValue LevelAttName),
           alert            = e attValue    AlertAttName,
+          alertIsHtml      = e.attValueOpt(AlertIsHtmlAttName).contains("true"),
           labelOpt         = e attValueOpt LabelAttName,
           requiredEmpty    = e attValue    RequiredEmptyAttName toBoolean
         )
@@ -381,6 +388,7 @@ object ErrorSummary {
     val PositionAttName          = "position"
     val LevelAttName             = "level"
     val AlertAttName             = "alert"
+    val AlertIsHtmlAttName       = "alert-is-html"
     val LabelAttName             = "label"
     val SectionNameAttName       = "section-name"
     val RequiredEmptyAttName     = "required-empty"
@@ -424,6 +432,7 @@ object ErrorSummary {
       controlPosition  : Int,
       level            : ValidationLevel,
       alert            : String,
+      alertIsHtml      : Boolean,
       labelOpt         : Option[String],
       requiredEmpty    : Boolean
     ): NodeInfo =
@@ -434,6 +443,7 @@ object ErrorSummary {
           attributeInfo(PositionAttName,      controlPosition.toString),
           attributeInfo(LevelAttName,         level.entryName),
           attributeInfo(AlertAttName,         alert),
+          attributeInfo(AlertIsHtmlAttName,   alertIsHtml.toString),
           attributeInfo(LabelAttName,         labelOpt getOrElse ""),
           attributeInfo(SectionNameAttName,   FRComponentParamSupport.topLevelSectionNameForControlId(absoluteTargetId) getOrElse ""),
           attributeInfo(RequiredEmptyAttName, requiredEmpty.toString)

@@ -442,7 +442,7 @@
                                     <xf:group ref=".[exists($visible-errors-for-section)]">
                                         <xh:ol class="fr-error-group">
                                             <xf:repeat ref="$visible-errors-for-section[position() le data($state/current-page-size)]" id="er">
-                                                <xh:li class="fr-level-{{@level}} fr-error-{{if (starts-with(@alert, '&lt;ul>')) then 'multiple' else 'single'}}">
+                                                <xh:li class="fr-level-{{@level}} fr-error-{{if (@alert-is-html = 'true' and starts-with(@alert, '&lt;ul>')) then 'multiple' else 'single'}}">
                                                     <!-- Clickable / linkable label -->
                                                     <xf:var
                                                         name="label-or-placeholder"
@@ -471,7 +471,7 @@
                                                                     <div class="fr-error-alert fr-error-alert-{{@level}}">
                                                                         <xf:output
                                                                             mediatype="text/html"
-                                                                            value="@alert"/>
+                                                                            value="if (@alert-is-html = 'true') then string(@alert) else xxf:escape-xml-minimal(string(@alert))"/>
                                                                     </div>
                                                                 </xf:label>
                                                                 <xf:dispatch event="DOMActivate" name="fr-internal-focus-error" target="fr-error-summary-binding">
@@ -488,7 +488,7 @@
                                                                 xxf:element="div"
                                                                 class="fr-error-alert fr-error-alert-{{@level}}"
                                                                 mediatype="text/html"
-                                                                value="@alert"/>
+                                                                value="if (@alert-is-html = 'true') then string(@alert) else xxf:escape-xml-minimal(string(@alert))"/>
                                                         </xf:case>
                                                     </xf:switch>
                                                 </xh:li>

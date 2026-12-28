@@ -232,6 +232,7 @@ trait ControlLHHASupport {
   final def getHelp    (collector: ErrorEventCollector): Option[String] = Option(lhhaProperty(LHHA.Help,  local = hasLocalLhha(LHHA.Help)).value(collector))
   final def getHint    (collector: ErrorEventCollector): Option[String] = Option(lhhaProperty(LHHA.Hint,  local = hasLocalLhha(LHHA.Hint)).value(collector))
   final def getAlert   (collector: ErrorEventCollector): Option[String] = Option(lhhaProperty(LHHA.Alert, local = hasLocalLhha(LHHA.Alert)).value(collector))
+  final def isHTMLAlert                                : Boolean        = lhhaProperty(LHHA.Alert,        local = hasLocalLhha(LHHA.Alert)).isHTML
 
   def referencingControl: Option[(StaticLHHASupport, XFormsSingleNodeControl)] =
     for {

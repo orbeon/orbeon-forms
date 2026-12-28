@@ -230,6 +230,11 @@
                 gap: 18px;
             }
             .orbeon .fr-config-scope-sidebar {
+                position: sticky;
+                top: 60px;
+                max-block-size: max(240px, calc(100dvh - 188px));
+                overflow-y: auto;
+                overscroll-behavior: contain;
                 width: fit-content;
                 min-width: 296px;
                 max-width: 360px;
@@ -504,6 +509,11 @@
                 gap: 18px;
             }
             .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs {
+                position: sticky;
+                top: 60px;
+                max-block-size: max(240px, calc(100dvh - 188px));
+                overflow-y: auto;
+                overscroll-behavior: contain;
                 float: none;
                 width: fit-content;
                 min-width: 296px;
@@ -526,6 +536,9 @@
                     align-items: stretch;
                 }
                 .orbeon .fr-config-scope-sidebar {
+                    position: static;
+                    max-block-size: none;
+                    overflow-y: visible;
                     width: 100%;
                     min-width: 0;
                     max-width: none;
@@ -534,6 +547,9 @@
                     width: 100%;
                 }
                 .orbeon .xbl-fr-tabbable.fr-config-category-tabs.xforms-tabbable-appearance-left &gt; .tabs-left &gt; .nav-tabs {
+                    position: static;
+                    max-block-size: none;
+                    overflow-y: visible;
                     min-width: 0;
                     max-width: none;
                 }

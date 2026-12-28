@@ -208,17 +208,17 @@ object Tabbable {
       val allTabPanes = findAllTabPanes
       allTabPanes.indexWhere(_.contains(targetElem)) match {
         case -1    =>
-        case index => selectTab(index)
+        case index => selectTabInternal(index, notify = true, scrollToTopIfNeeded = false)
       }
     }
 
     // noinspection ScalaWeakerAccess (called from `tabbable.xbl`)
     def selectDefaultTab(): Unit =
-      selectTabInternal(getDefaultTabIndex, notify = false)
+      selectTabInternal(getDefaultTabIndex, notify = false, scrollToTopIfNeeded = false)
 
     // noinspection ScalaWeakerAccess (called from `tabbable.xbl`)
     def selectTab(tabPosition: Int): Unit =
-      selectTabInternal(tabPosition, notify = true)
+      selectTabInternal(tabPosition, notify = true, scrollToTopIfNeeded = true)
 
     // noinspection ScalaWeakerAccess (called from `tabbable.xbl`)
     def selectTabById(tabId: String): Unit = {
@@ -232,7 +232,11 @@ object Tabbable {
         selectTab(index)
     }
 
-    private def selectTabInternal(tabPosition: Int, notify: Boolean): Unit = {
+    private def selectTabInternal(
+      tabPosition        : Int,
+      notify             : Boolean,
+      scrollToTopIfNeeded: Boolean
+    ): Unit = {
 
       // Ignore if we get this after the dialog closed
       if (containerElem.matches(".xforms-disabled")) return
@@ -293,7 +297,7 @@ object Tabbable {
       if (keepPreviousPaneWhileMounting)
         setTabContentLoading(loading = true)
       else
-        activateTabPane(newTabPane, tabPosition, shouldNotify)
+        activateTabPane(newTabPane, tabPosition, shouldNotify, scrollToTopIfNeeded)
 
       for {
         tabPos <- unmountedTabPosOpt
@@ -323,7 +327,7 @@ object Tabbable {
                 containerElem.contains(newTabPane)          &&
                 ! newTabPane.matches(".xforms-disabled")
               )
-                activateTabPane(newTabPane, tabPosition, shouldNotify)
+                activateTabPane(newTabPane, tabPosition, shouldNotify, scrollToTopIfNeeded)
               else
                 setTabContentLoading(loading = false)
             }
@@ -348,15 +352,19 @@ object Tabbable {
       }
 
     private def activateTabPane(
-      tabPane     : Element,
-      tabPosition : Int,
-      shouldNotify: Boolean
+      tabPane            : Element,
+      tabPosition        : Int,
+      shouldNotify       : Boolean,
+      scrollToTopIfNeeded: Boolean
     ): Unit = {
       setTabContentLoading(loading = false)
       containerElem
         .querySelectorAllT(s":scope > div > .tab-content > .tab-pane.$ActiveClass")
         .foreach(_.classList.remove(ActiveClass))
       tabPane.classList.add(ActiveClass)
+
+      if (shouldNotify && scrollToTopIfNeeded)
+        scrollTabContentToTopIfNeeded()
 
       if (shouldNotify)
         dispatchCustomEvent(
@@ -365,6 +373,24 @@ object Tabbable {
           detailOpt = tabPosition.asInstanceOf[js.Any]
         )
     }
+
+    private def scrollTabContentToTopIfNeeded(): Unit =
+      tabContentOpt.foreach { tabContent =>
+        if (tabContent.closestOpt("dialog").isEmpty) {
+          val scrollPaddingTop =
+            dom.window.getComputedStyle(dom.document.documentElement)
+              .getPropertyValue("scroll-padding-top")
+              .trim
+              .stripSuffix("px")
+              .toDoubleOption
+              .getOrElse(0.0)
+          if (
+            tabContent.getBoundingClientRect().top < scrollPaddingTop &&
+            ! js.isUndefined(tabContent.asInstanceOf[js.Dynamic].scrollIntoView)
+          )
+            tabContent.asInstanceOf[js.Dynamic].scrollIntoView(js.Dynamic.literal(block = "start"))
+        }
+      }
 
     private def getDefaultTabIndex: Int =
       getAllLis.indexWhere(_.hasClass(DefaultTabClass)).max(0)

@@ -256,7 +256,8 @@
                 <xf:delete
                     ref="
                         instance('control-details-bindings')/* |
-                        instance('xbl-settings')/*"/>
+                        instance('xbl-settings')/*             |
+                        instance('initial-form-details')/*"/>
 
                 <xf:action if="$is-form-settings">
                     <xf:var
@@ -542,10 +543,11 @@
                     <xf:dispatch name="fr-reset" targetid="fb-control-settings-editor"/>
                     <xf:delete
                         ref="
-                            instance('control-details-bindings')/* |
-                            instance('xbl-settings')/*             |
-                            instance('template-forms')/*           |
-                            instance('controls-label-value-itemset')/*"/>
+                            instance('control-details-bindings')/*     |
+                            instance('xbl-settings')/*                 |
+                            instance('template-forms')/*               |
+                            instance('controls-label-value-itemset')/* |
+                            instance('initial-form-details')/*"/>
 
                     <!-- Hide this dialog -->
                     <xxf:hide dialog="dialog"/>
@@ -565,6 +567,8 @@
                 event="DOMActivate"
                 observer="fb-form-details-button"
                 if="$i/mode = 'new' and instance('navigation') = 'templates' and $show-general-settings and exists($filtered-templates)">
+                <xf:delete ref="instance('initial-form-details')/*"/>
+                <xf:insert context="instance('initial-form-details')" origin="$i/(app, form, title, description)"/>
                 <xf:setvalue ref="instance('navigation')" value="'general'"/>
                 <xf:dispatch name="fr-select-tab" targetid="fb-tabbable">
                     <xf:property name="tab-id" value="'fb-general-settings-tab'"/>
@@ -577,6 +581,14 @@
                 event="DOMActivate"
                 observer="fb-back-button"
                 if="$i/mode = 'new' and instance('navigation') = 'general' and $show-templates">
+                <xf:setvalue ref="$i/app"  value="instance('initial-form-details')/app"/>
+                <xf:setvalue ref="$i/form" value="instance('initial-form-details')/form"/>
+                <xf:delete   ref="$i/(title | description)"/>
+                <xf:insert   context="$i" ref="*" origin="instance('initial-form-details')/(title | description)"/>
+                <xf:action iterate="instance('fr-counts-instance')/*">
+                    <xf:setvalue ref="." value="''"/>
+                </xf:action>
+                <xxf:setvisited control="fb-general-settings-tab" visited="false" recurse="true"/>
                 <xf:setvalue ref="instance('navigation')" value="'templates'"/>
                 <xf:dispatch name="fr-select-tab" targetid="fb-tabbable">
                     <xf:property name="tab-id" value="'fb-templates-tab'"/>
@@ -588,9 +600,10 @@
                 <xf:dispatch name="fr-reset" targetid="fb-control-settings-editor"/>
                 <xf:delete
                     ref="
-                        instance('control-details-bindings')/* |
-                        instance('xbl-settings')/*             |
-                        instance('controls-label-value-itemset')/*"/>
+                        instance('control-details-bindings')/*     |
+                        instance('xbl-settings')/*                 |
+                        instance('controls-label-value-itemset')/* |
+                        instance('initial-form-details')/*"/>
                 <xf:action type="javascript">
                     ORBEON.xforms.XBL.instanceForControl(this).dialogClosing();
                 </xf:action>
@@ -825,9 +838,14 @@
                     <_/>
                 </xf:instance>
 
+                <xf:instance id="initial-form-details" xxf:exclude-result-prefixes="#all">
+                    <_/>
+                </xf:instance>
+
                 <xf:instance id="triggers">
                     <_>
                         <continue/>
+                        <disabled/>
                         <form-details/>
                         <back/>
                     </_>
@@ -899,6 +917,9 @@
                         fr:is-readonly-mode() or
                         ($i/mode = 'new' and instance('navigation') = 'templates' and instance('new-source-mode') != 'published' and empty($filtered-templates)) or
                         ($i/mode = 'new' and instance('navigation') = 'templates' and instance('new-source-mode') = 'published' and (empty($filtered-published-forms) or xxf:is-blank(instance('selected-published-version'))))"/>
+                <xf:bind
+                    ref="instance('triggers')/disabled"
+                    readonly="true()"/>
                 <xf:bind
                     ref="instance('triggers')/form-details"
                     relevant="$i/mode = 'new' and instance('navigation') = 'templates' and $show-general-settings and instance('new-source-mode') != 'published'"
@@ -2642,7 +2663,17 @@
                         </xf:trigger>
                         <!-- `autofocus="true"` so we can press ↵ on the template selection screen,
                              otherwise the scrollable `tab-content` gets the focus -->
-                        <xf:trigger id="fb-continue-button" appearance="xxf:primary" autofocus="true" ref="instance('triggers')/continue">
+                        <xf:trigger
+                            id="fb-continue-button"
+                            appearance="xxf:primary"
+                            autofocus="true"
+                            ref="
+                                instance('triggers')/(
+                                    if ($is-new-form and instance('navigation') = 'general' and not(valid($i/app) and valid($i/form))) then
+                                        disabled
+                                    else
+                                        continue
+                                )">
                             <xf:label
                                 mediatype="text/html"
                                 value="

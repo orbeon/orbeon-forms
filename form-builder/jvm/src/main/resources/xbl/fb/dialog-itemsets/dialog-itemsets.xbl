@@ -50,7 +50,7 @@
                 <xf:insert   context="."                origin="fbf:readSelectionSettingsAsXML($control-name)"/>
                 <xf:setvalue
                     ref="choices-source-tab"
-                    value="if (selection-settings/choices-source = ('dataset', 'xpath')) then 'formula' else string(selection-settings/choices-source)"/>
+                    value="if ($i/selection-settings/choices-source = ('dataset', 'xpath')) then 'formula' else string($i/selection-settings/choices-source)"/>
                 <xxf:show dialog="dialog"/>
             </xbl:handler>
 

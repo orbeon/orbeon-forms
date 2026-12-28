@@ -29,6 +29,23 @@
 
 // #8022: we have to override this outside of .xbl-fr-date, as the datepicker is inserted under the closest .orbeon or dialog
 .orbeon .datepicker {
+    &.datepicker-dropdown {
+        &::before {
+            border-bottom-color: var(--orbeon-dropdown-menu-border-color);
+        }
+        &::after {
+            border-bottom-color: var(--orbeon-dropdown-menu-background-color);
+        }
+        &.datepicker-orient-top {
+            &::before {
+                border-top-color: var(--orbeon-dropdown-menu-border-color);
+            }
+            &::after {
+                border-top-color: var(--orbeon-dropdown-menu-background-color);
+            }
+        }
+    }
+
     td.day, td span, .datepicker-switch, .prev, .next {
         &:is(:hover, .focused):not(.active, .today, .disabled) {
             background: var(--orbeon-table-hover-background-color);

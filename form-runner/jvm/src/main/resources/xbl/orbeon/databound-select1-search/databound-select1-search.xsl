@@ -53,6 +53,7 @@
 
                 <xf:var name="binding"                   value="xxf:binding('{$binding-id}')"/>
                 <xf:var name="auto-select-unique-choice" value="xxf:component-param-value('auto-select-unique-choice') = 'true'"/>
+                <xf:var name="service-performs-search"   value="xxf:component-param-value('service-performs-search') = 'true'"/>
                 <xf:var name="open-selection"            value="xxf:component-param-value('selection')"/>
                 <xf:var name="is-open-selection"         value="$open-selection = 'open'"/>
                 <xf:var name="is-multiple"               value="{if ($is-multiple) then 'true()' else 'false()'}"/>
@@ -74,9 +75,24 @@
                         <xf:setvalue ref="instance('local')/submission-status">success</xf:setvalue>
                     </xf:action>
                     <xf:action event="xforms-submit-error">
-                        <xf:setvalue ref="instance('local')/submission-status">failure</xf:setvalue>
-                        <xf:action type="xpath">
-                            fr:run-process-by-name('oxf.fr.detail.process', 'action-action-error')
+                        <xf:var
+                            name="is-search-not-found"
+                            value="$service-performs-search and event('fr-for') = 'fr-search' and event('response-status-code') = 404"/>
+                        <xf:action if="$is-search-not-found">
+                            <xf:setvalue ref="instance('local')/submission-status">success</xf:setvalue>
+                            <xf:insert ref="instance('result-raw')" origin="xf:element('_')"/>
+                        </xf:action>
+                        <xf:action if="not($is-search-not-found)">
+                            <xf:setvalue ref="instance('local')/submission-status">failure</xf:setvalue>
+                            <xf:action type="xpath">
+                                fr:run-process-by-name('oxf.fr.detail.process', 'action-action-error')
+                            </xf:action>
+                        </xf:action>
+                        <xf:action if="event('fr-for') = 'fr-search'" type="javascript">
+                            <xf:body>
+                                var i = ORBEON.xforms.XBL.instanceForControl(this);
+                                if (i) i.updateSuggestions('[]', 'true');
+                            </xf:body>
                         </xf:action>
                     </xf:action>
 

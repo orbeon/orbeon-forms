@@ -1982,6 +1982,7 @@
         <wrap-iterate>Racchiudi in un'iterazione</wrap-iterate>
         <wrap-if>Racchiudi in una condizione</wrap-if>
         <ungroup>Rimuovi raggruppamento</ungroup>
+        <move>Sposta</move>
         <event-mode>
             <label>Esegui l'azione nel caso seguente</label>
             <always>Sempre</always>
@@ -2053,6 +2054,25 @@
             <invalid-positive-integer>Deve essere un numero intero positivo</invalid-positive-integer>
             <invalid-xml>L’XML dell’azione non è valido</invalid-xml>
             <invalid-secret-name>Nome del segreto non valido</invalid-secret-name>
+            <malformed-xml>XML non valido</malformed-xml>
+            <unexpected-text-outside-steps>Contenuto di testo imprevisto al di fuori degli elementi passaggio</unexpected-text-outside-steps>
+            <unexpected-text-in-action>Contenuto di testo imprevisto all'interno di &lt;action&gt;</unexpected-text-in-action>
+            <unexpected-text-in-element>Contenuto di testo imprevisto all'interno di &lt;{0}&gt;</unexpected-text-in-element>
+            <unsupported-attribute>Attributo non supportato "{0}" su &lt;{1}&gt;</unsupported-attribute>
+            <step-wrong-namespace>L'elemento passaggio &lt;{0}&gt; deve appartenere allo spazio dei nomi "fr:"</step-wrong-namespace>
+            <unknown-step-element>Elemento passaggio sconosciuto &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>Elemento figlio non supportato &lt;{0}&gt; all'interno di &lt;{1}&gt;</unsupported-child>
+            <element-must-be-empty>&lt;{0}&gt; deve essere vuoto</element-must-be-empty>
+            <element-no-children>&lt;{0}&gt; non accetta elementi figli</element-no-children>
+            <missing-required-attribute>Attributo obbligatorio "{0}" mancante su &lt;{1}&gt;</missing-required-attribute>
+            <requires-one-of-attributes>&lt;{0}&gt; richiede "{1}" o "{2}"</requires-one-of-attributes>
+            <invalid-xpath-attribute>Espressione XPath non valida in @{0} su &lt;{1}&gt;</invalid-xpath-attribute>
+            <invalid-avt-attribute>Modello di valore XPath non valido in @{0} su &lt;{1}&gt;</invalid-avt-attribute>
+            <invalid-ncname-attribute>L'attributo "{0}" su &lt;{1}&gt; deve essere un identificatore XML valido</invalid-ncname-attribute>
+            <invalid-process-name>Nome processo non valido "{0}" su &lt;{1}&gt;</invalid-process-name>
+            <invalid-positive-integer-attribute>L'attributo "{0}" su &lt;{1}&gt; deve essere un numero intero positivo</invalid-positive-integer-attribute>
+            <container-requires-step>&lt;{0}&gt; deve contenere almeno un passaggio</container-requires-step>
+            <copy-content-requires-map>&lt;fr:copy-content&gt; deve contenere almeno un &lt;fr:map&gt;</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

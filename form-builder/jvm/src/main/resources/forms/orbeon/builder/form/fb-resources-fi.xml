@@ -2023,6 +2023,7 @@
         <wrap-iterate>Sijoita iteraatioon</wrap-iterate>
         <wrap-if>Sijoita ehtoon</wrap-if>
         <ungroup>Pura ryhmittely</ungroup>
+        <move>Siirrä</move>
         <event-mode>
             <label>Suorita toiminto seuraavassa tapauksessa</label>
             <always>Aina</always>
@@ -2094,6 +2095,25 @@
             <invalid-positive-integer>On oltava positiivinen kokonaisluku</invalid-positive-integer>
             <invalid-xml>Toiminnon XML on virheellinen</invalid-xml>
             <invalid-secret-name>Virheellinen salaisuuden nimi</invalid-secret-name>
+            <malformed-xml>Virheellinen XML</malformed-xml>
+            <unexpected-text-outside-steps>Odottamatonta tekstisisältöä vaihe-elementtien ulkopuolella</unexpected-text-outside-steps>
+            <unexpected-text-in-action>Odottamatonta tekstisisältöä &lt;action&gt;-elementin sisällä</unexpected-text-in-action>
+            <unexpected-text-in-element>Odottamatonta tekstisisältöä &lt;{0}&gt;-elementin sisällä</unexpected-text-in-element>
+            <unsupported-attribute>Ei-tuettu attribuutti "{0}" elementissä &lt;{1}&gt;</unsupported-attribute>
+            <step-wrong-namespace>Vaihe-elementin &lt;{0}&gt; on oltava "fr:"-nimiavaruudessa</step-wrong-namespace>
+            <unknown-step-element>Tuntematon vaihe-elementti &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>Ei-tuettu alielementti &lt;{0}&gt; elementin &lt;{1}&gt; sisällä</unsupported-child>
+            <element-must-be-empty>&lt;{0}&gt; on oltava tyhjä</element-must-be-empty>
+            <element-no-children>&lt;{0}&gt; ei salli alielementtejä</element-no-children>
+            <missing-required-attribute>Pakollinen attribuutti "{0}" puuttuu elementistä &lt;{1}&gt;</missing-required-attribute>
+            <requires-one-of-attributes>&lt;{0}&gt; vaatii attribuutin "{1}" tai "{2}"</requires-one-of-attributes>
+            <invalid-xpath-attribute>Virheellinen XPath-lauseke attribuutissa @{0} elementissä &lt;{1}&gt;</invalid-xpath-attribute>
+            <invalid-avt-attribute>Virheellinen XPath-arvomalli attribuutissa @{0} elementissä &lt;{1}&gt;</invalid-avt-attribute>
+            <invalid-ncname-attribute>Attribuutin "{0}" elementissä &lt;{1}&gt; on oltava kelvollinen XML-tunniste</invalid-ncname-attribute>
+            <invalid-process-name>Virheellinen prosessin nimi "{0}" elementissä &lt;{1}&gt;</invalid-process-name>
+            <invalid-positive-integer-attribute>Attribuutin "{0}" elementissä &lt;{1}&gt; on oltava positiivinen kokonaisluku</invalid-positive-integer-attribute>
+            <container-requires-step>&lt;{0}&gt; on sisällettävä vähintään yksi vaihe</container-requires-step>
+            <copy-content-requires-map>&lt;fr:copy-content&gt; on sisällettävä vähintään yksi &lt;fr:map&gt;</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

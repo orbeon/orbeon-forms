@@ -2021,6 +2021,7 @@
         <wrap-iterate>反復処理で囲む</wrap-iterate>
         <wrap-if>条件で囲む</wrap-if>
         <ungroup>グループ解除</ungroup>
+        <move>移動</move>
         <event-mode>
             <label>次の場合にアクションを実行</label>
             <always>常に</always>
@@ -2092,6 +2093,25 @@
             <invalid-positive-integer>正の整数である必要があります</invalid-positive-integer>
             <invalid-xml>アクション XML が無効です</invalid-xml>
             <invalid-secret-name>無効なシークレット名です</invalid-secret-name>
+            <malformed-xml>不正な形式のXMLです</malformed-xml>
+            <unexpected-text-outside-steps>ステップ要素の外側に予期しないテキストがあります</unexpected-text-outside-steps>
+            <unexpected-text-in-action>&lt;action&gt; 内に予期しないテキストがあります</unexpected-text-in-action>
+            <unexpected-text-in-element>&lt;{0}&gt; 内に予期しないテキストがあります</unexpected-text-in-element>
+            <unsupported-attribute>&lt;{1}&gt; にサポートされていない属性「{0}」があります</unsupported-attribute>
+            <step-wrong-namespace>ステップ要素 &lt;{0}&gt; は "fr:" 名前空間にある必要があります</step-wrong-namespace>
+            <unknown-step-element>不明なステップ要素 &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>&lt;{1}&gt; 内にサポートされていない子要素 &lt;{0}&gt; があります</unsupported-child>
+            <element-must-be-empty>&lt;{0}&gt; は空である必要があります</element-must-be-empty>
+            <element-no-children>&lt;{0}&gt; は子要素を含めることができません</element-no-children>
+            <missing-required-attribute>&lt;{1}&gt; に必須属性「{0}」がありません</missing-required-attribute>
+            <requires-one-of-attributes>&lt;{0}&gt; には「{1}」または「{2}」が必要です</requires-one-of-attributes>
+            <invalid-xpath-attribute>&lt;{1}&gt; の @{0} に無効なXPath式があります</invalid-xpath-attribute>
+            <invalid-avt-attribute>&lt;{1}&gt; の @{0} に無効なXPath値テンプレートがあります</invalid-avt-attribute>
+            <invalid-ncname-attribute>&lt;{1}&gt; の属性「{0}」は有効なXML識別子である必要があります</invalid-ncname-attribute>
+            <invalid-process-name>&lt;{1}&gt; のプロセス名「{0}」が無効です</invalid-process-name>
+            <invalid-positive-integer-attribute>&lt;{1}&gt; の属性「{0}」は正の整数である必要があります</invalid-positive-integer-attribute>
+            <container-requires-step>&lt;{0}&gt; には少なくとも1つのステップが必要です</container-requires-step>
+            <copy-content-requires-map>&lt;fr:copy-content&gt; には少なくとも1つの &lt;fr:map&gt; が必要です</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

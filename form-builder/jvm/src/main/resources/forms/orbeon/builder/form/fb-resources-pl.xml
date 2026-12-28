@@ -2026,6 +2026,7 @@
         <wrap-iterate>Umieść w iteracji</wrap-iterate>
         <wrap-if>Umieść w warunku</wrap-if>
         <ungroup>Rozgrupuj</ungroup>
+        <move>Przenieś</move>
         <event-mode>
             <label>Uruchom akcję w następującym przypadku</label>
             <always>Zawsze</always>
@@ -2097,6 +2098,25 @@
             <invalid-positive-integer>Musi być dodatnią liczbą całkowitą</invalid-positive-integer>
             <invalid-xml>XML akcji jest nieprawidłowy</invalid-xml>
             <invalid-secret-name>Nieprawidłowa nazwa sekretu</invalid-secret-name>
+            <malformed-xml>Nieprawidłowo sformułowany XML</malformed-xml>
+            <unexpected-text-outside-steps>Nieoczekiwana zawartość tekstowa poza elementami kroków</unexpected-text-outside-steps>
+            <unexpected-text-in-action>Nieoczekiwana zawartość tekstowa wewnątrz &lt;action&gt;</unexpected-text-in-action>
+            <unexpected-text-in-element>Nieoczekiwana zawartość tekstowa wewnątrz &lt;{0}&gt;</unexpected-text-in-element>
+            <unsupported-attribute>Nieobsługiwany atrybut "{0}" w elemencie &lt;{1}&gt;</unsupported-attribute>
+            <step-wrong-namespace>Element kroku &lt;{0}&gt; musi należeć do przestrzeni nazw "fr:"</step-wrong-namespace>
+            <unknown-step-element>Nieznany element kroku &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>Nieobsługiwany element podrzędny &lt;{0}&gt; wewnątrz &lt;{1}&gt;</unsupported-child>
+            <element-must-be-empty>&lt;{0}&gt; musi być pusty</element-must-be-empty>
+            <element-no-children>&lt;{0}&gt; nie akceptuje elementów podrzędnych</element-no-children>
+            <missing-required-attribute>Brak wymaganego atrybutu "{0}" w elemencie &lt;{1}&gt;</missing-required-attribute>
+            <requires-one-of-attributes>&lt;{0}&gt; wymaga "{1}" lub "{2}"</requires-one-of-attributes>
+            <invalid-xpath-attribute>Nieprawidłowe wyrażenie XPath w @{0} w elemencie &lt;{1}&gt;</invalid-xpath-attribute>
+            <invalid-avt-attribute>Nieprawidłowy szablon wartości XPath w @{0} w elemencie &lt;{1}&gt;</invalid-avt-attribute>
+            <invalid-ncname-attribute>Atrybut "{0}" w elemencie &lt;{1}&gt; musi być prawidłowym identyfikatorem XML</invalid-ncname-attribute>
+            <invalid-process-name>Nieprawidłowa nazwa procesu "{0}" w elemencie &lt;{1}&gt;</invalid-process-name>
+            <invalid-positive-integer-attribute>Atrybut "{0}" w elemencie &lt;{1}&gt; musi być dodatnią liczbą całkowitą</invalid-positive-integer-attribute>
+            <container-requires-step>&lt;{0}&gt; musi zawierać co najmniej jeden krok</container-requires-step>
+            <copy-content-requires-map>&lt;fr:copy-content&gt; musi zawierać co najmniej jeden element &lt;fr:map&gt;</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

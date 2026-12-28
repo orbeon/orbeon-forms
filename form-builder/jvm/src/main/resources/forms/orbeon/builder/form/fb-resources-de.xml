@@ -1979,6 +1979,7 @@
         <wrap-iterate>In Iteration einschließen</wrap-iterate>
         <wrap-if>In Bedingung einschließen</wrap-if>
         <ungroup>Ungroup</ungroup>
+        <move>Verschieben</move>
         <event-mode>
             <label>Aktion in folgendem Fall ausführen</label>
             <always>Always</always>
@@ -2050,6 +2051,25 @@
             <invalid-positive-integer>Muss eine positive ganze Zahl sein</invalid-positive-integer>
             <invalid-xml>Aktions-XML ist ungültig</invalid-xml>
             <invalid-secret-name>Ungültiger Geheimnisname</invalid-secret-name>
+            <malformed-xml>Fehlerhaftes XML</malformed-xml>
+            <unexpected-text-outside-steps>Unerwarteter Textinhalt außerhalb von Schrittelementen</unexpected-text-outside-steps>
+            <unexpected-text-in-action>Unerwarteter Textinhalt innerhalb von &lt;action&gt;</unexpected-text-in-action>
+            <unexpected-text-in-element>Unerwarteter Textinhalt innerhalb von &lt;{0}&gt;</unexpected-text-in-element>
+            <unsupported-attribute>Nicht unterstütztes Attribut "{0}" auf &lt;{1}&gt;</unsupported-attribute>
+            <step-wrong-namespace>Das Schrittelement &lt;{0}&gt; muss im Namespace "fr:" liegen</step-wrong-namespace>
+            <unknown-step-element>Unbekanntes Schrittelement &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>Nicht unterstütztes Kindelement &lt;{0}&gt; innerhalb von &lt;{1}&gt;</unsupported-child>
+            <element-must-be-empty>&lt;{0}&gt; muss leer sein</element-must-be-empty>
+            <element-no-children>&lt;{0}&gt; akzeptiert keine Kindelemente</element-no-children>
+            <missing-required-attribute>Erforderliches Attribut "{0}" fehlt auf &lt;{1}&gt;</missing-required-attribute>
+            <requires-one-of-attributes>&lt;{0}&gt; erfordert "{1}" oder "{2}"</requires-one-of-attributes>
+            <invalid-xpath-attribute>Ungültiger XPath-Ausdruck in @{0} auf &lt;{1}&gt;</invalid-xpath-attribute>
+            <invalid-avt-attribute>Ungültige XPath-Wertvorlage in @{0} auf &lt;{1}&gt;</invalid-avt-attribute>
+            <invalid-ncname-attribute>Attribut "{0}" auf &lt;{1}&gt; muss ein gültiger XML-Bezeichner sein</invalid-ncname-attribute>
+            <invalid-process-name>Ungültiger Prozessname "{0}" auf &lt;{1}&gt;</invalid-process-name>
+            <invalid-positive-integer-attribute>Attribut "{0}" auf &lt;{1}&gt; muss eine positive Ganzzahl sein</invalid-positive-integer-attribute>
+            <container-requires-step>&lt;{0}&gt; muss mindestens einen Schritt enthalten</container-requires-step>
+            <copy-content-requires-map>&lt;fr:copy-content&gt; muss mindestens ein &lt;fr:map&gt; enthalten</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

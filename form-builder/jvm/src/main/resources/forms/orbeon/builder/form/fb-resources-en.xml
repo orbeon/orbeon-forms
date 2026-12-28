@@ -2047,6 +2047,7 @@
         <wrap-iterate>Wrap in Iteration</wrap-iterate>
         <wrap-if>Wrap in Condition</wrap-if>
         <ungroup>Ungroup</ungroup>
+        <move>Move</move>
         <event-mode>
             <label>Run the action in the following case</label>
             <always>Always</always>
@@ -2118,6 +2119,25 @@
             <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
             <invalid-xml>Action XML is invalid</invalid-xml>
             <invalid-secret-name>Invalid secret name</invalid-secret-name>
+            <malformed-xml>Malformed XML</malformed-xml>
+            <unexpected-text-outside-steps>Unexpected text content outside step elements</unexpected-text-outside-steps>
+            <unexpected-text-in-action>Unexpected text content inside &lt;action&gt;</unexpected-text-in-action>
+            <unexpected-text-in-element>Unexpected text content inside &lt;{0}&gt;</unexpected-text-in-element>
+            <unsupported-attribute>Unsupported attribute "{0}" on &lt;{1}&gt;</unsupported-attribute>
+            <step-wrong-namespace>Step element &lt;{0}&gt; must be in the "fr:" namespace</step-wrong-namespace>
+            <unknown-step-element>Unknown step element &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>Unsupported child &lt;{0}&gt; inside &lt;{1}&gt;</unsupported-child>
+            <element-must-be-empty>&lt;{0}&gt; must be empty</element-must-be-empty>
+            <element-no-children>&lt;{0}&gt; does not accept child elements</element-no-children>
+            <missing-required-attribute>Missing required attribute "{0}" on &lt;{1}&gt;</missing-required-attribute>
+            <requires-one-of-attributes>&lt;{0}&gt; requires "{1}" or "{2}"</requires-one-of-attributes>
+            <invalid-xpath-attribute>Invalid XPath expression in @{0} on &lt;{1}&gt;</invalid-xpath-attribute>
+            <invalid-avt-attribute>Invalid XPath value template in @{0} on &lt;{1}&gt;</invalid-avt-attribute>
+            <invalid-ncname-attribute>Attribute "{0}" on &lt;{1}&gt; must be a valid XML identifier</invalid-ncname-attribute>
+            <invalid-process-name>Invalid process name "{0}" on &lt;{1}&gt;</invalid-process-name>
+            <invalid-positive-integer-attribute>Attribute "{0}" on &lt;{1}&gt; must be a positive integer</invalid-positive-integer-attribute>
+            <container-requires-step>&lt;{0}&gt; must contain at least one step</container-requires-step>
+            <copy-content-requires-map>&lt;fr:copy-content&gt; must contain at least one &lt;fr:map&gt;</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

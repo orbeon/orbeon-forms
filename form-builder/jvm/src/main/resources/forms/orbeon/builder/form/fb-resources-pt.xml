@@ -2009,6 +2009,7 @@
         <wrap-iterate>Envolver numa iteração</wrap-iterate>
         <wrap-if>Envolver numa condição</wrap-if>
         <ungroup>Desagrupar</ungroup>
+        <move>Mover</move>
         <event-mode>
             <label>Executar a ação no seguinte caso</label>
             <always>Sempre</always>
@@ -2080,6 +2081,25 @@
             <invalid-positive-integer>Tem de ser um número inteiro positivo</invalid-positive-integer>
             <invalid-xml>O XML da ação é inválido</invalid-xml>
             <invalid-secret-name>Nome de segredo inválido</invalid-secret-name>
+            <malformed-xml>XML malformado</malformed-xml>
+            <unexpected-text-outside-steps>Conteúdo de texto inesperado fora dos elementos de etapa</unexpected-text-outside-steps>
+            <unexpected-text-in-action>Conteúdo de texto inesperado dentro de &lt;action&gt;</unexpected-text-in-action>
+            <unexpected-text-in-element>Conteúdo de texto inesperado dentro de &lt;{0}&gt;</unexpected-text-in-element>
+            <unsupported-attribute>Atributo não suportado "{0}" em &lt;{1}&gt;</unsupported-attribute>
+            <step-wrong-namespace>O elemento de etapa &lt;{0}&gt; deve estar no namespace "fr:"</step-wrong-namespace>
+            <unknown-step-element>Elemento de etapa desconhecido &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>Elemento filho não suportado &lt;{0}&gt; dentro de &lt;{1}&gt;</unsupported-child>
+            <element-must-be-empty>&lt;{0}&gt; deve estar vazio</element-must-be-empty>
+            <element-no-children>&lt;{0}&gt; não aceita elementos filhos</element-no-children>
+            <missing-required-attribute>Atributo obrigatório "{0}" ausente em &lt;{1}&gt;</missing-required-attribute>
+            <requires-one-of-attributes>&lt;{0}&gt; requer "{1}" ou "{2}"</requires-one-of-attributes>
+            <invalid-xpath-attribute>Expressão XPath inválida em @{0} em &lt;{1}&gt;</invalid-xpath-attribute>
+            <invalid-avt-attribute>Modelo de valor XPath inválido em @{0} em &lt;{1}&gt;</invalid-avt-attribute>
+            <invalid-ncname-attribute>O atributo "{0}" em &lt;{1}&gt; deve ser um identificador XML válido</invalid-ncname-attribute>
+            <invalid-process-name>Nome de processo inválido "{0}" em &lt;{1}&gt;</invalid-process-name>
+            <invalid-positive-integer-attribute>O atributo "{0}" em &lt;{1}&gt; deve ser um número inteiro positivo</invalid-positive-integer-attribute>
+            <container-requires-step>&lt;{0}&gt; deve conter pelo menos uma etapa</container-requires-step>
+            <copy-content-requires-map>&lt;fr:copy-content&gt; deve conter pelo menos um &lt;fr:map&gt;</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

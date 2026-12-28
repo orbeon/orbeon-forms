@@ -2021,6 +2021,7 @@
         <wrap-iterate>Обернуть в перебор</wrap-iterate>
         <wrap-if>Обернуть в условие</wrap-if>
         <ungroup>Разгруппировать</ungroup>
+        <move>Переместить</move>
         <event-mode>
             <label>Выполнять действие в следующем случае</label>
             <always>Всегда</always>
@@ -2092,6 +2093,25 @@
             <invalid-positive-integer>Должно быть положительным целым числом</invalid-positive-integer>
             <invalid-xml>XML действия некорректен</invalid-xml>
             <invalid-secret-name>Недопустимое имя секрета</invalid-secret-name>
+            <malformed-xml>Некорректный XML</malformed-xml>
+            <unexpected-text-outside-steps>Неожиданное текстовое содержимое вне элементов шагов</unexpected-text-outside-steps>
+            <unexpected-text-in-action>Неожиданное текстовое содержимое внутри &lt;action&gt;</unexpected-text-in-action>
+            <unexpected-text-in-element>Неожиданное текстовое содержимое внутри &lt;{0}&gt;</unexpected-text-in-element>
+            <unsupported-attribute>Неподдерживаемый атрибут "{0}" в &lt;{1}&gt;</unsupported-attribute>
+            <step-wrong-namespace>Элемент шага &lt;{0}&gt; должен находиться в пространстве имён "fr:"</step-wrong-namespace>
+            <unknown-step-element>Неизвестный элемент шага &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>Неподдерживаемый дочерний элемент &lt;{0}&gt; внутри &lt;{1}&gt;</unsupported-child>
+            <element-must-be-empty>&lt;{0}&gt; должен быть пустым</element-must-be-empty>
+            <element-no-children>&lt;{0}&gt; не допускает дочерние элементы</element-no-children>
+            <missing-required-attribute>Отсутствует обязательный атрибут "{0}" в &lt;{1}&gt;</missing-required-attribute>
+            <requires-one-of-attributes>&lt;{0}&gt; требует "{1}" или "{2}"</requires-one-of-attributes>
+            <invalid-xpath-attribute>Недопустимое выражение XPath в @{0} элемента &lt;{1}&gt;</invalid-xpath-attribute>
+            <invalid-avt-attribute>Недопустимый шаблон значения XPath в @{0} элемента &lt;{1}&gt;</invalid-avt-attribute>
+            <invalid-ncname-attribute>Атрибут "{0}" элемента &lt;{1}&gt; должен быть допустимым XML-идентификатором</invalid-ncname-attribute>
+            <invalid-process-name>Недопустимое имя процесса "{0}" в &lt;{1}&gt;</invalid-process-name>
+            <invalid-positive-integer-attribute>Атрибут "{0}" элемента &lt;{1}&gt; должен быть положительным целым числом</invalid-positive-integer-attribute>
+            <container-requires-step>&lt;{0}&gt; должен содержать хотя бы один шаг</container-requires-step>
+            <copy-content-requires-map>&lt;fr:copy-content&gt; должен содержать хотя бы один элемент &lt;fr:map&gt;</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

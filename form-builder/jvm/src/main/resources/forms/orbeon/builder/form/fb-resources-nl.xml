@@ -2010,6 +2010,7 @@
         <wrap-iterate>In iteratie plaatsen</wrap-iterate>
         <wrap-if>In voorwaarde plaatsen</wrap-if>
         <ungroup>Groepering opheffen</ungroup>
+        <move>Verplaatsen</move>
         <event-mode>
             <label>De actie in het volgende geval uitvoeren</label>
             <always>Altijd</always>
@@ -2081,6 +2082,25 @@
             <invalid-positive-integer>Moet een positief geheel getal zijn</invalid-positive-integer>
             <invalid-xml>Actie-XML is ongeldig</invalid-xml>
             <invalid-secret-name>Ongeldige geheimnaam</invalid-secret-name>
+            <malformed-xml>Ongeldig gevormde XML</malformed-xml>
+            <unexpected-text-outside-steps>Onverwachte tekstinhoud buiten stapelementen</unexpected-text-outside-steps>
+            <unexpected-text-in-action>Onverwachte tekstinhoud binnen &lt;action&gt;</unexpected-text-in-action>
+            <unexpected-text-in-element>Onverwachte tekstinhoud binnen &lt;{0}&gt;</unexpected-text-in-element>
+            <unsupported-attribute>Niet-ondersteund attribuut "{0}" op &lt;{1}&gt;</unsupported-attribute>
+            <step-wrong-namespace>Stapelement &lt;{0}&gt; moet zich in de naamruimte "fr:" bevinden</step-wrong-namespace>
+            <unknown-step-element>Onbekend stapelement &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>Niet-ondersteund kindelement &lt;{0}&gt; binnen &lt;{1}&gt;</unsupported-child>
+            <element-must-be-empty>&lt;{0}&gt; moet leeg zijn</element-must-be-empty>
+            <element-no-children>&lt;{0}&gt; accepteert geen kindelementen</element-no-children>
+            <missing-required-attribute>Vereist attribuut "{0}" ontbreekt op &lt;{1}&gt;</missing-required-attribute>
+            <requires-one-of-attributes>&lt;{0}&gt; vereist "{1}" of "{2}"</requires-one-of-attributes>
+            <invalid-xpath-attribute>Ongeldige XPath-expressie in @{0} op &lt;{1}&gt;</invalid-xpath-attribute>
+            <invalid-avt-attribute>Ongeldige XPath-waardesjabloon in @{0} op &lt;{1}&gt;</invalid-avt-attribute>
+            <invalid-ncname-attribute>Attribuut "{0}" op &lt;{1}&gt; moet een geldige XML-identifier zijn</invalid-ncname-attribute>
+            <invalid-process-name>Ongeldige procesnaam "{0}" op &lt;{1}&gt;</invalid-process-name>
+            <invalid-positive-integer-attribute>Attribuut "{0}" op &lt;{1}&gt; moet een positief geheel getal zijn</invalid-positive-integer-attribute>
+            <container-requires-step>&lt;{0}&gt; moet ten minste één stap bevatten</container-requires-step>
+            <copy-content-requires-map>&lt;fr:copy-content&gt; moet ten minste één &lt;fr:map&gt; bevatten</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

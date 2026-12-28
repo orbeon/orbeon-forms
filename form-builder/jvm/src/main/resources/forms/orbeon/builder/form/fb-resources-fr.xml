@@ -2048,6 +2048,7 @@
         <wrap-iterate>Englober dans une itération</wrap-iterate>
         <wrap-if>Englober dans une condition</wrap-if>
         <ungroup>Dégrouper</ungroup>
+        <move>Déplacer</move>
         <event-mode>
             <label>Exécuter l'action dans le cas suivant</label>
             <always>Toujours</always>
@@ -2119,6 +2120,25 @@
             <invalid-positive-integer>Doit être un entier positif</invalid-positive-integer>
             <invalid-xml>Le XML de l’action est invalide</invalid-xml>
             <invalid-secret-name>Nom de secret invalide</invalid-secret-name>
+            <malformed-xml>XML mal formé</malformed-xml>
+            <unexpected-text-outside-steps>Contenu texte inattendu en dehors des éléments d’étape</unexpected-text-outside-steps>
+            <unexpected-text-in-action>Contenu texte inattendu dans &lt;action&gt;</unexpected-text-in-action>
+            <unexpected-text-in-element>Contenu texte inattendu dans &lt;{0}&gt;</unexpected-text-in-element>
+            <unsupported-attribute>Attribut non pris en charge « {0} » sur &lt;{1}&gt;</unsupported-attribute>
+            <step-wrong-namespace>L’élément d’étape &lt;{0}&gt; doit appartenir à l’espace de noms « fr: »</step-wrong-namespace>
+            <unknown-step-element>Élément d’étape inconnu &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>Élément enfant non pris en charge &lt;{0}&gt; dans &lt;{1}&gt;</unsupported-child>
+            <element-must-be-empty>&lt;{0}&gt; doit être vide</element-must-be-empty>
+            <element-no-children>&lt;{0}&gt; n’accepte pas d’éléments enfants</element-no-children>
+            <missing-required-attribute>Attribut obligatoire « {0} » manquant sur &lt;{1}&gt;</missing-required-attribute>
+            <requires-one-of-attributes>&lt;{0}&gt; requiert « {1} » ou « {2} »</requires-one-of-attributes>
+            <invalid-xpath-attribute>Expression XPath invalide dans @{0} sur &lt;{1}&gt;</invalid-xpath-attribute>
+            <invalid-avt-attribute>Modèle de valeur XPath invalide dans @{0} sur &lt;{1}&gt;</invalid-avt-attribute>
+            <invalid-ncname-attribute>L’attribut « {0} » sur &lt;{1}&gt; doit être un identifiant XML valide</invalid-ncname-attribute>
+            <invalid-process-name>Nom de processus invalide « {0} » sur &lt;{1}&gt;</invalid-process-name>
+            <invalid-positive-integer-attribute>L’attribut « {0} » sur &lt;{1}&gt; doit être un entier positif</invalid-positive-integer-attribute>
+            <container-requires-step>&lt;{0}&gt; doit contenir au moins une étape</container-requires-step>
+            <copy-content-requires-map>&lt;fr:copy-content&gt; doit contenir au moins un élément &lt;fr:map&gt;</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

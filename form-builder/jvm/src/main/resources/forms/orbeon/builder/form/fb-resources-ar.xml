@@ -2029,6 +2029,7 @@
         <wrap-iterate>تغليف داخل تكرار</wrap-iterate>
         <wrap-if>تغليف داخل شرط</wrap-if>
         <ungroup>فك التجميع</ungroup>
+        <move>نقل</move>
         <event-mode>
             <label>تشغيل الإجراء في الحالة التالية</label>
             <always>دائمًا</always>
@@ -2100,6 +2101,25 @@
             <invalid-positive-integer>يجب أن يكون عددًا صحيحًا موجبًا</invalid-positive-integer>
             <invalid-xml>XML الإجراء غير صالح</invalid-xml>
             <invalid-secret-name>اسم السر غير صالح</invalid-secret-name>
+            <malformed-xml>XML غير صالح البنية</malformed-xml>
+            <unexpected-text-outside-steps>محتوى نصي غير متوقع خارج عناصر الخطوات</unexpected-text-outside-steps>
+            <unexpected-text-in-action>محتوى نصي غير متوقع داخل &lt;action&gt;</unexpected-text-in-action>
+            <unexpected-text-in-element>محتوى نصي غير متوقع داخل &lt;{0}&gt;</unexpected-text-in-element>
+            <unsupported-attribute>السمة "{0}" غير مدعومة في &lt;{1}&gt;</unsupported-attribute>
+            <step-wrong-namespace>يجب أن يكون عنصر الخطوة &lt;{0}&gt; ضمن نطاق الأسماء "fr:"</step-wrong-namespace>
+            <unknown-step-element>عنصر خطوة غير معروف &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>عنصر فرعي غير مدعوم &lt;{0}&gt; داخل &lt;{1}&gt;</unsupported-child>
+            <element-must-be-empty>يجب أن يكون &lt;{0}&gt; فارغاً</element-must-be-empty>
+            <element-no-children>لا يقبل &lt;{0}&gt; عناصر فرعية</element-no-children>
+            <missing-required-attribute>السمة المطلوبة "{0}" مفقودة في &lt;{1}&gt;</missing-required-attribute>
+            <requires-one-of-attributes>يتطلب &lt;{0}&gt; السمة "{1}" أو "{2}"</requires-one-of-attributes>
+            <invalid-xpath-attribute>تعبير XPath غير صالح في @{0} ضمن &lt;{1}&gt;</invalid-xpath-attribute>
+            <invalid-avt-attribute>قالب قيمة XPath غير صالح في @{0} ضمن &lt;{1}&gt;</invalid-avt-attribute>
+            <invalid-ncname-attribute>يجب أن تكون السمة "{0}" في &lt;{1}&gt; معرّف XML صالحاً</invalid-ncname-attribute>
+            <invalid-process-name>اسم العملية "{0}" غير صالح في &lt;{1}&gt;</invalid-process-name>
+            <invalid-positive-integer-attribute>يجب أن تكون السمة "{0}" في &lt;{1}&gt; عدداً صحيحاً موجباً</invalid-positive-integer-attribute>
+            <container-requires-step>يجب أن يحتوي &lt;{0}&gt; على خطوة واحدة على الأقل</container-requires-step>
+            <copy-content-requires-map>يجب أن يحتوي &lt;fr:copy-content&gt; على &lt;fr:map&gt; واحد على الأقل</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

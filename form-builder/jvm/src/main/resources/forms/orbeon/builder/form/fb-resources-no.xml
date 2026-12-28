@@ -2010,6 +2010,7 @@
         <wrap-iterate>Pakk inn i iterasjon</wrap-iterate>
         <wrap-if>Pakk inn i betingelse</wrap-if>
         <ungroup>Opphev gruppering</ungroup>
+        <move>Flytt</move>
         <event-mode>
             <label>Kjør handlingen i følgende tilfelle</label>
             <always>Alltid</always>
@@ -2081,6 +2082,25 @@
             <invalid-positive-integer>Må være et positivt heltall</invalid-positive-integer>
             <invalid-xml>Handlings-XML er ugyldig</invalid-xml>
             <invalid-secret-name>Ugyldig hemmelighetsnavn</invalid-secret-name>
+            <malformed-xml>Ugyldig formatert XML</malformed-xml>
+            <unexpected-text-outside-steps>Uventet tekstinnhold utenfor trinnelementer</unexpected-text-outside-steps>
+            <unexpected-text-in-action>Uventet tekstinnhold inne i &lt;action&gt;</unexpected-text-in-action>
+            <unexpected-text-in-element>Uventet tekstinnhold inne i &lt;{0}&gt;</unexpected-text-in-element>
+            <unsupported-attribute>Ustøttet attributt "{0}" på &lt;{1}&gt;</unsupported-attribute>
+            <step-wrong-namespace>Trinnelementet &lt;{0}&gt; må være i navnerommet "fr:"</step-wrong-namespace>
+            <unknown-step-element>Ukjent trinnelement &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>Ustøttet underelement &lt;{0}&gt; inne i &lt;{1}&gt;</unsupported-child>
+            <element-must-be-empty>&lt;{0}&gt; må være tomt</element-must-be-empty>
+            <element-no-children>&lt;{0}&gt; godtar ikke underelementer</element-no-children>
+            <missing-required-attribute>Påkrevd attributt "{0}" mangler på &lt;{1}&gt;</missing-required-attribute>
+            <requires-one-of-attributes>&lt;{0}&gt; krever "{1}" eller "{2}"</requires-one-of-attributes>
+            <invalid-xpath-attribute>Ugyldig XPath-uttrykk i @{0} på &lt;{1}&gt;</invalid-xpath-attribute>
+            <invalid-avt-attribute>Ugyldig XPath-verdimal i @{0} på &lt;{1}&gt;</invalid-avt-attribute>
+            <invalid-ncname-attribute>Attributtet "{0}" på &lt;{1}&gt; må være en gyldig XML-identifikator</invalid-ncname-attribute>
+            <invalid-process-name>Ugyldig prosessnavn "{0}" på &lt;{1}&gt;</invalid-process-name>
+            <invalid-positive-integer-attribute>Attributtet "{0}" på &lt;{1}&gt; må være et positivt heltall</invalid-positive-integer-attribute>
+            <container-requires-step>&lt;{0}&gt; må inneholde minst ett trinn</container-requires-step>
+            <copy-content-requires-map>&lt;fr:copy-content&gt; må inneholde minst ett &lt;fr:map&gt;</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

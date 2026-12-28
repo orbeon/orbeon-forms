@@ -2057,6 +2057,7 @@
         <wrap-iterate>Omslut med iteration</wrap-iterate>
         <wrap-if>Omslut med villkor</wrap-if>
         <ungroup>Avgruppera</ungroup>
+        <move>Flytta</move>
         <event-mode>
             <label>Kör åtgärden i följande fall</label>
             <always>Alltid</always>
@@ -2128,6 +2129,25 @@
             <invalid-positive-integer>Måste vara ett positivt heltal</invalid-positive-integer>
             <invalid-xml>Åtgärds-XML är ogiltig</invalid-xml>
             <invalid-secret-name>Ogiltigt hemlighetsnamn</invalid-secret-name>
+            <malformed-xml>Felformaterad XML</malformed-xml>
+            <unexpected-text-outside-steps>Oväntat textinnehåll utanför stegelement</unexpected-text-outside-steps>
+            <unexpected-text-in-action>Oväntat textinnehåll inuti &lt;action&gt;</unexpected-text-in-action>
+            <unexpected-text-in-element>Oväntat textinnehåll inuti &lt;{0}&gt;</unexpected-text-in-element>
+            <unsupported-attribute>Attributet "{0}" stöds inte på &lt;{1}&gt;</unsupported-attribute>
+            <step-wrong-namespace>Stegelementet &lt;{0}&gt; måste tillhöra namnrymden "fr:"</step-wrong-namespace>
+            <unknown-step-element>Okänt stegelement &lt;{0}&gt;</unknown-step-element>
+            <unsupported-child>Underordnat element &lt;{0}&gt; stöds inte inuti &lt;{1}&gt;</unsupported-child>
+            <element-must-be-empty>&lt;{0}&gt; måste vara tomt</element-must-be-empty>
+            <element-no-children>&lt;{0}&gt; tillåter inga underordnade element</element-no-children>
+            <missing-required-attribute>Obligatoriskt attribut "{0}" saknas på &lt;{1}&gt;</missing-required-attribute>
+            <requires-one-of-attributes>&lt;{0}&gt; kräver "{1}" eller "{2}"</requires-one-of-attributes>
+            <invalid-xpath-attribute>Ogiltigt XPath-uttryck i @{0} på &lt;{1}&gt;</invalid-xpath-attribute>
+            <invalid-avt-attribute>Ogiltig XPath-värdemall i @{0} på &lt;{1}&gt;</invalid-avt-attribute>
+            <invalid-ncname-attribute>Attributet "{0}" på &lt;{1}&gt; måste vara en giltig XML-identifierare</invalid-ncname-attribute>
+            <invalid-process-name>Ogiltigt processnamn "{0}" på &lt;{1}&gt;</invalid-process-name>
+            <invalid-positive-integer-attribute>Attributet "{0}" på &lt;{1}&gt; måste vara ett positivt heltal</invalid-positive-integer-attribute>
+            <container-requires-step>&lt;{0}&gt; måste innehålla minst ett steg</container-requires-step>
+            <copy-content-requires-map>&lt;fr:copy-content&gt; måste innehålla minst ett &lt;fr:map&gt;</copy-content-requires-map>
         </alerts>
     </dialog-actions>
     <dialog-test>

@@ -399,16 +399,19 @@
             <xbl:handler
                 event="DOMActivate"
                 observer="fb-published-search-input fb-continue-button"
-                if="$i/mode = 'new' and instance('navigation') = 'templates' and instance('new-source-mode') = 'published' and exists($selected-published-form) and xxf:non-blank(instance('selected-published-version'))">
-                <xf:var name="pub-app"     value="$selected-published-form/@app/string()"/>
-                <xf:var name="pub-form"    value="$selected-published-form/@form/string()"/>
-                <xf:var name="pub-version" value="instance('selected-published-version')/string()"/>
-                <xxf:hide dialog="dialog"/>
-                <xf:dispatch name="fb-pull-published-form" targetid="fb-dialog-form-settings">
-                    <xf:property name="app"     value="$pub-app"/>
-                    <xf:property name="form"    value="$pub-form"/>
-                    <xf:property name="version" value="$pub-version"/>
-                </xf:dispatch>
+                if="$i/mode = 'new' and instance('navigation') = 'templates' and instance('new-source-mode') = 'published' and xxf:non-blank(instance('selected-published-version'))">
+                <xf:var name="selected-published-form" value="$filtered-published-forms[index('form-published-repeat')]"/>
+                <xf:action if="exists($selected-published-form)">
+                    <xf:var name="pub-app"     value="$selected-published-form/@app/string()"/>
+                    <xf:var name="pub-form"    value="$selected-published-form/@form/string()"/>
+                    <xf:var name="pub-version" value="instance('selected-published-version')/string()"/>
+                    <xxf:hide dialog="dialog"/>
+                    <xf:dispatch name="fb-pull-published-form" targetid="fb-dialog-form-settings">
+                        <xf:property name="app"     value="$pub-app"/>
+                        <xf:property name="form"    value="$pub-form"/>
+                        <xf:property name="version" value="$pub-version"/>
+                    </xf:dispatch>
+                </xf:action>
             </xbl:handler>
 
             <!-- Save and close if valid -->
@@ -906,10 +909,6 @@
                                     contains(lower-case(@form), $published-filter-normalized) or
                                     (some $t in title satisfies contains(lower-case($t), $published-filter-normalized))
                                 ]"/>
-
-                <xf:var
-                    name="selected-published-form"
-                    value="$filtered-published-forms[index('form-published-repeat')]"/>
 
                 <xf:bind
                     ref="instance('triggers')/continue"
@@ -1591,10 +1590,11 @@
                                                 </xf:repeat>
 
                                                 <xf:setvalue
-                                                    event="xxforms-index-changed"
+                                                    event="xforms-enabled xxforms-index-changed"
                                                     observer="form-published-repeat"
+                                                    target="#observer"
                                                     ref="instance('selected-published-version')"
-                                                    value="($filtered-published-forms[event('xxf:new-index')]/versions/version[1]/@number/string(), '')[1]"/>
+                                                    value="($filtered-published-forms[index('form-published-repeat')]/versions/version[1]/@number/string(), '')[1]"/>
                                             </xh:div>
 
                                             <xf:group ref=".[empty($filtered-published-forms)]" class="fb-template-empty" xxf:element="div">
@@ -1602,6 +1602,10 @@
                                             </xf:group>
                                         </xf:group>
                                     </xh:div>
+
+                                    <xf:var
+                                        name="selected-published-form"
+                                        value="$filtered-published-forms[index('form-published-repeat')]"/>
 
                                     <xf:group ref=".[exists($selected-published-form)]" xxf:element="div" class="fb-published-version-bar">
                                         <xh:span class="fb-published-selected-info">

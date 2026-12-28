@@ -4133,16 +4133,22 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         .getOrElse((bytes.toString, "B"))
     }
 
-  private def normalizeCuratedValue(key: String, rawValue: String): String =
-    if (MultiTokenSelectionKeys(key))
+  private def normalizeCuratedValue(c: CuratedPropertyDef, rawValue: String): String =
+    if (MultiTokenSelectionKeys(c.key))
       rawValue.splitTo[List]().mkString(" ")
-    else if (key == "captcha-component")
+    else if (c.xsType == XsBoolean)
+      rawValue.trimAllToEmpty match {
+        case "true"  | "1" => "true"
+        case "false" | "0" => "false"
+        case _             => rawValue
+      }
+    else if (c.key == "captcha-component")
       rawValue.trimAllToEmpty match {
         case "reCAPTCHA"                          => "fr:recaptcha"
         case "SimpleCaptcha" | "OnPremiseCaptcha" => "fr:on-premise-captcha"
         case other                                => other
       }
-    else if (key == "landing-default-tab")
+    else if (c.key == "landing-default-tab")
       rawValue.trimAllToEmpty.toLowerCase match {
         case v @ ("auto" | "workspace" | "demos") => v
         case _                                    => "auto"
@@ -4167,10 +4173,10 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
           val rawOverrideOpt = values.get(c.key)
           rawOverrideOpt match {
             case Some(v) =>
-              val norm = normalizeCuratedValue(c.key, v)
+              val norm = normalizeCuratedValue(c, v)
               elem.addAttribute("override", "true")
               elem.addAttribute("value", norm)
-              elem.addAttribute("selection", norm)
+              elem.addAttribute("selection", if (norm == "__default__") "" else norm)
             case None =>
               elem.addAttribute("override", "false")
               elem.addAttribute("value", c.defaultValue)

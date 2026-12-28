@@ -1197,6 +1197,14 @@
             .orbeon .xbl-fr-segmented-select1.fr-config-tristate:not(.xforms-disabled):has(.xforms-items &gt; span:not(:first-child).xforms-selected) {
                 border-color: var(--orbeon-accent-color);
             }
+            .orbeon .xbl-fr-segmented-select1.fr-config-tristate.xforms-invalid.xforms-visited {
+                border-color: var(--orbeon-invalid-control-border-color);
+            }
+            .orbeon .xbl-fr-segmented-select1.fr-config-tristate &gt; .xforms-alert.xforms-active {
+                grid-column: 1 / -1;
+                grid-row: 3;
+                margin-top: 0.25em;
+            }
             .orbeon .xbl-fr-segmented-select1.fr-config-tristate &gt; .xforms-label {
                 grid-column: 1;
                 grid-row: 1;
@@ -2150,6 +2158,7 @@
 
                 <xf:bind ref="$curated-settings[@type = 'xs:integer']/@value"                          type="xs:integer"/>
                 <xf:bind ref="$curated-settings[@type = 'xs:boolean']/@value"                          type="xs:boolean"/>
+                <xf:bind ref="$curated-settings[@type = 'xs:boolean']/@selection"                      constraint="string(../@override) != 'true' or (. castable as xs:boolean)"/>
                 <xf:bind ref="$curated-settings[@validation = 'xpath2']/@value"                        type="xxf:XPath2"              xxf:whitespace="trim"/>
                 <xf:bind ref="$curated-settings[@validation = 'xpath2-avt']/@value"                    type="xxf:XPath2ValueTemplate" xxf:whitespace="trim"/>
                 <xf:bind ref="$curated-settings[@validation = 'xpath2-or-avt']">
@@ -2480,6 +2489,73 @@
                     if="instance('fr-configuration-ui-instance')/theme-editor = 'true'"
                     ref="instance('fr-configuration-ui-instance')/theme-page-style"
                     value="frf:configurationPageThemeStyle()"/>
+            </xf:action>
+
+            <xf:action event="fr-mount-invalid-tabs">
+                <xf:var name="sel-id"      value="string(instance('fr-configuration-ui-instance')/selected-scope)"/>
+                <xf:var name="active-ov"   value="instance('fr-configuration-instance')/app-form-overrides/override[@id = $sel-id]"/>
+                <xf:var name="is-glob"     value="empty($active-ov)"/>
+                <xf:var name="scope-node"  value="($active-ov, instance('fr-configuration-instance'))[1]"/>
+                <xf:var name="scope-profs" value="string($active-ov/@profiles)"/>
+                <xf:var
+                    name="invalid-tab-ids"
+                    value="
+                        distinct-values((
+                            for $s in $scope-node/curated/*/*[
+                                string(@override) = 'true' and
+                                ($is-glob or xxf:is-blank($scope-profs) or @has-profiles = 'true') and
+                                exists((@value | @selection | quantity | count | percentage)[not(xxf:valid(.))])
+                            ] return concat(local-name($s/..), '-tab'),
+                            if (exists($scope-node/detail-buttons/button/(@visible | @enabled)[not(xxf:valid(.))]))
+                            then 'detail-buttons-tab' else (),
+                            if (($is-glob or xxf:is-blank($scope-profs)) and exists($scope-node/resources/message/(. | @xml:lang | @name)[not(xxf:valid(.))]))
+                            then 'resources-tab' else (),
+                            if (exists($scope-node/processes/process/(. | @name)[not(xxf:valid(.))]))
+                            then 'processes-tab' else (),
+                            if ($is-glob and exists($scope-node/themes/theme/(@name | @base | variable/(. | @name))[not(xxf:valid(.))]))
+                            then 'appearance-tab' else (),
+                            if ($is-glob and exists($scope-node/custom-properties/property/(@name | @type | @profiles)[not(xxf:valid(.))]))
+                            then 'custom-properties-tab' else ()
+                        ))"/>
+                <xf:action if="exists($invalid-tab-ids)">
+                    <xf:dispatch name="fr-tabbable-mount-tab" targetid="fr-configuration-categories-tabs">
+                        <xf:property name="tab-id"    value="string-join($invalid-tab-ids, ' ')"/>
+                        <xf:property name="immediate" value="'true'"/>
+                    </xf:dispatch>
+                    <xxf:setvisited iterate="$invalid-tab-ids" control="{.}" visited="true" recurse="true"/>
+                </xf:action>
+                <xf:var
+                    name="has-unselected-invalid"
+                    value="
+                        exists((
+                            instance('fr-configuration-instance')[not($is-glob)]/(
+                                curated/*/*[string(@override) = 'true']/@value |
+                                detail-buttons/button/(@visible | @enabled) |
+                                resources/message/(. | @xml:lang | @name) |
+                                processes/process/(. | @name) |
+                                custom-properties/property/(@name | @type | @profiles)
+                            ),
+                            instance('fr-configuration-instance')/app-form-overrides/override[@id != $sel-id]/(
+                                curated/*/*[string(@override) = 'true' and (xxf:is-blank(ancestor::override/@profiles) or @has-profiles = 'true')]/@value |
+                                detail-buttons/button/(@visible | @enabled) |
+                                resources/message[xxf:is-blank(ancestor::override/@profiles)]/(. | @xml:lang | @name) |
+                                processes/process/(. | @name)
+                            ),
+                            instance('fr-configuration-instance')/themes/theme[
+                                not(instance('fr-configuration-ui-instance')/theme-editor = 'true' and @name = instance('fr-configuration-ui-instance')/theme-edited)
+                            ]/(
+                                @name | @base | variable/(. | @name)
+                            )
+                        )[not(xxf:valid(.))])"/>
+                <xxf:setvisited
+                    if="$has-unselected-invalid"
+                    control="unselected-scopes-validation-repeat"
+                    visited="true"
+                    recurse="true"/>
+            </xf:action>
+
+            <xf:action event="xforms-ready fr-data-reset">
+                <xf:dispatch name="fr-mount-invalid-tabs" targetid="fr-form-model"/>
             </xf:action>
 
             <!-- Convert UI configuration instance back to <properties> before saving -->
@@ -2850,6 +2926,7 @@
                                                     <xf:rebuild/>
                                                     <xf:recalculate/>
                                                     <xf:refresh/>
+                                                    <xf:dispatch name="fr-mount-invalid-tabs" targetid="fr-form-model"/>
                                                     <xf:dispatch name="fr-ensure-visible-tab" targetid="fr-configuration-categories-tabs"/>
                                                 </xf:action>
                                             </xf:trigger>
@@ -2964,6 +3041,7 @@
                                                         <xf:rebuild/>
                                                         <xf:recalculate/>
                                                         <xf:refresh/>
+                                                        <xf:dispatch name="fr-mount-invalid-tabs" targetid="fr-form-model"/>
                                                         <xf:dispatch name="fr-ensure-visible-tab" targetid="fr-configuration-categories-tabs"/>
                                                     </xf:action>
                                                 </xf:trigger>
@@ -3081,6 +3159,7 @@
                                                                 <xf:rebuild/>
                                                                 <xf:recalculate/>
                                                                 <xf:refresh/>
+                                                                <xf:dispatch name="fr-mount-invalid-tabs" targetid="fr-form-model"/>
                                                                 <xf:dispatch name="fr-ensure-visible-tab" targetid="fr-configuration-categories-tabs"/>
                                                             </xf:action>
                                                         </xf:action>
@@ -3268,6 +3347,7 @@
                                                 <xf:select1 id="session-heartbeat-value-control" appearance="segmented" ref="session-heartbeat/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/session-heartbeat/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/session-heartbeat/hint else replace($form-resources/session-heartbeat/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/session-heartbeat/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -3519,6 +3599,7 @@
                                                 <xf:select1 id="keyboard-shortcuts-show-hints-value-control" appearance="segmented" ref="keyboard-shortcuts-show-hints/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/keyboard-shortcuts-show-hints/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/keyboard-shortcuts-show-hints/hint else replace($form-resources/keyboard-shortcuts-show-hints/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/keyboard-shortcuts-show-hints/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -3609,6 +3690,7 @@
                                                 <xf:select1 id="static-readonly-hint-value-control" appearance="segmented" ref="static-readonly-hint/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/static-readonly-hint/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/static-readonly-hint/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -3621,6 +3703,7 @@
                                                 <xf:select1 id="static-readonly-alert-value-control" appearance="segmented" ref="static-readonly-alert/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/static-readonly-alert/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/static-readonly-alert/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -3633,6 +3716,7 @@
                                                 <xf:select1 id="static-readonly-required-value-control" appearance="segmented" ref="static-readonly-required/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/static-readonly-required/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/static-readonly-required/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -3645,6 +3729,7 @@
                                                 <xf:select1 id="view-show-explanation-value-control" appearance="segmented" ref="view-show-explanation/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/view-show-explanation/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/view-show-explanation/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -3742,6 +3827,7 @@
                                                 <xf:select1 id="hide-logo-value-control" appearance="segmented" ref="hide-logo/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/hide-logo/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/hide-logo/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -3754,6 +3840,7 @@
                                                 <xf:select1 id="hide-header-value-control" appearance="segmented" ref="hide-header/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/hide-header/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/hide-header/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -3766,6 +3853,7 @@
                                                 <xf:select1 id="hide-footer-value-control" appearance="segmented" ref="hide-footer/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/hide-footer/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/hide-footer/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -3778,6 +3866,7 @@
                                                 <xf:select1 id="hide-buttons-bar-value-control" appearance="segmented" ref="hide-buttons-bar/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/hide-buttons-bar/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/hide-buttons-bar/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -3790,6 +3879,7 @@
                                                 <xf:select1 id="detail-show-thumbnail-value-control" appearance="segmented" ref="detail-show-thumbnail/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/detail-show-thumbnail/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/detail-show-thumbnail/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -3845,6 +3935,7 @@
                                             <xf:select1 id="navbar-home-link-value-control" appearance="segmented" ref="navbar-home-link/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-home-link/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                 <xf:itemset ref="$form-resources/navbar-home-link/item">
                                                     <xf:label ref="label"/>
                                                     <xf:value ref="value"/>
@@ -3857,6 +3948,7 @@
                                             <xf:select1 id="navbar-admin-menu-value-control" appearance="segmented" ref="navbar-admin-menu/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-admin-menu/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                 <xf:itemset ref="$form-resources/navbar-admin-menu/item">
                                                     <xf:label ref="label"/>
                                                     <xf:value ref="value"/>
@@ -3869,6 +3961,7 @@
                                             <xf:select1 id="navbar-language-selector-value-control" appearance="segmented" ref="navbar-language-selector/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-language-selector/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                 <xf:itemset ref="$form-resources/navbar-language-selector/item">
                                                     <xf:label ref="label"/>
                                                     <xf:value ref="value"/>
@@ -3881,6 +3974,7 @@
                                             <xf:select1 id="navbar-skip-to-main-content-value-control" appearance="segmented" ref="navbar-skip-to-main-content/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-skip-to-main-content/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                 <xf:itemset ref="$form-resources/navbar-skip-to-main-content/item">
                                                     <xf:label ref="label"/>
                                                     <xf:value ref="value"/>
@@ -3893,6 +3987,7 @@
                                             <xf:select1 id="navbar-color-scheme-selector-value-control" appearance="segmented" ref="navbar-color-scheme-selector/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-color-scheme-selector/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                 <xf:itemset ref="$form-resources/navbar-color-scheme-selector/item">
                                                     <xf:label ref="label"/>
                                                     <xf:value ref="value"/>
@@ -3905,6 +4000,7 @@
                                             <xf:select1 id="navbar-share-button-value-control" appearance="segmented" ref="navbar-share-button/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-share-button/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                 <xf:itemset ref="$form-resources/navbar-share-button/item">
                                                     <xf:label ref="label"/>
                                                     <xf:value ref="value"/>
@@ -3917,6 +4013,7 @@
                                             <xf:select1 id="navbar-revision-history-value-control" appearance="segmented" ref="navbar-revision-history/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-revision-history/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                 <xf:itemset ref="$form-resources/navbar-revision-history/item">
                                                     <xf:label ref="label"/>
                                                     <xf:value ref="value"/>
@@ -3929,6 +4026,7 @@
                                             <xf:select1 id="navbar-workflow-stage-value-control" appearance="segmented" ref="navbar-workflow-stage/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-workflow-stage/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                 <xf:itemset ref="$form-resources/navbar-workflow-stage/item">
                                                     <xf:label ref="label"/>
                                                     <xf:value ref="value"/>
@@ -3941,6 +4039,7 @@
                                             <xf:select1 id="navbar-search-navigation-value-control" appearance="segmented" ref="navbar-search-navigation/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-search-navigation/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                 <xf:itemset ref="$form-resources/navbar-search-navigation/item">
                                                     <xf:label ref="label"/>
                                                     <xf:value ref="value"/>
@@ -3953,6 +4052,7 @@
                                             <xf:select1 id="navbar-attachment-quota-value-control" appearance="segmented" ref="navbar-attachment-quota/@selection" class="fr-config-tristate">
                                                 <xf:label ref="$form-resources/navbar-attachment-quota/label"/>
                                                 <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                 <xf:itemset ref="$form-resources/navbar-attachment-quota/item">
                                                     <xf:label ref="label"/>
                                                     <xf:value ref="value"/>
@@ -4144,6 +4244,7 @@
                                                         <xf:select1 id="summary-show-created-value-control" appearance="segmented" ref="summary-show-created/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/summary-show-created/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                             <xf:itemset ref="$form-resources/summary-show-created/item">
                                                                 <xf:label ref="label"/>
                                                                 <xf:value ref="value"/>
@@ -4156,6 +4257,7 @@
                                                         <xf:select1 id="summary-show-last-modified-value-control" appearance="segmented" ref="summary-show-last-modified/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/summary-show-last-modified/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                             <xf:itemset ref="$form-resources/summary-show-last-modified/item">
                                                                 <xf:label ref="label"/>
                                                                 <xf:value ref="value"/>
@@ -4168,6 +4270,7 @@
                                                         <xf:select1 id="summary-show-workflow-stage-value-control" appearance="segmented" ref="summary-show-workflow-stage/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/summary-show-workflow-stage/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                             <xf:itemset ref="$form-resources/summary-show-workflow-stage/item">
                                                                 <xf:label ref="label"/>
                                                                 <xf:value ref="value"/>
@@ -4180,6 +4283,7 @@
                                                         <xf:select1 id="summary-show-created-by-value-control" appearance="segmented" ref="summary-show-created-by/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/summary-show-created-by/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                             <xf:itemset ref="$form-resources/summary-show-created-by/item">
                                                                 <xf:label ref="label"/>
                                                                 <xf:value ref="value"/>
@@ -4192,6 +4296,7 @@
                                                         <xf:select1 id="summary-show-last-modified-by-value-control" appearance="segmented" ref="summary-show-last-modified-by/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/summary-show-last-modified-by/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                             <xf:itemset ref="$form-resources/summary-show-last-modified-by/item">
                                                                 <xf:label ref="label"/>
                                                                 <xf:value ref="value"/>
@@ -4204,6 +4309,7 @@
                                                         <xf:select1 id="summary-show-thumbnail-value-control" appearance="segmented" ref="summary-show-thumbnail/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/summary-show-thumbnail/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                             <xf:itemset ref="$form-resources/summary-show-thumbnail/item">
                                                                 <xf:label ref="label"/>
                                                                 <xf:value ref="value"/>
@@ -4221,6 +4327,7 @@
                                                 <xf:select1 id="summary-search-options-opened-on-load-value-control" appearance="segmented" ref="summary-search-options-opened-on-load/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/summary-search-options-opened-on-load/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/summary-search-options-opened-on-load/hint else replace($form-resources/summary-search-options-opened-on-load/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/summary-search-options-opened-on-load/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -4258,6 +4365,7 @@
                                                 <xf:select1 id="summary-show-version-selector-value-control" appearance="segmented" ref="summary-show-version-selector/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/summary-show-version-selector/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/summary-show-version-selector/hint else replace($form-resources/summary-show-version-selector/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/summary-show-version-selector/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -4383,6 +4491,7 @@
                                                 <xf:select1 id="session-expiration-dialog-enabled-value-control" appearance="segmented" ref="session-expiration-dialog-enabled/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/session-expiration-dialog-enabled/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/session-expiration-dialog-enabled/hint else replace($form-resources/session-expiration-dialog-enabled/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/session-expiration-dialog-enabled/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -4472,6 +4581,7 @@
                                                 <xf:select1 id="validate-selection-controls-choices-value-control" appearance="segmented" ref="validate-selection-controls-choices/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/validate-selection-controls-choices/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/validate-selection-controls-choices/hint else replace($form-resources/validate-selection-controls-choices/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/validate-selection-controls-choices/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -4540,6 +4650,7 @@
                                                 <xf:select1 id="error-summary-visit-value-changed-value-control" appearance="segmented" ref="error-summary-visit-value-changed/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/error-summary-visit-value-changed/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/error-summary-visit-value-changed/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/error-summary-visit-value-changed/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -4555,6 +4666,7 @@
                                                 <xf:select1 id="error-summary-visit-invalid-value-control" appearance="segmented" ref="error-summary-visit-invalid/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/error-summary-visit-invalid/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/error-summary-visit-invalid/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/error-summary-visit-invalid/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -4579,6 +4691,7 @@
                                                 <xf:select1 id="initial-focus-value-control" appearance="segmented" ref="initial-focus/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/initial-focus/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/initial-focus/hint else replace($form-resources/initial-focus/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/initial-focus/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -4594,6 +4707,7 @@
                                                 <xf:select1 id="automatic-hints-value-control" appearance="segmented" ref="automatic-hints/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/automatic-hints/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/automatic-hints/hint else replace($form-resources/automatic-hints/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/automatic-hints/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -4633,6 +4747,7 @@
                                                 <xf:select1 id="section-collapsible-value-control" appearance="segmented" ref="section-collapsible/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/section-collapsible/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/section-collapsible/hint else replace($form-resources/section-collapsible/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/section-collapsible/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -4648,6 +4763,7 @@
                                                 <xf:select1 id="section-animate-value-control" appearance="segmented" ref="section-animate/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/section-animate/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/section-animate/hint else replace($form-resources/section-animate/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/section-animate/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -4702,6 +4818,7 @@
                                                 <xf:select1 id="singleton-enabled-value-control" appearance="segmented" ref="singleton-enabled/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/singleton-enabled/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/singleton-enabled/hint else replace($form-resources/singleton-enabled/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/singleton-enabled/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -4877,6 +4994,7 @@
                                                 <xf:select1 id="detail-ai-enable-value-control" appearance="segmented" ref="detail-ai-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/detail-ai-enable/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/detail-ai-enable/hint else replace($form-resources/detail-ai-enable/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/detail-ai-enable/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -5082,6 +5200,7 @@
                                                 <xf:select1 id="wizard-subsections-nav-value-control" appearance="segmented" ref="wizard-subsections-nav/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/wizard-subsections-nav/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/wizard-subsections-nav/hint else replace($form-resources/wizard-subsections-nav/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/wizard-subsections-nav/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -5151,6 +5270,7 @@
                                                 <xf:select1 id="wizard-section-status-value-control" appearance="segmented" ref="wizard-section-status/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/wizard-section-status/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/wizard-section-status/hint else replace($form-resources/wizard-section-status/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/wizard-section-status/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -5175,6 +5295,7 @@
                                                 <xf:select1 id="wizard-allow-url-param-value-control" appearance="segmented" ref="wizard-allow-url-param/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/wizard-allow-url-param/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/wizard-allow-url-param/hint else replace($form-resources/wizard-allow-url-param/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/wizard-allow-url-param/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -5190,6 +5311,7 @@
                                                 <xf:select1 id="wizard-update-url-param-value-control" appearance="segmented" ref="wizard-update-url-param/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/wizard-update-url-param/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/wizard-update-url-param/hint else replace($form-resources/wizard-update-url-param/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/wizard-update-url-param/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -5227,6 +5349,7 @@
                                         <xf:select1 id="readonly-disable-calculate-value-control" appearance="segmented" ref="readonly-disable-calculate/@selection" class="fr-config-select1">
                                             <xf:label ref="$form-resources/readonly-disable-calculate/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/readonly-disable-calculate/hint else replace($form-resources/readonly-disable-calculate/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                             <xf:itemset ref="$form-resources/readonly-disable-calculate/item">
                                                 <xf:label ref="label"/>
                                                 <xf:value ref="value"/>
@@ -5257,6 +5380,7 @@
                                         <xf:select1 id="analysis-calculate-value-control" appearance="segmented" ref="analysis-calculate/@selection" class="fr-config-select1">
                                             <xf:label ref="$form-resources/analysis-calculate/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/analysis-calculate/hint else replace($form-resources/analysis-calculate/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                             <xf:itemset ref="$form-resources/analysis-calculate/item">
                                                 <xf:label ref="label"/>
                                                 <xf:value ref="value"/>
@@ -5578,6 +5702,7 @@
                                         <xf:select1 id="lease-enabled-value-control" appearance="segmented" ref="lease-enabled/@selection" class="fr-config-select1">
                                             <xf:label ref="$form-resources/lease-enabled/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/lease-enabled/hint else replace($form-resources/lease-enabled/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                             <xf:itemset ref="$form-resources/lease-enabled/item">
                                                 <xf:label ref="label"/>
                                                 <xf:value ref="value"/>
@@ -5807,6 +5932,7 @@
                                         <xf:select1 id="upload-reject-empty-files-value-control" appearance="segmented" ref="upload-reject-empty-files/@selection" class="fr-config-select1">
                                             <xf:label ref="$form-resources/upload-reject-empty-files/label"/>
                                             <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/upload-reject-empty-files/hint else replace($form-resources/upload-reject-empty-files/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                             <xf:itemset ref="$form-resources/upload-reject-empty-files/item">
                                                 <xf:label ref="label"/>
                                                 <xf:value ref="value"/>
@@ -6453,6 +6579,7 @@
                                                 <xf:select1 id="home-search-options-opened-on-load-value-control" appearance="segmented" ref="home-search-options-opened-on-load/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/home-search-options-opened-on-load/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/home-search-options-opened-on-load/hint else replace($form-resources/home-search-options-opened-on-load/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/home-search-options-opened-on-load/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -6491,6 +6618,7 @@
                                                 <xf:select1 id="analytics-enable-value-control" appearance="segmented" ref="analytics-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/analytics-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/analytics-enable/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/analytics-enable/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -6506,6 +6634,7 @@
                                                 <xf:select1 id="analytics-show-usernames-value-control" appearance="segmented" ref="analytics-show-usernames/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/analytics-show-usernames/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/analytics-show-usernames/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/analytics-show-usernames/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -6584,6 +6713,7 @@
                                                 <xf:select1 id="console-history-enable-value-control" appearance="segmented" ref="console-history-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/console-history-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/console-history-enable/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/console-history-enable/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -6771,6 +6901,7 @@
                                                 <xf:select1 id="pdf-accessibility-value-control" appearance="segmented" ref="pdf-accessibility/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/pdf-accessibility/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-accessibility/hint else replace($form-resources/pdf-accessibility/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/pdf-accessibility/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -6830,6 +6961,7 @@
                                                 <xf:select1 id="pdf-hyperlinks-value-control" appearance="segmented" ref="pdf-hyperlinks/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/pdf-hyperlinks/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-hyperlinks/hint else replace($form-resources/pdf-hyperlinks/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/pdf-hyperlinks/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -6845,6 +6977,7 @@
                                                 <xf:select1 id="pdf-barcode-value-control" appearance="segmented" ref="pdf-barcode/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/pdf-barcode/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-barcode/hint else replace($form-resources/pdf-barcode/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/pdf-barcode/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -6860,6 +6993,7 @@
                                                 <xf:select1 id="pdf-disable-if-invalid-value-control" appearance="segmented" ref="pdf-disable-if-invalid/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/pdf-disable-if-invalid/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/pdf-disable-if-invalid/hint else replace($form-resources/pdf-disable-if-invalid/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/pdf-disable-if-invalid/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7309,6 +7443,7 @@
                                                         <xf:select1 id="email-attach-pdf-value-control" appearance="segmented" ref="email-attach-pdf/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/email-attach-pdf/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                             <xf:itemset ref="$form-resources/email-attach-pdf/item">
                                                                 <xf:label ref="label"/>
                                                                 <xf:value ref="value"/>
@@ -7321,6 +7456,7 @@
                                                         <xf:select1 id="email-attach-xml-value-control" appearance="segmented" ref="email-attach-xml/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/email-attach-xml/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                             <xf:itemset ref="$form-resources/email-attach-xml/item">
                                                                 <xf:label ref="label"/>
                                                                 <xf:value ref="value"/>
@@ -7333,6 +7469,7 @@
                                                         <xf:select1 id="email-attach-tiff-value-control" appearance="segmented" ref="email-attach-tiff/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/email-attach-tiff/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                             <xf:itemset ref="$form-resources/email-attach-tiff/item">
                                                                 <xf:label ref="label"/>
                                                                 <xf:value ref="value"/>
@@ -7345,6 +7482,7 @@
                                                         <xf:select1 id="email-attach-excel-value-control" appearance="segmented" ref="email-attach-excel/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/email-attach-excel/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                             <xf:itemset ref="$form-resources/email-attach-excel/item">
                                                                 <xf:label ref="label"/>
                                                                 <xf:value ref="value"/>
@@ -7357,6 +7495,7 @@
                                                         <xf:select1 id="email-attach-xml-export-value-control" appearance="segmented" ref="email-attach-xml-export/@selection" class="fr-config-tristate">
                                                             <xf:label ref="$form-resources/email-attach-xml-export/label"/>
                                                             <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', if ($is-global-scope) then ../@name else concat(../@name, '.', $active-override/@app, '.', $active-override/@form), '&lt;/code&gt;')"/>
+                                                            <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                             <xf:itemset ref="$form-resources/email-attach-xml-export/item">
                                                                 <xf:label ref="label"/>
                                                                 <xf:value ref="value"/>
@@ -7708,6 +7847,7 @@
                                                 <xf:select1 id="export-page-enable-value-control" appearance="segmented" ref="export-page-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/export-page-enable/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/export-page-enable/hint else replace($form-resources/export-page-enable/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/export-page-enable/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7749,6 +7889,7 @@
                                                 <xf:select1 id="import-allow-invalid-documents-value-control" appearance="segmented" ref="import-allow-invalid-documents/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/import-allow-invalid-documents/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/import-allow-invalid-documents/hint else replace($form-resources/import-allow-invalid-documents/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/import-allow-invalid-documents/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7764,6 +7905,7 @@
                                                 <xf:select1 id="import-allow-delete-existing-records-value-control" appearance="segmented" ref="import-allow-delete-existing-records/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/import-allow-delete-existing-records/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/import-allow-delete-existing-records/hint else replace($form-resources/import-allow-delete-existing-records/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/import-allow-delete-existing-records/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7779,6 +7921,7 @@
                                                 <xf:select1 id="import-restrict-to-latest-version-value-control" appearance="segmented" ref="import-restrict-to-latest-version/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/import-restrict-to-latest-version/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/import-restrict-to-latest-version/hint else replace($form-resources/import-restrict-to-latest-version/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/import-restrict-to-latest-version/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7794,6 +7937,7 @@
                                                 <xf:select1 id="import-show-app-form-names-value-control" appearance="segmented" ref="import-show-app-form-names/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/import-show-app-form-names/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/import-show-app-form-names/hint else replace($form-resources/import-show-app-form-names/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/import-show-app-form-names/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7868,6 +8012,7 @@
                                                 <xf:select1 id="fb-menu-controls-value-control" appearance="segmented" ref="fb-menu-controls/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-controls/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-controls/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7880,6 +8025,7 @@
                                                 <xf:select1 id="fb-menu-check-form-value-control" appearance="segmented" ref="fb-menu-check-form/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-check-form/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-check-form/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7892,6 +8038,7 @@
                                                 <xf:select1 id="fb-menu-permissions-value-control" appearance="segmented" ref="fb-menu-permissions/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-permissions/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-permissions/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7904,6 +8051,7 @@
                                                 <xf:select1 id="fb-menu-email-value-control" appearance="segmented" ref="fb-menu-email/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-email/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-email/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7916,6 +8064,7 @@
                                                 <xf:select1 id="fb-menu-confirmation-value-control" appearance="segmented" ref="fb-menu-confirmation/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-confirmation/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-confirmation/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7928,6 +8077,7 @@
                                                 <xf:select1 id="fb-menu-messages-value-control" appearance="segmented" ref="fb-menu-messages/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-messages/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-messages/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7940,6 +8090,7 @@
                                                 <xf:select1 id="fb-menu-buttons-value-control" appearance="segmented" ref="fb-menu-buttons/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-buttons/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-buttons/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7952,6 +8103,7 @@
                                                 <xf:select1 id="fb-menu-processes-value-control" appearance="segmented" ref="fb-menu-processes/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-processes/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-processes/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7964,6 +8116,7 @@
                                                 <xf:select1 id="fb-menu-edit-source-value-control" appearance="segmented" ref="fb-menu-edit-source/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-edit-source/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-edit-source/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7984,6 +8137,7 @@
                                                 <xf:select1 id="fb-menu-pdf-value-control" appearance="segmented" ref="fb-menu-pdf/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-pdf/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-pdf/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -7996,6 +8150,7 @@
                                                 <xf:select1 id="fb-menu-schema-value-control" appearance="segmented" ref="fb-menu-schema/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-schema/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-schema/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8016,6 +8171,7 @@
                                                 <xf:select1 id="fb-menu-actions-value-control" appearance="segmented" ref="fb-menu-actions/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-actions/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-actions/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8028,6 +8184,7 @@
                                                 <xf:select1 id="fb-menu-services-http-value-control" appearance="segmented" ref="fb-menu-services-http/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-services-http/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-services-http/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8040,6 +8197,7 @@
                                                 <xf:select1 id="fb-menu-services-database-value-control" appearance="segmented" ref="fb-menu-services-database/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-services-database/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-services-database/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8065,6 +8223,7 @@
                                                 <xf:select1 id="fb-form-title-required-value-control" appearance="segmented" ref="fb-form-title-required/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fb-form-title-required/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/fb-form-title-required/hint else replace($form-resources/fb-form-title-required/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-form-title-required/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8080,6 +8239,7 @@
                                                 <xf:select1 id="fb-form-description-required-value-control" appearance="segmented" ref="fb-form-description-required/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fb-form-description-required/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/fb-form-description-required/hint else replace($form-resources/fb-form-description-required/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-form-description-required/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8095,6 +8255,7 @@
                                                 <xf:select1 id="fb-metadata-logo-value-control" appearance="segmented" ref="fb-metadata-logo/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fb-metadata-logo/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/fb-metadata-logo/hint else replace($form-resources/fb-metadata-logo/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-metadata-logo/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8228,6 +8389,7 @@
                                                 <xf:select1 id="fb-menu-permissions-token-value-control" appearance="segmented" ref="fb-menu-permissions-token/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-permissions-token/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-permissions-token/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8240,6 +8402,7 @@
                                                 <xf:select1 id="fb-menu-permissions-owner-group-value-control" appearance="segmented" ref="fb-menu-permissions-owner-group/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-permissions-owner-group/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-permissions-owner-group/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8252,6 +8415,7 @@
                                                 <xf:select1 id="fb-menu-permissions-list-value-control" appearance="segmented" ref="fb-menu-permissions-list/@selection" class="fr-config-tristate">
                                                     <xf:label ref="$form-resources/fb-menu-permissions-list/label"/>
                                                     <xf:hint mediatype="text/html" value="concat('&lt;code class=&quot;fr-config-prop-name&quot;&gt;', ../@name, '&lt;/code&gt;')"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-menu-permissions-list/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8299,6 +8463,7 @@
                                                 <xf:select1 id="fb-ai-proxy-enable-value-control" appearance="segmented" ref="fb-ai-proxy-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fb-ai-proxy-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-ai-proxy-enable/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-ai-proxy-enable/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8631,6 +8796,7 @@
                                                 <xf:select1 id="fr-ai-proxy-enable-value-control" appearance="segmented" ref="fr-ai-proxy-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fr-ai-proxy-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fr-ai-proxy-enable/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fr-ai-proxy-enable/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8984,6 +9150,7 @@
                                                 <xf:select1 id="fb-mcp-enable-value-control" appearance="segmented" ref="fb-mcp-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fb-mcp-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-mcp-enable/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-mcp-enable/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -8999,6 +9166,7 @@
                                                 <xf:select1 id="fb-mcp-token-enable-value-control" appearance="segmented" ref="fb-mcp-token-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fb-mcp-token-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fb-mcp-token-enable/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fb-mcp-token-enable/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -9023,6 +9191,7 @@
                                                 <xf:select1 id="fr-mcp-enable-value-control" appearance="segmented" ref="fr-mcp-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fr-mcp-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fr-mcp-enable/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fr-mcp-enable/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -9038,6 +9207,7 @@
                                                 <xf:select1 id="fr-mcp-token-enable-value-control" appearance="segmented" ref="fr-mcp-token-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/fr-mcp-token-enable/label"/>
                                                     <xf:hint mediatype="text/html" ref="$form-resources/fr-mcp-token-enable/hint"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/fr-mcp-token-enable/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -9295,6 +9465,7 @@
                                                 <xf:select1 id="auth-user-menu-enable-value-control" appearance="segmented" ref="auth-user-menu-enable/@selection" class="fr-config-select1">
                                                     <xf:label ref="$form-resources/auth-user-menu-enable/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/auth-user-menu-enable/hint else replace($form-resources/auth-user-menu-enable/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
                                                     <xf:itemset ref="$form-resources/auth-user-menu-enable/item">
                                                         <xf:label ref="label"/>
                                                         <xf:value ref="value"/>
@@ -11650,6 +11821,7 @@
                                         <xf:rebuild/>
                                         <xf:recalculate/>
                                         <xf:refresh/>
+                                        <xf:dispatch name="fr-mount-invalid-tabs" targetid="fr-form-model"/>
                                         <xf:dispatch name="fr-ensure-visible-tab" targetid="fr-configuration-categories-tabs"/>
                                         <xxf:hide dialog="fr-config-scope-dialog"/>
                                     </xf:action>

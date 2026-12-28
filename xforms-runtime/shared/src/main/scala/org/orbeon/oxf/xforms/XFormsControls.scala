@@ -236,10 +236,16 @@ class XFormsControls(val containingDocument: XFormsContainingDocument) {
     val focusedBeforeOpt = getFocusedControl
 
     // Update bindings starting at the container control
-    val updater = updateSubtreeBindings(containerControl, collector)
+    val (updater, controlIds) =
+      EventCollector.withBufferCollector { bufferCollector =>
+        updateSubtreeBindings(containerControl, bufferCollector) ->
+          gatherControlsForRefresh(containerControl)
+      }
 
-    val controlIds = gatherControlsForRefresh(containerControl)
-    currentControlTree.updateValueControls(controlIds, collector)
+    EventCollector.withBufferCollector { bufferCollector =>
+      currentControlTree.updateValueControls(controlIds, bufferCollector)
+    }
+
     currentControlTree.dispatchRefreshEvents(controlIds, isInitial = false, collector)
 
     Focus.updateFocusWithEvents(focusedBeforeOpt, updater.partialFocusRepeat)(containingDocument)

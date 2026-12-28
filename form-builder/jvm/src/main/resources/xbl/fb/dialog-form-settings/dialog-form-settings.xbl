@@ -279,6 +279,23 @@
                     <xf:setvalue ref="." value="''"/>
                 </xf:action>
 
+                <!-- Start on the templates page if it is shown, otherwise on the general settings page (#7735) -->
+                <xf:setvalue
+                    ref="instance('navigation')"
+                    value="if ($show-templates) then 'templates' else 'general'"/>
+                <xf:setvalue
+                    ref="instance('template-filter')"
+                    value="''"/>
+                <xf:setvalue
+                    ref="instance('new-source-mode')"
+                    value="if (event('initial-source') = 'published') then 'published' else 'templates'"/>
+                <xf:setvalue ref="instance('published-filter')"           value="''"/>
+                <xf:setvalue ref="instance('selected-published-version')" value="''"/>
+                <xf:insert   ref="instance('published-forms')"            origin="xf:element('published-forms')"/>
+                <xf:delete
+                    if="$is-new-form"
+                    ref="instance('template-forms')/*[not(url = ('oxf:/forms/orbeon/builder/form/template-blank.xml', 'oxf:/forms/orbeon/builder/form/template-wizard.xml'))]"/>
+
                 <xxf:show dialog="dialog"/>
 
                 <xf:var name="form" value="xxf:instance('fb-form-instance')"/>
@@ -298,7 +315,7 @@
 
                 <!-- Check for default template for backward compatibility -->
                 <!-- https://github.com/orbeon/orbeon-forms/issues/6782 -->
-                <xf:action if="doc-available('oxf:/forms/orbeon/builder/form/template.xml')">
+                <xf:action if="$is-new-form and doc-available('oxf:/forms/orbeon/builder/form/template.xml')">
 
                     <xf:var name="template" value="doc('oxf:/forms/orbeon/builder/form/template.xml')"/>
                     <xf:var name="metadata-instance" value="frf:metadataInstanceRootOpt($form)"/>
@@ -319,12 +336,6 @@
                 </xf:action>
 
                 <!-- Load form templates -->
-                <xf:setvalue
-                    ref="instance('new-source-mode')"
-                    value="if (event('initial-source') = 'published') then 'published' else 'templates'"/>
-                <xf:setvalue ref="instance('published-filter')"           value="''"/>
-                <xf:setvalue ref="instance('selected-published-version')" value="''"/>
-                <xf:insert   ref="instance('published-forms')"            origin="xf:element('published-forms')"/>
                 <xf:send
                     if="$is-new-form and $show-templates and $max-templates gt count(instance('template-forms')/*)"
                     submission="search-form-templates-submission">
@@ -337,13 +348,6 @@
                 <xf:send
                     if="$is-new-form and $show-templates and frf:isAuthoringPullAvailable()"
                     submission="search-published-forms-list-submission"/>
-                <!-- Start on the templates page if it is shown, otherwise on the general settings page (#7735) -->
-                <xf:setvalue
-                    ref="instance('navigation')"
-                    value="if ($show-templates) then 'templates' else 'general'"/>
-                <xf:setvalue
-                    ref="instance('template-filter')"
-                    value="''"/>
                 <xf:dispatch
                     if="$is-new-form and $show-templates"
                     name="fr-select-tab"
@@ -549,6 +553,7 @@
                             instance('control-details-bindings')/*     |
                             instance('xbl-settings')/*                 |
                             instance('template-forms')/*               |
+                            instance('published-forms')/*              |
                             instance('controls-label-value-itemset')/* |
                             instance('initial-form-details')/*"/>
 
@@ -1565,7 +1570,7 @@
                                                 <xf:repeat ref="$filtered-published-forms" id="form-published-repeat">
                                                     <xf:var name="pub-app"    value="@app/string()"/>
                                                     <xf:var name="pub-form"   value="@form/string()"/>
-                                                    <xf:var name="pub-title"  value="(title[@xml:lang = $lang][xxf:non-blank()], title[xxf:non-blank()], $pub-form)[1]/string()"/>
+                                                    <xf:var name="pub-title"  value="string((title[@xml:lang = $lang][xxf:non-blank()], title[xxf:non-blank()], $pub-form)[1])"/>
                                                     <xf:var name="ver-count"  value="count(versions/version)"/>
                                                     <xf:var name="latest-ver" value="versions/version[1]/@number/string()"/>
                                                     <xh:div class="fb-template-card fb-published-form-card" title="{{$pub-title}} ({{$pub-app}}/{{$pub-form}})">

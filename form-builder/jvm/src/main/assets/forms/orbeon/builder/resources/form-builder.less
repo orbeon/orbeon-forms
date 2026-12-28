@@ -1093,15 +1093,23 @@ body.orbeon {
         white-space: nowrap;
     }
 
-    .fb-action-drop-indicator {
+    .fb-action-drop-indicator-clip {
         position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 9999;
+    }
+
+    .fb-action-drop-indicator {
+        position: absolute;
         top: 0;
         left: 0;
         height: 3px;
         background-color: var(--orbeon-focus-border-color);
         border-radius: 9999px;
         pointer-events: none;
-        z-index: 9999;
 
         &::before {
             content: "";

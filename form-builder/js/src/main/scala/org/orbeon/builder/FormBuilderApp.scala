@@ -49,6 +49,7 @@ object FormBuilderApp extends App {
     FormRunnerApp.onPageContainsFormsMarkup()
 
     CellBadges.init()
+    ControlSettingsToolbar.init()
     BlockCache
     SectionFocus
     ToolboxSearch

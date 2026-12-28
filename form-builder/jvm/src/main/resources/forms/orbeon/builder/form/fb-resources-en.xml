@@ -2514,6 +2514,8 @@
         <default>Initial</default>
         <show-cell-badges>Show Control Badges</show-cell-badges>
         <show-toolbar>Show Toolbar</show-toolbar>
+        <scroll-left>Scroll toolbar left</scroll-left>
+        <scroll-right>Scroll toolbar right</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>Check Form</label>

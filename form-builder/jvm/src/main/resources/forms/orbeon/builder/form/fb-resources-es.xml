@@ -2490,6 +2490,8 @@
         <default>Inicial</default>
         <show-cell-badges>Mostrar insignias de los controles</show-cell-badges>
         <show-toolbar>Mostrar barra de herramientas</show-toolbar>
+        <scroll-left>Desplazar la barra de herramientas a la izquierda</scroll-left>
+        <scroll-right>Desplazar la barra de herramientas a la derecha</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>Verificar formulario</label>

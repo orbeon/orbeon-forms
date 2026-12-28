@@ -2490,6 +2490,8 @@
         <default>Alkuarvo</default>
         <show-cell-badges>Näytä kenttämerkit</show-cell-badges>
         <show-toolbar>Näytä työkalupalkki</show-toolbar>
+        <scroll-left>Vieritä työkalupalkkia vasemmalle</scroll-left>
+        <scroll-right>Vieritä työkalupalkkia oikealle</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>Tarkista lomake</label>

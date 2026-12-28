@@ -2488,6 +2488,8 @@
         <default>初期値</default>
         <show-cell-badges>コントロールのバッジを表示</show-cell-badges>
         <show-toolbar>ツールバーを表示</show-toolbar>
+        <scroll-left>ツールバーを左にスクロール</scroll-left>
+        <scroll-right>ツールバーを右にスクロール</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>フォームをチェック</label>

@@ -2477,6 +2477,8 @@
         <default>Initieel</default>
         <show-cell-badges>Badges van besturingselementen tonen</show-cell-badges>
         <show-toolbar>Werkbalk tonen</show-toolbar>
+        <scroll-left>Werkbalk naar links scrollen</scroll-left>
+        <scroll-right>Werkbalk naar rechts scrollen</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>Formulier controleren</label>

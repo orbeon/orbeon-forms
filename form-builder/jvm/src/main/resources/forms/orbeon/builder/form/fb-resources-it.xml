@@ -2449,6 +2449,8 @@
         <default>Iniziale</default>
         <show-cell-badges>Mostra i badge dei controlli</show-cell-badges>
         <show-toolbar>Mostra la barra degli strumenti</show-toolbar>
+        <scroll-left>Scorri la barra degli strumenti a sinistra</scroll-left>
+        <scroll-right>Scorri la barra degli strumenti a destra</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>Verifica modulo</label>

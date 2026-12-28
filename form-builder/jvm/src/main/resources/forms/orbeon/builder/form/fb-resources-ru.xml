@@ -2488,6 +2488,8 @@
         <default>Начальное</default>
         <show-cell-badges>Показывать значки элементов управления</show-cell-badges>
         <show-toolbar>Показывать панель инструментов</show-toolbar>
+        <scroll-left>Прокрутить панель инструментов влево</scroll-left>
+        <scroll-right>Прокрутить панель инструментов вправо</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>Проверка формы</label>

@@ -2477,6 +2477,8 @@
         <default>Startverdi</default>
         <show-cell-badges>Vis kontrollmerker</show-cell-badges>
         <show-toolbar>Vis verktøylinje</show-toolbar>
+        <scroll-left>Rull verktøylinjen mot venstre</scroll-left>
+        <scroll-right>Rull verktøylinjen mot høyre</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>Kontroller skjema</label>

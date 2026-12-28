@@ -2447,6 +2447,8 @@
         <default>Initialwert</default>
         <show-cell-badges>Steuerelement-Badges anzeigen</show-cell-badges>
         <show-toolbar>Symbolleiste anzeigen</show-toolbar>
+        <scroll-left>Symbolleiste nach links scrollen</scroll-left>
+        <scroll-right>Symbolleiste nach rechts scrollen</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>Formular prüfen</label>

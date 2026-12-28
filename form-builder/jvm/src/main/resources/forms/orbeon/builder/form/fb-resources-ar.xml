@@ -2496,6 +2496,8 @@
         <default>القيمة الأولية</default>
         <show-cell-badges>إظهار شارات عناصر التحكم</show-cell-badges>
         <show-toolbar>إظهار شريط الأدوات</show-toolbar>
+        <scroll-left>تمرير شريط الأدوات لليسار</scroll-left>
+        <scroll-right>تمرير شريط الأدوات لليمين</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>فحص النموذج</label>

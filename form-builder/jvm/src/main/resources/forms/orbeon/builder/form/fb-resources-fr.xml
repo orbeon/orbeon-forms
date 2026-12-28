@@ -2515,6 +2515,8 @@
         <default>Initial</default>
         <show-cell-badges>Afficher les badges des contrôles</show-cell-badges>
         <show-toolbar>Afficher la barre d'outils</show-toolbar>
+        <scroll-left>Faire défiler la barre d'outils vers la gauche</scroll-left>
+        <scroll-right>Faire défiler la barre d'outils vers la droite</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>Vérifier le formulaire</label>

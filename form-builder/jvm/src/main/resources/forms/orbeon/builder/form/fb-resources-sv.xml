@@ -2524,6 +2524,8 @@
         <default>Förvalt</default>
         <show-cell-badges>Visa kontrollmärken</show-cell-badges>
         <show-toolbar>Visa verktygsfält</show-toolbar>
+        <scroll-left>Rulla verktygsfältet åt vänster</scroll-left>
+        <scroll-right>Rulla verktygsfältet åt höger</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>Kontrollera formulär</label>

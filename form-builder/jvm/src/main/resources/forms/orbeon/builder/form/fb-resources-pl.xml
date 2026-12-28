@@ -2493,6 +2493,8 @@
         <default>Początkowa</default>
         <show-cell-badges>Pokaż znaczniki kontrolek</show-cell-badges>
         <show-toolbar>Pokaż pasek narzędzi</show-toolbar>
+        <scroll-left>Przewiń pasek narzędzi w lewo</scroll-left>
+        <scroll-right>Przewiń pasek narzędzi w prawo</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>Sprawdź formularz</label>

@@ -220,6 +220,16 @@
             <xf:var name="is-repeat-grid"    value="exists($enclosing-grid/@id) and frf:isRepeat($enclosing-grid)"/>
             <xf:var name="grid-name"         value="if ($is-repeat-grid) then frf:controlNameFromId($enclosing-grid/@id) else ''"/>
 
+            <!-- Scroll left cue when overflowing -->
+            <xh:button
+                type="button"
+                class="fb-toolbar-scroll-btn fb-toolbar-scroll-left"
+                aria-label="{$form-resources/control-settings-toolbar/scroll-left}"
+                title="{$form-resources/control-settings-toolbar/scroll-left}">
+                <xh:i class="fa fa-chevron-left" aria-hidden="true"/>
+            </xh:button>
+
+            <xh:div class="fb-toolbar-scroll">
             <!-- Enclosing Section / Repeated Grid context -->
             <xh:div class="fb-toolbar-group fb-toolbar-group-container">
                 <xf:trigger
@@ -532,6 +542,16 @@
                     </xf:trigger>
                 </xh:div>
             </xf:group>
+            </xh:div>
+
+            <!-- Scroll right cue when overflowing -->
+            <xh:button
+                type="button"
+                class="fb-toolbar-scroll-btn fb-toolbar-scroll-right"
+                aria-label="{$form-resources/control-settings-toolbar/scroll-right}"
+                title="{$form-resources/control-settings-toolbar/scroll-right}">
+                <xh:i class="fa fa-chevron-right" aria-hidden="true"/>
+            </xh:button>
         </xf:group>
 
         <xh:div class="fb-main{' fb-has-control-toolbar'[xxf:instance('fb-toolbar-instance')/@visible = 'true']}{' fb-hide-cell-badges'[xxf:instance('fb-toolbar-instance')/@show-cell-badges = 'false']}{' fb-has-outline'[xxf:instance('fb-toolbar-instance')/@outline-visible = 'true']}">

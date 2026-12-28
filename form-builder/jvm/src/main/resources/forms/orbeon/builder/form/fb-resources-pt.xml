@@ -2476,6 +2476,8 @@
         <default>Inicial</default>
         <show-cell-badges>Mostrar indicadores dos controlos</show-cell-badges>
         <show-toolbar>Mostrar barra de ferramentas</show-toolbar>
+        <scroll-left>Deslocar a barra de ferramentas para a esquerda</scroll-left>
+        <scroll-right>Deslocar a barra de ferramentas para a direita</scroll-right>
     </control-settings-toolbar>
     <dialog-check-form>
         <label>Verificar formulário</label>

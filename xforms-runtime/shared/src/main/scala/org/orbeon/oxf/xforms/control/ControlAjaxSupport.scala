@@ -94,7 +94,11 @@ trait ControlAjaxSupport {
     previousControlOpt: Option[XFormsControl],
     collector         : ErrorEventCollector
   ): Option[String] =
-    if (staticLhhaSupport.hasLocal(lhha) || staticLhhaSupport.hasLhhaPlaceholder(lhha)) {
+    if (hasByLhhaPlaceholder(staticLhhaSupport, lhha)) {
+      val value1 = previousControlOpt.map(pc => pc.isRelevant.flatOption(pc.directOrByLocalLhhaValue(lhha, collector)))
+      val value2 = self.isRelevant.flatOption(self.directOrByLocalLhhaValue(lhha, collector))
+      (! value1.contains(value2)).option(value2.getOrElse(""))
+    } else if (staticLhhaSupport.hasLocal(lhha) || staticLhhaSupport.hasLhhaPlaceholder(lhha)) {
       val value1  = previousControlOpt.map(_.lhhaProperty(lhha, local = true).value(collector))
       val lhha2   = self.lhhaProperty(lhha, local = true)
       val value2  = lhha2.value(collector)

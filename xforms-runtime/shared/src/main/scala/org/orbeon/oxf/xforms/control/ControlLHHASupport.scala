@@ -15,6 +15,7 @@ package org.orbeon.oxf.xforms.control
 
 import cats.data.NonEmptyList
 import org.orbeon.datatypes.LocationData
+import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.IndentedLogger
 import org.orbeon.oxf.util.MarkupUtils.MarkupStringOps
 import org.orbeon.oxf.xforms.analysis.controls.{LHHA, LHHAAnalysis, StaticLHHASupport}
@@ -223,8 +224,22 @@ trait ControlLHHASupport {
   def htmlLhhaSupport: Set[LHHA] = LHHA.DefaultLHHAHTMLSupport
   def ajaxLhhaSupport: Seq[LHHA] = LHHA.values
 
-  def compareLHHA(other: XFormsControl, collector: ErrorEventCollector): Boolean =
-    ajaxLhhaSupport forall (lhha => lhhaProperty(lhha, local = true).value(collector) == other.lhhaProperty(lhha, local = true).value(collector))
+  protected def hasByLhhaPlaceholder(staticLhhaSupport: StaticLHHASupport, lhha: LHHA): Boolean =
+    ! self.isInstanceOf[XFormsComponentControl] &&
+    ! staticLhhaSupport.hasDirectLhha(lhha)     &&
+    staticLhhaSupport.hasLhhaPlaceholder(lhha)  &&
+    (lhha == LHHA.Label || (lhha == LHHA.Hint && ! staticLhhaSupport.hasLhhaPlaceholder(LHHA.Label)))
+
+  def compareLHHA(other: XFormsControl, collector: ErrorEventCollector): Boolean = {
+    val staticLhhaSupportOpt = staticControl.cast[StaticLHHASupport]
+    ajaxLhhaSupport.forall { lhha =>
+      if (staticLhhaSupportOpt.exists(hasByLhhaPlaceholder(_, lhha)))
+        self.isRelevant.flatOption(directOrByLocalLhhaValue(lhha, collector)) ==
+          other.isRelevant.flatOption(other.directOrByLocalLhhaValue(lhha, collector))
+      else
+        lhhaProperty(lhha, local = true).value(collector) == other.lhhaProperty(lhha, local = true).value(collector)
+    }
+  }
 
   // Convenience accessors
   final def getLabel   (collector: ErrorEventCollector): Option[String] = Option(lhhaProperty(LHHA.Label, local = hasLocalLhha(LHHA.Label)).value(collector))

@@ -4255,11 +4255,11 @@
                             <xf:var name="view-mode" value="(@_view-mode[xxf:non-blank()], 'visual')[1]"/>
 
                             <xh:div class="fr-process-tab-content">
-                                <!-- Inline process name (shown only when editable) -->
-                                <xh:div class="fr-process-name-inline {'xforms-hidden'[$is-name-readonly]}">
+                                <!-- Process name (shown only when editable) -->
+                                <xh:div class="fr-process-name {'xforms-hidden'[$is-name-readonly]}">
                                     <xf:input ref="@name[not($is-name-readonly)]" id="fr-process-name" class="fr-process-name-input">
                                         <xf:label value="$r/process-name/label"/>
-                                        <xf:hint value="$r/process-name/hint" appearance="minimal"/>
+                                        <xf:hint value="$r/process-name/hint"/>
                                         <xf:alert value="$r/process-name/alert"/>
                                     </xf:input>
                                 </xh:div>

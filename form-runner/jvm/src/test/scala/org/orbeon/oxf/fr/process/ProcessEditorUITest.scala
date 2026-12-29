@@ -26,6 +26,7 @@ import org.orbeon.oxf.xforms.control.{XFormsComponentControl, XFormsSingleNodeCo
 import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.oxf.xforms.submission.ReplaceType
 import org.orbeon.oxf.xml.TransformerUtils
+import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.NodeConversions
 import org.orbeon.scaxon.SimplePath.*
 import org.orbeon.xforms.{RelevanceHandling, XFormsNames}
@@ -1036,6 +1037,118 @@ class ProcessEditorUITest extends DocumentTestBase with ResourceManagerSupport w
           }.toList
           assert(containerAlertOutputs.size == 3)
           assert(containerAlertOutputs.forall(_.appearances.contains(XFormsNames.XFORMS_MINIMAL_APPEARANCE_QNAME)))
+        }
+      }
+    }
+
+    it("must insert inside an empty `group` or `if` (`then`) when clicking `+`, and as a sibling once non-empty (#8311)") {
+      withTestExternalContext { _ =>
+        val hostDoc =
+          setupDocument(
+            NodeConversions.elemToOrbeonDom(
+              <xh:html
+                xmlns:xh="http://www.w3.org/1999/xhtml"
+                xmlns:xf="http://www.w3.org/2002/xforms"
+                xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+                <xh:head>
+                  <xf:model id="fr-form-model" xxf:function-library="org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+                    <xf:instance id="fr-form-instance"><form/></xf:instance>
+                    <xf:instance id="fr-language-instance"><lang>en</lang></xf:instance>
+                    <xf:instance id="fr-fr-resources" xxf:readonly="true" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+                      <resources><resource xml:lang="en"><detail><labels><errors>Errors</errors></labels></detail></resource></resources>
+                    </xf:instance>
+                  </xf:model>
+                </xh:head>
+                <xh:body>
+                  <fr:dialog-process-editor id="test-process-editor-add-into-empty"/>
+                </xh:body>
+              </xh:html>
+            )
+          )
+
+        withActionAndDoc(hostDoc) {
+          val initConfig =
+            ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+              """<processes><process name="p1">(save) then if ("true()") then save else save</process></processes>"""
+            )
+
+          hostDoc.withOutermostActionHandler {
+            dispatch(
+              name        = "fr-show-dialog",
+              effectiveId = "test-process-editor-add-into-empty",
+              properties  = Map(
+                "config" -> Some(initConfig),
+                "mode"   -> Some("single")
+              )
+            )
+          }
+          hostDoc.synchronizeAndRefresh()
+
+          val comp = ControlsIterator(hostDoc.controls.getCurrentControlTree).collectFirst {
+            case c: XFormsComponentControl if c.staticControl.staticId == "test-process-editor-add-into-empty" => c
+          }.get
+
+          val procModel    = comp.nestedContainerOpt.get.models.head
+          val procInstance = procModel.defaultInstanceOpt.get
+          def procElem     = (procInstance.rootElement / "process").head
+
+          def buttonsByClass(cls: String) =
+            ControlsIterator(comp, includeSelf = false).collect {
+              case c: XFormsSingleNodeControl
+                  if c.isRelevant &&
+                    c.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[Set]().contains(cls)) =>
+                c
+            }.toList
+
+          def clickButtonFor(cls: String, node: NodeInfo): Unit = {
+            val trigger = buttonsByClass(cls).find(_.bindingContext.singleNodeOpt.exists(_ isSameNodeInfo node)).get
+            hostDoc.withOutermostActionHandler {
+              dispatch(name = "DOMActivate", effectiveId = trigger.effectiveId)
+            }
+            hostDoc.synchronizeAndRefresh()
+          }
+
+          val groupStep = (procElem / "step").head
+          val condStep  = (procElem / "step")(1)
+          val elseElem  = (condStep / "else").head
+
+          // Remove the sole step inside each container via the UI `-` button
+          clickButtonFor("fr-process-btn-remove", (groupStep / "step").head)
+          clickButtonFor("fr-process-btn-remove", (condStep / "then" / "step").head)
+          clickButtonFor("fr-process-btn-remove", (elseElem / "step").head)
+
+          assert((groupStep / "step").isEmpty)
+          assert((condStep / "then" / "step").isEmpty)
+          assert((elseElem / "step").isEmpty)
+          assert((procElem / "step").size == 2)
+
+          // Clicking `+` on empty `group`, empty `if`, and empty `else` inserts a step inside each container
+          clickButtonFor("fr-process-btn-add", groupStep)
+          assert((groupStep / "step").size == 1)
+          assert((procElem / "step").size == 2)
+
+          clickButtonFor("fr-process-btn-add", condStep)
+          assert((condStep / "then" / "step").size == 1)
+          assert((procElem / "step").size == 2)
+
+          clickButtonFor("fr-process-btn-add", elseElem)
+          assert((elseElem / "step").size == 1)
+          assert((procElem / "step").size == 2)
+
+          // Clicking `+` on non-empty `group` and `if` inserts a sibling after the block; `else` still appends inside `else`
+          clickButtonFor("fr-process-btn-add", groupStep)
+          assert((groupStep / "step").size == 1)
+          assert((procElem / "step").size == 3)
+          assert((procElem / "step")(1).attValue("type") == "action")
+
+          clickButtonFor("fr-process-btn-add", condStep)
+          assert((condStep / "then" / "step").size == 1)
+          assert((procElem / "step").size == 4)
+          assert((procElem / "step")(3).attValue("type") == "action")
+
+          clickButtonFor("fr-process-btn-add", elseElem)
+          assert((elseElem / "step").size == 2)
+          assert((procElem / "step").size == 4)
         }
       }
     }

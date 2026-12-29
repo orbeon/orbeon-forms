@@ -4999,18 +4999,29 @@
                                                                 <xf:label><xh:i class="fa fa-fw fa-plus-circle" title="{$r/step-actions/add-step}"/></xf:label>
                                                                 <xf:action event="DOMActivate">
                                                                     <xf:var name="process" value="$current/ancestor::process[1]"/>
+                                                                    <xf:var
+                                                                        name="insert-into"
+                                                                        value="
+                                                                            if ($current[self::else]) then
+                                                                                $current
+                                                                            else if ($current[self::step[@type = 'group' and empty(step)]]) then
+                                                                                $current
+                                                                            else if ($current[self::step[@type = 'condition' and empty(then/step)]]) then
+                                                                                $current/then
+                                                                            else
+                                                                                ()"/>
                                                                     <xf:insert
-                                                                        if="$current[self::else]"
-                                                                        context="$current"
+                                                                        if="exists($insert-into)"
+                                                                        context="$insert-into"
                                                                         origin="peu:newActionTemplateXml('', 'then')"/>
                                                                     <xf:insert
-                                                                        if="$current[not(self::else)]"
+                                                                        if="empty($insert-into)"
                                                                         ref="$current"
                                                                         position="after"
                                                                         origin="peu:newActionTemplateXml('', 'then')"/>
                                                                     <xf:var
                                                                         name="new-step"
-                                                                        value="if ($current[self::else]) then $current/step[last()] else $current/following-sibling::step[1]"/>
+                                                                        value="if (exists($insert-into)) then $insert-into/step[last()] else $current/following-sibling::step[1]"/>
                                                                     <xf:var
                                                                         name="new-index"
                                                                         value="count($process//*[self::step or self::else][. &lt;&lt; $new-step]) + 1"/>
@@ -5018,7 +5029,7 @@
                                                                     <xf:recalculate/>
                                                                     <xf:revalidate/>
                                                                     <xf:refresh/>
-                                                                    <xf:dispatch if="exists($new-index)" name="fr-focus-step" targetid="fr-process-steps-group">
+                                                                    <xf:dispatch if="exists($new-step)" name="fr-focus-step" targetid="fr-process-steps-group">
                                                                         <xf:property name="index" value="$new-index"/>
                                                                     </xf:dispatch>
                                                                 </xf:action>

@@ -37,8 +37,9 @@
 
     .fr-dialog-process-editor {
         width: 1130px;
-        max-width: calc(100vw - 20px);
-        max-height: calc(100vh - 40px);
+        max-width: ~"calc(100vw - 20px)";
+        margin-top: 24px;
+        max-height: ~"calc(100dvh - 48px)";
 
         &[open] {
             display: flex;
@@ -62,6 +63,16 @@
             flex-direction: column;
             min-height: 0;
             flex: 1 1 auto;
+        }
+
+        .xbl-fr-error-summary {
+            flex-shrink: 0;
+
+            .fr-error-group {
+                clear: both;
+                max-height: ~"min(160px, 25dvh)";
+                overflow-y: auto;
+            }
         }
 
         .fr-dialog-buttons {

@@ -4547,7 +4547,7 @@
                                                                                 <xf:var name="enclosing-proc-name" value="($current/ancestor::process/@name)[1]"/>
                                                                                 <xf:var name="effective-widget"    value="
                                                                                     if ($is-avt-mode or $is-custom) then
-                                                                                        $text-widget
+                                                                                        if ($raw-kind = 'http-headers') then 'avt-multiline' else $text-widget
                                                                                     else if ($raw-kind = 'control-name') then
                                                                                         if (exists($current/param[@name = 'section-name']) or empty(instance('form-context-instance')/controls/item)) then $text-widget else 'control-name'
                                                                                     else if ($raw-kind = 'section-name') then
@@ -4901,6 +4901,14 @@
                                                                                                     <xf:hint value="$param-placeholder" appearance="minimal"/>
                                                                                                     <xf:alert value="$alert-text"/>
                                                                                                 </xf:input>
+                                                                                            </xf:case>
+
+                                                                                            <xf:case value="'avt-multiline'">
+                                                                                                <xf:textarea ref=".[$effective-widget = 'avt-multiline']" appearance="xpath-completion" avt="true" class="fr-process-param-input {'fr-process-code-input'[$is-avt-mode]}">
+                                                                                                    <xf:label value="$summary-label"/>
+                                                                                                    <xf:hint value="$param-placeholder" appearance="minimal"/>
+                                                                                                    <xf:alert value="$alert-text"/>
+                                                                                                </xf:textarea>
                                                                                             </xf:case>
 
                                                                                             <xf:case value="'text'">

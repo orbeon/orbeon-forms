@@ -21,7 +21,7 @@ import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.XPath
 import org.orbeon.oxf.xforms.action.XFormsAPI.{delete, setvalue}
 import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
-import org.orbeon.oxf.xforms.control.controls.XFormsOutputControl
+import org.orbeon.oxf.xforms.control.controls.{XFormsInputControl, XFormsOutputControl, XFormsTextareaControl}
 import org.orbeon.oxf.xforms.control.{XFormsComponentControl, XFormsSingleNodeControl, XFormsValueControl}
 import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.oxf.xforms.submission.ReplaceType
@@ -738,6 +738,117 @@ class ProcessEditorUITest extends DocumentTestBase with ResourceManagerSupport w
             assert(reloadedHeader.attValue("type") == "secret")
             assert(reloadedHeader.attValue("secret-name") == "future-env-secret")
             assert(reloadedHeader.attValue("secret-format") == "bearer")
+          }
+        }
+      }
+
+      it("should preserve multiline HTTP headers when toggling dynamic value template mode (#8308)") {
+        withTestExternalContext { _ =>
+          val hostDoc =
+            setupDocument(
+              NodeConversions.elemToOrbeonDom(
+                <xh:html
+                  xmlns:xh="http://www.w3.org/1999/xhtml"
+                  xmlns:xf="http://www.w3.org/2002/xforms"
+                  xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+                  <xh:head>
+                    <xf:model id="fr-form-model" xxf:function-library="org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+                      <xf:instance id="fr-form-instance"><form/></xf:instance>
+                      <xf:instance id="fr-language-instance"><lang>en</lang></xf:instance>
+                      <xf:instance id="fr-fr-resources" xxf:readonly="true" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+                        <resources><resource xml:lang="en"><detail><labels><errors>Errors</errors></labels></detail></resource></resources>
+                      </xf:instance>
+                    </xf:model>
+                  </xh:head>
+                  <xh:body>
+                    <fr:dialog-process-editor id="test-process-editor-headers-avt"/>
+                  </xh:body>
+                </xh:html>
+              )
+            )
+
+          withActionAndDoc(hostDoc) {
+            val initConfig =
+              ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+                """<processes><process name="send-multi">send(uri = "https://api.example.com/hook", method = "POST", headers = "X-Client: orbeon-fr\nX-User: {fr:username()}\nAuthorization: Bearer {fr:secret('crm-token')}")</process></processes>"""
+              )
+            val initCtx =
+              ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+                """<form-context><secrets><item label="crm-token" value="crm-token"/></secrets></form-context>"""
+              )
+
+            hostDoc.withOutermostActionHandler {
+              dispatch(
+                name        = "fr-show-dialog",
+                effectiveId = "test-process-editor-headers-avt",
+                properties  = Map(
+                  "config"       -> Some(initConfig),
+                  "form-context" -> Some(initCtx),
+                  "mode"         -> Some("single")
+                )
+              )
+            }
+            hostDoc.synchronizeAndRefresh()
+
+            val comp   = ControlsIterator(hostDoc.controls.getCurrentControlTree).collectFirst { case c: XFormsComponentControl if c.staticControl.staticId == "test-process-editor-headers-avt" => c }.get
+            val pModel = comp.nestedContainerOpt.get.models.find(_.getId == "model").get
+
+            def headersParamElem: NodeInfo =
+              (pModel.getDefaultInstance.rootElement / "process" / "step" / "param").find(_.attValue("name") == "headers").get
+
+            def findHeadersAvtToggle =
+              ControlsIterator(comp, includeSelf = false)
+                .collectFirst {
+                  case c: XFormsSingleNodeControl
+                    if c.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[Set]().contains("fr-process-avt-toggle")) &&
+                       c.boundNodeOpt.exists(_.attValueOpt("name").contains("headers")) => c
+                }
+                .get
+
+            // Toggle structured -> `{…}` AVT mode
+            hostDoc.withOutermostActionHandler {
+              dispatch(name = "DOMActivate", effectiveId = findHeadersAvtToggle.effectiveId)
+            }
+            hostDoc.synchronizeAndRefresh()
+
+            assert(headersParamElem.attValue("avt-mode") == "true")
+            assert(headersParamElem.stringValue == "X-Client: orbeon-fr\nX-User: {fr:username()}\nAuthorization: Bearer {fr:secret('crm-token')}")
+
+            // The active AVT control for `headers` must be a multiline `<xf:textarea>` (not `<xf:input>`)
+            val headersXpathComp =
+              ControlsIterator(comp, includeSelf = false)
+                .collectFirst {
+                  case c: XFormsComponentControl
+                    if c.isRelevant &&
+                       c.staticControl.commonBinding.bindingElemId.contains("fr-xpath-completion") &&
+                       c.boundNodeOpt.exists(_.attValueOpt("name").contains("headers")) => c
+                }
+                .get
+
+            val innerTextareaOpt = ControlsIterator(headersXpathComp, includeSelf = false).collectFirst { case t: XFormsTextareaControl => t }
+            val innerInputOpt    = ControlsIterator(headersXpathComp, includeSelf = false).collectFirst { case i: XFormsInputControl => i }
+            assert(innerTextareaOpt.isDefined)
+            assert(innerInputOpt.isEmpty)
+            assert(innerTextareaOpt.get.getValue(EventCollector.Throw) == "X-Client: orbeon-fr\nX-User: {fr:username()}\nAuthorization: Bearer {fr:secret('crm-token')}")
+
+            // Edit the multiline textarea value (modify a header and add another header)
+            val editedHeaders = "X-Client: orbeon-updated\nX-User: {fr:username()}\nAuthorization: Bearer {fr:secret('crm-token')}\nX-Env: prod"
+            setControlValue(innerTextareaOpt.get.effectiveId, editedHeaders)
+            hostDoc.synchronizeAndRefresh()
+
+            // Toggle `{…}` AVT mode -> structured mode
+            hostDoc.withOutermostActionHandler {
+              dispatch(name = "DOMActivate", effectiveId = findHeadersAvtToggle.effectiveId)
+            }
+            hostDoc.synchronizeAndRefresh()
+
+            assert(headersParamElem.attValue("avt-mode") == "false")
+            val rows = (headersParamElem / "header").toList
+            assert(rows.size == 4)
+            assert(rows(0).attValue("name") == "X-Client" && rows(0).attValue("type") == "text" && rows(0).attValue("value") == "orbeon-updated")
+            assert(rows(1).attValue("name") == "X-User" && rows(1).attValue("type") == "formula" && rows(1).attValue("formula") == "fr:username()")
+            assert(rows(2).attValue("name") == "Authorization" && rows(2).attValue("type") == "secret" && rows(2).attValue("secret-name") == "crm-token" && rows(2).attValue("secret-format") == "bearer")
+            assert(rows(3).attValue("name") == "X-Env" && rows(3).attValue("type") == "text" && rows(3).attValue("value") == "prod")
           }
         }
       }

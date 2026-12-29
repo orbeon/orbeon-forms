@@ -432,6 +432,7 @@
 
             .xforms-visited.xforms-invalid {
                 input.xforms-input-input,
+                textarea,
                 > select,
                 .fr-select1-picker-trigger {
                     border-color: var(--orbeon-error-color);
@@ -667,13 +668,21 @@
                         display: block;
                         width: 100%;
 
-                        input.xforms-input-input {
+                        input.xforms-input-input,
+                        textarea {
                             width: 100%;
                             box-sizing: border-box;
                         }
 
-                        &.fr-process-code-input input.xforms-input-input {
-                            font-family: monospace;
+                        textarea {
+                            resize: vertical;
+                        }
+
+                        &.fr-process-code-input {
+                            input.xforms-input-input,
+                            textarea {
+                                font-family: monospace;
+                            }
                         }
                     }
 

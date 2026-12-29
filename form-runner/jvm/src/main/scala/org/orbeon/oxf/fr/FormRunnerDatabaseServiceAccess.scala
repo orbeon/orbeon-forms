@@ -119,7 +119,7 @@ object FormRunnerDatabaseServiceAccess {
       ! s.contains("//")                               &&
       ! s.contains("..")                               &&
       s.forall(c =>
-        c > ' ' && c < 0x7f && c != ':' && c != '\\' && c != '*' && c != ',' && c != ';' && c != '\'' && c != '"'
+        c > ' ' && c < 0x7f && c != ':' && c != '\\' && c != '*' && c != ',' && c != ';' && c != '\'' && c != '"' && c != '+' && c != '%'
       )
   }
 

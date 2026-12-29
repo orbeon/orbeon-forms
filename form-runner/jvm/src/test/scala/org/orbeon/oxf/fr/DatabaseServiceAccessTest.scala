@@ -61,6 +61,8 @@ class DatabaseServiceAccessTest
       assert(! FormRunnerDatabaseServiceAccess.isValidDatasourceName("a//b"))
       assert(! FormRunnerDatabaseServiceAccess.isValidDatasourceName("a\\b"))
       assert(! FormRunnerDatabaseServiceAccess.isValidDatasourceName("a b"))
+      assert(! FormRunnerDatabaseServiceAccess.isValidDatasourceName("foo+bar"))
+      assert(! FormRunnerDatabaseServiceAccess.isValidDatasourceName("foo%20bar"))
       assert(! FormRunnerDatabaseServiceAccess.isValidDatasourceName("hr;drop"))
 
       assert(FormRunnerDatabaseServiceAccess.isValidDatasourcesPropertyValue(""))

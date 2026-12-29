@@ -9759,11 +9759,11 @@
                                                         <xf:setvalue ref="../@value" value="../@default"/>
                                                     </xf:action>
                                                 </fr:checkbox-input>
-                                                <xf:input id="database-services-datasources-value-control" ref="database-services-datasources/@value" class="fr-config-value-control">
+                                                <fr:tags-input id="database-services-datasources-value-control" ref="database-services-datasources/@value" class="fr-config-value-control">
                                                     <xf:label ref="$form-resources/database-services-datasources/label"/>
                                                     <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/database-services-datasources/hint else replace($form-resources/database-services-datasources/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
                                                     <xf:alert ref="$form-resources/alerts/database-service-datasources"/>
-                                                </xf:input>
+                                                </fr:tags-input>
                                             </fr:c>
                                         </fr:grid>
                                     </xh:div>

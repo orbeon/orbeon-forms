@@ -1387,7 +1387,9 @@ class FRErrors extends FunctionSupport with RuntimeDependentFunction {
       val id          = errorNode.attValue("id")
       val effectiveId = if (XFormsId.isAbsoluteId(id)) XFormsId.absoluteIdToEffectiveId(id) else id
       val controlOpt  = xfc.containingDocument.findControlByEffectiveId(effectiveId)
-      val controlName = frc.controlNameFromIdOpt(effectiveId).getOrElse(throw new IllegalStateException(s"Could not find control name for effective id: `$effectiveId`"))
+      val controlName =
+        ErrorSummary.controlNameForControlIdOpt(id, xfc.containingDocument)
+          .getOrElse(throw new IllegalStateException(s"Could not find control name for effective id: `$effectiveId`"))
       val dataEnteredOpt =
         controlOpt
           .flatMap {

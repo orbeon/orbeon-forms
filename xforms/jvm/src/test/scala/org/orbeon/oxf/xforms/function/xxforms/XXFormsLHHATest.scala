@@ -135,5 +135,116 @@ class XXFormsLHHATest extends DocumentTestBase with ResourceManagerSupport with 
     assert(extLabelAfterFill.associatedControlsRequired)
     assert(extLabelAfterFill.associatedControlsEmpty.contains(false))
   }
+
+    it("#8284: must expose label/help/hint via xxbl:label-for on UI events without inheriting outer alert") {
+
+      this setupDocument
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:xbl="http://www.w3.org/ns/xbl"
+          xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+          xmlns:my="http://example.org/my">
+          <xh:head>
+            <xf:model>
+              <xf:instance>
+                <_>
+                  <v1/>
+                  <v2/>
+                </_>
+              </xf:instance>
+              <xf:bind ref="v1" constraint="false()"/>
+              <xf:bind ref="v2" constraint="false()"/>
+
+              <xf:instance id="results">
+                <results
+                  label1="" help1="" hint1="" alert1=""
+                  label2="" help2="" hint2="" alert2=""/>
+              </xf:instance>
+            </xf:model>
+
+            <xbl:xbl>
+              <xbl:binding
+                id="my-with-inner-alert"
+                element="my|with-inner-alert"
+                xxbl:mode="binding lhha value"
+                xxbl:label-for="inner">
+                <xbl:implementation>
+                  <xf:model id="m1">
+                    <xf:instance id="local"><_><v/></_></xf:instance>
+                    <xf:bind ref="v" constraint="false()"/>
+                  </xf:model>
+                </xbl:implementation>
+                <xbl:template>
+                  <xf:input id="inner" ref="instance('local')/v">
+                    <xf:alert>Inner alert</xf:alert>
+                  </xf:input>
+                </xbl:template>
+              </xbl:binding>
+
+              <xbl:binding
+                id="my-without-inner-alert"
+                element="my|without-inner-alert"
+                xxbl:mode="binding lhha value"
+                xxbl:label-for="inner">
+                <xbl:template>
+                  <xf:input id="inner" ref="xxf:binding('my-without-inner-alert')"/>
+                </xbl:template>
+              </xbl:binding>
+            </xbl:xbl>
+          </xh:head>
+          <xh:body>
+            <xf:group id="g1">
+              <xf:action event="xforms-invalid" xxf:phantom="true" phase="capture" if="event('xxf:targetid') = 'inner'">
+                <xf:setvalue ref="instance('results')/@label1" value="event('xxf:label')"/>
+                <xf:setvalue ref="instance('results')/@help1"  value="event('xxf:help')"/>
+                <xf:setvalue ref="instance('results')/@hint1"  value="event('xxf:hint')"/>
+                <xf:setvalue ref="instance('results')/@alert1" value="event('xxf:alert')"/>
+              </xf:action>
+              <my:with-inner-alert id="c1" ref="v1">
+                <xf:label>Outer Label 1</xf:label>
+                <xf:help>Outer Help 1</xf:help>
+                <xf:hint>Outer Hint 1</xf:hint>
+                <xf:alert>Outer Alert 1</xf:alert>
+              </my:with-inner-alert>
+            </xf:group>
+
+            <xf:group id="g2">
+              <xf:action event="xforms-invalid" xxf:phantom="true" phase="capture" if="event('xxf:targetid') = 'inner'">
+                <xf:setvalue ref="instance('results')/@label2" value="event('xxf:label')"/>
+                <xf:setvalue ref="instance('results')/@help2"  value="event('xxf:help')"/>
+                <xf:setvalue ref="instance('results')/@hint2"  value="event('xxf:hint')"/>
+                <xf:setvalue ref="instance('results')/@alert2" value="event('xxf:alert')"/>
+              </xf:action>
+              <my:without-inner-alert id="c2" ref="v2">
+                <xf:label>Outer Label 2</xf:label>
+                <xf:help>Outer Help 2</xf:help>
+                <xf:hint>Outer Hint 2</xf:hint>
+                <xf:alert>Outer Alert 2</xf:alert>
+              </my:without-inner-alert>
+            </xf:group>
+
+            <xf:output id="label1" ref="instance('results')/@label1"/>
+            <xf:output id="help1"  ref="instance('results')/@help1"/>
+            <xf:output id="hint1"  ref="instance('results')/@hint1"/>
+            <xf:output id="alert1" ref="instance('results')/@alert1"/>
+            <xf:output id="label2" ref="instance('results')/@label2"/>
+            <xf:output id="help2"  ref="instance('results')/@help2"/>
+            <xf:output id="hint2"  ref="instance('results')/@hint2"/>
+            <xf:output id="alert2" ref="instance('results')/@alert2"/>
+          </xh:body>
+        </xh:html>.toDocument
+
+      assert(getValueControl("label1").getValue(EventCollector.Throw) === "Outer Label 1")
+      assert(getValueControl("help1").getValue(EventCollector.Throw)  === "Outer Help 1")
+      assert(getValueControl("hint1").getValue(EventCollector.Throw)  === "Outer Hint 1")
+      assert(getValueControl("alert1").getValue(EventCollector.Throw) === "Inner alert")
+
+      assert(getValueControl("label2").getValue(EventCollector.Throw) === "Outer Label 2")
+      assert(getValueControl("help2").getValue(EventCollector.Throw)  === "Outer Help 2")
+      assert(getValueControl("hint2").getValue(EventCollector.Throw)  === "Outer Hint 2")
+      assert(getValueControl("alert2").getValue(EventCollector.Throw) === "")
+    }
   }
 }

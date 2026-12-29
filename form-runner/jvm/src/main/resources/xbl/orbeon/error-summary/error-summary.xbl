@@ -82,7 +82,7 @@
                     <xf:action type="javascript" xmlns:frf="java:org.orbeon.oxf.fr.FormRunner">
                         <xf:param name="elementId"          value="xxf:client-id(@id)"/>
                         <xf:param name="validationPosition" value="string(event('position'))"/>
-                        <xf:param name="controlName"        value="frf:controlNameFromId(xxf:client-id(@id))"/>
+                        <xf:param name="controlName"        value="string(ErrorSummary:controlNameForControlId(@id))"/>
                         <xf:param name="controlLabel"       value="string(@label)"/>
                         <xf:param name="validationMessage"  value="string(@alert)"/>
                         <xf:param name="validationLevel"    value="string(@level)"/>

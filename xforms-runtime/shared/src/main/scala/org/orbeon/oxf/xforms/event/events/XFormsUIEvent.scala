@@ -13,6 +13,7 @@
  */
 package org.orbeon.oxf.xforms.event.events
 
+import org.orbeon.oxf.xforms.analysis.controls.LHHA
 import org.orbeon.oxf.xforms.control.{XFormsControl, XFormsSingleNodeControl}
 import org.orbeon.oxf.xforms.event.XFormsEvent.*
 import org.orbeon.oxf.xforms.event.{EventCollector, XFormsEvent}
@@ -74,9 +75,13 @@ private object XFormsUIEvent {
   def controlPosition(e: XFormsUIEvent) =
     e.targetControl.container.partAnalysis.getControlPosition(e.targetControl.getPrefixedId)
 
-  def label(e: XFormsUIEvent): Option[String] = e.targetControl.getLabel(EventCollector.Throw)
-  def help(e: XFormsUIEvent) : Option[String] = e.targetControl.getHelp(EventCollector.Throw)
-  def hint(e: XFormsUIEvent) : Option[String] = e.targetControl.getHint(EventCollector.Throw)
+  // Use `directOrByLocalLhhaValue` for label/help/hint (consistent with `xxf:label()`/`xxf:help()`/`xxf:hint()`),
+  // so inner controls targeted by `xxbl:label-for` inherit the outer component's LHHA.
+  // Keep `getAlert` for `alert` so inner controls bound to the outer node without their own `<xf:alert>` do not
+  // inherit the outer alert and emit duplicate errors in `fr:error-summary`.
+  def label(e: XFormsUIEvent): Option[String] = e.targetControl.directOrByLocalLhhaValue(LHHA.Label, EventCollector.Throw)
+  def help(e: XFormsUIEvent) : Option[String] = e.targetControl.directOrByLocalLhhaValue(LHHA.Help,  EventCollector.Throw)
+  def hint(e: XFormsUIEvent) : Option[String] = e.targetControl.directOrByLocalLhhaValue(LHHA.Hint,  EventCollector.Throw)
   def alert(e: XFormsUIEvent): Option[String] = e.targetControl.getAlert(EventCollector.Throw)
 
   def level(e: XFormsUIEvent): Option[String] = e.targetControl match {

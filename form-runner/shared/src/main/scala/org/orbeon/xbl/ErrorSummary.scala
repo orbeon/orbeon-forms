@@ -345,6 +345,25 @@ object ErrorSummary {
       .findControl(XFormsId.absoluteIdToEffectiveId(controlAbsoluteId)).iterator
       .flatMap(FRComponentParamSupport.ancestorSectionNames)
 
+  //@XPathFunction
+  def controlNameForControlId(controlAbsoluteId: String): String =
+    controlNameForControlIdOpt(controlAbsoluteId, inScopeContainingDocument).orNull
+
+  def controlNameForControlIdOpt(controlAbsoluteId: String, xfcd: XFormsContainingDocument): Option[String] = {
+    val effectiveId =
+      if (XFormsId.isAbsoluteId(controlAbsoluteId))
+        XFormsId.absoluteIdToEffectiveId(controlAbsoluteId)
+      else
+        controlAbsoluteId
+    frc.controlNameFromIdOpt(effectiveId)
+      .orElse(
+        xfcd.controls.getCurrentControlTree
+          .findControl(effectiveId)
+          .flatMap(_.referencingControl)
+          .flatMap { case (_, concreteRc) => frc.controlNameFromIdOpt(concreteRc.getId) }
+      )
+  }
+
   implicit object IntIteratorOrdering extends Ordering[Iterator[Int]] {
     def compare(x: Iterator[Int], y: Iterator[Int]): Int =
       (x.zipAll(y, 0, 0) dropWhile { case (a, b) => a == b }).nextOption() match {

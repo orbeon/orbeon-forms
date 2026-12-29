@@ -3156,6 +3156,22 @@
             <value>false</value>
         </item>
     </fb-ai-proxy-enable>
+    <fb-ai-allow-user-api-key>
+        <label>エンドユーザーの API キーを許可</label>
+        <hint>ユーザーが Form Builder で独自の AI API キーとエンドポイントを設定できるようにします &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.allow-user-api-key&lt;/code&gt;</hint>
+        <item>
+            <label>デフォルト (はい)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>はい</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>いいえ</label>
+            <value>false</value>
+        </item>
+    </fb-ai-allow-user-api-key>
     <fb-ai-proxy-endpoint>
         <label>AI 補完エンドポイント URL</label>
         <hint>OpenAI 互換のチャット補完エンドポイント URL &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
@@ -3228,6 +3244,22 @@
             <value>false</value>
         </item>
     </fr-ai-proxy-enable>
+    <fr-ai-allow-user-api-key>
+        <label>エンドユーザーの API キーを許可</label>
+        <hint>ユーザーが Form Runner で独自の AI API キーとエンドポイントを設定できるようにします &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.allow-user-api-key&lt;/code&gt;</hint>
+        <item>
+            <label>デフォルト (はい)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>はい</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>いいえ</label>
+            <value>false</value>
+        </item>
+    </fr-ai-allow-user-api-key>
     <fr-ai-proxy-endpoint>
         <label>AI 補完エンドポイント URL</label>
         <hint>OpenAI 互換のチャット補完エンドポイント URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>

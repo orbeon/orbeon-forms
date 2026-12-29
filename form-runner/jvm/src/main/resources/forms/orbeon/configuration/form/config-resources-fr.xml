@@ -3156,6 +3156,22 @@
             <value>false</value>
         </item>
     </fb-ai-proxy-enable>
+    <fb-ai-allow-user-api-key>
+        <label>Autoriser la clé API de l'utilisateur final</label>
+        <hint>Autoriser les utilisateurs à configurer leur propre clé API et point de terminaison d'IA dans Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.allow-user-api-key&lt;/code&gt;</hint>
+        <item>
+            <label>Par défaut (Oui)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Oui</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Non</label>
+            <value>false</value>
+        </item>
+    </fb-ai-allow-user-api-key>
     <fb-ai-proxy-endpoint>
         <label>URL du point de terminaison IA</label>
         <hint>URL du point de terminaison compatible OpenAI Chat Completions &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
@@ -3228,6 +3244,22 @@
             <value>false</value>
         </item>
     </fr-ai-proxy-enable>
+    <fr-ai-allow-user-api-key>
+        <label>Autoriser la clé API de l'utilisateur final</label>
+        <hint>Autoriser les utilisateurs à configurer leur propre clé API et point de terminaison d'IA dans Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.allow-user-api-key&lt;/code&gt;</hint>
+        <item>
+            <label>Par défaut (Oui)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Oui</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Non</label>
+            <value>false</value>
+        </item>
+    </fr-ai-allow-user-api-key>
     <fr-ai-proxy-endpoint>
         <label>URL du point de terminaison IA</label>
         <hint>URL du point de terminaison compatible OpenAI Chat Completions &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>

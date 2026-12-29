@@ -3156,6 +3156,22 @@
             <value>false</value>
         </item>
     </fb-ai-proxy-enable>
+    <fb-ai-allow-user-api-key>
+        <label>Permitir clave API del usuario final</label>
+        <hint>Permitir a los usuarios configurar su propia clave API y punto de conexión de IA en Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.allow-user-api-key&lt;/code&gt;</hint>
+        <item>
+            <label>Por defecto (Sí)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Sí</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>No</label>
+            <value>false</value>
+        </item>
+    </fb-ai-allow-user-api-key>
     <fb-ai-proxy-endpoint>
         <label>URL del punto de enlace de IA</label>
         <hint>URL del punto de enlace de chat compatible con OpenAI &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
@@ -3228,6 +3244,22 @@
             <value>false</value>
         </item>
     </fr-ai-proxy-enable>
+    <fr-ai-allow-user-api-key>
+        <label>Permitir clave API del usuario final</label>
+        <hint>Permitir a los usuarios configurar su propia clave API y punto de conexión de IA en Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.allow-user-api-key&lt;/code&gt;</hint>
+        <item>
+            <label>Por defecto (Sí)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Sí</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>No</label>
+            <value>false</value>
+        </item>
+    </fr-ai-allow-user-api-key>
     <fr-ai-proxy-endpoint>
         <label>URL del punto de enlace de IA</label>
         <hint>URL del punto de enlace de chat compatible con OpenAI &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>

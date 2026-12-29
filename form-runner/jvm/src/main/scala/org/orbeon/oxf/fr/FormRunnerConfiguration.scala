@@ -2931,6 +2931,14 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       defaultValue = "false"
     ),
     CuratedPropertyDef(
+      key          = "fb-ai-allow-user-api-key",
+      category     = "ai",
+      baseName     = "oxf.fb.ai.allow-user-api-key",
+      xsType       = XsBoolean,
+      hasAppForm   = false,
+      defaultValue = "true"
+    ),
+    CuratedPropertyDef(
       key          = "fb-ai-proxy-endpoint",
       category     = "ai",
       baseName     = "oxf.fb.ai.proxy.endpoint",
@@ -3042,6 +3050,14 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       xsType       = XsBoolean,
       hasAppForm   = false,
       defaultValue = "false"
+    ),
+    CuratedPropertyDef(
+      key          = "fr-ai-allow-user-api-key",
+      category     = "ai",
+      baseName     = "oxf.fr.ai.allow-user-api-key",
+      xsType       = XsBoolean,
+      hasAppForm   = false,
+      defaultValue = "true"
     ),
     CuratedPropertyDef(
       key          = "fr-ai-proxy-endpoint",

@@ -3156,6 +3156,22 @@
             <value>false</value>
         </item>
     </fb-ai-proxy-enable>
+    <fb-ai-allow-user-api-key>
+        <label>Allow End-User API Key</label>
+        <hint>Allow users to configure their own AI API key and endpoint in Form Builder &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.allow-user-api-key&lt;/code&gt;</hint>
+        <item>
+            <label>Default (Yes)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Yes</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>No</label>
+            <value>false</value>
+        </item>
+    </fb-ai-allow-user-api-key>
     <fb-ai-proxy-endpoint>
         <label>AI Completion Endpoint URL</label>
         <hint>OpenAI-compatible chat completions endpoint URL &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
@@ -3228,6 +3244,22 @@
             <value>false</value>
         </item>
     </fr-ai-proxy-enable>
+    <fr-ai-allow-user-api-key>
+        <label>Allow End-User API Key</label>
+        <hint>Allow users to configure their own AI API key and endpoint in Form Runner &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.allow-user-api-key&lt;/code&gt;</hint>
+        <item>
+            <label>Default (Yes)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Yes</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>No</label>
+            <value>false</value>
+        </item>
+    </fr-ai-allow-user-api-key>
     <fr-ai-proxy-endpoint>
         <label>AI Completion Endpoint URL</label>
         <hint>OpenAI-compatible chat completions endpoint URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>

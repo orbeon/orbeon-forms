@@ -3156,6 +3156,22 @@
             <value>false</value>
         </item>
     </fb-ai-proxy-enable>
+    <fb-ai-allow-user-api-key>
+        <label>Salli loppukäyttäjän API-avain</label>
+        <hint>Salli käyttäjien määrittää oma tekoälyn API-avain ja päätepiste Form Builderissa &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.allow-user-api-key&lt;/code&gt;</hint>
+        <item>
+            <label>Oletus (Kyllä)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Kyllä</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Ei</label>
+            <value>false</value>
+        </item>
+    </fb-ai-allow-user-api-key>
     <fb-ai-proxy-endpoint>
         <label>Tekoälytäydennyksen päätepisteen URL</label>
         <hint>OpenAI-yhteensopiva keskustelutäydennysten päätepisteen URL-osoite &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
@@ -3228,6 +3244,22 @@
             <value>false</value>
         </item>
     </fr-ai-proxy-enable>
+    <fr-ai-allow-user-api-key>
+        <label>Salli loppukäyttäjän API-avain</label>
+        <hint>Salli käyttäjien määrittää oma tekoälyn API-avain ja päätepiste Form Runnerissa &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.allow-user-api-key&lt;/code&gt;</hint>
+        <item>
+            <label>Oletus (Kyllä)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Kyllä</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Ei</label>
+            <value>false</value>
+        </item>
+    </fr-ai-allow-user-api-key>
     <fr-ai-proxy-endpoint>
         <label>Tekoälytäydennyksen päätepisteen URL</label>
         <hint>OpenAI-yhteensopiva keskustelutäydennysten päätepisteen URL-osoite &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>

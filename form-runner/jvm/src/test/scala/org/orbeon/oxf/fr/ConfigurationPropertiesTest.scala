@@ -1403,6 +1403,8 @@ class ConfigurationPropertiesTest
           |    <property as="xs:integer" name="oxf.fb.section.close"                                       value="50"/>
           |    <property as="xs:string"  name="oxf.fr.preview.devices"                                        value="[{&quot;id&quot;:&quot;m1&quot;,&quot;name&quot;:&quot;Mobile&quot;,&quot;width&quot;:390,&quot;height&quot;:844,&quot;category&quot;:&quot;mobile&quot;}]"/>
           |    <property as="xs:boolean" name="oxf.fb.ai.proxy.enable"                                     value="true"/>
+          |    <property as="xs:boolean" name="oxf.fb.ai.allow-user-api-key"                               value="false"/>
+          |    <property as="xs:boolean" name="oxf.fr.ai.allow-user-api-key"                               value="false"/>
           |    <property as="xs:string"  name="oxf.fb.ai.proxy.model"                                      value="gemini-3.8-pro"/>
           |    <property as="xs:integer" name="oxf.fb.ai.proxy.rate-limit.per-client-per-hour"             value="30"/>
           |    <property as="xs:integer" name="oxf.fb.ai.proxy.max-request-bytes"                          value="256000"/>
@@ -1455,6 +1457,10 @@ class ConfigurationPropertiesTest
       val aiPayloadBytesEl = curated.element("ai").element("fb-ai-max-request-bytes")
       assert(aiPayloadBytesEl.attributeValue("override") == "true")
       assert(aiPayloadBytesEl.attributeValue("value") == "256000")
+      assert(curated.element("ai").element("fb-ai-allow-user-api-key").attributeValue("override") == "true")
+      assert(curated.element("ai").element("fb-ai-allow-user-api-key").attributeValue("value") == "false")
+      assert(curated.element("ai").element("fr-ai-allow-user-api-key").attributeValue("override") == "true")
+      assert(curated.element("ai").element("fr-ai-allow-user-api-key").attributeValue("value") == "false")
 
       val sharedBytesEl = curated.element("caches").element("cache-shared-instances-max-size-bytes")
       assert(sharedBytesEl.element("mode").getText == "size")
@@ -1471,8 +1477,10 @@ class ConfigurationPropertiesTest
       // Round-trip back to <properties>
       val roundTripDoc = FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
       val defs         = PropertyStore.parseToPropertyDefinitions(roundTripDoc).asScala
-      assert(defs.size == 47)
+      assert(defs.size == 49)
       val byName = defs.map(d => d.getName -> d.getValue.toString).toMap
+      assert(byName("oxf.fb.ai.allow-user-api-key") == "false")
+      assert(byName("oxf.fr.ai.allow-user-api-key") == "false")
       assert(byName("oxf.fr.mcp.builder.enable") == "true")
       assert(byName("oxf.fr.mcp.builder.token.enable") == "false")
       assert(byName("oxf.fr.mcp.runner.enable") == "true")

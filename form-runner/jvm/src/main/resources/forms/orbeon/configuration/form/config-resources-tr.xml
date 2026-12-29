@@ -3156,6 +3156,22 @@
             <value>false</value>
         </item>
     </fb-ai-proxy-enable>
+    <fb-ai-allow-user-api-key>
+        <label>Son Kullanıcı API Anahtarına İzin Ver</label>
+        <hint>Kullanıcıların Form Builder'da kendi yapay zeka API anahtarlarını ve uç noktalarını yapılandırmasına izin ver &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.allow-user-api-key&lt;/code&gt;</hint>
+        <item>
+            <label>Varsayılan (Evet)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Evet</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Hayır</label>
+            <value>false</value>
+        </item>
+    </fb-ai-allow-user-api-key>
     <fb-ai-proxy-endpoint>
         <label>Yapay Zeka Tamamlama Uç Noktası URL'si</label>
         <hint>OpenAI uyumlu sohbet tamamlama uç noktası URL'si &lt;code class="fr-config-prop-name"&gt;oxf.fb.ai.proxy.endpoint&lt;/code&gt;</hint>
@@ -3228,6 +3244,22 @@
             <value>false</value>
         </item>
     </fr-ai-proxy-enable>
+    <fr-ai-allow-user-api-key>
+        <label>Son Kullanıcı API Anahtarına İzin Ver</label>
+        <hint>Kullanıcıların Form Runner'da kendi yapay zeka API anahtarlarını ve uç noktalarını yapılandırmasına izin ver &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.allow-user-api-key&lt;/code&gt;</hint>
+        <item>
+            <label>Varsayılan (Evet)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Evet</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Hayır</label>
+            <value>false</value>
+        </item>
+    </fr-ai-allow-user-api-key>
     <fr-ai-proxy-endpoint>
         <label>Yapay Zeka Tamamlama Uç Noktası URL'si</label>
         <hint>OpenAI uyumlu sohbet tamamlama uç noktası URL'si &lt;code class="fr-config-prop-name"&gt;oxf.fr.ai.proxy.endpoint&lt;/code&gt;</hint>

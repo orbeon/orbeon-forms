@@ -64,14 +64,39 @@
 
   // Bootstrap 2's 15px navbar gutter (Bootstrap 5's is ~9.75px)
   .navbar .container-fluid {
-    padding-left: 15px;
+    padding-left : 15px;
     padding-right: 15px;
+    column-gap   : 0.75em;
   }
 
   .navbar .fr-navbar-start {
     display    : flex;
     align-items: center;
     min-width  : 0;
+  }
+
+  @media screen {
+    .navbar .fr-navbar-start {
+      flex     : 1 1 0%;
+      overflow : hidden;
+      container: fr-navbar-start / inline-size;
+    }
+
+    .navbar .fr-navbar-start ~ .navbar-collapse {
+      flex: 0 0 auto;
+    }
+
+    @container fr-navbar-start (inline-size < 14em) {
+      .navbar-brand:has(~ .fr-navbar-title) {
+        display: none;
+      }
+    }
+
+    @container fr-navbar-start (inline-size < 8.5em) {
+      .navbar-brand {
+        display: none;
+      }
+    }
   }
 
   // A narrow navbar hides the search navigation (see the @container block below), so the grid is for a wide navbar only
@@ -235,6 +260,7 @@
     padding-right: 5px;
 
     .fr-navbar-attachment-quota-inner {
+      position: relative;
       display: inline-flex;
       align-items: center;
       column-gap: 6px;
@@ -427,11 +453,7 @@
   }
 
   @media screen {
-    @container fr-navbar (inline-size < 45em) {
-      .navbar .navbar-brand {
-        display: none;
-      }
-
+    @container fr-navbar (inline-size < 64em) {
       .navbar .fr-admin-nav .dropdown-toggle {
         .fr-admin-nav-icon {
           margin-inline-end: 0;
@@ -442,13 +464,11 @@
         }
       }
 
-      .navbar .fr-admin-nav .dropdown-menu {
-        --bs-position: start;
-        inset-inline-start: 0;
-        inset-inline-end: auto;
+      .navbar .fr-workflow-stage label.xforms-label {
+        display: none;
       }
 
-      // Less than the usual 15px (10px for the validity badge), so that all the items fit in a narrow navbar
+      // Less than the usual 15px (10px for the validity badge), so that all the items fit cleanly
       .navbar-nav .fr-navbar-home-link a,
       .navbar-nav .fr-share-nav .btn-link,
       .navbar-nav .fr-revision-history .btn-link,
@@ -459,9 +479,56 @@
       .navbar-nav .fr-status-icons:not(.xforms-disabled) .fr-data-icon:not(.xforms-disabled) {
         padding-inline: 0.5em;
       }
+    }
+
+    @container fr-navbar (inline-size < 54em) {
+      // Keep icon and progress bar visible (full details remain in tooltip and for screen readers)
+      .navbar .fr-navbar-attachment-quota .fr-navbar-attachment-quota-text {
+        position   : absolute;
+        width      : 1px;
+        height     : 1px;
+        overflow   : hidden;
+        clip-path  : inset(50%);
+        white-space: nowrap;
+      }
+    }
+
+    @container fr-navbar (inline-size < 45em) {
+      .navbar .navbar-brand {
+        display: none;
+      }
+
+      .navbar .fr-admin-nav .dropdown-menu {
+        --bs-position: start;
+        inset-inline-start: 0;
+        inset-inline-end: auto;
+      }
 
       // No room for the search navigation (previous and next document) in a narrow navbar
       .navbar .fr-navbar-search-navigation:not(.xforms-disabled) {
+        display: none;
+      }
+    }
+
+    @container fr-navbar (inline-size < 34em) {
+      .navbar .container-fluid {
+        padding-inline: 0.5em;
+        column-gap    : 0.4em;
+      }
+
+      .navbar-nav .fr-navbar-home-link a,
+      .navbar-nav .fr-share-nav .btn-link,
+      .navbar-nav .fr-revision-history .btn-link,
+      .navbar-nav .fr-ai-chat-nav .fr-ai-chat-toggle,
+      .navbar-nav .dropdown .dropdown-toggle,
+      .navbar-nav .fr-status-icons:not(.xforms-disabled) .fr-validity-icon:not(.xforms-disabled),
+      .navbar-nav .fr-status-icons:not(.xforms-disabled) .fr-validity-badge:not(.xforms-disabled),
+      .navbar-nav .fr-status-icons:not(.xforms-disabled) .fr-data-icon:not(.xforms-disabled) {
+        padding-inline: 0.35em;
+      }
+
+      .navbar .fr-navbar-attachment-quota,
+      .navbar .fr-workflow-stage {
         display: none;
       }
     }

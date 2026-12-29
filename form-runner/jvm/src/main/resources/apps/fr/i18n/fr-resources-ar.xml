@@ -403,12 +403,6 @@
             <upload-audio>صوت</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>{0} متاح</size-available>
-            <size-remaining>متبقٍ {0} من {1}</size-remaining>
-            <max-size>الحد الأقصى {0}</max-size>
-            <max-per-file>الحد الأقصى {0} لكل ملف</max-per-file>
-            <files-available>حتى {0} ملفات</files-available>
-            <files-remaining>متبقٍ {0} من {1} ملفات</files-remaining>
             <navbar-label>متبقٍ {0} / {1}</navbar-label>
             <navbar-title>المرفقات: تم استخدام {0} من أصل {1} (متبقٍ {2})</navbar-title>
         </attachment-quota>

@@ -397,12 +397,6 @@
             <upload-audio>lyd</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>{0} tilgængelig</size-available>
-            <size-remaining>{0} af {1} tilbage</size-remaining>
-            <max-size>Maks. {0}</max-size>
-            <max-per-file>Maks. {0} pr. fil</max-per-file>
-            <files-available>Op til {0} filer</files-available>
-            <files-remaining>{0} af {1} filer tilbage</files-remaining>
             <navbar-label>{0} / {1} tilbage</navbar-label>
             <navbar-title>Vedhæftninger: {0} brugt af {1} ({2} tilbage)</navbar-title>
         </attachment-quota>

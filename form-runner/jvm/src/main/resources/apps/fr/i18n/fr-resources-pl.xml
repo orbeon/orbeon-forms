@@ -404,12 +404,6 @@
             <upload-audio>dźwięk</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>Dostępne {0}</size-available>
-            <size-remaining>Pozostało {0} z {1}</size-remaining>
-            <max-size>Maks. {0}</max-size>
-            <max-per-file>Maks. {0} na plik</max-per-file>
-            <files-available>Maks. {0} plików</files-available>
-            <files-remaining>Pozostało {0} z {1} plików</files-remaining>
             <navbar-label>Pozostało {0} / {1}</navbar-label>
             <navbar-title>Załączniki: wykorzystano {0} z {1} (pozostało {2})</navbar-title>
         </attachment-quota>

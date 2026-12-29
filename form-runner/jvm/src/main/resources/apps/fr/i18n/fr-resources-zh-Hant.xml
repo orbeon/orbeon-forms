@@ -403,12 +403,6 @@
             <upload-audio>音頻</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>可用 {0}</size-available>
-            <size-remaining>剩餘 {0} / {1}</size-remaining>
-            <max-size>最大 {0}</max-size>
-            <max-per-file>單檔最大 {0}</max-per-file>
-            <files-available>最多 {0} 個檔案</files-available>
-            <files-remaining>剩餘 {0} / {1} 個檔案</files-remaining>
             <navbar-label>剩餘 {0} / {1}</navbar-label>
             <navbar-title>附件：已用 {0} / {1}（剩餘 {2}）</navbar-title>
         </attachment-quota>

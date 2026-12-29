@@ -403,12 +403,6 @@
             <upload-audio>ääni</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>{0} käytettävissä</size-available>
-            <size-remaining>{0} / {1} jäljellä</size-remaining>
-            <max-size>Enint. {0}</max-size>
-            <max-per-file>Enint. {0} / tiedosto</max-per-file>
-            <files-available>Enintään {0} tiedostoa</files-available>
-            <files-remaining>{0} / {1} tiedostoa jäljellä</files-remaining>
             <navbar-label>{0} / {1} jäljellä</navbar-label>
             <navbar-title>Liitteet: {0} / {1} käytetty ({2} jäljellä)</navbar-title>
         </attachment-quota>

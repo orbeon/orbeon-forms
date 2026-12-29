@@ -403,12 +403,6 @@
             <upload-audio>audio</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>{0} beschikbaar</size-available>
-            <size-remaining>{0} van {1} resterend</size-remaining>
-            <max-size>Max. {0}</max-size>
-            <max-per-file>Max. {0} per bestand</max-per-file>
-            <files-available>Tot {0} bestanden</files-available>
-            <files-remaining>{0} van {1} bestanden resterend</files-remaining>
             <navbar-label>{0} / {1} vrij</navbar-label>
             <navbar-title>Bijlagen: {0} van {1} gebruikt ({2} resterend)</navbar-title>
         </attachment-quota>

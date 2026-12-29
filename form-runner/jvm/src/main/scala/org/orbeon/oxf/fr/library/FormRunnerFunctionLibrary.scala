@@ -277,10 +277,6 @@ object FormRunnerFunctionLibrary extends OrbeonFunctionLibrary {
       Arg(ITEM_TYPE, ALLOWS_ZERO_OR_ONE),
       Arg(BOOLEAN, ALLOWS_ZERO_OR_ONE)
     )
-    Fun("attachment-quota-summary", classOf[FRAttachmentQuotaSummary], op = 0, min = 0, STRING, ALLOWS_ZERO_OR_ONE,
-      Arg(ITEM_TYPE, ALLOWS_ZERO_OR_ONE),
-      Arg(BOOLEAN, ALLOWS_ZERO_OR_ONE)
-    )
 
     Fun("save-state", classOf[FRSaveState], op = 0, min = 0, BOOLEAN, ALLOWS_ZERO_OR_ONE,
       Arg(STRING, EXACTLY_ONE),
@@ -1094,19 +1090,6 @@ private object FormRunnerFunctions {
       FRAttachmentQuotaSupport.resolveAttachmentTarget(itemArgumentOpt(0), booleanArgumentOpt(1))
         .flatMap { case (boundNode, isMultiple) =>
           FRAttachmentQuotaSupport.automaticHint(xfc.containingDocument, boundNode, isMultiple)
-        }
-        .map(stringToStringValue)
-        .orNull
-    }
-  }
-
-  class FRAttachmentQuotaSummary extends FunctionSupport with RuntimeDependentFunction {
-    override def evaluateItem(xpathContext: XPathContext): StringValue = {
-      implicit val xpc: XPathContext           = xpathContext
-      implicit val xfc: XFormsFunction.Context = XFormsFunction.context
-      FRAttachmentQuotaSupport.resolveAttachmentTarget(itemArgumentOpt(0), booleanArgumentOpt(1))
-        .flatMap { case (boundNode, isMultiple) =>
-          FRAttachmentQuotaSupport.quotaSummary(xfc.containingDocument, boundNode, isMultiple)
         }
         .map(stringToStringValue)
         .orNull

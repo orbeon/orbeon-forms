@@ -406,12 +406,6 @@
             <upload-audio>audio</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>{0} disponible</size-available>
-            <size-remaining>{0} sur {1} restant</size-remaining>
-            <max-size>Max. {0}</max-size>
-            <max-per-file>Max. {0} par fichier</max-per-file>
-            <files-available>Jusqu'à {0} fichiers</files-available>
-            <files-remaining>{0} sur {1} fichiers restants</files-remaining>
             <navbar-label>{0} / {1} restant</navbar-label>
             <navbar-title>Pièces jointes : {0} utilisés sur {1} ({2} restant)</navbar-title>
         </attachment-quota>

@@ -403,12 +403,6 @@
             <upload-audio>audio</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>{0} available</size-available>
-            <size-remaining>{0} of {1} remaining</size-remaining>
-            <max-size>Max {0}</max-size>
-            <max-per-file>Max {0} per file</max-per-file>
-            <files-available>Up to {0} files</files-available>
-            <files-remaining>{0} of {1} files remaining</files-remaining>
             <navbar-label>{0} / {1} left</navbar-label>
             <navbar-title>Attachments: {0} used of {1} ({2} remaining)</navbar-title>
         </attachment-quota>

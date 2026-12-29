@@ -401,12 +401,6 @@
             <upload-audio>ses</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>{0} kullanılabilir</size-available>
-            <size-remaining>{0} / {1} kaldı</size-remaining>
-            <max-size>Maks. {0}</max-size>
-            <max-per-file>Dosya başına maks. {0}</max-per-file>
-            <files-available>En fazla {0} dosya</files-available>
-            <files-remaining>{0} / {1} dosya kaldı</files-remaining>
             <navbar-label>{0} / {1} kaldı</navbar-label>
             <navbar-title>Ekler: {1} içinden {0} kullanıldı ({2} kaldı)</navbar-title>
         </attachment-quota>

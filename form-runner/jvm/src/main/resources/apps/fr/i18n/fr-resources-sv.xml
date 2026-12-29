@@ -403,12 +403,6 @@
             <upload-audio>ljud</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>{0} tillgängligt</size-available>
-            <size-remaining>{0} av {1} återstår</size-remaining>
-            <max-size>Max {0}</max-size>
-            <max-per-file>Max {0} per fil</max-per-file>
-            <files-available>Upp till {0} filer</files-available>
-            <files-remaining>{0} av {1} filer återstår</files-remaining>
             <navbar-label>{0} / {1} kvar</navbar-label>
             <navbar-title>Bilagor: {0} använt av {1} ({2} återstår)</navbar-title>
         </attachment-quota>

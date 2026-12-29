@@ -396,12 +396,6 @@
             <upload-audio>аудио</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>Доступно {0}</size-available>
-            <size-remaining>Осталось {0} из {1}</size-remaining>
-            <max-size>Макс. {0}</max-size>
-            <max-per-file>Макс. {0} на файл</max-per-file>
-            <files-available>До {0} файлов</files-available>
-            <files-remaining>Осталось {0} из {1} файлов</files-remaining>
             <navbar-label>Осталось {0} / {1}</navbar-label>
             <navbar-title>Вложения: использовано {0} из {1} (осталось {2})</navbar-title>
         </attachment-quota>

@@ -390,12 +390,6 @@
             <upload-audio>音声</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>残り {0}</size-available>
-            <size-remaining>残り {0} / {1}</size-remaining>
-            <max-size>最大 {0}</max-size>
-            <max-per-file>1ファイル最大 {0}</max-per-file>
-            <files-available>最大 {0} ファイル</files-available>
-            <files-remaining>残り {0} / {1} ファイル</files-remaining>
             <navbar-label>残り {0} / {1}</navbar-label>
             <navbar-title>添付ファイル: {1} 中 {0} 使用済み（残り {2}）</navbar-title>
         </attachment-quota>

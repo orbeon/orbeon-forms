@@ -15,7 +15,6 @@ package org.orbeon.oxf.fr
 
 import org.orbeon.oxf.http.Headers
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
-import org.orbeon.oxf.properties.PropertyStore
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xforms.XFormsContainingDocument
@@ -25,7 +24,6 @@ import org.orbeon.oxf.xforms.control.{XFormsComponentControl, XFormsControl, XFo
 import org.orbeon.oxf.xforms.event.events.XXFormsUploadStoreEvent
 import org.orbeon.oxf.xforms.event.{Dispatch, EventCollector}
 import org.orbeon.oxf.xml.XMLConstants.{XS_BOOLEAN_QNAME, XS_INTEGER_QNAME}
-import org.orbeon.oxf.xml.dom.IOSupport
 import org.scalatest.funspec.AnyFunSpecLike
 
 import java.nio.file.Files
@@ -42,7 +40,7 @@ class AttachmentQuotaTest
 
   describe("Issue #6829: Attachment quotas, hints, navbar indicator, and XPath functions") {
 
-    it("must keep quota UI surfaces opt-in by default while honoring per-control show-quota and excluding form-definition attachments") {
+    it("must keep quota UI surfaces opt-in by default while honoring per-control automatic hints and excluding form-definition attachments") {
       val (processorService, docOpt, _) =
         runFormRunner(
           app        = "issue",
@@ -71,12 +69,13 @@ class AttachmentQuotaTest
           assert(controlHint("single-doc-control").forall(_.isEmpty))
           assert(controlHint("multi-docs-control").forall(_.isEmpty))
           assert(findNavbarQuotaGroup.isEmpty)
-          assert(findControlQuotaOutput("multi-docs-control").forall(! _.isRelevant))
 
-          // Explicit `show-quota="true"` on `quota-docs-control` must render even when property default is false
-          val explicitQuotaOut = findControlQuotaOutput("quota-docs-control")
-          assert(explicitQuotaOut.exists(_.isRelevant))
-          assert(explicitQuotaOut.get.getValue(EventCollector.Throw) == "2 MB available · Up to 2 files")
+          // Explicit `fr:automatic="true"` on `quota-docs-control` must render even when property default is false
+          assert(
+            controlHint("quota-docs-control").contains(
+              "Total file size in form must be under 2 MB. You can attach up to 2 files."
+            )
+          )
 
           // Custom hint using `<fr:param type="ExpressionParam">` with `fr:attachment-*` and `xxf:format-bytes` works regardless of automatic hints
           assert(controlHint("custom-hint-docs-control").contains("Space: 2 MB, slots: 3."))
@@ -84,12 +83,11 @@ class AttachmentQuotaTest
       }
     }
 
-    it("must evaluate XPath functions and dynamically update automatic hints, control quota lines, template params, and navbar quota on upload and removal") {
+    it("must evaluate XPath functions and dynamically update automatic hints, template params, and navbar quota on upload and removal") {
       val attrs = propertiesOverride(
         PropertyParams(Map.empty, "oxf.fr.detail.attachment.max-size-aggregate-per-form.issue.6829", XS_INTEGER_QNAME, "2097152"),
         PropertyParams(Map.empty, "oxf.fr.detail.attachment.max-files-per-control.issue.6829",       XS_INTEGER_QNAME, "3"),
         PropertyParams(Map.empty, "oxf.fr.detail.hint.automatic.issue.6829",                         XS_BOOLEAN_QNAME, "true"),
-        PropertyParams(Map.empty, "oxf.xforms.xbl.fr.attachment.show-quota.issue.6829",              XS_BOOLEAN_QNAME, "true"),
         PropertyParams(Map.empty, "oxf.fr.navbar.attachment-quota.enable.issue.6829",                XS_BOOLEAN_QNAME, "true")
       )
 
@@ -157,12 +155,6 @@ class AttachmentQuotaTest
             )
           )
 
-          // Built-in `.fr-attachment-quota` on `<fr:attachment>` and `<fr:image-attachment>`
-          assert(controlQuotaText("single-doc-control").contains("2 MB available · Max 500 KB"))
-          assert(controlQuotaText("multi-docs-control").contains("1 MB available · Up to 3 files"))
-          assert(controlQuotaText("unlimited-files-docs-control").contains("2 MB available"))
-          assert(controlQuotaText("photo-control").contains("2 MB available · Up to 3 files"))
-
           // 2. Upload 409600 bytes (400 KB) to `multi-docs-control`
           simulateUploadBytes("multi-docs-control", "report.pdf", "application/pdf", sizeBytes = 409600)
 
@@ -195,10 +187,6 @@ class AttachmentQuotaTest
             )
           )
 
-          // Control `.fr-attachment-quota` lines update live
-          assert(controlQuotaText("multi-docs-control").contains("624 KB of 1 MB remaining · 2 of 3 files remaining"))
-          assert(controlQuotaText("photo-control").contains("1.61 MB of 2 MB remaining · Up to 3 files"))
-
           // 3. Remove the uploaded file from `multi-docs-control`
           val removeTriggers = findRemoveTriggers("multi-docs-control")
           assert(removeTriggers.size == 1)
@@ -211,7 +199,6 @@ class AttachmentQuotaTest
           assert(outputValue("out-multi-count-control")           == "0")
           assert(outputValue("out-multi-remaining-files-control") == "3")
           assert(findNavbarQuotaLabel.contains("2 MB / 2 MB left"))
-          assert(controlQuotaText("multi-docs-control").contains("1 MB available · Up to 3 files"))
           assert(
             controlHint("multi-docs-control").contains(
               "Total file size in control must be under 1 MB. Total file size in form must be under 2 MB. You can attach up to 3 files."
@@ -221,12 +208,11 @@ class AttachmentQuotaTest
       }
     }
 
-    it("must format localized French hints and quota summaries cleanly including single quotes") {
+    it("must format localized French hints cleanly including single quotes") {
       val attrs = propertiesOverride(
         PropertyParams(Map.empty, "oxf.fr.detail.attachment.max-size-aggregate-per-form.issue.6829", XS_INTEGER_QNAME, "2097152"),
         PropertyParams(Map.empty, "oxf.fr.detail.attachment.max-files-per-control.issue.6829",       XS_INTEGER_QNAME, "3"),
-        PropertyParams(Map.empty, "oxf.fr.detail.hint.automatic.issue.6829",                         XS_BOOLEAN_QNAME, "true"),
-        PropertyParams(Map.empty, "oxf.xforms.xbl.fr.attachment.show-quota.issue.6829",              XS_BOOLEAN_QNAME, "true")
+        PropertyParams(Map.empty, "oxf.fr.detail.hint.automatic.issue.6829",                         XS_BOOLEAN_QNAME, "true")
       )
 
       val (processorService, docOpt, _) =
@@ -251,37 +237,8 @@ class AttachmentQuotaTest
           simulateUploadBytes("multi-docs-control", "rapport.pdf", "application/pdf", sizeBytes = 409600)
           val frHintAfter = controlHint("multi-docs-control").getOrElse("")
           assert(frHintAfter.contains("Vous pouvez joindre jusqu'à 3 fichiers (2 restants)."))
-          assert(controlQuotaText("multi-docs-control").contains("624 KB sur 1 MB restant · 2 sur 3 fichiers restants"))
         }
       }
-    }
-
-    it("must discover fr:attachment show-quota in FormRunnerConfiguration and round-trip boolean properties") {
-      val catalog      = ControlSettingsSupport.currentCatalog()
-      val attachDesc   = catalog.byQName("fr:attachment")
-      val showQuotaDef = attachDesc.resolveSetting("show-quota")
-
-      assert(showQuotaDef.isDefined)
-      assert(showQuotaDef.get.xsType == "xs:boolean")
-
-      val inputPropsXml =
-        """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
-          |  <property as="xs:boolean" name="oxf.xforms.xbl.fr.attachment.show-quota.*.*" value="true"/>
-          |</properties>""".stripMargin
-
-      val configDoc     = FormRunnerConfiguration.propertiesDomToConfigurationDom(IOSupport.readOrbeonDom(inputPropsXml))
-      val globalAttach  = configDoc.getRootElement.element("control-settings").elements.find(_.getQualifiedName == "fr:attachment").get
-      assert(globalAttach.attributeValue("show-quota") == "true")
-
-      val roundTripDoc  = FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
-      val exportedElems = roundTripDoc.getRootElement.elements("property")
-      assert(
-        exportedElems.exists(e =>
-          e.attributeValue("name")  == "oxf.xforms.xbl.fr.attachment.show-quota.*.*" &&
-          e.attributeValue("as")    == "xs:boolean"                                  &&
-          e.attributeValue("value") == "true"
-        )
-      )
     }
   }
 
@@ -292,23 +249,6 @@ class AttachmentQuotaTest
 
     def controlHint(controlId: String): Option[String] =
       resolveObject[XFormsControl](controlId).get.getHint(EventCollector.Throw)
-
-    def findControlQuotaOutput(controlId: String): Option[XFormsOutputControl] =
-      resolveObject[XFormsComponentControl](controlId).flatMap { comp =>
-        ControlsIterator(comp, includeSelf = false)
-          .collectFirst {
-            case g: XFormsGroupControl
-              if g.staticControl.attributeValueOpt("class").exists(_.splitTo[Set]().contains("fr-attachment-quota")) => g
-          }
-          .flatMap { group =>
-            ControlsIterator(group, includeSelf = false).collectFirst {
-              case o: XFormsOutputControl => o
-            }
-          }
-      }
-
-    def controlQuotaText(controlId: String): Option[String] =
-      findControlQuotaOutput(controlId).filter(_.isRelevant).map(_.getValue(EventCollector.Throw))
 
     def findNavbarQuotaGroup: Option[XFormsGroupControl] =
       document.controls.getCurrentControlTree.rootOpt.flatMap { root =>

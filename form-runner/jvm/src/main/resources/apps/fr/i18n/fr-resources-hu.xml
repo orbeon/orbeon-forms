@@ -403,12 +403,6 @@
             <upload-audio>hang</upload-audio>
         </hints>
         <attachment-quota>
-            <size-available>{0} elérhető</size-available>
-            <size-remaining>{0} / {1} maradt</size-remaining>
-            <max-size>Max. {0}</max-size>
-            <max-per-file>Max. {0} fájlonként</max-per-file>
-            <files-available>Legfeljebb {0} fájl</files-available>
-            <files-remaining>{0} / {1} fájl maradt</files-remaining>
             <navbar-label>{0} / {1} szabad</navbar-label>
             <navbar-title>Mellékletek: {0} / {1} felhasználva ({2} maradt)</navbar-title>
         </attachment-quota>

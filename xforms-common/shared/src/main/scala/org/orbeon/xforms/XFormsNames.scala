@@ -364,6 +364,8 @@ object XFormsNames {
   val XXFORMS_VALIDATION_MODE_QNAME = xxformsQName("validation-mode")
   val XXFORMS_FUNCTIONS_QNAME = xxformsQName("functions")
   val XXFORMS_ALLOWED_FUNCTIONS_QNAME = xxformsQName("allowed-functions")
+  val XXFORMS_INTERNAL_SERVICES_QNAME = xxformsQName("internal-services")
+  val XXFORMS_ALLOWED_INTERNAL_PATHS_QNAME = xxformsQName("allowed-internal-paths")
 
   val STATIC_STATE_PROPERTIES_QNAME = QName("properties")
 

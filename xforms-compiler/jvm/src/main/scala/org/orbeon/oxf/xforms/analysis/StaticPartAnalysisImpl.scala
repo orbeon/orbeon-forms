@@ -15,7 +15,7 @@ package org.orbeon.oxf.xforms.analysis
 
 import org.orbeon.dom
 import org.orbeon.dom.saxon.DocumentWrapper
-import org.orbeon.oxf.util.{IndentedLogger, StaticXPath}
+import org.orbeon.oxf.util.{AllowedInternalPaths, IndentedLogger, StaticXPath}
 import org.orbeon.oxf.xforms.*
 import org.orbeon.oxf.xforms.analysis.controls.*
 import org.orbeon.oxf.xforms.analysis.model.*
@@ -54,6 +54,7 @@ trait PartAnalysisContextMutable extends TransientState {
 
   def functionLibrary: FunctionLibrary
   def allowedFunctions: AllowedFunctions
+  def allowedInternalPaths: AllowedInternalPaths
   def whitelistedFunctionLibrary: FunctionLibrary
 
   def controlAnalysisMap: mutable.LinkedHashMap[String, ElementAnalysis]
@@ -129,7 +130,8 @@ case class StaticPartAnalysisImpl(
   metadata         : Metadata,
   xblSupport       : Option[XBLSupport],
   functionLibrary  : FunctionLibrary,
-  override val allowedFunctions : AllowedFunctions = AllowedFunctions.Default
+  override val allowedFunctions     : AllowedFunctions     = AllowedFunctions.Default,
+  override val allowedInternalPaths : AllowedInternalPaths = AllowedInternalPaths.DenyAll
 ) extends PartAnalysis
      with TopLevelPartAnalysis
      with NestedPartAnalysis

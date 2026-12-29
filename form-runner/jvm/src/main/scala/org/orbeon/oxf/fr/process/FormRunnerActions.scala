@@ -45,7 +45,7 @@ import org.orbeon.oxf.xforms.XFormsContainingDocument
 import org.orbeon.oxf.xforms.action.XFormsAPI.*
 import org.orbeon.oxf.xforms.event.XFormsEvent.PropertyValue
 import org.orbeon.oxf.xforms.event.events.XFormsSubmitDoneEvent
-import org.orbeon.oxf.xforms.submission.{OutboundHttpSubmissionContext, ReplaceType}
+import org.orbeon.oxf.xforms.submission.{InternalServiceRestrictionContext, OutboundHttpSubmissionContext, ReplaceType}
 import org.orbeon.saxon.functions.EscapeURI
 import org.orbeon.scaxon.Implicits.*
 import org.orbeon.scaxon.SimplePath.*
@@ -751,10 +751,12 @@ trait FormRunnerActions
       setvalue(persistenceInstance.rootElement / "data-safe-override", "true")
 
     Try(
-      sendThrowOnError(
-        s"fr-send-submission",
-        params.toPropertyValues
-      )
+      InternalServiceRestrictionContext.withUnrestrictedIf(params.isModeChange || ! isCurrentProcessRestricted) {
+        sendThrowOnError(
+          s"fr-send-submission",
+          params.toPropertyValues
+        )
+      }
     ).recoverWith {
       case se: SubmitException if params.isModeChange =>
         val statusCodeOpt = se.e.statusCodeOpt

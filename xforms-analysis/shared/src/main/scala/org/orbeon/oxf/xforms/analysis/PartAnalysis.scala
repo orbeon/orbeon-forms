@@ -2,6 +2,7 @@ package org.orbeon.oxf.xforms.analysis
 
 import cats.syntax.option.*
 import org.orbeon.dom
+import org.orbeon.oxf.util.AllowedInternalPaths
 import org.orbeon.oxf.xforms.PartGlobalOps
 import org.orbeon.oxf.xforms.analysis.model.*
 import org.orbeon.oxf.xml.{AllowedFunctions, SAXStore}
@@ -71,6 +72,7 @@ trait PartAnalysisRuntimeOps extends PartGlobalOps {
 
   def functionLibrary: FunctionLibrary
   def allowedFunctions: AllowedFunctions = AllowedFunctions.Default
+  def allowedInternalPaths: AllowedInternalPaths = AllowedInternalPaths.DenyAll
   def whitelistedFunctionLibrary: FunctionLibrary = functionLibrary
   def functionLibrary(isRestricted: Boolean): FunctionLibrary =
     if (isRestricted) whitelistedFunctionLibrary

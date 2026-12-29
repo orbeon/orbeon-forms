@@ -351,10 +351,14 @@ class ConfigurationSecretCryptoTest
         "oxf.xforms.password",
         "oxf.xpath.environment-variable.enabled",
         "oxf.xforms.allowed-functions",
+        "oxf.xforms.allowed-internal-paths",
         "oxf.xforms.function-library",
         "oxf.xforms.xbl-support",
         "oxf.fr.detail.formula.allowed-functions.private",
-        "oxf.fr.detail.formula.allowed-functions.private.*.*"
+        "oxf.fr.detail.formula.allowed-functions.private.*.*",
+        "oxf.fr.detail.service.allowed-internal-paths.private",
+        "oxf.fr.detail.service.allowed-internal-paths.*.*",
+        "oxf.fr.detail.service.allowed-internal-paths.acme.my-form"
       )
       for (name <- forbiddenNames) {
         assert(ConfigurationSecretCrypto.isForbiddenDatabaseProperty(name), s"Expected `$name` to be forbidden")

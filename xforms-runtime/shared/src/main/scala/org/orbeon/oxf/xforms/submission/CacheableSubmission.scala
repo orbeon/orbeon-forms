@@ -16,6 +16,7 @@ package org.orbeon.oxf.xforms.submission
 import cats.effect.IO
 import cats.syntax.option.*
 import org.orbeon.connection.{ConnectionResult, ConnectionResultT, StreamedContent}
+import org.orbeon.oxf.externalcontext.SafeRequestContext
 import org.orbeon.oxf.http.{Headers, StatusCode}
 import org.orbeon.oxf.util.*
 import org.orbeon.oxf.util.Logging.*
@@ -23,7 +24,9 @@ import org.orbeon.oxf.util.StaticXPath.{DocumentNodeInfoType, VirtualNodeType}
 import org.orbeon.oxf.xforms.XFormsServerSharedInstancesCache
 import org.orbeon.oxf.xforms.event.events.{ErrorType, XFormsSubmitErrorEvent}
 import org.orbeon.oxf.xforms.model.{InstanceCaching, XFormsInstance}
+import org.orbeon.xforms.XFormsCrossPlatformSupport
 
+import java.net.URI
 import scala.util.control.NonFatal
 
 
@@ -56,6 +59,16 @@ class CacheableSubmission(submission: XFormsModelSubmission)
         submissionParameters.urlNorewrite,
         submissionParameters.urlType
       )
+
+    val externalContext = XFormsCrossPlatformSupport.externalContext
+    val safeRequestCtx  = SafeRequestContext(externalContext)
+
+    BaseSubmission.checkInternalServiceUrlAllowed(
+      submission           = submission,
+      submissionParameters = submissionParameters,
+      absoluteResolvedURL  = URI.create(absoluteResolvedURLString),
+      servicePrefix        = safeRequestCtx.servicePrefix
+    )
 
     val submissionEffectiveId = submission.effectiveId
 

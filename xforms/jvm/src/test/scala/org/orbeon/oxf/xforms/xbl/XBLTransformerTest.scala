@@ -17,6 +17,7 @@ import org.orbeon.oxf.test.{ResourceManagerSupport, XMLSupport}
 import org.orbeon.oxf.xforms.XFormsStaticStateStaticProperties
 import org.orbeon.oxf.xforms.analysis.{ElementAnalysis, Global, Metadata, PartAnalysis, PartAnalysisContextForTree, XPathErrorDetails}
 import org.orbeon.oxf.xforms.library.XFormsFunctionLibrary
+import org.orbeon.oxf.util.AllowedInternalPaths
 import org.orbeon.oxf.xml.AllowedFunctions
 import org.orbeon.saxon.functions.FunctionLibrary
 import org.orbeon.scaxon.NodeConversions.*
@@ -58,6 +59,7 @@ class XBLTransformerTest extends AnyFunSpec with XMLSupport with ResourceManager
     def xblSupport: Option[XBLSupport] = None
     def functionLibrary: FunctionLibrary = XFormsFunctionLibrary
     def allowedFunctions: AllowedFunctions = AllowedFunctions.Default
+    def allowedInternalPaths: AllowedInternalPaths = AllowedInternalPaths.DenyAll
     def whitelistedFunctionLibrary: FunctionLibrary = functionLibrary
 
     def startScope: Scope = ???

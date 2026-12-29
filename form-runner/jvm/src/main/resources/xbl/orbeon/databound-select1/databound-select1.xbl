@@ -87,6 +87,7 @@
                 <!-- What do when doing a refresh -->
                 <xf:submission
                     id="get-itemset"
+                    xxf:internal-services="restricted"
                     method="get"
                     resource="{event('resource')}"
                     replace="instance"

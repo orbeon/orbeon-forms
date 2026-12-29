@@ -48,7 +48,7 @@ import org.orbeon.oxf.xforms.event.events.XFormsSubmitEvent
 import org.orbeon.oxf.xforms.event.{Dispatch, EventCollector}
 import org.orbeon.oxf.xforms.function.XFormsFunction
 import org.orbeon.oxf.xforms.model.XFormsModelSchemaValidator
-import org.orbeon.oxf.xforms.submission.XFormsModelSubmission
+import org.orbeon.oxf.xforms.submission.{InternalServiceRestrictionContext, XFormsModelSubmission}
 import org.orbeon.oxf.xforms.xbl.BindingDescriptor.*
 import org.orbeon.oxf.xforms.xbl.BindingIndex.DatatypeMatch
 import org.orbeon.oxf.xforms.xbl.{BindingDescriptor, BindingIndex}
@@ -2657,8 +2657,16 @@ object FormBuilderXPathApi {
           FormBuilderPermissionsOps.isFormBuilderAuthorized &&
           FormBuilderPermissionsOps.isFormBuilderPublishAuthorized(rawApp, rawForm)
 
+      val effectiveAllowedInternalPaths =
+        if (canScopeToEdited)
+          FormRunnerAllowedInternalPaths.allowedInternalPaths(rawApp, rawForm)
+        else
+          FormRunnerAllowedInternalPaths.allowedInternalPaths("*", "*")
+
       def doSubmit(): Unit =
-        Dispatch.dispatchEvent(new XFormsSubmitEvent(submission), EventCollector.Throw)
+        InternalServiceRestrictionContext.withRestrictedPolicy(effectiveAllowedInternalPaths) {
+          Dispatch.dispatchEvent(new XFormsSubmitEvent(submission), EventCollector.Throw)
+        }
 
       if (canScopeToEdited)
         FormRunnerSecretAccess.withEffectiveAppForm(editedAppForm)(doSubmit())

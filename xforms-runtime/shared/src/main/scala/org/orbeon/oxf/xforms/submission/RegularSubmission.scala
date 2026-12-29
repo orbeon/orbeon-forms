@@ -22,7 +22,7 @@ import org.orbeon.oxf.http.Headers.{ContentType, firstItemIgnoreCase}
 import org.orbeon.oxf.http.HttpMethod.HttpMethodsWithRequestBody
 import org.orbeon.oxf.http.StatusCode
 import org.orbeon.oxf.util.Logging.*
-import org.orbeon.oxf.util.{Connection, IndentedLogger}
+import org.orbeon.oxf.util.{AllowedInternalPaths, Connection, IndentedLogger}
 import org.orbeon.oxf.xforms.analytics.{SubmissionCategory, XFormsAnalyticsSupport}
 import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.xforms.XFormsCrossPlatformSupport
@@ -66,6 +66,31 @@ class RegularSubmission(submission: XFormsModelSubmission)
         )
       )
 
+    BaseSubmission.checkInternalServiceUrlAllowed(
+      submission           = submission,
+      submissionParameters = submissionParameters,
+      absoluteResolvedURL  = absoluteResolvedURL,
+      servicePrefix        = safeRequestCtx.servicePrefix
+    )
+
+    val evaluatedCustomHeaders =
+      OutboundHttpSubmissionContext.withTargetUriIfHttp(absoluteResolvedURL) {
+        SubmissionUtils.evaluateHeaders(
+          submission,
+          submissionParameters.replaceType == ReplaceType.All,
+          EventCollector.Throw
+        )
+      }
+
+    val filteredCustomHeaders =
+      if (
+        BaseSubmission.isInternalServicesRestricted(submission) &&
+        Connection.findInternalUrl(absoluteResolvedURL.normalize, safeRequestCtx.servicePrefix).isDefined
+      )
+        AllowedInternalPaths.filterInternalCustomHeaders(evaluatedCustomHeaders)
+      else
+        evaluatedCustomHeaders
+
     val headers =
       Connection.buildConnectionHeadersCapitalizedWithSOAPIfNeeded(
         url             = absoluteResolvedURL,
@@ -73,13 +98,7 @@ class RegularSubmission(submission: XFormsModelSubmission)
         hasCredentials  = submissionParameters.credentialsOpt.isDefined,
         mediatypeOpt    = serializationParameters.actualRequestMediatype.some,
         encodingForSOAP = submissionParameters.encoding,
-        customHeaders   = OutboundHttpSubmissionContext.withTargetUriIfHttp(absoluteResolvedURL) {
-          SubmissionUtils.evaluateHeaders(
-            submission,
-            submissionParameters.replaceType == ReplaceType.All,
-            EventCollector.Throw
-          )
-        },
+        customHeaders   = filteredCustomHeaders,
         headersToForward= Connection.headersToForwardFromProperty,
         getHeader       = submission.containingDocument.headersGetter
       )(

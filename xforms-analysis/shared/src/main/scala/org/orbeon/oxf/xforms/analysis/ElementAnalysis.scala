@@ -248,8 +248,9 @@ abstract class ElementAnalysis(
 
   def compactForRuntime(effectiveXmlBaseOpt: Option[String]): Unit =
     if (_compileElement ne null) {
-      // Prime `isFunctionsRestricted` before releasing `_compileElement`
+      // Prime `isFunctionsRestricted` and `isInternalServicesRestricted` before releasing `_compileElement`
       val _ = isFunctionsRestricted
+      val _ = isInternalServicesRestricted
 
       val srcElem  = _compileElement
       val srcCount = srcElem.attributeCount
@@ -279,6 +280,11 @@ abstract class ElementAnalysis(
   lazy val isFunctionsRestricted: Boolean =
     closestAncestorInScope.exists(_.isFunctionsRestricted) ||
     attributeValueOpt(XXFORMS_FUNCTIONS_QNAME).contains("restricted")
+
+  // Restriction on internal service calls
+  lazy val isInternalServicesRestricted: Boolean =
+    closestAncestorInScope.exists(_.isInternalServicesRestricted) ||
+    attributeValueOpt(XXFORMS_INTERNAL_SERVICES_QNAME).contains("restricted")
 
   // In-scope variables (for XPath analysis)
   // Only overridden anonymously in `VariableAnalysisTrait` where it says "This is bad architecture"

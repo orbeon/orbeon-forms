@@ -155,6 +155,14 @@ class LocalRequest private (
 
 object LocalRequest {
 
+  private val CredentialHeaderNamesLower: Set[String] = Set(
+    Headers.OrbeonCredentialsLower,
+    Headers.OrbeonUsernameLower,
+    Headers.OrbeonGroupLower,
+    Headers.OrbeonRolesLower,
+    Headers.OrbeonOrganization.toLowerCase
+  )
+
   def apply(
     externalContext        : ExternalContext,
     pathQuery              : String,
@@ -187,7 +195,9 @@ object LocalRequest {
     val headersIncludingAuthBodyLowercase = {
 
       def requestHeadersIt =
-        headersMaybeCapitalized.iterator map { case (k, v) => k.toLowerCase -> v.toArray }
+        headersMaybeCapitalized.iterator
+          .map { case (k, v) => k.toLowerCase -> v.toArray }
+          .filterNot { case (k, _) => CredentialHeaderNamesLower.contains(k) }
 
       def credentialsHeadersIt =
         safeRequestCtx.credentials match {

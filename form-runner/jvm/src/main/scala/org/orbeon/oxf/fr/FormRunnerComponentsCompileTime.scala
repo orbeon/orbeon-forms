@@ -302,6 +302,19 @@ trait FormRunnerComponentsCompileTime {
       propertyProfileOrNull.trimAllToOpt
     )
 
+  // Used by components.xsl
+  //@XPathFunction
+  def allowedInternalPathsProperty(
+    app                   : String,
+    form                  : String,
+    propertyProfileOrNull : String
+  ): String =
+    FormRunnerAllowedInternalPaths.allowedInternalPathsPropertyAsSpec(
+      app,
+      form,
+      propertyProfileOrNull.trimAllToOpt
+    )
+
   def componentsFunctionLibrary: FunctionLibrary =
     new FunctionLibraryList                         |!>
       (_.addFunctionLibrary(XFormsFunctionLibrary)) |!>

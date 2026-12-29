@@ -24,6 +24,7 @@
 
     <xf:submission
         id="fr-send-submission"
+        xxf:internal-services="restricted"
         resource="{event('uri')}"
         nonrelevant="{event('nonrelevant')}"
         validate="false"

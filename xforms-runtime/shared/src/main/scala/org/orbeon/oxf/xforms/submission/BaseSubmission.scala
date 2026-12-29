@@ -14,10 +14,15 @@
 package org.orbeon.oxf.xforms.submission
 
 import org.orbeon.oxf.externalcontext.UrlRewriteMode
-import org.orbeon.oxf.util.{IndentedLogger, PathUtils}
+import org.orbeon.oxf.http.StatusCode
+import org.orbeon.oxf.util.Logging.*
+import org.orbeon.oxf.util.{AllowedInternalPaths, Connection, IndentedLogger, PathUtils}
 import org.orbeon.oxf.xforms.analysis.ElementAnalysis
+import org.orbeon.oxf.xforms.event.events.{ErrorType, XFormsSubmitErrorEvent}
 import org.orbeon.oxf.xforms.{Loggers, XFormsContainingDocument}
 import org.orbeon.xforms.{UrlType, XFormsCrossPlatformSupport}
+
+import java.net.URI
 
 
 // TODO: Consider making subclasses objects and not holding on to `XFormsModelSubmission`.
@@ -42,6 +47,55 @@ abstract class BaseSubmission(val submission: XFormsModelSubmission) extends Sub
 object BaseSubmission {
   def isLogBody: Boolean =
     Loggers.isDebugEnabled("submission-body")
+
+  def effectiveAllowedInternalPathsOpt(submission: XFormsModelSubmission): Option[AllowedInternalPaths] =
+    InternalServiceRestrictionContext.currentOverrideOpt match {
+      case Some(InternalServiceRestrictionContext.PolicyOverride.Unrestricted) =>
+        None
+      case Some(InternalServiceRestrictionContext.PolicyOverride.RestrictedWith(paths)) =>
+        Some(paths)
+      case Some(InternalServiceRestrictionContext.PolicyOverride.DefaultRestricted) | None =>
+        if (submission.staticSubmission.isInternalServicesRestricted)
+          Some(submission.model.container.partAnalysis.allowedInternalPaths)
+        else
+          None
+    }
+
+  def isInternalServicesRestricted(submission: XFormsModelSubmission): Boolean =
+    effectiveAllowedInternalPathsOpt(submission).isDefined
+
+  def checkInternalServiceUrlAllowed(
+    submission          : XFormsModelSubmission,
+    submissionParameters: SubmissionParameters,
+    absoluteResolvedURL : URI,
+    servicePrefix       : String
+  )(implicit
+    indentedLogger      : IndentedLogger
+  ): Unit =
+    effectiveAllowedInternalPathsOpt(submission).foreach { allowedInternalPaths =>
+      if (! allowedInternalPaths.isUrlAllowed(absoluteResolvedURL, servicePrefix, Connection.findInternalUrl)) {
+        warn(
+          "blocking restricted submission to disallowed internal service or URI scheme",
+          List(
+            "submission id" -> submission.effectiveId,
+            "url"           -> absoluteResolvedURL.toString
+          )
+        )
+        throw new XFormsSubmissionException(
+          submission       = submission,
+          message          = s"Submission to `$absoluteResolvedURL` is not allowed by internal services policy",
+          description      = "checking internal services policy",
+          throwable        = null,
+          submitErrorEvent = new XFormsSubmitErrorEvent(
+            target           = submission,
+            resourceURI      = Some(absoluteResolvedURL.toString),
+            errorType        = ErrorType.ResourceError,
+            statusCode       = StatusCode.Forbidden,
+            tunnelProperties = submissionParameters.tunnelProperties
+          )
+        )
+      }
+    }
 
   def resolveAbsoluteSubmissionURL(
     containingDocument       : XFormsContainingDocument,

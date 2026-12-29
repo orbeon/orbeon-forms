@@ -259,6 +259,10 @@
         name="allowed-functions"
         as="xs:string?"
         select="frf:allowedFunctionsProperty($app, $form, $property-profile-opt)"/>
+    <xsl:variable
+        name="allowed-internal-paths"
+        as="xs:string"
+        select="frf:allowedInternalPathsProperty($app, $form, $property-profile-opt)"/>
 
     <!-- Theme selection -->
     <xsl:variable
@@ -1020,6 +1024,10 @@
                 <xsl:attribute name="xxf:allowed-functions" select="$allowed-functions"/>
             </xsl:if>
 
+            <xsl:attribute
+                name="xxf:allowed-internal-paths"
+                select="if ($is-restricted-form) then $allowed-internal-paths else '*'"/>
+
             <!-- Override if specified -->
             <xsl:copy-of select="@xxf:xpath-analysis"/>
             <xsl:copy-of select="@xxf:no-updates"/><!-- for unit tests -->
@@ -1398,6 +1406,10 @@
                 <xsl:attribute name="id" select="'fr-form-instance'"/>
             </xsl:if>
 
+            <xsl:if test="$is-restricted-form and exists(@src | @resource)">
+                <xsl:attribute name="xxf:internal-services" select="'restricted'"/>
+            </xsl:if>
+
             <xsl:apply-templates select="node()"/>
 
         </xsl:copy>
@@ -1489,25 +1501,66 @@
         match="xf:bind/@xxf:nonrelevant[$disable-relevant or $disable-calculate]"
         mode="#all"/>
 
-    <!-- Strip any author-provided xxf:functions or xxf:allowed-functions attribute -->
-    <xsl:template match="@xxf:functions[$is-restricted-form] | @xxf:allowed-functions[$is-restricted-form]" mode="#all"/>
+    <!-- Strip any author-provided xxf:functions, xxf:allowed-functions, xxf:internal-services, or xxf:allowed-internal-paths attribute -->
+    <xsl:template
+        match="
+            @xxf:functions[$is-restricted-form]              |
+            @xxf:allowed-functions[$is-restricted-form]      |
+            @xxf:internal-services[$is-restricted-form]      |
+            @xxf:allowed-internal-paths[$is-restricted-form]"
+        mode="#all"/>
 
-    <!-- User actions and submissions in candidate models -->
+    <!-- User actions in candidate models -->
     <xsl:template
         match="
             /xh:html/xh:head//xf:model[generate-id() = $candidate-action-models-ids]/xf:action[
                 not((@event, @ev:event)[1] = ('xforms-model-construct-done', 'fr-call-itemset-action', 'xforms-submit-error', 'xxforms-action-error')) and
                 not(p:has-class('fr-design-time-preserve'))
-            ] |
-            /xh:html/xh:head//xf:model[generate-id() = $candidate-action-models-ids]/xf:submission[
-                not(starts-with(@id, 'fr-')) and
-                not(generate-id() = $service-submissions-ids)
             ]"
         priority="-10">
         <xsl:copy>
             <xsl:apply-templates select="@*"/>
             <xsl:if test="$is-restricted-form">
                 <xsl:attribute name="xxf:functions" select="'restricted'"/>
+            </xsl:if>
+            <xsl:apply-templates select="node()"/>
+        </xsl:copy>
+    </xsl:template>
+
+    <!-- User submissions in any author model (excluding batch import/validation models and service submissions handled in services-and-actions-xf.xsl) -->
+    <xsl:template
+        match="
+            /xh:html/xh:head//xf:model[
+                not(($is-import or $is-validate) and @id = ('fr-batch-import-model', 'fr-batch-validation-model'))
+            ]/xf:submission[
+                not(generate-id() = $service-submissions-ids)
+            ]"
+        priority="-10">
+        <xsl:copy>
+            <xsl:apply-templates select="@*"/>
+            <xsl:if test="$is-restricted-form">
+                <xsl:if test="generate-id(parent::xf:model) = $candidate-action-models-ids and not(starts-with(@id, 'fr-'))">
+                    <xsl:attribute name="xxf:functions" select="'restricted'"/>
+                </xsl:if>
+                <xsl:attribute name="xxf:internal-services" select="'restricted'"/>
+            </xsl:if>
+            <xsl:apply-templates select="node()"/>
+        </xsl:copy>
+    </xsl:template>
+
+    <!-- User external instances in any author model (excluding batch import/validation models) -->
+    <xsl:template
+        match="
+            /xh:html/xh:head//xf:model[
+                not(($is-import or $is-validate) and @id = ('fr-batch-import-model', 'fr-batch-validation-model'))
+            ]/xf:instance[
+                exists(@src | @resource)
+            ]"
+        priority="-10">
+        <xsl:copy>
+            <xsl:apply-templates select="@*"/>
+            <xsl:if test="$is-restricted-form">
+                <xsl:attribute name="xxf:internal-services" select="'restricted'"/>
             </xsl:if>
             <xsl:apply-templates select="node()"/>
         </xsl:copy>

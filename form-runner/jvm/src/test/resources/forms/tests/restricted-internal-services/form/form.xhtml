@@ -1,0 +1,177 @@
+<xh:html xmlns:xh="http://www.w3.org/1999/xhtml"
+         xmlns:xf="http://www.w3.org/2002/xforms"
+         xmlns:xs="http://www.w3.org/2001/XMLSchema"
+         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+         xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+    <xh:head>
+        <xh:title>Restricted Internal Services Test</xh:title>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:allowed-internal-paths="*" xxf:internal-services="none">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <section-1>
+                        <result/>
+                        <error-type/>
+                        <error-status/>
+                        <dropdown-allowed/>
+                        <dropdown-blocked/>
+                    </section-1>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" ref="section-1" name="section-1">
+                    <xf:bind id="result-bind"           ref="result"           name="result"/>
+                    <xf:bind id="error-type-bind"       ref="error-type"       name="error-type"/>
+                    <xf:bind id="error-status-bind"     ref="error-status"     name="error-status"/>
+                    <xf:bind id="dropdown-allowed-bind" ref="dropdown-allowed" name="dropdown-allowed"/>
+                    <xf:bind id="dropdown-blocked-bind" ref="dropdown-blocked" name="dropdown-blocked"/>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance xxf:readonly="true" id="fr-form-metadata" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>tests</application-name>
+                    <form-name>restricted-internal-services</form-name>
+                    <title xml:lang="en">Restricted Internal Services</title>
+                    <processes>
+                        <process name="meta-send-disallowed">send(uri = "/fr/service/s3/crud/a/b/data/1/att.bin", method = "get", content = "xml", replace = "none")</process>
+                        <process name="meta-send-allowed">send(uri = "/fr/service/custom/orbeon/echo", method = "post", content = "xml", replace = "instance")</process>
+                    </processes>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-resources" xxf:readonly="true">
+                <resources>
+                    <resource xml:lang="en">
+                        <section-1><label>Section 1</label></section-1>
+                        <result><label>Result</label></result>
+                        <error-type><label>Error Type</label></error-type>
+                        <error-status><label>Error Status</label></error-status>
+                        <dropdown-allowed><label>Dropdown Allowed</label></dropdown-allowed>
+                        <dropdown-blocked><label>Dropdown Blocked</label></dropdown-blocked>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance id="request-payload"><ping>hello</ping></xf:instance>
+            <xf:instance id="response-payload"><empty/></xf:instance>
+
+            <!-- Author-provided service submission calling allowed custom service -->
+            <xf:submission
+                id="allowed-custom-submission"
+                class="fr-service"
+                method="post"
+                resource="/fr/service/custom/orbeon/echo"
+                serialization="application/xml"
+                mediatype="application/xml"
+                xxf:internal-services="none"/>
+
+            <!-- Raw submission with dynamic URI for testing various targets -->
+            <xf:submission
+                id="dynamic-target-submission"
+                method="{event('method')}"
+                resource="{event('uri')}"
+                ref="instance('request-payload')"
+                serialization="{if (event('method') = 'get') then 'none' else 'application/xml'}"
+                replace="instance"
+                instance="response-payload"
+                xxf:internal-services="none">
+                <xf:action event="xforms-submit-done">
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/result" value="'done'"/>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-type" value="''"/>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-status" value="''"/>
+                </xf:action>
+                <xf:action event="xforms-submit-error">
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/result" value="'error'"/>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-type" value="event('error-type')"/>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-status" value="event('response-status-code')"/>
+                </xf:action>
+            </xf:submission>
+
+            <!-- Cached submission to verify policy check happens before shared cache lookup -->
+            <xf:submission
+                id="cached-target-submission"
+                method="get"
+                resource="{event('uri')}"
+                serialization="none"
+                replace="instance"
+                instance="response-payload"
+                xxf:cache="true"
+                xxf:readonly="true">
+                <xf:action event="xforms-submit-done">
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/result" value="'done'"/>
+                </xf:action>
+                <xf:action event="xforms-submit-error">
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/result" value="'error'"/>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-type" value="event('error-type')"/>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-status" value="event('response-status-code')"/>
+                </xf:action>
+            </xf:submission>
+
+            <!-- Author-defined external instance pointing to an allowed custom service -->
+            <xf:instance id="allowed-custom-instance" src="/fr/service/custom/orbeon/controls/countries?all=true" xxf:internal-services="none"/>
+
+        </xf:model>
+
+        <!-- Extra author model trying to evade fr-form-model restriction -->
+        <xf:model id="extra-author-model">
+            <xf:instance id="extra-payload"><ping>extra</ping></xf:instance>
+            <xf:submission
+                id="extra-model-submission"
+                method="get"
+                resource="/fr/service/s3/crud/a/b/data/1/att.bin"
+                serialization="none"
+                replace="none"/>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                    <fr:grid id="grid-1-grid">
+                        <fr:c y="1" x="1" w="4">
+                            <xf:output id="result-control" bind="result-bind">
+                                <xf:label ref="$form-resources/result/label"/>
+                            </xf:output>
+                        </fr:c>
+                        <fr:c y="1" x="5" w="4">
+                            <xf:output id="error-type-control" bind="error-type-bind">
+                                <xf:label ref="$form-resources/error-type/label"/>
+                            </xf:output>
+                        </fr:c>
+                        <fr:c y="1" x="9" w="4">
+                            <xf:output id="error-status-control" bind="error-status-bind">
+                                <xf:label ref="$form-resources/error-status/label"/>
+                            </xf:output>
+                        </fr:c>
+                        <fr:c y="2" x="1" w="6">
+                            <fr:databound-select1
+                                id="dropdown-allowed-control"
+                                bind="dropdown-allowed-bind"
+                                resource="/fr/service/custom/orbeon/controls/countries?all=true">
+                                <xf:label ref="$form-resources/dropdown-allowed/label"/>
+                                <xf:itemset ref="/countries/country">
+                                    <xf:label ref="name"/>
+                                    <xf:value ref="us-code"/>
+                                </xf:itemset>
+                            </fr:databound-select1>
+                        </fr:c>
+                        <fr:c y="2" x="7" w="6">
+                            <fr:databound-select1
+                                id="dropdown-blocked-control"
+                                bind="dropdown-blocked-bind"
+                                resource="/fr/service/s3/crud/a/b/data/1/att.bin">
+                                <xf:label ref="$form-resources/dropdown-blocked/label"/>
+                                <xf:itemset ref="/countries/country">
+                                    <xf:label ref="name"/>
+                                    <xf:value ref="us-code"/>
+                                </xf:itemset>
+                            </fr:databound-select1>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

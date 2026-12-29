@@ -60,6 +60,7 @@
 
                 <xf:submission
                     id="get-result"
+                    xxf:internal-services="restricted"
                     method="get"
                     resource="{{event('fr-resource')}}"
                     replace="instance"

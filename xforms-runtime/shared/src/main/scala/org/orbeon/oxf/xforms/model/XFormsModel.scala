@@ -477,13 +477,34 @@ trait XFormsModelInstances {
       UrlRewriteMode.Absolute
     )
 
+  private def checkExternalInstanceUrlAllowed(instance: Instance, absoluteURLString: String): Unit =
+    if (instance.isInternalServicesRestricted) {
+      val ec             = XFormsCrossPlatformSupport.externalContext
+      val safeRequestCtx = SafeRequestContext(ec)
+      val resolvedUri    = URI.create(absoluteURLString)
+      val allowedPaths   = container.partAnalysis.allowedInternalPaths
+      if (! allowedPaths.isUrlAllowed(resolvedUri, safeRequestCtx.servicePrefix, Connection.findInternalUrl)) {
+        warn(
+          "blocking restricted external instance to disallowed internal service or URI scheme",
+          List(
+            "instance id" -> instance.staticId,
+            "url"         -> absoluteURLString
+          )
+        )
+        throw new OXFException(s"External instance URI `$absoluteURLString` is not allowed by internal services policy")
+      }
+    }
+
   private def loadInitialExternalInstanceFromCacheIfNeeded(instance: Instance): Unit = {
     val instanceResource = instance.instanceSource.get
     try {
+      val absoluteURLString = resolveInstanceURL(instance)
+      checkExternalInstanceUrlAllowed(instance, absoluteURLString)
+
       if (instance.cache && ! Instance.isProcessorInputScheme(instanceResource)) {
         // Instance 1) has `cache` hint and 2) is not `input:*`, so it can be cached
         // NOTE: We don't allow sharing for `input:*` URLs as the data will likely differ per request
-        val caching = InstanceCaching.fromValues(instance.timeToLive, instance.handleXInclude, resolveInstanceURL(instance), HttpMethod.GET, None)
+        val caching = InstanceCaching.fromValues(instance.timeToLive, instance.handleXInclude, absoluteURLString, HttpMethod.GET, None)
         val documentInfo = XFormsServerSharedInstancesCache.findContentOrLoad(caching, instance.readonly, instance.exposeXPathTypes, loadInstance)
         indexInstance(new XFormsInstance(selfModel, instance, Some(caching), documentInfo, instance.readonly, _modified = false, valid = true))
       } else {

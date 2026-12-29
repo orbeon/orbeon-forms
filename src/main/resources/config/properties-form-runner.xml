@@ -255,6 +255,14 @@
     </property>
     <property as="xs:string"  name="oxf.fr.detail.formula.allowed-functions.*.*"                   value=""/>
 
+    <!-- Internal service paths allowed to be called by user forms (boot-only) -->
+    <property as="xs:string"  name="oxf.fr.detail.service.allowed-internal-paths.private">
+        /fr/service/custom/**
+        -/fr/service/custom/orbeon/builder/**
+        -/fr/service/custom/*/crud/**
+    </property>
+    <property as="xs:string"  name="oxf.fr.detail.service.allowed-internal-paths.*.*"              value=""/>
+
     <property as="xs:string"  name="oxf.fr.detail.lhha-order.*.*"                                  value="help label control alert hint"/>
     <property as="xs:boolean" name="oxf.fr.detail.static-readonly-hint.*.*"                        value="false"/>
     <property as="xs:boolean" name="oxf.fr.detail.static-readonly-alert.*.*"                       value="false"/>

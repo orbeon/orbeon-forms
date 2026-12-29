@@ -21,9 +21,9 @@ import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.Logging.*
 import org.orbeon.oxf.util.ReflectionUtils.loadClassByName
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.oxf.util.{IndentedLogger, NumberUtils, WhitespaceMatching}
+import org.orbeon.oxf.util.{AllowedInternalPaths, IndentedLogger, NumberUtils, WhitespaceMatching}
 import org.orbeon.oxf.xforms.*
-import org.orbeon.oxf.xforms.XFormsProperties.{AllowedFunctionsProperty, FunctionLibraryProperty, XblSupportProperty}
+import org.orbeon.oxf.xforms.XFormsProperties.{AllowedFunctionsProperty, AllowedInternalPathsProperty, FunctionLibraryProperty, XblSupportProperty}
 import org.orbeon.oxf.xforms.analysis.controls.*
 import org.orbeon.oxf.xforms.analysis.controls.SelectionControlUtil.TopLevelItemsetQNames
 import org.orbeon.oxf.xforms.analysis.model.*
@@ -105,7 +105,15 @@ object PartAnalysisBuilder {
         .orElse(parent.map(_.allowedFunctions))
         .getOrElse(AllowedFunctions.Default.withCompilerHelpers)
 
-    val partAnalysisCtx = StaticPartAnalysisImpl(staticProperties, parent, startScope, metadata, xblSupport, functionLibrary, allowedFunctions)
+    val allowedInternalPaths =
+      staticStateDocument.nonDefaultProperties.get(AllowedInternalPathsProperty)
+        .map(_._1)
+        .flatMap(_.trimAllToOpt)
+        .map(AllowedInternalPaths.parse(_))
+        .orElse(parent.map(_.allowedInternalPaths))
+        .getOrElse(AllowedInternalPaths.DenyAll)
+
+    val partAnalysisCtx = StaticPartAnalysisImpl(staticProperties, parent, startScope, metadata, xblSupport, functionLibrary, allowedFunctions, allowedInternalPaths)
     analyze(partAnalysisCtx, staticStateDocument.rootControl)
 
     if (XFormsGlobalProperties.getDebugLogXPathAnalysis)

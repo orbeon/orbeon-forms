@@ -3,6 +3,7 @@ package org.orbeon.oxf.fr
 import org.orbeon.connection.StreamedContent
 import org.orbeon.dom.QName
 import org.orbeon.io.CharsetNames
+import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.externalcontext.ExternalContext
 import org.orbeon.oxf.fr.XMLNames.{FR, FRPrefix}
 import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport}
@@ -568,6 +569,135 @@ class FormRunnerButtonsTest
             activateButton(findButtonControl(doc, "wizard-next").get)
             setControlValueWithEventSearchNested(field2Ctrl.effectiveId, "42")
             assert(findButtonControl(doc, "review").exists(! _.isReadonly))
+          }
+        }
+      }
+    }
+
+    describe("#7867: `fr:data-status()` and `fr:is-form-data-saved()`") {
+
+      val ButtonComponentQNames = Set(
+        QName("ladda-button", FRPrefix, FR),
+        QName("trigger",      FRPrefix, FR),
+      )
+
+      def findButtonControl(doc: XFormsContainingDocument, name: String): Option[XFormsSingleNodeControl] =
+        ControlsIterator(doc.controls.getCurrentControlTree)
+          .collectFirst {
+            case control: XFormsSingleNodeControl
+              if ButtonComponentQNames(control.staticControl.qName) &&
+                control.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[List]().contains(s"fr-$name-button")) =>
+              control
+          }
+
+      it("must drive button visibility and enabled state across `new`, `unsafe`, `autosaved`, and `safe` states") {
+        val (processorService, docOpt, _) = runFormRunner("issue", "7867", "new")
+        val doc = docOpt.get
+
+        withTestExternalContext { _ =>
+          withFormRunnerDocument(processorService, doc) {
+            val persistenceRoot = FormRunner.persistenceInstance.rootElement
+
+            // 1. Initial `new` state: `fr:data-status() = 'new'`, `fr:is-form-data-saved() = true()`
+            assert(FormRunner.formDataStatus == FormDataStatus.New)
+            assert(FormRunner.isFormDataSaved)
+            assert(findButtonControl(doc, "publish-when-safe").isEmpty)
+            assert(findButtonControl(doc, "only-when-clean").exists(! _.isReadonly))
+
+            // 2. User edits a field -> `unsafe`
+            val myFieldCtrl = resolveObject[XFormsValueControl]("my-field-control").get
+            setControlValueWithEventSearchNested(myFieldCtrl.effectiveId, "hello")
+            assert(FormRunner.formDataStatus == FormDataStatus.Unsafe)
+            assert(! FormRunner.isFormDataSaved)
+            assert(findButtonControl(doc, "publish-when-safe").exists(_.isReadonly))
+            assert(findButtonControl(doc, "only-when-clean").exists(_.isReadonly))
+
+            // 3. Draft autosave completes -> `autosaved`
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue(persistenceRoot / "autosave" / "status", "clean")
+            }
+            doc.synchronizeAndRefresh()
+            assert(FormRunner.formDataStatus == FormDataStatus.Autosaved)
+            assert(! FormRunner.isFormDataSaved)
+            assert(findButtonControl(doc, "publish-when-safe").exists(_.isReadonly))
+            assert(findButtonControl(doc, "only-when-clean").exists(_.isReadonly))
+
+            // 4. Explicit save completes -> `safe`
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue(persistenceRoot / "saved",       "true")
+              XFormsAPI.setvalue(persistenceRoot / "data-status", "clean")
+            }
+            doc.synchronizeAndRefresh()
+            assert(FormRunner.formDataStatus == FormDataStatus.Safe)
+            assert(FormRunner.isFormDataSaved)
+            assert(findButtonControl(doc, "publish-when-safe").exists(! _.isReadonly))
+            assert(findButtonControl(doc, "only-when-clean").exists(! _.isReadonly))
+
+            // 5. Subsequent edit -> `unsafe` (button remains visible, becomes disabled)
+            setControlValueWithEventSearchNested(myFieldCtrl.effectiveId, "world")
+            assert(FormRunner.formDataStatus == FormDataStatus.Unsafe)
+            assert(findButtonControl(doc, "publish-when-safe").exists(_.isReadonly))
+            assert(findButtonControl(doc, "only-when-clean").exists(_.isReadonly))
+          }
+        }
+      }
+
+      it("must recalculate `fr-form-model` MIPs and outputs using `fr:data-status()` and `fr:is-form-data-saved()` when persistence state changes") {
+        assume(Version.isPE) // cross-model dependency analysis requires PE
+
+        val (processorService, docOpt, _) = runFormRunner("issue", "7867", "new")
+        val doc = docOpt.get
+
+        withTestExternalContext { _ =>
+          withFormRunnerDocument(processorService, doc) {
+            val persistenceRoot  = FormRunner.persistenceInstance.rootElement
+            def statusOutput     = resolveObject[XFormsValueControl]("status-output-control").get.getValue(EventCollector.Throw)
+            def isSavedOutput    = resolveObject[XFormsValueControl]("is-saved-output-control").get.getValue(EventCollector.Throw)
+            def safeOnlyControl  = resolveObject[XFormsSingleNodeControl]("safe-only-field-control").get
+            def cleanOnlyControl = resolveObject[XFormsSingleNodeControl]("clean-only-field-control").get
+
+            assert(statusOutput  == "new")
+            assert(isSavedOutput == "true")
+            assert(! safeOnlyControl.isRelevant)
+            assert(! cleanOnlyControl.isReadonly)
+
+            val myFieldCtrl = resolveObject[XFormsValueControl]("my-field-control").get
+            setControlValueWithEventSearchNested(myFieldCtrl.effectiveId, "edited")
+            assert(statusOutput  == "unsafe")
+            assert(isSavedOutput == "false")
+            assert(safeOnlyControl.isRelevant)
+            assert(safeOnlyControl.isReadonly)
+            assert(cleanOnlyControl.isReadonly)
+
+            // Mutate only `fr-persistence-instance` (in `fr-persistence-model`), without touching `fr-form-instance`
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue(persistenceRoot / "autosave" / "status", "clean")
+            }
+            doc.synchronizeAndRefresh()
+            assert(statusOutput  == "autosaved")
+            assert(isSavedOutput == "false")
+            assert(safeOnlyControl.isRelevant)
+            assert(safeOnlyControl.isReadonly)
+            assert(cleanOnlyControl.isReadonly)
+
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue(persistenceRoot / "data-status", "clean")
+            }
+            doc.synchronizeAndRefresh()
+            assert(statusOutput  == "new")
+            assert(isSavedOutput == "true")
+            assert(! safeOnlyControl.isRelevant)
+            assert(! cleanOnlyControl.isReadonly)
+
+            doc.withOutermostActionHandler {
+              XFormsAPI.setvalue(persistenceRoot / "saved", "true")
+            }
+            doc.synchronizeAndRefresh()
+            assert(statusOutput  == "safe")
+            assert(isSavedOutput == "true")
+            assert(safeOnlyControl.isRelevant)
+            assert(! safeOnlyControl.isReadonly)
+            assert(! cleanOnlyControl.isReadonly)
           }
         }
       }

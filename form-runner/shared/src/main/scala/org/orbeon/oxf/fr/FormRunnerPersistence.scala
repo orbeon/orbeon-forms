@@ -609,6 +609,12 @@ trait FormRunnerPersistence {
   def isDocumentSaved: Boolean =
     frc.persistenceInstance.rootElement / "saved" === "true"
 
+  def formDataStatus: FormDataStatus =
+    if (isFormDataSaved)
+      if (isDocumentSaved) FormDataStatus.Safe else FormDataStatus.New
+    else
+      if (isFormDataAutosaved) FormDataStatus.Autosaved else FormDataStatus.Unsafe
+
   // Return all nodes which refer to data attachments
   // Used by attachments service
   //@XPathFunction

@@ -422,4 +422,184 @@
             </root>
         </output>
     </test>
+
+    <test description="#7867: Add dependency support for `fr:is-form-data-saved()` and `fr:data-status()`" name="oxf:xforms-xpath-analysis">
+        <input name="form">
+            <xh:html xmlns:xxbl="http://orbeon.org/oxf/xml/xbl">
+                <xh:head>
+                    <xf:model
+                         xxf:xpath-analysis="true"
+                         id="fr-persistence-model"
+                         xxf:function-library="org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary">
+                        <xf:instance id="fr-persistence-instance">
+                            <_ xmlns="">
+                                <saved>false</saved>
+                                <data-status>clean</data-status>
+                                <autosave>
+                                    <status>clean</status>
+                                </autosave>
+                            </_>
+                        </xf:instance>
+                    </xf:model>
+                    <xf:model
+                         xxf:xpath-analysis="true"
+                         id="fr-form-model"
+                         xxf:function-library="org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary">
+                        <xf:instance id="fr-form-instance">
+                            <form xmlns="">
+                                <is-saved/>
+                                <status/>
+                            </form>
+                        </xf:instance>
+                        <xf:bind id="is-saved-bind" ref="is-saved" calculate="fr:is-form-data-saved()"/>
+                        <xf:bind id="status-bind"   ref="status"   calculate="fr:data-status()"/>
+                    </xf:model>
+                </xh:head>
+                <xh:body>
+                    <xf:output id="my-is-saved" model="fr-form-model" value="fr:is-form-data-saved()"/>
+                    <xf:output id="my-status"   model="fr-form-model" value="fr:data-status()"/>
+                </xh:body>
+            </xh:html>
+        </input>
+        <output name="analysis">
+            <root scope="" prefixed-id="#document" model-prefixed-id="fr-persistence-model" binding="false" value="false">
+                <model scope="" prefixed-id="fr-persistence-model" default-instance-prefixed-id="fr-persistence-instance" analyzed-binds="true">
+                    <instance scope="" prefixed-id="fr-persistence-instance" model-prefixed-id="fr-persistence-model" binding="false" value="false"/>
+                </model>
+                <model scope="" prefixed-id="fr-form-model" default-instance-prefixed-id="fr-form-instance" analyzed-binds="true">
+                    <instance scope="" prefixed-id="fr-form-instance" model-prefixed-id="fr-form-model" binding="false" value="false"/>
+                    <binds>
+                        <bind id="is-saved-bind" ref="is-saved">
+                            <binding>
+                                <analysis expression="is-saved" analyzed="true">
+                                    <returnable>
+                                        <path>instance('fr-form-instance')/is-saved</path>
+                                    </returnable>
+                                    <dependent-models>
+                                        <model>fr-form-model</model>
+                                    </dependent-models>
+                                    <dependent-instances>
+                                        <instance>fr-form-instance</instance>
+                                    </dependent-instances>
+                                    <returnable-instances>
+                                        <instance>fr-form-instance</instance>
+                                    </returnable-instances>
+                                </analysis>
+                            </binding>
+                            <value>
+                                <analysis expression="string((.)[1])" analyzed="true">
+                                    <value-dependent>
+                                        <path>instance('fr-form-instance')/is-saved</path>
+                                    </value-dependent>
+                                    <dependent-models>
+                                        <model>fr-form-model</model>
+                                    </dependent-models>
+                                    <dependent-instances>
+                                        <instance>fr-form-instance</instance>
+                                    </dependent-instances>
+                                </analysis>
+                            </value>
+                            <mip name="calculate" expression="string((fr:is-form-data-saved())[1])">
+                                <analysis expression="string((fr:is-form-data-saved())[1])" analyzed="true">
+                                    <value-dependent>
+                                        <path>instance('fr-persistence-instance')/data-status</path>
+                                    </value-dependent>
+                                    <dependent-models>
+                                        <model>fr-persistence-model</model>
+                                    </dependent-models>
+                                    <dependent-instances>
+                                        <instance>fr-persistence-instance</instance>
+                                    </dependent-instances>
+                                </analysis>
+                            </mip>
+                        </bind>
+                        <bind id="status-bind" ref="status">
+                            <binding>
+                                <analysis expression="status" analyzed="true">
+                                    <returnable>
+                                        <path>instance('fr-form-instance')/status</path>
+                                    </returnable>
+                                    <dependent-models>
+                                        <model>fr-form-model</model>
+                                    </dependent-models>
+                                    <dependent-instances>
+                                        <instance>fr-form-instance</instance>
+                                    </dependent-instances>
+                                    <returnable-instances>
+                                        <instance>fr-form-instance</instance>
+                                    </returnable-instances>
+                                </analysis>
+                            </binding>
+                            <value>
+                                <analysis expression="string((.)[1])" analyzed="true">
+                                    <value-dependent>
+                                        <path>instance('fr-form-instance')/status</path>
+                                    </value-dependent>
+                                    <dependent-models>
+                                        <model>fr-form-model</model>
+                                    </dependent-models>
+                                    <dependent-instances>
+                                        <instance>fr-form-instance</instance>
+                                    </dependent-instances>
+                                </analysis>
+                            </value>
+                            <mip name="calculate" expression="string((fr:data-status())[1])">
+                                <analysis expression="string((fr:data-status())[1])" analyzed="true">
+                                    <value-dependent>
+                                        <path>instance('fr-persistence-instance')/data-status</path>
+                                        <path>instance('fr-persistence-instance')/saved</path>
+                                        <path>instance('fr-persistence-instance')/autosave/status</path>
+                                    </value-dependent>
+                                    <dependent-models>
+                                        <model>fr-persistence-model</model>
+                                    </dependent-models>
+                                    <dependent-instances>
+                                        <instance>fr-persistence-instance</instance>
+                                    </dependent-instances>
+                                </analysis>
+                            </mip>
+                        </bind>
+                    </binds>
+                    <bind-instances>
+                        <instance>fr-form-instance</instance>
+                    </bind-instances>
+                    <computed-binds-instances>
+                        <instance>fr-form-instance</instance>
+                    </computed-binds-instances>
+                </model>
+                <output scope="" prefixed-id="my-is-saved" model-prefixed-id="fr-form-model" binding="false" value="true">
+                    <value>
+                        <analysis expression="string((fr:is-form-data-saved())[1])" analyzed="true">
+                            <value-dependent>
+                                <path>instance('fr-persistence-instance')/data-status</path>
+                            </value-dependent>
+                            <dependent-models>
+                                <model>fr-persistence-model</model>
+                            </dependent-models>
+                            <dependent-instances>
+                                <instance>fr-persistence-instance</instance>
+                            </dependent-instances>
+                        </analysis>
+                    </value>
+                </output>
+                <output scope="" prefixed-id="my-status" model-prefixed-id="fr-form-model" binding="false" value="true">
+                    <value>
+                        <analysis expression="string((fr:data-status())[1])" analyzed="true">
+                            <value-dependent>
+                                <path>instance('fr-persistence-instance')/data-status</path>
+                                <path>instance('fr-persistence-instance')/saved</path>
+                                <path>instance('fr-persistence-instance')/autosave/status</path>
+                            </value-dependent>
+                            <dependent-models>
+                                <model>fr-persistence-model</model>
+                            </dependent-models>
+                            <dependent-instances>
+                                <instance>fr-persistence-instance</instance>
+                            </dependent-instances>
+                        </analysis>
+                    </value>
+                </output>
+            </root>
+        </output>
+    </test>
 </group>

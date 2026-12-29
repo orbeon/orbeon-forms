@@ -33,6 +33,7 @@ object Names {
   val FormResources       = "fr-form-resources"
   val FormTemplate        = "fr-form-template" // for section templates
   val FormInitialInstance = "fr-initial-instance"
+  val PersistenceInstance = "fr-persistence-instance"
 
   val Resource            = "resource"
   val Item                = "item"

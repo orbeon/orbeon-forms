@@ -641,7 +641,7 @@ trait FormRunnerBaseOps extends FormRunnerPlatform {
 
   def parametersInstance          : Option[XFormsInstance] = topLevelInstance(ParametersModel,   "fr-parameters-instance")
   def errorSummaryInstance        : XFormsInstance         = topLevelInstance(ErrorSummaryModel, "fr-error-summary-instance").get
-  def persistenceInstance         : XFormsInstance         = topLevelInstance(PersistenceModel,  "fr-persistence-instance").get
+  def persistenceInstance         : XFormsInstance         = topLevelInstance(PersistenceModel,  PersistenceInstance).get
 
   // TODO: All callers should be changed to this vs. `metadataInstance()`, then rename.
   def metadataInstanceImplicit(implicit xfcd: XFormsContainingDocument): Option[XFormsInstance] =

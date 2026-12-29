@@ -25,3 +25,15 @@ object DataStatus extends Enum[DataStatus] {
   case object Clean extends DataStatus // don't change as we want the value "clean"
   case object Dirty extends DataStatus // don't change as we want the value "dirty"
 }
+
+sealed abstract class FormDataStatus extends EnumEntry with EnumEntry.Lowercase
+
+object FormDataStatus extends Enum[FormDataStatus] {
+
+  val values = findValues
+
+  case object New       extends FormDataStatus // don't change as we want the value "new"
+  case object Safe      extends FormDataStatus // don't change as we want the value "safe"
+  case object Autosaved extends FormDataStatus // don't change as we want the value "autosaved"
+  case object Unsafe    extends FormDataStatus // don't change as we want the value "unsafe"
+}

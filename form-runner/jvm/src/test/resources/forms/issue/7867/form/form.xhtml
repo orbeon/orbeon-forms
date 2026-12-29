@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+    <xh:head>
+        <xh:title>New function to return the data status #7867</xh:title>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <section-1>
+                        <grid-1>
+                            <my-field/>
+                            <safe-only-field/>
+                            <clean-only-field/>
+                        </grid-1>
+                    </section-1>
+                </form>
+            </xf:instance>
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                    <xf:bind id="grid-1-bind" ref="grid-1" name="grid-1">
+                        <xf:bind id="my-field-bind" name="my-field" ref="my-field"/>
+                        <xf:bind
+                            id="safe-only-field-bind"
+                            name="safe-only-field"
+                            ref="safe-only-field"
+                            relevant="fr:data-status() != 'new'"
+                            readonly="fr:data-status() != 'safe'"/>
+                        <xf:bind
+                            id="clean-only-field-bind"
+                            name="clean-only-field"
+                            ref="clean-only-field"
+                            readonly="not(fr:is-form-data-saved())"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>issue</application-name>
+                    <form-name>7867</form-name>
+                    <title xml:lang="en">New function to return the data status #7867</title>
+                    <detail-buttons>
+                        <bar name="edit">save-final publish-when-safe only-when-clean</bar>
+                        <button name="publish-when-safe" visible="fr:data-status() != 'new'" enabled="fr:data-status() = 'safe'">
+                            <label lang="en">Publish</label>
+                        </button>
+                        <button name="only-when-clean" enabled="fr:is-form-data-saved()">
+                            <label lang="en">Clean Action</label>
+                        </button>
+                    </detail-buttons>
+                </metadata>
+            </xf:instance>
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all"><attachments/></xf:instance>
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <my-field><label>My Field</label><hint/></my-field>
+                        <safe-only-field><label>Safe Only Field</label><hint/></safe-only-field>
+                        <clean-only-field><label>Clean Only Field</label><hint/></clean-only-field>
+                        <section-1><label>Section 1</label></section-1>
+                    </resource>
+                </resources>
+            </xf:instance>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                    <xf:label ref="$form-resources/section-1/label"/>
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c y="1" x="1" w="12">
+                            <xf:input id="my-field-control" bind="my-field-bind">
+                                <xf:label ref="$form-resources/my-field/label"/>
+                                <xf:hint ref="$form-resources/my-field/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c y="2" x="1" w="6">
+                            <xf:input id="safe-only-field-control" bind="safe-only-field-bind">
+                                <xf:label ref="$form-resources/safe-only-field/label"/>
+                                <xf:hint ref="$form-resources/safe-only-field/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c y="2" x="7" w="6">
+                            <xf:input id="clean-only-field-control" bind="clean-only-field-bind">
+                                <xf:label ref="$form-resources/clean-only-field/label"/>
+                                <xf:hint ref="$form-resources/clean-only-field/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c y="3" x="1" w="6">
+                            <xf:output id="status-output-control" value="fr:data-status()"/>
+                        </fr:c>
+                        <fr:c y="3" x="7" w="6">
+                            <xf:output id="is-saved-output-control" value="string(fr:is-form-data-saved())"/>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

@@ -119,6 +119,8 @@ object FormRunnerFunctionLibrary extends OrbeonFunctionLibrary {
     Fun("is-form-builder",             classOf[FRIsFormBuilder],        op = 0, min = 0, BOOLEAN, ALLOWS_ZERO_OR_ONE)
     Fun("is-design-time",              classOf[FRIsDesignTime],         op = 0, min = 0, BOOLEAN, ALLOWS_ZERO_OR_ONE)
     Fun("is-readonly-mode",            classOf[FRIsReadonlyMode],       op = 0, min = 0, BOOLEAN, ALLOWS_ZERO_OR_ONE)
+    Fun("is-form-data-saved",          classOf[FRIsFormDataSaved],      op = 0, min = 0, BOOLEAN, EXACTLY_ONE)
+    Fun("data-status",                 classOf[FRDataStatus],           op = 0, min = 0, STRING,  EXACTLY_ONE)
 
     Fun("form-version",                classOf[FRFormVersion],          op = 0, min = 0, INTEGER, ALLOWS_ZERO_OR_ONE)
     Fun("attachment-form-version",     classOf[FRAttachmentFormVersion], op = 0, min = 0, INTEGER, ALLOWS_ZERO_OR_ONE)
@@ -370,7 +372,6 @@ private object FormRunnerFunctions {
     "is-background"               -> (() => FormRunner.isBackground(XFormsFunction.context, FormRunnerParams())),
     "is-noscript"                 -> (() => false),
     "is-form-data-valid"          -> (() => countValidationsByLevel(ErrorLevel) == 0),
-    "is-form-data-saved"          -> (() => FormRunner.isFormDataSaved),
     "is-wizard-toc-shown"         -> (() => Wizard.isWizardTocShown),
     "is-wizard-body-shown"        -> (() => Wizard.isWizardBodyShown),
     "is-wizard-first-page"        -> (() => Wizard.isWizardFirstPage),
@@ -1240,6 +1241,58 @@ class FRWorkflowStageValue extends FunctionSupport with RuntimeDependentFunction
       path               = List(QName("workflow-stage")),
       isAttribute        = true
     )
+
+    null
+  }
+}
+
+class FRIsFormDataSaved extends FunctionSupport with RuntimeDependentFunction {
+
+  override def evaluateItem(context: XPathContext): BooleanValue =
+    FormRunner.isFormDataSaved
+
+  override def addToPathMap(
+    pathMap        : PathMap,
+    pathMapNodeSet : PathMapNodeSet
+  ): PathMapNodeSet = {
+
+    implicit val exprContainer: Container = getContainer
+
+    PathMapSupport.addAbsoluteInstancePath(
+      pathMap            = pathMap,
+      instancePrefixedId = Names.PersistenceInstance,
+      path               = List(QName("data-status")),
+      isAttribute        = false
+    )
+
+    null
+  }
+}
+
+class FRDataStatus extends FunctionSupport with RuntimeDependentFunction {
+
+  override def evaluateItem(context: XPathContext): StringValue =
+    FormRunner.formDataStatus.entryName
+
+  override def addToPathMap(
+    pathMap        : PathMap,
+    pathMapNodeSet : PathMapNodeSet
+  ): PathMapNodeSet = {
+
+    implicit val exprContainer: Container = getContainer
+
+    List(
+      List(QName("data-status")),
+      List(QName("saved")),
+      List(QName("autosave"), QName("status")),
+    ).foreach { path =>
+      PathMapSupport.addAbsoluteInstancePath(
+        pathMap            = pathMap,
+        instancePrefixedId = Names.PersistenceInstance,
+        path               = path,
+        isAttribute        = false
+      )
+    }
 
     null
   }

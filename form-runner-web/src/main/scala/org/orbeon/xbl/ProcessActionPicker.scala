@@ -110,6 +110,7 @@ object ProcessActionPicker {
         val placeholder  = catRoot.attValueOpt("data-placeholder").filter(_.nonAllBlank).getOrElse("Search actions…")
         val emptyMessage = catRoot.attValueOpt("data-empty-message").filter(_.nonAllBlank).getOrElse("No matching actions")
         val allLabel     = catRoot.attValueOpt("data-all-label").filter(_.nonAllBlank).getOrElse("All")
+        val clearLabel   = catRoot.attValueOpt("data-clear-label").filter(_.nonAllBlank).getOrElse("Clear")
 
         val categories =
           catRoot.querySelectorAllT("[data-cat-id]").iterator.map { el =>
@@ -150,6 +151,7 @@ object ProcessActionPicker {
             searchPlaceholder = placeholder,
             emptyMessage      = emptyMessage,
             allLabel          = allLabel,
+            clearLabel        = clearLabel,
             categories        = categories,
             items             = items,
             minWidthPx        = 380.0,

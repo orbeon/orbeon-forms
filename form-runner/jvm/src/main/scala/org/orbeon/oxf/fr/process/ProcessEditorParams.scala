@@ -137,14 +137,15 @@ object ProcessEditorParams {
   }
 
   case class ActionParamDef(
-    name        : String,
-    tier        : ParamTier        = ParamTier.Advanced,
-    valueMode   : ValueMode        = ValueMode.Avt,
-    kind        : ParamControlKind = ParamControlKind.Text,
-    initialValue: String           = "",
-    allowBlank  : Boolean          = false,
-    deprecated  : Boolean          = false,
-    placeholder : String           = ""
+    name           : String,
+    tier           : ParamTier        = ParamTier.Advanced,
+    valueMode      : ValueMode        = ValueMode.Avt,
+    kind           : ParamControlKind = ParamControlKind.Text,
+    initialValue   : String           = "",
+    allowBlank     : Boolean          = false,
+    deprecated     : Boolean          = false,
+    placeholder    : String           = "",
+    placeholderKey : String           = ""
   ) {
     def shownByDefault: Boolean = tier == ParamTier.Required || tier == ParamTier.Common
   }
@@ -241,8 +242,8 @@ object ProcessEditorParams {
       mutuallyExclusiveGroups = List(List("at", "section-name")),
       params                  = List(
         ActionParamDef("control-name", Required, Avt,   ControlNameSelect, initialValue = ""),
-        ActionParamDef("value",        Required, XPath, Text,              initialValue = "''", placeholder = "XPath expression (e.g. 'value' or $other + 1)"),
-        ActionParamDef("at",           Advanced, Avt,   RepeatAtInput,     initialValue = "start", placeholder = "start, end, all, or 1-based index"),
+        ActionParamDef("value",        Required, XPath, Text,              initialValue = "''",    placeholder = "XPath expression (e.g. 'value' or $other + 1)", placeholderKey = "xpath-value-example"),
+        ActionParamDef("at",           Advanced, Avt,   RepeatAtInput,     initialValue = "start", placeholder = "start, end, all, or 1-based index",             placeholderKey = "repeat-at"),
         ActionParamDef("section-name", Advanced, Avt,   SectionNameSelect, initialValue = "")
       )
     ),
@@ -263,7 +264,7 @@ object ProcessEditorParams {
       keywords    = "state status step",
       unnamedRule = FixedParam("name"),
       params      = List(
-        ActionParamDef("name", Common, Avt, Text, initialValue = "", placeholder = "Stage name")
+        ActionParamDef("name", Common, Avt, Text, initialValue = "", placeholder = "Stage name", placeholderKey = "stage-name")
       )
     ),
     ActionDef("pending-uploads",  "Check Pending Uploads", category = DataPersistence, keywords = "attachment file"),
@@ -337,7 +338,7 @@ object ProcessEditorParams {
       keywords    = "redirect url link page location",
       unnamedRule = NavigateHeuristic,
       params      = List(
-        ActionParamDef("uri",           Common,   Avt,     Text,          initialValue = "/", placeholder = "https://... or /..."),
+        ActionParamDef("uri",           Common,   Avt,     Text,          initialValue = "/", placeholder = "https://... or /...", placeholderKey = "navigate-uri"),
         ActionParamDef("property",      Advanced, Avt,     Text,          initialValue = "oxf.fr.detail.close.uri"),
         ActionParamDef("target",        Advanced, Literal, Text,          initialValue = "_blank"),
         ActionParamDef("show-progress", Advanced, Avt,     BooleanSelect, initialValue = "true")
@@ -427,7 +428,7 @@ object ProcessEditorParams {
         ActionParamDef("data-format-version", Advanced, Avt,   EnumSelect(DataFormatVersionChoices),   initialValue = "4.0.0"),
         ActionParamDef("s3-store",            Advanced, Avt,   BooleanSelect,                          initialValue = "true"),
         ActionParamDef("s3-config",           Advanced, Avt,   Text,                                   initialValue = "default"),
-        ActionParamDef("s3-path",             Advanced, XPath, Text,                                   initialValue = "", placeholder = "XPath expression"),
+        ActionParamDef("s3-path",             Advanced, XPath, Text,                                   initialValue = "", placeholder = "XPath expression", placeholderKey = "xpath-expression"),
         ActionParamDef("send-email",          Advanced, Avt,   BooleanSelect,                          initialValue = "false", deprecated = true)
       )
     ),
@@ -437,7 +438,7 @@ object ProcessEditorParams {
       category = Integrations,
       keywords = "aws bucket cloud storage",
       params   = List(
-        ActionParamDef("s3-path",             Common,   XPath, Text,                                 initialValue = "", placeholder = "XPath expression"),
+        ActionParamDef("s3-path",             Common,   XPath, Text,                                 initialValue = "", placeholder = "XPath expression", placeholderKey = "xpath-expression"),
         ActionParamDef("s3-config",           Advanced, Avt,   Text,                                 initialValue = "default"),
         ActionParamDef("content",             Advanced, Avt,   EnumSelect(List("xml")),              initialValue = "xml"),
         ActionParamDef("data-format-version", Advanced, Avt,   EnumSelect(DataFormatVersionChoices), initialValue = "4.0.0"),
@@ -451,7 +452,7 @@ object ProcessEditorParams {
       keywords    = "debug console trace",
       unnamedRule = FixedParam("message"),
       params      = List(
-        ActionParamDef("message", Common,   Avt, Text, initialValue = "", allowBlank = true, placeholder = "Message or AVT"),
+        ActionParamDef("message", Common,   Avt, Text, initialValue = "", allowBlank = true, placeholder = "Message or AVT", placeholderKey = "message-or-avt"),
         ActionParamDef("level",   Advanced, Avt, EnumSelect(List("info", "debug", "warn", "error")), initialValue = "info")
       )
     ),
@@ -461,7 +462,7 @@ object ProcessEditorParams {
       category = Integrations,
       keywords = "delay wait pause timer",
       params   = List(
-        ActionParamDef("duration", Required, Avt, DurationInput, initialValue = "1000ms", placeholder = "e.g. 1000ms or 5s")
+        ActionParamDef("duration", Required, Avt, DurationInput, initialValue = "1000ms", placeholder = "e.g. 1000ms or 5s", placeholderKey = "duration-example")
       )
     ),
     ActionDef(
@@ -470,7 +471,7 @@ object ProcessEditorParams {
       category = Integrations,
       keywords = "javascript hook client",
       params   = List(
-        ActionParamDef("name", Required, Literal, Text, initialValue = "", placeholder = "Callback name")
+        ActionParamDef("name", Required, Literal, Text, initialValue = "", placeholder = "Callback name", placeholderKey = "callback-name")
       )
     ),
 
@@ -493,7 +494,7 @@ object ProcessEditorParams {
       category = FlowControl,
       keywords = "stop finish success",
       params   = List(
-        ActionParamDef("message", Advanced, Avt, Text, initialValue = "", placeholder = "Optional debug message")
+        ActionParamDef("message", Advanced, Avt, Text, initialValue = "", placeholder = "Optional debug message", placeholderKey = "optional-debug-message")
       )
     ),
     ActionDef(
@@ -502,7 +503,7 @@ object ProcessEditorParams {
       category = FlowControl,
       keywords = "stop fail error",
       params   = List(
-        ActionParamDef("message", Advanced, Avt, Text, initialValue = "", placeholder = "Optional debug message")
+        ActionParamDef("message", Advanced, Avt, Text, initialValue = "", placeholder = "Optional debug message", placeholderKey = "optional-debug-message")
       )
     ),
     ActionDef("suspend",             "Suspend Process",     category = FlowControl, keywords = "pause async"),
@@ -544,8 +545,8 @@ object ProcessEditorParams {
       label    = "XForms: Set Value",
       category = XForms,
       params   = List(
-        ActionParamDef("ref",   Required, XPath,   Text,          initialValue = "",   placeholder = "Target node XPath"),
-        ActionParamDef("value", Common,   XPath,   Text,          initialValue = "''", placeholder = "Value XPath"),
+        ActionParamDef("ref",   Required, XPath,   Text,          initialValue = "",   placeholder = "Target node XPath", placeholderKey = "target-node-xpath"),
+        ActionParamDef("value", Common,   XPath,   Text,          initialValue = "''", placeholder = "Value XPath",       placeholderKey = "value-xpath"),
         ActionParamDef("all",   Advanced, Literal, BooleanSelect, initialValue = "true")
       )
     ),
@@ -554,10 +555,10 @@ object ProcessEditorParams {
       label    = "XForms: Insert",
       category = XForms,
       params   = List(
-        ActionParamDef("origin", Required, XPath, Text, initialValue = "", placeholder = "Origin nodes XPath"),
-        ActionParamDef("into",   Advanced, XPath, Text, initialValue = "", placeholder = "Context nodes XPath"),
-        ActionParamDef("before", Advanced, XPath, Text, initialValue = "", placeholder = "Before nodes XPath"),
-        ActionParamDef("after",  Advanced, XPath, Text, initialValue = "", placeholder = "After nodes XPath")
+        ActionParamDef("origin", Required, XPath, Text, initialValue = "", placeholder = "Origin nodes XPath",  placeholderKey = "origin-nodes-xpath"),
+        ActionParamDef("into",   Advanced, XPath, Text, initialValue = "", placeholder = "Context nodes XPath", placeholderKey = "context-nodes-xpath"),
+        ActionParamDef("before", Advanced, XPath, Text, initialValue = "", placeholder = "Before nodes XPath",  placeholderKey = "before-nodes-xpath"),
+        ActionParamDef("after",  Advanced, XPath, Text, initialValue = "", placeholder = "After nodes XPath",   placeholderKey = "after-nodes-xpath")
       )
     ),
     ActionDef(
@@ -565,7 +566,7 @@ object ProcessEditorParams {
       label    = "XForms: Delete",
       category = XForms,
       params   = List(
-        ActionParamDef("ref", Required, XPath, Text, initialValue = "", placeholder = "Nodes to delete XPath")
+        ActionParamDef("ref", Required, XPath, Text, initialValue = "", placeholder = "Nodes to delete XPath", placeholderKey = "delete-nodes-xpath")
       )
     ),
     ActionDef(
@@ -574,7 +575,7 @@ object ProcessEditorParams {
       category    = XForms,
       unnamedRule = FixedParam("submission"),
       params      = List(
-        ActionParamDef("submission", Required, Literal, NCNameInput, initialValue = "", placeholder = "Submission ID")
+        ActionParamDef("submission", Required, Literal, NCNameInput, initialValue = "", placeholder = "Submission ID", placeholderKey = "submission-id")
       )
     ),
     ActionDef(
@@ -584,8 +585,8 @@ object ProcessEditorParams {
       unnamedRule        = FixedParam("name"),
       allowsCustomParams = true,
       params             = List(
-        ActionParamDef("name",     Required, Literal, Text,        initialValue = "",              placeholder = "Event name"),
-        ActionParamDef("targetid", Advanced, Literal, NCNameInput, initialValue = "fr-form-model", placeholder = "Target ID")
+        ActionParamDef("name",     Required, Literal, Text,        initialValue = "",              placeholder = "Event name", placeholderKey = "event-name"),
+        ActionParamDef("targetid", Advanced, Literal, NCNameInput, initialValue = "fr-form-model", placeholder = "Target ID",  placeholderKey = "target-id")
       )
     ),
     ActionDef(
@@ -595,7 +596,7 @@ object ProcessEditorParams {
       unnamedRule        = FixedParam("dialog"),
       allowsCustomParams = true,
       params             = List(
-        ActionParamDef("dialog", Required, Literal, NCNameInput, initialValue = "", placeholder = "Dialog ID")
+        ActionParamDef("dialog", Required, Literal, NCNameInput, initialValue = "", placeholder = "Dialog ID", placeholderKey = "dialog-id")
       )
     ),
     ActionDef(
@@ -605,7 +606,7 @@ object ProcessEditorParams {
       unnamedRule        = FixedParam("dialog"),
       allowsCustomParams = true,
       params             = List(
-        ActionParamDef("dialog", Required, Literal, NCNameInput, initialValue = "", placeholder = "Dialog ID")
+        ActionParamDef("dialog", Required, Literal, NCNameInput, initialValue = "", placeholder = "Dialog ID", placeholderKey = "dialog-id")
       )
     ),
     ActionDef(
@@ -614,7 +615,7 @@ object ProcessEditorParams {
       category   = XForms,
       deprecated = true,
       params     = List(
-        ActionParamDef("name", Required, Literal, Text, initialValue = "", placeholder = "Callback name")
+        ActionParamDef("name", Required, Literal, Text, initialValue = "", placeholder = "Callback name", placeholderKey = "callback-name")
       )
     )
   )

@@ -64,7 +64,8 @@ object ProcessEditorUI {
            | default="${p.initialValue.escapeXmlForAttribute}"
            | allow-blank="${p.allowBlank}"
            | deprecated="${p.deprecated}"
-           | placeholder="${p.placeholder.escapeXmlForAttribute}">$choicesXml</param>""".stripMargin.replace('\n', ' ')
+           | placeholder="${p.placeholder.escapeXmlForAttribute}"
+           | placeholder-key="${p.placeholderKey.escapeXmlForAttribute}">$choicesXml</param>""".stripMargin.replace('\n', ' ')
       }.mkString
       s"""<action
          | name="${a.name.escapeXmlForAttribute}"
@@ -504,6 +505,11 @@ object ProcessEditorUI {
     "invalid-param-name"-> "A unique, valid parameter name is required"
   )
 
+  private def lookupAlert(resourcesElem: NodeInfo, key: String): Option[String] =
+    Option(resourcesElem)
+      .flatMap(res => (res / "alerts" / key).headOption.orElse((res / "dialog-process-editor" / "alerts" / key).headOption))
+      .flatMap(_.stringValue.trimAllToOpt)
+
   /*@XPathFunction*/
   def paramAlertMessage(paramElem: NodeInfo, resourcesElem: NodeInfo, formContextElem: NodeInfo): String = {
     val key =
@@ -517,10 +523,67 @@ object ProcessEditorUI {
           }
         }
 
-    Option(resourcesElem)
-      .flatMap(res => (res / "alerts" / key).headOption.orElse((res / "dialog-process-editor" / "alerts" / key).headOption))
-      .flatMap(_.stringValue.trimAllToOpt)
+    lookupAlert(resourcesElem, key)
       .getOrElse(DefaultAlertMessages.getOrElse(key, "Invalid value"))
+  }
+
+  private def formatStepValidationError(err: StepValidationError, resourcesElem: NodeInfo): String = {
+    import StepValidationError.*
+
+    def joinWithAnd(items: List[String]): String = {
+      val andWord = lookupAlert(resourcesElem, "list-and").getOrElse("and")
+      val quoted  = items.map(p => s""""$p"""")
+      quoted match {
+        case Nil          => ""
+        case List(single) => single
+        case List(a, b)   => s"$a $andWord $b"
+        case many         => s"${many.init.mkString(", ")} $andWord ${many.last}"
+      }
+    }
+
+    err match {
+      case UnknownAction(actionName) =>
+        lookupAlert(resourcesElem, "step-unknown-action")
+          .map(_.replace("{action}", actionName))
+          .getOrElse(err.details)
+
+      case SelfProcessCall(processName) =>
+        lookupAlert(resourcesElem, "step-self-process")
+          .map(_.replace("{process}", processName))
+          .getOrElse(err.details)
+
+      case SubProcessWithParams(actionName) =>
+        lookupAlert(resourcesElem, "step-subprocess-params")
+          .map(_.replace("{action}", actionName))
+          .getOrElse(err.details)
+
+      case MissingRequiredParam(actionName, paramName) =>
+        lookupAlert(resourcesElem, "step-missing-required")
+          .map(_.replace("{action}", actionName).replace("{param}", paramName))
+          .getOrElse(err.details)
+
+      case MissingRequiredOneOf(actionName, group) =>
+        val paramsList = group.map(p => s""""$p"""").mkString(", ")
+        lookupAlert(resourcesElem, "step-missing-one-of")
+          .map(_.replace("{action}", actionName).replace("{params}", paramsList))
+          .getOrElse(err.details)
+
+      case MutuallyExclusiveParams(actionName, group) =>
+        val paramsList = joinWithAnd(group)
+        lookupAlert(resourcesElem, "step-mutually-exclusive")
+          .map(_.replace("{action}", actionName).replace("{params}", paramsList))
+          .getOrElse(err.details)
+
+      case DuplicateParams(actionName, paramName) =>
+        lookupAlert(resourcesElem, "step-duplicate-param")
+          .map(_.replace("{action}", actionName).replace("{param}", paramName))
+          .getOrElse(err.details)
+
+      case UnknownParam(actionName, paramName) =>
+        lookupAlert(resourcesElem, "step-unknown-param")
+          .map(_.replace("{action}", actionName).replace("{param}", paramName))
+          .getOrElse(err.details)
+    }
   }
 
   private def computeDialogStepErrors(
@@ -557,14 +620,13 @@ object ProcessEditorUI {
   /*@XPathFunction*/
   def actionStepAlertMessage(stepElem: NodeInfo, resourcesElem: NodeInfo, formContextElem: NodeInfo): String =
     if (stepElem.attValueOpt("name").forall(_.trimAllToOpt.isEmpty)) {
-      Option(resourcesElem)
-        .flatMap(res => (res / "alerts" / "action-required").headOption.orElse((res / "dialog-process-editor" / "alerts" / "action-required").headOption))
-        .flatMap(_.stringValue.trimAllToOpt)
+      lookupAlert(resourcesElem, "action-required")
         .getOrElse(DefaultAlertMessages.getOrElse("action-required", "An action is required"))
     } else {
       computeDialogStepErrors(stepElem, Option(formContextElem)).headOption match {
-        case Some(err) => err.details
-        case None      =>
+        case Some(err) =>
+          formatStepValidationError(err, resourcesElem)
+        case None =>
           Option(resourcesElem)
             .flatMap(res => (res / "process-definition" / "alert").headOption.orElse((res / "dialog-process-editor" / "process-definition" / "alert").headOption))
             .flatMap(_.stringValue.trimAllToOpt)

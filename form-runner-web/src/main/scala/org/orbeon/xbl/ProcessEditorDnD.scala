@@ -308,12 +308,15 @@ object ProcessEditorDnD {
         case _ =>
           val actionLabel =
             row.el
-              .querySelectorOpt(".fr-process-action-select1 select")
-              .collect {
-                case sel: html.Select if sel.selectedIndex >= 0 && sel.selectedIndex < sel.options.length =>
-                  sel.options(sel.selectedIndex).text
-              }
+              .querySelectorOpt(".fr-process-action-trigger-label")
+              .flatMap(el => Option(el.textContent))
               .flatMap(_.trimAllToOpt)
+              .orElse(
+                row.el
+                  .querySelectorOpt(".fr-process-action-picker-field")
+                  .flatMap(_.attValueOpt("data-orbeon-action-name"))
+                  .flatMap(_.trimAllToOpt)
+              )
               .getOrElse("action")
           ("fa-cog", actionLabel)
       }

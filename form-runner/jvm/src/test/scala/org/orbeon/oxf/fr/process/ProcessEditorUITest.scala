@@ -15,10 +15,13 @@ package org.orbeon.oxf.fr.process
 
 import org.orbeon.oxf.fr.FormRunnerSecretAccess
 import org.orbeon.oxf.http.HttpMethod
+import org.orbeon.oxf.resources.ResourceManagerWrapper
 import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport}
+import org.orbeon.oxf.util.StringUtils.*
+import org.orbeon.oxf.util.XPath
 import org.orbeon.oxf.xforms.action.XFormsAPI.setvalue
 import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
-import org.orbeon.oxf.xforms.control.XFormsComponentControl
+import org.orbeon.oxf.xforms.control.{XFormsComponentControl, XFormsSingleNodeControl, XFormsValueControl}
 import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.oxf.xforms.submission.ReplaceType
 import org.orbeon.oxf.xml.TransformerUtils
@@ -733,6 +736,212 @@ class ProcessEditorUITest extends DocumentTestBase with ResourceManagerSupport w
             assert(reloadedHeader.attValue("type") == "secret")
             assert(reloadedHeader.attValue("secret-name") == "future-env-secret")
             assert(reloadedHeader.attValue("secret-format") == "bearer")
+          }
+        }
+      }
+
+      it("should localize all action labels, tooltips, placeholders, and step validation alerts across all supported languages (#8314)") {
+        val xblStream = ResourceManagerWrapper.instance.getContentAsStream("/xbl/orbeon/dialog-process-editor/dialog-process-editor.xbl")
+        val xblDoc    =
+          try TransformerUtils.readTinyTree(XPath.GlobalConfiguration, xblStream, "oxf:/xbl/orbeon/dialog-process-editor/dialog-process-editor.xbl", false, false)
+          finally xblStream.close()
+
+        val resourcesInstance = xblDoc.descendant("instance").find(_.attValue("id") == "orbeon-resources").get
+        val resourcesByLang   = (resourcesInstance / "_" / "resource").map(r => r.attValue("*:lang") -> r).toMap
+
+        val expectedLangs = Set(
+          "ar", "ca", "da", "de", "en", "es", "fi", "fr", "hu", "it",
+          "ja", "nl", "no", "pl", "ru", "pt", "sv", "tr", "zh-Hans", "zh-Hant"
+        )
+        assert(resourcesByLang.keySet == expectedLangs)
+
+        val expectedActionNames = ProcessEditorParams.ActionDefinitions.map(_.name)
+        val expectedPlaceholderKeys =
+          Set("condition", "custom-param-name") ++
+            ProcessEditorParams.ActionDefinitions.flatMap(_.params.map(_.placeholderKey)).filter(_.nonEmpty)
+        val expectedStepActionKeys =
+          List("move", "remove", "add-step", "group", "ungroup", "condition", "add-else", "remove-else")
+        val expectedParamLabelKeys =
+          List("parameter", "value", "name")
+        val expectedStepAlerts: List[(String, List[String])] = List(
+          "step-unknown-action"     -> List("{action}"),
+          "step-self-process"       -> List("{process}"),
+          "step-subprocess-params"  -> List("{action}"),
+          "step-missing-required"   -> List("{action}", "{param}"),
+          "step-missing-one-of"     -> List("{action}", "{params}"),
+          "step-mutually-exclusive" -> List("{action}", "{params}"),
+          "step-duplicate-param"    -> List("{action}", "{param}"),
+          "step-unknown-param"      -> List("{action}", "{param}"),
+          "list-and"                -> Nil
+        )
+
+        for ((lang, res) <- resourcesByLang) {
+          // No `todo="true"` placeholders
+          assert(res.descendant(*).forall(_.attValueOpt("todo").forall(_ != "true")), s"$lang has todo='true'")
+
+          // Clear button label in action picker
+          assert((res / "action-picker" / "clear").stringValue.nonAllBlank, s"$lang missing action-picker/clear")
+
+          // All action labels (active and deprecated)
+          val actionLabels = (res / "actions" / "action").map(a => a.attValue("name") -> a.stringValue).toMap
+          for (actionName <- expectedActionNames)
+            assert(actionLabels.get(actionName).exists(_.nonAllBlank), s"$lang missing action label for '$actionName'")
+
+          // All step-row icon tooltips
+          for (k <- expectedStepActionKeys)
+            assert((res / "step-actions" / k).stringValue.nonAllBlank, s"$lang missing step-actions/$k")
+
+          // All parameter summary fallback labels
+          for (k <- expectedParamLabelKeys)
+            assert((res / "param-labels" / k).stringValue.nonAllBlank, s"$lang missing param-labels/$k")
+
+          // All prose placeholders
+          for (k <- expectedPlaceholderKeys)
+            assert((res / "placeholders" / k).stringValue.nonAllBlank, s"$lang missing placeholders/$k")
+
+          // All step-level validation alert templates and substitution tokens
+          for ((k, tokens) <- expectedStepAlerts) {
+            val tmpl = (res / "alerts" / k).stringValue
+            assert(tmpl.nonAllBlank, s"$lang missing alerts/$k")
+            for (tok <- tokens)
+              assert(tmpl.contains(tok), s"$lang alerts/$k missing token $tok: $tmpl")
+          }
+        }
+
+        // Verify `actionStepAlertMessage` produces localized French messages
+        val frRes        = resourcesByLang("fr")
+        val enRes        = resourcesByLang("en")
+        val emptyContext = ProcessEditorUI.xmlStringToMutableNodeInfoRootElem("<form-context/>")
+
+        val config = ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+          """<processes>
+            |  <process name="my-proc">
+            |    control-setvalue(control-name = "c1", value = "'x'", at = "all", section-name = "s1")
+            |    then send(method = "POST")
+            |    then control-setvalue(control-name = "c1")
+            |    then bogus-action(foo = "bar")
+            |    then my-proc(a = "1")
+            |    then require-uploads(a = "1")
+            |    then save(draft = "true", draft = "false")
+            |  </process>
+            |</processes>""".stripMargin
+        )
+        val deserialized = ProcessEditorUI.deserializeProcesses(config)
+        val steps        = ((deserialized child "process").head child "step").toList
+
+        assert(
+          ProcessEditorUI.actionStepAlertMessage(steps(0), frRes, emptyContext) ==
+            """L’action « control-setvalue » ne peut pas spécifier à la fois "at" et "section-name""""
+        )
+        assert(
+          ProcessEditorUI.actionStepAlertMessage(steps(0), enRes, emptyContext) ==
+            """Action "control-setvalue" cannot specify both "at" and "section-name""""
+        )
+        assert(
+          ProcessEditorUI.actionStepAlertMessage(steps(1), frRes, emptyContext) ==
+            """L’action « send » requiert au moins l’un des paramètres suivants : "uri", "property""""
+        )
+        assert(
+          ProcessEditorUI.actionStepAlertMessage(steps(2), frRes, emptyContext) ==
+            """L’action « control-setvalue » requiert le paramètre « value »"""
+        )
+        assert(
+          ProcessEditorUI.actionStepAlertMessage(steps(3), frRes, emptyContext) ==
+            """Action ou sous-processus inconnu « bogus-action »"""
+        )
+        assert(
+          ProcessEditorUI.actionStepAlertMessage(steps(4), frRes, emptyContext) ==
+            """Le processus « my-proc » ne peut pas s’appeler lui-même"""
+        )
+        assert(
+          ProcessEditorUI.actionStepAlertMessage(steps(5), frRes, emptyContext) ==
+            """Le sous-processus « require-uploads » n’accepte pas de paramètres"""
+        )
+        val dupStep = ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+          """<step type="action" combinator="then" name="save"><param name="draft">true</param><param name="draft">false</param></step>"""
+        )
+        assert(
+          ProcessEditorUI.actionStepAlertMessage(dupStep, frRes, emptyContext) ==
+            """L’action « save » contient le paramètre « draft » en double"""
+        )
+
+        // End-to-end `<fr:dialog-process-editor>` in French
+        withTestExternalContext { _ =>
+          val hostDoc =
+            setupDocument(
+              NodeConversions.elemToOrbeonDom(
+                <xh:html
+                  xmlns:xh="http://www.w3.org/1999/xhtml"
+                  xmlns:xf="http://www.w3.org/2002/xforms"
+                  xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+                  <xh:head>
+                    <xf:model id="fr-form-model" xxf:function-library="org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+                      <xf:instance id="fr-form-instance"><form/></xf:instance>
+                      <xf:instance id="fr-language-instance"><lang>fr</lang></xf:instance>
+                      <xf:instance id="fr-fr-resources" xxf:readonly="true" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+                        <resources><resource xml:lang="fr"><detail><labels><errors>Erreurs</errors></labels></detail></resource></resources>
+                      </xf:instance>
+                    </xf:model>
+                  </xh:head>
+                  <xh:body>
+                    <fr:dialog-process-editor id="test-process-editor-fr"/>
+                  </xh:body>
+                </xh:html>
+              )
+            )
+
+          withActionAndDoc(hostDoc) {
+            val initConfig =
+              ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+                """<processes><process name="p-fr">if ("true()") then control-setvalue(control-name = "c1", value = "'x'", at = "all", section-name = "s1") then xf:dispatch(name = "my-ev", my-prop = "1")</process></processes>"""
+              )
+
+            hostDoc.withOutermostActionHandler {
+              dispatch(
+                name        = "fr-show-dialog",
+                effectiveId = "test-process-editor-fr",
+                properties  = Map(
+                  "config" -> Some(initConfig),
+                  "mode"   -> Some("single")
+                )
+              )
+            }
+            hostDoc.synchronizeAndRefresh()
+
+            val comp = ControlsIterator(hostDoc.controls.getCurrentControlTree).collectFirst {
+              case c: XFormsComponentControl if c.staticControl.staticId == "test-process-editor-fr" => c
+            }.get
+
+            val allControls        = ControlsIterator(comp, includeSelf = false).toList
+            val singleNodeControls = allControls.collect { case c: XFormsSingleNodeControl => c }
+            val valueControls      = allControls.collect { case c: XFormsValueControl => c }
+
+            // Action row trigger displays localized French label
+            assert(valueControls.exists(_.getValue(EventCollector.Throw) == "Définir la valeur d’un contrôle"))
+            assert(valueControls.exists(_.getValue(EventCollector.Throw) == "XForms : Envoyer un événement"))
+
+            // Condition input hint is localized (`appearance="xpath-completion"` is an XBL component control)
+            val condInput = singleNodeControls.find(_.boundNodeOpt.exists(_.getLocalPart == "condition")).get
+            assert(condInput.getHint(EventCollector.Throw).contains("Condition XPath"))
+
+            // Custom parameter name hint is localized
+            val customNameInput = singleNodeControls.find(c =>
+              c.boundNodeOpt.exists(n => n.getLocalPart == "name" && n.parentOption.exists(_.attValueOpt("custom").contains("true")))
+            ).get
+            assert(customNameInput.getHint(EventCollector.Throw).contains("propriété"))
+
+            // Parameter prose placeholder is localized (e.g. `control-setvalue` `at`)
+            assert(allControls.exists(_.getHint(EventCollector.Throw).contains("start, end, all ou index à partir de 1")))
+
+            // Step-level alert on `control-setvalue` with mutually exclusive `at` and `section-name` is localized
+            val stepActionInputs = allControls.filter(_.staticControl.staticId == "fr-process-action-input")
+            assert(
+              stepActionInputs.exists(
+                _.getAlert(EventCollector.Throw).contains(
+                  """L’action « control-setvalue » ne peut pas spécifier à la fois "at" et "section-name""""
+                )
+              )
+            )
           }
         }
       }

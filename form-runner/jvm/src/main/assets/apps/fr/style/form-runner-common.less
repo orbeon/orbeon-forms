@@ -940,3 +940,171 @@
         }
     }
 }
+
+// Shared repeat-aware `at` iteration selector (used by Process Editor and Actions Editor)
+.repeatAtPicker() {
+    .fr-repeat-at {
+        display: inline-flex;
+        flex-direction: column;
+        max-width: 100%;
+
+        // Hide XForms repeat sentinels and whitespace-only spans so they don't participate in flex/grid layout
+        > :not(.fr-repeat-at-row) {
+            display: none;
+        }
+
+        .fr-repeat-at-row {
+            display: flex;
+            align-items: stretch;
+            max-width: 100%;
+        }
+
+        .fr-repeat-at-controls {
+            display: flex;
+            align-items: stretch;
+            flex: 1 1 auto;
+            min-width: 0;
+
+            .fr-repeat-at-type {
+                display: flex;
+                flex: 1 1 auto;
+                min-width: 0;
+                margin: 0;
+
+                select {
+                    width: 100%;
+                    min-width: 150px;
+                    height: var(--orbeon-control-height);
+                    margin: 0;
+                }
+            }
+
+            &:has(.fr-repeat-at-index:not(.xforms-disabled)) {
+                .fr-repeat-at-type select {
+                    border-top-right-radius: 0;
+                    border-bottom-right-radius: 0;
+
+                    &:focus,
+                    &:focus-visible {
+                        position: relative;
+                        z-index: 2;
+                    }
+                }
+            }
+
+            .fr-repeat-at-index:not(.xforms-disabled) {
+                display: flex;
+                flex: 0 0 56px;
+                margin: 0;
+
+                input.xforms-input-input {
+                    width: 100%;
+                    height: var(--orbeon-control-height);
+                    margin: 0 0 0 -1px;
+                    padding: 0 6px;
+                    box-sizing: border-box;
+                    text-align: center;
+                    border-top-left-radius: 0;
+                    border-bottom-left-radius: 0;
+
+                    &:focus,
+                    &:focus-visible {
+                        position: relative;
+                        z-index: 2;
+                    }
+                }
+            }
+        }
+
+        // Grouped 2-column box with muted label rail for nested repeats
+        &:has(> .fr-repeat-at-row ~ .fr-repeat-at-row) {
+            display: inline-grid;
+            grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+            border: var(--orbeon-control-border-width) var(--orbeon-control-border-style) var(--orbeon-control-border-color);
+            border-radius: var(--orbeon-control-border-radius);
+            background-color: var(--orbeon-control-background-color);
+            overflow: hidden;
+
+            &:has(.xforms-visited.xforms-invalid) {
+                border-color: var(--orbeon-error-color);
+            }
+
+            .fr-repeat-at-row {
+                display: contents;
+
+                > .fr-repeat-at-label:not(.xforms-disabled) {
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+                    min-height: var(--orbeon-control-height);
+                    max-width: 160px;
+                    padding: 0 10px;
+                    box-sizing: border-box;
+                    background-color: var(--orbeon-add-on-background-color);
+                    border-right: 1px solid var(--orbeon-control-border-color);
+                    font-size: 12px;
+                    color: var(--orbeon-hint-color);
+
+                    output,
+                    .xforms-output-output {
+                        display: block;
+                        min-width: 0;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                    }
+                }
+
+                & ~ .fr-repeat-at-row {
+                    > .fr-repeat-at-label,
+                    > .fr-repeat-at-controls {
+                        border-top: 1px solid var(--orbeon-control-border-color);
+                    }
+
+                    > .fr-repeat-at-label:not(.xforms-disabled)::before {
+                        content: "↳";
+                        flex: 0 0 auto;
+                        color: var(--orbeon-hint-color);
+                    }
+                }
+
+                > .fr-repeat-at-controls {
+                    .fr-repeat-at-type select {
+                        border: 0;
+                        border-radius: 0;
+                        background-color: transparent;
+                        box-shadow: none;
+
+                        &:focus,
+                        &:focus-visible {
+                            outline: none;
+                            box-shadow: inset 0 0 0 2px var(--orbeon-focus-field-border-color);
+                        }
+                    }
+
+                    .fr-repeat-at-index:not(.xforms-disabled) {
+                        border-left: 1px solid var(--orbeon-control-border-color);
+
+                        input.xforms-input-input {
+                            margin: 0;
+                            border: 0;
+                            border-radius: 0;
+                            background-color: transparent;
+                            box-shadow: none;
+
+                            &:focus,
+                            &:focus-visible {
+                                outline: none;
+                                box-shadow: inset 0 0 0 2px var(--orbeon-focus-field-border-color);
+                            }
+                        }
+
+                        &.xforms-visited.xforms-invalid input.xforms-input-input {
+                            box-shadow: inset 0 0 0 1.5px var(--orbeon-error-color);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -4982,54 +4982,57 @@
                                                                                             </xf:case>
 
                                                                                             <xf:case value="'repeat-at'">
-                                                                                                <xh:div class="fr-process-repeat-at">
+                                                                                                <xh:div class="fr-repeat-at">
                                                                                                     <xf:repeat ref="at-item">
                                                                                                         <xf:var name="repeat-name"  value="string(@repeat)"/>
                                                                                                         <xf:var name="repeat-item"  value="instance('form-context-instance')/repeats/item[@value = $repeat-name][1]"/>
+                                                                                                        <xf:var name="at-pos"       value="count(preceding-sibling::at-item) + 1"/>
                                                                                                         <xf:var name="repeat-label" value="
                                                                                                             if (xxf:non-blank($repeat-item/@label)) then
                                                                                                                 string($repeat-item/@label)
                                                                                                             else if (xxf:non-blank($repeat-name)) then
                                                                                                                 $repeat-name
                                                                                                             else
-                                                                                                                concat($r/repeat-at/label, ' ', count(preceding-sibling::at-item) + 1)
+                                                                                                                concat($r/repeat-at/label, ' ', $at-pos)
                                                                                                         "/>
-                                                                                                        <xh:div class="fr-process-repeat-at-row">
+                                                                                                        <xh:div class="fr-repeat-at-row">
                                                                                                             <xf:output
                                                                                                                 ref=".[count(../at-item) gt 1]"
-                                                                                                                value="concat($repeat-label, ':')"
-                                                                                                                class="fr-process-repeat-at-label"/>
-                                                                                                            <xf:select1 ref="@type" class="fr-process-repeat-at-type">
-                                                                                                                <xf:label value="$summary-label"/>
-                                                                                                                <xf:item>
-                                                                                                                    <xf:label ref="$r/repeat-at/end"/>
-                                                                                                                    <xf:value>end</xf:value>
-                                                                                                                </xf:item>
-                                                                                                                <xf:item>
-                                                                                                                    <xf:label ref="$r/repeat-at/start"/>
-                                                                                                                    <xf:value>start</xf:value>
-                                                                                                                </xf:item>
-                                                                                                                <xf:item>
-                                                                                                                    <xf:label ref="$r/repeat-at/all"/>
-                                                                                                                    <xf:value>all</xf:value>
-                                                                                                                </xf:item>
-                                                                                                                <xf:item>
-                                                                                                                    <xf:label ref="$r/repeat-at/index"/>
-                                                                                                                    <xf:value>index</xf:value>
-                                                                                                                </xf:item>
-                                                                                                                <xf:setvalue
-                                                                                                                    event="xforms-value-changed"
-                                                                                                                    if=". = 'index' and xxf:is-blank(../@index)"
-                                                                                                                    ref="../@index"
-                                                                                                                    value="'1'"/>
-                                                                                                            </xf:select1>
-                                                                                                            <xf:input
-                                                                                                                ref="@index[../@type = 'index']"
-                                                                                                                incremental="true"
-                                                                                                                class="fr-process-repeat-at-index">
-                                                                                                                <xf:label value="$summary-label"/>
-                                                                                                                <xf:alert value="$r/alerts/invalid-positive-integer"/>
-                                                                                                            </xf:input>
+                                                                                                                value="$repeat-label"
+                                                                                                                class="fr-repeat-at-label"/>
+                                                                                                            <xh:div class="fr-repeat-at-controls">
+                                                                                                                <xf:select1 ref="@type" class="fr-repeat-at-type">
+                                                                                                                    <xf:label value="$summary-label"/>
+                                                                                                                    <xf:item>
+                                                                                                                        <xf:label ref="$r/repeat-at/end"/>
+                                                                                                                        <xf:value>end</xf:value>
+                                                                                                                    </xf:item>
+                                                                                                                    <xf:item>
+                                                                                                                        <xf:label ref="$r/repeat-at/start"/>
+                                                                                                                        <xf:value>start</xf:value>
+                                                                                                                    </xf:item>
+                                                                                                                    <xf:item>
+                                                                                                                        <xf:label ref="$r/repeat-at/all"/>
+                                                                                                                        <xf:value>all</xf:value>
+                                                                                                                    </xf:item>
+                                                                                                                    <xf:item>
+                                                                                                                        <xf:label ref="$r/repeat-at/index"/>
+                                                                                                                        <xf:value>index</xf:value>
+                                                                                                                    </xf:item>
+                                                                                                                    <xf:setvalue
+                                                                                                                        event="xforms-value-changed"
+                                                                                                                        if=". = 'index' and xxf:is-blank(../@index)"
+                                                                                                                        ref="../@index"
+                                                                                                                        value="'1'"/>
+                                                                                                                </xf:select1>
+                                                                                                                <xf:input
+                                                                                                                    ref="@index[../@type = 'index']"
+                                                                                                                    incremental="true"
+                                                                                                                    class="fr-repeat-at-index">
+                                                                                                                    <xf:label value="$summary-label"/>
+                                                                                                                    <xf:alert value="$r/alerts/invalid-positive-integer"/>
+                                                                                                                </xf:input>
+                                                                                                            </xh:div>
                                                                                                         </xh:div>
                                                                                                     </xf:repeat>
                                                                                                 </xh:div>

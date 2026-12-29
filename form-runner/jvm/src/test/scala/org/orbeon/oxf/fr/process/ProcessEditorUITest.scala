@@ -1442,18 +1442,18 @@ class ProcessEditorUITest extends DocumentTestBase with ResourceManagerSupport w
               ControlsIterator(comp, includeSelf = false)
                 .collect {
                   case c: XFormsOutputControl
-                    if c.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[Set]().contains("fr-process-repeat-at-label")) && c.isRelevant =>
+                    if c.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[Set]().contains("fr-repeat-at-label")) && c.isRelevant =>
                       c.getValue(EventCollector.Throw)
                 }
                 .toList
-            assert(repeatLabels == List("Outer (outer-repeat):", "Inner (inner-repeat):"))
+            assert(repeatLabels == List("Outer (outer-repeat)", "Inner (inner-repeat)"))
 
             // Invalid index (`0`) is flagged on the `@index` input
             val indexInput =
               ControlsIterator(comp, includeSelf = false)
                 .collectFirst {
                   case c: XFormsInputControl
-                    if c.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[Set]().contains("fr-process-repeat-at-index")) && c.isRelevant => c
+                    if c.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[Set]().contains("fr-repeat-at-index")) && c.isRelevant => c
                 }
                 .get
             hostDoc.withOutermostActionHandler {

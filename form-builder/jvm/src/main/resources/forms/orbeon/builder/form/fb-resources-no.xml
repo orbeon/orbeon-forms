@@ -1780,7 +1780,6 @@
         <datasource>
             <label>Datakilde</label>
             <hint>JNDI-datakilde for denne tjenesten</hint>
-            <select-placeholder>Velg en datakilde…</select-placeholder>
         </datasource>
         <query>
             <label>SQL-spørring</label>

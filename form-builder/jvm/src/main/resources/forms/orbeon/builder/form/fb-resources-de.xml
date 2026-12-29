@@ -1749,7 +1749,6 @@
         <datasource>
             <label>Datenquelle</label>
             <hint>JNDI-Datenquelle für diesen Dienst</hint>
-            <select-placeholder>Datenquelle auswählen…</select-placeholder>
         </datasource>
         <query>
             <label>SQL-Abfrage</label>

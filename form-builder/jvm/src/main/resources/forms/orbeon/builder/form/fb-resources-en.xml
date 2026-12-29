@@ -1817,7 +1817,6 @@
         <datasource>
             <label>Datasource</label>
             <hint>JNDI datasource for this service</hint>
-            <select-placeholder>Select a datasource…</select-placeholder>
         </datasource>
         <query>
             <label>SQL Query</label>

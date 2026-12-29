@@ -1791,7 +1791,6 @@
         <datasource>
             <label>データソース</label>
             <hint>このサービスのJNDIデータソース</hint>
-            <select-placeholder>データソースを選択…</select-placeholder>
         </datasource>
         <query>
             <label>SQLクエリ</label>

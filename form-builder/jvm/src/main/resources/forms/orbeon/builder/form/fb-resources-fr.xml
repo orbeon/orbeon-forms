@@ -1818,7 +1818,6 @@
         <datasource>
             <label>Datasource</label>
             <hint>Datasource JNDI pour ce service</hint>
-            <select-placeholder>Sélectionner une source de données…</select-placeholder>
         </datasource>
         <query>
             <label>Requête SQL</label>

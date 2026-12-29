@@ -1799,7 +1799,6 @@
         <datasource>
             <label>Datakälla</label>
             <hint>Använd JNDI för att identifiera datakällan</hint>
-            <select-placeholder>Välj en datakälla…</select-placeholder>
         </datasource>
         <query>
             <label>SQL-fråga</label>

@@ -1780,7 +1780,6 @@
         <datasource>
             <label>Data-source</label>
             <hint>JNDI data-source voor deze service</hint>
-            <select-placeholder>Selecteer een gegevensbron…</select-placeholder>
         </datasource>
         <query>
             <label>SQL Query</label>

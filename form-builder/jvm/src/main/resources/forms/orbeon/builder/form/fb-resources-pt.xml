@@ -1779,7 +1779,6 @@
         <datasource>
             <label>Fonte de Dados</label>
             <hint> Fonte de dados JNDI para este serviço</hint>
-            <select-placeholder>Selecione uma fonte de dados…</select-placeholder>
         </datasource>
         <query>
             <label>Query SQL </label>

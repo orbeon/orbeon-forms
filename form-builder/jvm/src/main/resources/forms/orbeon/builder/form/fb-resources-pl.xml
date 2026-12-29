@@ -1796,7 +1796,6 @@
         <datasource>
             <label>Źródło danych</label>
             <hint>Źródło danych JNDI dla tej usługi</hint>
-            <select-placeholder>Wybierz źródło danych…</select-placeholder>
         </datasource>
         <query>
             <label>Zapytanie SQL</label>

@@ -1793,7 +1793,6 @@
         <datasource>
             <label>Datalähde</label>
             <hint>JNDI-datalähde tälle palvelulle</hint>
-            <select-placeholder>Valitse tietolähde…</select-placeholder>
         </datasource>
         <query>
             <label>SQL-kysely</label>

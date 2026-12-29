@@ -1799,7 +1799,6 @@
         <datasource>
             <label>مصدر البيانات</label>
             <hint>مصدر بيانات JNDI لهذه الخدمة</hint>
-            <select-placeholder>اختر مصدر بيانات…</select-placeholder>
         </datasource>
         <query>
             <label>استعلام SQL</label>

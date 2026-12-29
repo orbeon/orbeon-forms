@@ -403,6 +403,175 @@ class FormRunnerButtonsTest
         }
       }
     }
+
+    describe("`orbeon-features/controls` `review` button enabled state") {
+
+      val ButtonComponentQNames = Set(
+        QName("ladda-button", FRPrefix, FR),
+        QName("trigger",      FRPrefix, FR),
+      )
+
+      def findButtonControl(doc: XFormsContainingDocument, name: String): Option[XFormsSingleNodeControl] =
+        ControlsIterator(doc.controls.getCurrentControlTree)
+          .collectFirst {
+            case control: XFormsSingleNodeControl
+              if ButtonComponentQNames(control.staticControl.qName) &&
+                control.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[List]().contains(s"fr-$name-button")) =>
+              control
+          }
+
+      def activateButton(buttonCtrl: XFormsSingleNodeControl)(implicit ec: ExternalContext): Unit = {
+        val innerTrigger =
+          ControlsIterator(buttonCtrl, includeSelf = false)
+            .collectFirst { case c: XFormsControl if c.staticControl.localName == "trigger" => c }
+            .getOrElse(buttonCtrl)
+        activateControlWithEvent(innerTrigger.effectiveId)
+      }
+
+      val controlsWizardFormXml =
+        """<?xml version="1.0" encoding="UTF-8"?>
+          |<xh:html
+          |    xmlns:xh="http://www.w3.org/1999/xhtml"
+          |    xmlns:xf="http://www.w3.org/2002/xforms"
+          |    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+          |    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          |    xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          |    <xh:head>
+          |        <xh:title>All Form Controls</xh:title>
+          |        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
+          |            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+          |                <form>
+          |                    <section-1>
+          |                        <grid-1>
+          |                            <field-1>valid</field-1>
+          |                        </grid-1>
+          |                    </section-1>
+          |                    <section-2>
+          |                        <grid-2>
+          |                            <field-2>42</field-2>
+          |                        </grid-2>
+          |                    </section-2>
+          |                </form>
+          |            </xf:instance>
+          |            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+          |                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+          |                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+          |                        <xf:bind id="field-1-bind" name="field-1" ref="field-1" required="true()">
+          |                            <xf:constraint id="warning-1" level="warning" value=". != 'warn'"/>
+          |                        </xf:bind>
+          |                    </xf:bind>
+          |                </xf:bind>
+          |                <xf:bind id="section-2-bind" name="section-2" ref="section-2">
+          |                    <xf:bind id="grid-2-bind" name="grid-2" ref="grid-2">
+          |                        <xf:bind id="field-2-bind" name="field-2" ref="field-2" required="true()" constraint=". = '42'"/>
+          |                    </xf:bind>
+          |                </xf:bind>
+          |            </xf:bind>
+          |            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+          |                <metadata>
+          |                    <application-name>orbeon-features</application-name>
+          |                    <form-name>controls</form-name>
+          |                    <title xml:lang="en">All Form Controls</title>
+          |                    <wizard>true</wizard>
+          |                    <wizard-mode>free</wizard-mode>
+          |                </metadata>
+          |            </xf:instance>
+          |            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all"><attachments/></xf:instance>
+          |            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+          |                <resources>
+          |                    <resource xml:lang="en">
+          |                        <field-1><label>Field 1</label><hint/></field-1>
+          |                        <field-2><label>Field 2</label><hint/></field-2>
+          |                        <section-1><label>Section 1</label></section-1>
+          |                        <section-2><label>Section 2</label></section-2>
+          |                    </resource>
+          |                </resources>
+          |            </xf:instance>
+          |        </xf:model>
+          |    </xh:head>
+          |    <xh:body>
+          |        <fr:view>
+          |            <fr:body>
+          |                <fr:section id="section-1-section" bind="section-1-bind">
+          |                    <xf:label ref="$form-resources/section-1/label"/>
+          |                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+          |                        <fr:c y="1" x="1" w="12">
+          |                            <xf:input id="field-1-control" bind="field-1-bind">
+          |                                <xf:label ref="$form-resources/field-1/label"/>
+          |                                <xf:hint ref="$form-resources/field-1/hint"/>
+          |                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+          |                            </xf:input>
+          |                        </fr:c>
+          |                    </fr:grid>
+          |                </fr:section>
+          |                <fr:section id="section-2-section" bind="section-2-bind">
+          |                    <xf:label ref="$form-resources/section-2/label"/>
+          |                    <fr:grid id="grid-2-grid" bind="grid-2-bind">
+          |                        <fr:c y="1" x="1" w="12">
+          |                            <xf:input id="field-2-control" bind="field-2-bind">
+          |                                <xf:label ref="$form-resources/field-2/label"/>
+          |                                <xf:hint ref="$form-resources/field-2/hint"/>
+          |                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+          |                            </xf:input>
+          |                        </fr:c>
+          |                    </fr:grid>
+          |                </fr:section>
+          |            </fr:body>
+          |        </fr:view>
+          |    </xh:body>
+          |</xh:html>""".stripMargin
+
+      it("must be enabled on any wizard page unless there is a validation error") {
+        val formBytes = controlsWizardFormXml.getBytes(CharsetNames.Utf8)
+        val (processorService, docOpt, _) =
+          runFormRunner(
+            app     = "orbeon-features",
+            form    = "controls",
+            mode    = "test",
+            content = Some(StreamedContent.fromBytes(formBytes, Some("application/xml")))
+          )
+        val doc = docOpt.get
+
+        withTestExternalContext { implicit ec =>
+          withFormRunnerDocument(processorService, doc) {
+            // Initially on page 1 (not last page) with valid data: Review button is enabled
+            assert(Wizard.isWizardFirstPage && ! Wizard.isWizardLastPage)
+            assert(findButtonControl(doc, "review").exists(! _.isReadonly))
+
+            // Warning alone does not disable Review
+            val field1Ctrl = resolveObject[XFormsValueControl]("field-1-control").get
+            setControlValueWithEventSearchNested(field1Ctrl.effectiveId, "warn")
+            assert(findButtonControl(doc, "review").exists(! _.isReadonly))
+
+            // Validation error on page 1 disables Review
+            setControlValueWithEventSearchNested(field1Ctrl.effectiveId, "")
+            assert(findButtonControl(doc, "review").exists(_.isReadonly))
+
+            // Fixing validation error re-enables Review
+            setControlValueWithEventSearchNested(field1Ctrl.effectiveId, "ok")
+            assert(findButtonControl(doc, "review").exists(! _.isReadonly))
+
+            // Move to page 2, introduce validation error there, then move back to page 1: Review stays disabled
+            activateButton(findButtonControl(doc, "wizard-next").get)
+            assert(Wizard.isWizardLastPage)
+            assert(findButtonControl(doc, "review").exists(! _.isReadonly))
+
+            val field2Ctrl = resolveObject[XFormsValueControl]("field-2-control").get
+            setControlValueWithEventSearchNested(field2Ctrl.effectiveId, "99")
+            assert(findButtonControl(doc, "review").exists(_.isReadonly))
+
+            activateButton(findButtonControl(doc, "wizard-prev").get)
+            assert(Wizard.isWizardFirstPage)
+            assert(findButtonControl(doc, "review").exists(_.isReadonly))
+
+            // Fix validation error on page 2: Review becomes enabled again
+            activateButton(findButtonControl(doc, "wizard-next").get)
+            setControlValueWithEventSearchNested(field2Ctrl.effectiveId, "42")
+            assert(findButtonControl(doc, "review").exists(! _.isReadonly))
+          }
+        }
+      }
+    }
   }
 }
 

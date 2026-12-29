@@ -580,7 +580,7 @@
         home pdf wizard-prev wizard-next review
     </property>
     <property as="xs:string"  name="oxf.fr.detail.button.review.enabled.orbeon-features.controls">
-        fr:is-wizard-last-page()
+        fr:is-form-data-valid()
     </property>
 
     <!-- Disable autosave for forms that only support the `new` mode -->

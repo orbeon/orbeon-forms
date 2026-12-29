@@ -69,6 +69,7 @@
         <preview-devices-json>Configurazione JSON dei dispositivi di anteprima non valida</preview-devices-json>
         <positive-duration>Inserire una durata positiva</positive-duration>
         <sensitive-custom-property>Le proprietà sensibili e i segreti non possono essere salvati in chiaro nelle Proprietà personalizzate. Configura i segreti definiti dall'utente in Crittografia e segreti, oppure le proprietà del server nelle rispettive impostazioni o in properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>Inserire i nomi delle origini dati JNDI separati da spazi o virgole, * per qualsiasi origine dati, oppure lasciare vuoto</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Illimitato</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Token</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Servizi di database</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Maschere di input</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Password dei token di accesso</label>
         <hint>Password usata per firmare e verificare i token di accesso esterni &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Abilita servizi di database</label>
+        <hint>Consenti ai moduli di chiamare i servizi di database &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Predefinito (No)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Sì</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>No</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Origini dati consentite per i servizi di database</label>
+        <hint>Nomi di origini dati JNDI separati da spazi o virgole, oppure &lt;code&gt;*&lt;/code&gt; per consentire qualsiasi origine dati &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Modalità modificabili</editable>
         <review>Modalità revisione</review>

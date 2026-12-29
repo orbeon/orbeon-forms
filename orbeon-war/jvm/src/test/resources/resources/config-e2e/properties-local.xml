@@ -391,4 +391,14 @@
         name="oxf.fr.email.attach-files.e2e-fb-images.*"
         value="all"/>
 
+    <!-- Database services access control for `FormBuilderDatabaseServiceE2eTest` -->
+    <property
+        as="xs:boolean"
+        name="oxf.fr.service.database.enable.e2e-fb-db.*"
+        value="true"/>
+    <property
+        as="xs:string"
+        name="oxf.fr.service.database.datasources.e2e-fb-db.*"
+        value="sqlite"/>
+
 </properties>

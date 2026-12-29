@@ -69,6 +69,7 @@
         <preview-devices-json>Ungültige JSON-Konfiguration für Vorschaugeräte</preview-devices-json>
         <positive-duration>Geben Sie eine positive Dauer ein</positive-duration>
         <sensitive-custom-property>Sensible Eigenschaften und Geheimnisse dürfen in Benutzerdefinierten Eigenschaften nicht im Klartext gespeichert werden. Konfigurieren Sie benutzerdefinierte Geheimnisse unter Verschlüsselung &amp; Geheimnisse oder Servereigenschaften in deren jeweiligen Einstellungen bzw. in properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>Geben Sie durch Leerzeichen oder Kommas getrennte JNDI-Datenquellennamen ein, * für beliebige Datenquellen, oder lassen Sie das Feld leer</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Unbegrenzt</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Tokens</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Datenbankdienste</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Eingabemasken</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Zugriffstoken-Passwort</label>
         <hint>Passwort zum Signieren und Überprüfen externer Zugriffstoken &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Datenbankdienste aktivieren</label>
+        <hint>Formularen erlauben, Datenbankdienste aufzurufen &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Nein)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Ja</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nein</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Zulässige Datenquellen für Datenbankdienste</label>
+        <hint>Durch Leerzeichen oder Kommas getrennte JNDI-Datenquellennamen oder &lt;code&gt;*&lt;/code&gt; für beliebige Datenquellen &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Bearbeitungsmodi</editable>
         <review>Überprüfungsmodus</review>

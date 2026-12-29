@@ -1785,9 +1785,12 @@
         <label>خدمات قاعدة البيانات</label>
         <new-service>خدمة جديدة</new-service>
         <delete-service>حذف الخدمة</delete-service>
+        <disabled-notice>خدمات قواعد البيانات معطّلة أو لا توجد مصادر بيانات مسموح بها لهذا النموذج. احذف أي خدمات قواعد بيانات حالية أو اطلب من المسؤول تفعيلها.</disabled-notice>
         <alerts>
             <invalid-service-name>مطلوب اسم خدمة صالح وفريد</invalid-service-name>
             <invalid-query>صيغة XML لاستعلام SQL غير صالحة</invalid-query>
+            <invalid-datasource>اسم مصدر البيانات غير صالح</invalid-datasource>
+            <disallowed-datasource>مصدر البيانات هذا غير مسموح به لهذا النموذج</disallowed-datasource>
         </alerts>
         <service-name>
             <label>اسم الخدمة</label>
@@ -1796,6 +1799,7 @@
         <datasource>
             <label>مصدر البيانات</label>
             <hint>مصدر بيانات JNDI لهذه الخدمة</hint>
+            <select-placeholder>اختر مصدر بيانات…</select-placeholder>
         </datasource>
         <query>
             <label>استعلام SQL</label>
@@ -2505,6 +2509,8 @@
             <duplicate-control-label>يحتوي عنصر التحكم "{0}" على تسمية مضمنة وتسمية منفصلة معاً</duplicate-control-label>
             <unresolved-action>يشير المستمع ({0}) إلى إجراء غير معروف "{1}"</unresolved-action>
             <unresolved-service>يشير الإجراء "{0}" إلى خدمة غير معروفة "{1}"</unresolved-service>
+            <database-services-disabled>خدمة قاعدة البيانات "{0}" غير مسموح بها لأن خدمات قواعد البيانات معطّلة لهذا النموذج</database-services-disabled>
+            <disallowed-database-service-datasource>تشير خدمة قاعدة البيانات "{0}" إلى مصدر البيانات "{1}" غير المسموح به لهذا النموذج</disallowed-database-service-datasource>
             <invalid-xml-schema>مخطط XML المضمن غير صالح: {0}</invalid-xml-schema>
             <invalid-permissions>إعدادات الأذونات غير صالحة: {0}</invalid-permissions>
             <unknown-detail-button>يشير شريط الأزرار "{0}" إلى زر غير معروف "{1}"</unknown-detail-button>

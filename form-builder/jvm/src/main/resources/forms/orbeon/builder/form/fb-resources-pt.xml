@@ -1765,9 +1765,12 @@
         <label>Serviços de Base de Dados</label>
         <new-service>Novo serviço</new-service>
         <delete-service>Apagar serviço</delete-service>
+        <disabled-notice>Os serviços de base de dados estão desativados ou nenhuma fonte de dados é permitida para este formulário. Remova quaisquer serviços existentes ou peça a um administrador para os ativar.</disabled-notice>
         <alerts>
             <invalid-service-name>É necessário um nome de serviço válido e único</invalid-service-name>
             <invalid-query>O XML da consulta SQL é inválido</invalid-query>
+            <invalid-datasource>Nome de fonte de dados inválido</invalid-datasource>
+            <disallowed-datasource>Esta fonte de dados não é permitida para este formulário</disallowed-datasource>
         </alerts>
         <service-name>
             <label>Nome do Serviço</label>
@@ -1776,6 +1779,7 @@
         <datasource>
             <label>Fonte de Dados</label>
             <hint> Fonte de dados JNDI para este serviço</hint>
+            <select-placeholder>Selecione uma fonte de dados…</select-placeholder>
         </datasource>
         <query>
             <label>Query SQL </label>
@@ -2485,6 +2489,8 @@
             <duplicate-control-label>O controle "{0}" possui tanto um rótulo interno quanto um rótulo separado</duplicate-control-label>
             <unresolved-action>O ouvinte ({0}) referencia uma ação desconhecida "{1}"</unresolved-action>
             <unresolved-service>A ação "{0}" referencia um serviço desconhecido "{1}"</unresolved-service>
+            <database-services-disabled>O serviço de base de dados "{0}" não é permitido porque os serviços de base de dados estão desativados para este formulário</database-services-disabled>
+            <disallowed-database-service-datasource>O serviço de base de dados "{0}" referencia a fonte de dados "{1}", que não é permitida para este formulário</disallowed-database-service-datasource>
             <invalid-xml-schema>Esquema XML incorporado inválido: {0}</invalid-xml-schema>
             <invalid-permissions>Configuração de permissões inválida: {0}</invalid-permissions>
             <unknown-detail-button>A barra de botões "{0}" referencia um botão desconhecido "{1}"</unknown-detail-button>

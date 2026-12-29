@@ -12,11 +12,14 @@
   The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
   -->
 <xf:model
+    xmlns:xh="http://www.w3.org/1999/xhtml"
     xmlns:xf="http://www.w3.org/2002/xforms"
     xmlns:xs="http://www.w3.org/2001/XMLSchema"
     xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
     xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
     xmlns:frf="java:org.orbeon.oxf.fr.FormRunner"
+    xmlns:fbf="java:org.orbeon.oxf.fb.FormBuilderXPathApi"
 
     xxf:xpath-analysis="false"
     xxf:expose-xpath-types="true"
@@ -308,7 +311,17 @@
         <xf:bind ref="buttons"               id="fb-toolbox-buttons-bind"                relevant="xxf:property('oxf.fb.menu.buttons')"/>
         <xf:bind ref="processes"             id="fb-toolbox-processes-bind"              relevant="xxf:property('oxf.fb.menu.processes')"/>
         <xf:bind ref="services/http"         id="fb-toolbox-services-http-bind"          relevant="xxf:property('oxf.fb.menu.services.http')"/>
-        <xf:bind ref="services/database"     id="fb-toolbox-services-database-bind"      relevant="xxf:property('oxf.fb.menu.services.database')"/>
+        <xf:bind
+            ref="services/database"
+            id="fb-toolbox-services-database-bind"
+            relevant="
+                xxf:property('oxf.fb.menu.services.database') and (
+                    fbf:isDatabaseServiceAllowedForForm(xxf:instance('fb-form-instance')) or
+                    exists(
+                        xxf:instance('fb-form-instance')/xh:head/xf:model[@id = 'fr-form-model']/
+                            fb:submission[ends-with(@id, '-submission') and xxf:has-class('fr-database-service')]
+                    )
+                )"/>
         <xf:bind ref="actions"               id="fb-toolbox-actions-bind"                relevant="xxf:property('oxf.fb.menu.actions')"/>
         <xf:bind ref="libraries"             id="fb-toolbox-libraries-bind"/>
     </xf:bind>

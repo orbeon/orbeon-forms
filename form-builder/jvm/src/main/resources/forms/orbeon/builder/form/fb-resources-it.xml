@@ -1738,9 +1738,12 @@
         <label>Servizi database</label>
         <new-service>Nuovo servizio</new-service>
         <delete-service>Elimina servizio</delete-service>
+        <disabled-notice>I servizi di database sono disabilitati o nessuna origine dati è consentita per questo modulo. Rimuovi eventuali servizi esistenti o chiedi a un amministratore di abilitarli.</disabled-notice>
         <alerts>
             <invalid-service-name>È richiesto un nome di servizio valido e univoco</invalid-service-name>
             <invalid-query>L'XML della query SQL non è valido</invalid-query>
+            <invalid-datasource>Nome origine dati non valido</invalid-datasource>
+            <disallowed-datasource>Questa origine dati non è consentita per questo modulo</disallowed-datasource>
         </alerts>
         <service-name>
             <label>Nome del servizio</label>
@@ -1749,6 +1752,7 @@
         <datasource>
             <label>Fonte dei dati</label>
             <hint>Fonte dei dati JNDI per questo servizio</hint>
+            <select-placeholder>Seleziona un'origine dati…</select-placeholder>
         </datasource>
         <query>
             <label>Richiesta SQL</label>
@@ -2458,6 +2462,8 @@
             <duplicate-control-label>Il controllo "{0}" ha sia unetichetta integrata che unetichetta separata</duplicate-control-label>
             <unresolved-action>Il listener ({0}) fa riferimento a unazione sconosciuta "{1}"</unresolved-action>
             <unresolved-service>Lazione "{0}" fa riferimento a un servizio sconosciuto "{1}"</unresolved-service>
+            <database-services-disabled>Il servizio di database "{0}" non è consentito perché i servizi di database sono disabilitati per questo modulo</database-services-disabled>
+            <disallowed-database-service-datasource>Il servizio di database "{0}" fa riferimento all'origine dati "{1}", che non è consentita per questo modulo</disallowed-database-service-datasource>
             <invalid-xml-schema>Schema XML incorporato non valido: {0}</invalid-xml-schema>
             <invalid-permissions>Configurazione dei permessi non valida: {0}</invalid-permissions>
             <unknown-detail-button>La barra dei pulsanti "{0}" fa riferimento a un pulsante sconosciuto "{1}"</unknown-detail-button>

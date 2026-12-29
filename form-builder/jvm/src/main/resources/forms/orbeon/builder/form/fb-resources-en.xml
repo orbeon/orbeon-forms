@@ -1803,9 +1803,12 @@
         <label>Database Services</label>
         <new-service>New Service</new-service>
         <delete-service>Delete Service</delete-service>
+        <disabled-notice>Database services are disabled or no datasources are allowed for this form. Remove any existing database services or ask an administrator to enable them.</disabled-notice>
         <alerts>
             <invalid-service-name>A valid and unique service name is required</invalid-service-name>
             <invalid-query>SQL query XML is invalid</invalid-query>
+            <invalid-datasource>Invalid datasource name</invalid-datasource>
+            <disallowed-datasource>This datasource is not allowed for this form</disallowed-datasource>
         </alerts>
         <service-name>
             <label>Service Name</label>
@@ -1814,6 +1817,7 @@
         <datasource>
             <label>Datasource</label>
             <hint>JNDI datasource for this service</hint>
+            <select-placeholder>Select a datasource…</select-placeholder>
         </datasource>
         <query>
             <label>SQL Query</label>
@@ -2523,6 +2527,8 @@
             <duplicate-control-label>Control "{0}" has both an inline label and a separate label</duplicate-control-label>
             <unresolved-action>Listener ({0}) references unknown action "{1}"</unresolved-action>
             <unresolved-service>Action "{0}" references unknown service "{1}"</unresolved-service>
+            <database-services-disabled>Database service "{0}" is not allowed because database services are disabled for this form</database-services-disabled>
+            <disallowed-database-service-datasource>Database service "{0}" references datasource "{1}", which is not allowed for this form</disallowed-database-service-datasource>
             <invalid-xml-schema>Invalid inline XML Schema: {0}</invalid-xml-schema>
             <invalid-permissions>Invalid permissions configuration: {0}</invalid-permissions>
             <unknown-detail-button>Button bar "{0}" references unknown button "{1}"</unknown-detail-button>

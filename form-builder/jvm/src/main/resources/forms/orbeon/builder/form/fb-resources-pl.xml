@@ -1782,9 +1782,12 @@
         <label>Usługi bazy danych</label>
         <new-service>Nowa usługa</new-service>
         <delete-service>Usuń usługę</delete-service>
+        <disabled-notice>Usługi bazodanowe są wyłączone lub żadne źródła danych nie są dozwolone dla tego formularza. Usuń istniejące usługi bazodanowe lub poproś administratora o ich włączenie.</disabled-notice>
         <alerts>
             <invalid-service-name>Wymagana jest prawidłowa i unikalna nazwa usługi</invalid-service-name>
             <invalid-query>Kod XML zapytania SQL jest nieprawidłowy</invalid-query>
+            <invalid-datasource>Nieprawidłowa nazwa źródła danych</invalid-datasource>
+            <disallowed-datasource>To źródło danych nie jest dozwolone dla tego formularza</disallowed-datasource>
         </alerts>
         <service-name>
             <label>Nazwa usługi</label>
@@ -1793,6 +1796,7 @@
         <datasource>
             <label>Źródło danych</label>
             <hint>Źródło danych JNDI dla tej usługi</hint>
+            <select-placeholder>Wybierz źródło danych…</select-placeholder>
         </datasource>
         <query>
             <label>Zapytanie SQL</label>
@@ -2502,6 +2506,8 @@
             <duplicate-control-label>Kontrolka „{0}” ma zarówno etykietę wbudowaną, jak i oddzielną</duplicate-control-label>
             <unresolved-action>Nasłuchiwacz ({0}) odwołuje się do nieznanej akcji „{1}”</unresolved-action>
             <unresolved-service>Akcja „{0}” odwołuje się do nieznanej usługi „{1}”</unresolved-service>
+            <database-services-disabled>Usługa bazodanowa "{0}" jest niedozwolona, ponieważ usługi bazodanowe są wyłączone dla tego formularza</database-services-disabled>
+            <disallowed-database-service-datasource>Usługa bazodanowa "{0}" odwołuje się do źródła danych "{1}", które nie jest dozwolone dla tego formularza</disallowed-database-service-datasource>
             <invalid-xml-schema>Nieprawidłowy osadzony schemat XML: {0}</invalid-xml-schema>
             <invalid-permissions>Nieprawidłowa konfiguracja uprawnień: {0}</invalid-permissions>
             <unknown-detail-button>Pasek przycisków „{0}” odwołuje się do nieznanego przycisku „{1}”</unknown-detail-button>

@@ -20,7 +20,7 @@ import org.orbeon.oxf.fb.ValidationIssue.*
 import org.orbeon.oxf.fr.XMLNames.{XBL, XH}
 import org.orbeon.oxf.fr.permission.Operation
 import org.orbeon.oxf.fr.{FormDefinitionHash, Names}
-import org.orbeon.oxf.test.ResourceManagerSupport
+import org.orbeon.oxf.test.{DynamicTestPropertyProvider, ResourceManagerSupport}
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.XPath
 import org.orbeon.oxf.xml.TransformerUtils
@@ -3310,6 +3310,83 @@ class FormDefinitionValidatorTest
       )
 
       assert((validateFormStructure(validForm) ++ validateFormDefinition(validForm)).isEmpty)
+    }
+  }
+
+  describe("Database services policy validation") {
+
+    def formWithDbService(app: String, form: String, datasource: String): NodeInfo =
+      toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form><section-1><field-1/></section-1></form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="field-1-bind" name="field-1" ref="field-1"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata">
+                <metadata>
+                  <application-name>{app}</application-name>
+                  <form-name>{form}</form-name>
+                </metadata>
+              </xf:instance>
+              <xf:instance id="fr-form-resources">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <field-1><label>Field 1</label></field-1>
+                  </resource>
+                </resources>
+              </xf:instance>
+              <xf:instance id="lookup-instance" class="fr-database-service" xxf:exclude-result-prefixes="#all">
+                <body>{s"""<sql:config xmlns:sql="http://orbeon.org/oxf/xml/sql"><sql:datasource>$datasource</sql:datasource><sql:query>SELECT 1</sql:query></sql:config>"""}</body>
+              </xf:instance>
+              <xf:submission id="lookup-submission" class="fr-database-service" resource="/fr/service/custom/orbeon/database" method="post" serialization="application/xml"/>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="12">
+                      <xf:input id="field-1-control" bind="field-1-bind">
+                        <xf:label ref="$form-resources/field-1/label"/>
+                      </xf:input>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+    it("must report DatabaseServicesDisabled when database services are disabled for the form") {
+      val issues = validateFormDefinition(formWithDbService("acme", "order", "hr"))
+      assert(issues == List(DatabaseServicesDisabled("lookup")))
+    }
+
+    it("must report DisallowedDatabaseServiceDatasource when datasource is not allowed and no issue when allowed") {
+      DynamicTestPropertyProvider.withOverrides(
+        "oxf.fr.service.database.enable.acme.*"      -> ("boolean", "true"),
+        "oxf.fr.service.database.datasources.acme.*" -> ("string",  "hr crm")
+      ) {
+        assert(
+          validateFormDefinition(formWithDbService("acme", "order", "sqlite")) ==
+            List(DisallowedDatabaseServiceDatasource("lookup", "sqlite"))
+        )
+        assert(validateFormDefinition(formWithDbService("acme", "order", "hr")).isEmpty)
+      }
     }
   }
 }

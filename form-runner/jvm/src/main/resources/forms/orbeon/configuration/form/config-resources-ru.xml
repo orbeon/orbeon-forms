@@ -69,6 +69,7 @@
         <preview-devices-json>Недопустимая конфигурация JSON устройств предпросмотра</preview-devices-json>
         <positive-duration>Введите положительную длительность</positive-duration>
         <sensitive-custom-property>Конфиденциальные свойства и секреты нельзя хранить в открытом виде в разделе «Пользовательские свойства». Настройте пользовательские секреты в разделе «Шифрование и секреты», а свойства сервера — в соответствующих разделах настроек или в properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>Введите имена источников данных JNDI через пробел или запятую, * для любого источника данных или оставьте пустым</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Без ограничений</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Токены</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Сервисы баз данных</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Маски ввода</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Пароль токенов доступа</label>
         <hint>Пароль для подписи и проверки внешних токенов доступа &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Включить сервисы баз данных</label>
+        <hint>Разрешить формам вызывать сервисы баз данных &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>По умолчанию (Нет)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Да</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Нет</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Разрешённые источники данных для сервисов баз данных</label>
+        <hint>Имена источников данных JNDI через пробел или запятую или &lt;code&gt;*&lt;/code&gt;, чтобы разрешить любой источник данных &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Редактируемые режимы</editable>
         <review>Режим просмотра</review>

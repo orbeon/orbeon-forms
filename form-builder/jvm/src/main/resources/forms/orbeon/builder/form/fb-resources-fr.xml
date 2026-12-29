@@ -1804,9 +1804,12 @@
         <label>Services SQL</label>
         <new-service>Nouveau service</new-service>
         <delete-service>Supprimer le service</delete-service>
+        <disabled-notice>Les services de base de données sont désactivés ou aucune source de données n'est autorisée pour ce formulaire. Supprimez les services existants ou demandez à un administrateur de les activer.</disabled-notice>
         <alerts>
             <invalid-service-name>Un nom de service valide et unique est requis</invalid-service-name>
             <invalid-query>Le XML de la requête SQL est invalide</invalid-query>
+            <invalid-datasource>Nom de source de données invalide</invalid-datasource>
+            <disallowed-datasource>Cette source de données n'est pas autorisée pour ce formulaire</disallowed-datasource>
         </alerts>
         <service-name>
             <label>Nom du service</label>
@@ -1815,6 +1818,7 @@
         <datasource>
             <label>Datasource</label>
             <hint>Datasource JNDI pour ce service</hint>
+            <select-placeholder>Sélectionner une source de données…</select-placeholder>
         </datasource>
         <query>
             <label>Requête SQL</label>
@@ -2524,6 +2528,8 @@
             <duplicate-control-label>Le contrôle « {0} » possède à la fois un libellé intégré et un libellé séparé</duplicate-control-label>
             <unresolved-action>L''écouteur ({0}) référence une action inconnue « {1} »</unresolved-action>
             <unresolved-service>L''action « {0} » référence un service inconnu « {1} »</unresolved-service>
+            <database-services-disabled>Le service de base de données « {0} » n'est pas autorisé car les services de base de données sont désactivés pour ce formulaire</database-services-disabled>
+            <disallowed-database-service-datasource>Le service de base de données « {0} » fait référence à la source de données « {1} », qui n'est pas autorisée pour ce formulaire</disallowed-database-service-datasource>
             <invalid-xml-schema>Schéma XML intégré invalide : {0}</invalid-xml-schema>
             <invalid-permissions>Configuration des permissions invalide : {0}</invalid-permissions>
             <unknown-detail-button>La barre de boutons « {0} » référence un bouton inconnu « {1} »</unknown-detail-button>

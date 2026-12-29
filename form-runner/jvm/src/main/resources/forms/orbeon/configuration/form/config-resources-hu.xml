@@ -69,6 +69,7 @@
         <preview-devices-json>Érvénytelen előnézeti eszközök JSON-konfiguráció</preview-devices-json>
         <positive-duration>Adjon meg pozitív időtartamot</positive-duration>
         <sensitive-custom-property>Érzékeny tulajdonságok és titkok nem tárolhatók egyszerű szövegként az Egyéni tulajdonságok között. A felhasználói titkokat a Titkosítás és titkok lapon, a szervertulajdonságokat pedig a saját beállításaiknál vagy a properties-local.xml fájlban állítsa be.</sensitive-custom-property>
+        <database-service-datasources>Adjon meg szóközzel vagy vesszővel elválasztott JNDI adatforrásneveket, * karaktert bármely adatforráshoz, vagy hagyja üresen</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Korlátlan</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Tokenek</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Adatbázis-szolgáltatások</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Beviteli maszkok</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Hozzáférési tokenek jelszava</label>
         <hint>Külső hozzáférési tokenek aláírására és ellenőrzésére használt jelszó &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Adatbázis-szolgáltatások engedélyezése</label>
+        <hint>Űrlapok számára adatbázis-szolgáltatások hívásának engedélyezése &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Alapértelmezett (Nem)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Igen</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nem</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Engedélyezett adatforrások adatbázis-szolgáltatásokhoz</label>
+        <hint>Szóközzel vagy vesszővel elválasztott JNDI adatforrásnevek, vagy &lt;code&gt;*&lt;/code&gt; bármely adatforrás engedélyezéséhez &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Szerkeszthető módok</editable>
         <review>Áttekintő mód</review>

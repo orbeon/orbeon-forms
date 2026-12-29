@@ -69,6 +69,7 @@
         <preview-devices-json>Nieprawidłowa konfiguracja JSON urządzeń podglądu</preview-devices-json>
         <positive-duration>Wprowadź dodatni czas trwania</positive-duration>
         <sensitive-custom-property>Wrażliwych właściwości i sekretów nie można zapisywać otwartym tekstem we Właściwościach niestandardowych. Skonfiguruj sekrety użytkownika w sekcji Szyfrowanie i sekrety, a właściwości serwera w ich dedykowanych ustawieniach lub w pliku properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>Wprowadź nazwy źródeł danych JNDI rozdzielone spacjami lub przecinkami, * dla dowolnego źródła danych lub pozostaw puste</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Bez limitu</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Tokeny</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Usługi bazodanowe</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Maski wprowadzania</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Hasło tokenów dostępu</label>
         <hint>Hasło używane do podpisywania i weryfikacji zewnętrznych tokenów dostępu &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Włącz usługi bazodanowe</label>
+        <hint>Zezwól formularzom na wywoływanie usług bazodanowych &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Domyślnie (Nie)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Tak</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nie</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Dozwolone źródła danych dla usług bazodanowych</label>
+        <hint>Nazwy źródeł danych JNDI rozdzielone spacjami lub przecinkami albo &lt;code&gt;*&lt;/code&gt;, aby zezwolić na dowolne źródło danych &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Tryby edycji</editable>
         <review>Tryb przeglądu</review>

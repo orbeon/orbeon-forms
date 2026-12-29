@@ -69,6 +69,7 @@
         <preview-devices-json>无效的预览设备 JSON 配置</preview-devices-json>
         <positive-duration>请输入正数时长</positive-duration>
         <sensitive-custom-property>敏感属性和密钥不能以明文形式存储在“自定义属性”中。请在“加密与密钥”中配置用户定义密钥，或在对应的专用设置及 properties-local.xml 中配置服务端属性。</sensitive-custom-property>
+        <database-service-datasources>输入以空格或逗号分隔的 JNDI 数据源名称，使用 * 允许任意数据源，或留空</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>无限制</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>令牌</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>数据库服务</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>输入掩码</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>访问令牌密码</label>
         <hint>用于签名和验证外部访问令牌的密码 &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>启用数据库服务</label>
+        <hint>允许表单调用数据库服务 &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>默认 (否)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>是</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>否</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>允许的数据库服务数据源</label>
+        <hint>以空格或逗号分隔的 JNDI 数据源名称，或使用 &lt;code&gt;*&lt;/code&gt; 允许任意数据源 &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>可编辑模式</editable>
         <review>审阅模式</review>

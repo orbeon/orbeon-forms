@@ -113,6 +113,12 @@
              model="/forms/${1}/service/crud.xpl">
     </service>
 
+    <!-- Built-in Form Runner database service (guarded by per-form enablement and datasource allowlist) -->
+    <service
+        path="/fr/service/custom/orbeon/database"
+        methods="POST"
+        class="org.orbeon.oxf.fr.DatabaseServiceRoute"/>
+
     <!-- Custom services provided by the application -->
     <service path="/fr/service/custom/([^/^.]+)/([^/^.]+)"
              view="/forms/${1}/service/${2}.xpl"/>

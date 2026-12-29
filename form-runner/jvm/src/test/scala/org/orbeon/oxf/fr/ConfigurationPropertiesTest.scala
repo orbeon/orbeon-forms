@@ -2018,5 +2018,48 @@ class ConfigurationPropertiesTest
         }
       }
     }
+
+    it("must round-trip database service control properties globally and in app/form override scopes and validate datasource tokens") {
+      assert(FormRunnerConfiguration.isValidDatabaseServiceDatasources(""))
+      assert(FormRunnerConfiguration.isValidDatabaseServiceDatasources("*"))
+      assert(FormRunnerConfiguration.isValidDatabaseServiceDatasources("hr crm"))
+      assert(! FormRunnerConfiguration.isValidDatabaseServiceDatasources("hr ../evil"))
+
+      val inputProps = IOSupport.readOrbeonDom(
+        """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          |    <property as="xs:boolean" name="oxf.fr.service.database.enable.*.*"          value="true"/>
+          |    <property as="xs:string"  name="oxf.fr.service.database.datasources.*.*"     value="hr crm"/>
+          |    <property as="xs:boolean" name="oxf.fr.service.database.enable.acme.order"   value="true"/>
+          |    <property as="xs:string"  name="oxf.fr.service.database.datasources.acme.order" value="sqlite"/>
+          |</properties>""".stripMargin
+      )
+
+      val configDoc = FormRunnerConfiguration.propertiesDomToConfigurationDom(inputProps)
+      val globalSec = configDoc.getRootElement.element("curated").element("security")
+      assert(globalSec.element("database-services-enable").attributeValue("override") == "true")
+      assert(globalSec.element("database-services-enable").attributeValue("value") == "true")
+      assert(globalSec.element("database-services-datasources").attributeValue("override") == "true")
+      assert(globalSec.element("database-services-datasources").attributeValue("value") == "hr crm")
+
+      val acmeOverride =
+        configDoc.getRootElement.element("app-form-overrides").elements("override")
+          .find(o => o.attributeValue("app") == "acme" && o.attributeValue("form") == "order")
+          .get
+      val acmeSec = acmeOverride.element("curated").element("security")
+      assert(acmeSec.element("database-services-enable").attributeValue("value") == "true")
+      assert(acmeSec.element("database-services-datasources").attributeValue("value") == "sqlite")
+
+      val outByName =
+        FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
+          .getRootElement.elements("property")
+          .map(e => e.attributeValue("name") -> e.attributeValue("value"))
+          .toMap
+      assert(outByName == Map(
+        "oxf.fr.service.database.enable.*.*"            -> "true",
+        "oxf.fr.service.database.datasources.*.*"       -> "hr crm",
+        "oxf.fr.service.database.enable.acme.order"     -> "true",
+        "oxf.fr.service.database.datasources.acme.order" -> "sqlite"
+      ))
+    }
   }
 }

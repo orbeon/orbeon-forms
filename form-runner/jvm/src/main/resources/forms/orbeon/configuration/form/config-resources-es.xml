@@ -69,6 +69,7 @@
         <preview-devices-json>Configuración JSON de dispositivos de vista previa no válida</preview-devices-json>
         <positive-duration>Introduzca una duración positiva</positive-duration>
         <sensitive-custom-property>Las propiedades sensibles y los secretos no pueden almacenarse en texto plano en Propiedades personalizadas. Configure los secretos definidos por el usuario en Cifrado y secretos, o las propiedades de servidor en sus ajustes dedicados o en properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>Introduzca nombres de fuentes de datos JNDI separados por espacios o comas, * para cualquier fuente de datos, o déjelo vacío</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Ilimitado</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Tokens</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Servicios de base de datos</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Máscaras de entrada</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Contraseña de tokens de acceso</label>
         <hint>Contraseña utilizada para firmar y verificar tokens de acceso externos &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Habilitar servicios de base de datos</label>
+        <hint>Permitir que los formularios llamen a servicios de base de datos &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Por defecto (No)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Sí</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>No</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Fuentes de datos permitidas para servicios de base de datos</label>
+        <hint>Nombres de fuentes de datos JNDI separados por espacios o comas, o &lt;code&gt;*&lt;/code&gt; para permitir cualquier fuente de datos &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Modos editables</editable>
         <review>Modo de revisión</review>

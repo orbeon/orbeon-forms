@@ -69,6 +69,7 @@
         <preview-devices-json>Ongeldige JSON-configuratie voor voorbeeldapparaten</preview-devices-json>
         <positive-duration>Voer een positieve duur in</positive-duration>
         <sensitive-custom-property>Gevoelige eigenschappen en geheimen mogen niet als platte tekst in Aangepaste eigenschappen worden opgeslagen. Configureer door de gebruiker gedefinieerde geheimen onder Versleuteling &amp; geheimen, of servereigenschappen in hun eigen instellingen of in properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>Voer door spaties of komma's gescheiden JNDI-gegevensbronnamen in, * voor elke gegevensbron, of laat leeg</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Onbeperkt</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Tokens</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Databaseservices</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Invoermaskers</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Wachtwoord voor toegangstokens</label>
         <hint>Wachtwoord gebruikt om externe toegangstokens te ondertekenen en verifiëren &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Databaseservices inschakelen</label>
+        <hint>Formulieren toestaan databaseservices aan te roepen &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Standaard (Nee)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Ja</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nee</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Toegestane gegevensbronnen voor databaseservices</label>
+        <hint>Door spaties of komma's gescheiden JNDI-gegevensbronnamen, of &lt;code&gt;*&lt;/code&gt; om elke gegevensbron toe te staan &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Bewerkbare modi</editable>
         <review>Beoordelingsmodus</review>

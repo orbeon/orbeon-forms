@@ -69,6 +69,7 @@
         <preview-devices-json>Geçersiz önizleme cihazları JSON yapılandırması</preview-devices-json>
         <positive-duration>Pozitif bir süre girin</positive-duration>
         <sensitive-custom-property>Hassas özellikler ve sırlar Özel Özellikler bölümünde düz metin olarak saklanamaz. Kullanıcı tanımlı sırları Şifreleme ve Sırlar bölümünde, sunucu özelliklerini ise ilgili ayarlarında veya properties-local.xml dosyasında yapılandırın.</sensitive-custom-property>
+        <database-service-datasources>Boşluk veya virgülle ayrılmış JNDI veri kaynağı adlarını girin, herhangi bir veri kaynağı için * kullanın veya boş bırakın</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Sınırsız</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Belirteçler (Token)</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Veritabanı Servisleri</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Giriş Maskeleri</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Erişim Belirteci Parolası</label>
         <hint>Harici erişim belirteçlerini imzalamak ve doğrulamak için kullanılan parola &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Veritabanı Servislerini Etkinleştir</label>
+        <hint>Formların veritabanı servislerini çağırmasına izin ver &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Varsayılan (Hayır)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Evet</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Hayır</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Veritabanı Servisleri İçin İzin Verilen Veri Kaynakları</label>
+        <hint>Boşluk veya virgülle ayrılmış JNDI veri kaynağı adları veya herhangi bir veri kaynağına izin vermek için &lt;code&gt;*&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Düzenlenebilir kipler</editable>
         <review>İnceleme kipi</review>

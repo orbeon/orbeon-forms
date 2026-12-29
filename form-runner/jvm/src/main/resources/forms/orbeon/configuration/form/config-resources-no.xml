@@ -69,6 +69,7 @@
         <preview-devices-json>Ugyldig JSON-konfigurasjon for forhåndsvisningsenheter</preview-devices-json>
         <positive-duration>Angi en positiv varighet</positive-duration>
         <sensitive-custom-property>Sensitive egenskaper og hemmeligheter kan ikke lagres i klartekst under Egendefinerte egenskaper. Konfigurer brukerdefinerte hemmeligheter under Kryptering og hemmeligheter, eller serveregenskaper i deres egne innstillinger eller i properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>Skriv inn JNDI-datakildenavn atskilt med mellomrom eller komma, * for enhver datakilde, eller la stå tomt</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Ubegrenset</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Tokens</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Databasetjenester</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Inndatamasker</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Passord for tilgangstokener</label>
         <hint>Passord brukt til å signere og verifisere eksterne tilgangstokener &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Aktiver databasetjenester</label>
+        <hint>Tillat skjemaer å kalle databasetjenester &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Nei)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Ja</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nei</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Tillatte datakilder for databasetjenester</label>
+        <hint>JNDI-datakildenavn atskilt med mellomrom eller komma, eller &lt;code&gt;*&lt;/code&gt; for å tillate enhver datakilde &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Redigerbare moduser</editable>
         <review>Gjennomgangsmodus</review>

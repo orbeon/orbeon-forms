@@ -1777,9 +1777,12 @@
         <label>Сервисы СУБД</label>
         <new-service>Новый сервис</new-service>
         <delete-service>Удалить сервис</delete-service>
+        <disabled-notice>Сервисы баз данных отключены или для этой формы не разрешены источники данных. Удалите существующие сервисы баз данных или попросите администратора включить их.</disabled-notice>
         <alerts>
             <invalid-service-name>Требуется корректное и уникальное имя сервиса</invalid-service-name>
             <invalid-query>Некорректный XML SQL-запроса</invalid-query>
+            <invalid-datasource>Недопустимое имя источника данных</invalid-datasource>
+            <disallowed-datasource>Этот источник данных не разрешён для данной формы</disallowed-datasource>
         </alerts>
         <service-name>
             <label>Название сервиса</label>
@@ -1788,6 +1791,7 @@
         <datasource>
             <label>Источник данных</label>
             <hint>Источник данных для этого сервиса (JNDI)</hint>
+            <select-placeholder>Выберите источник данных…</select-placeholder>
         </datasource>
         <query>
             <label>SQL-запрос</label>
@@ -2497,6 +2501,8 @@
             <duplicate-control-label>Элемент управления «{0}» имеет одновременно встроенную и отдельную подпись</duplicate-control-label>
             <unresolved-action>Обработчик ({0}) ссылается на неизвестное действие «{1}»</unresolved-action>
             <unresolved-service>Действие «{0}» ссылается на неизвестную службу «{1}»</unresolved-service>
+            <database-services-disabled>Сервис баз данных «{0}» не разрешён, так как сервисы баз данных отключены для этой формы</database-services-disabled>
+            <disallowed-database-service-datasource>Сервис баз данных «{0}» ссылается на источник данных «{1}», который не разрешён для этой формы</disallowed-database-service-datasource>
             <invalid-xml-schema>Недопустимая встроенная XML-схема: {0}</invalid-xml-schema>
             <invalid-permissions>Недопустимая конфигурация прав доступа: {0}</invalid-permissions>
             <unknown-detail-button>Панель кнопок «{0}» ссылается на неизвестную кнопку «{1}»</unknown-detail-button>

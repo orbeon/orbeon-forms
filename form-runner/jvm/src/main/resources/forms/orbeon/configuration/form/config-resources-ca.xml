@@ -69,6 +69,7 @@
         <preview-devices-json>Configuració JSON de dispositius de previsualització no vàlida</preview-devices-json>
         <positive-duration>Introduïu una durada positiva</positive-duration>
         <sensitive-custom-property>Les propietats sensibles i els secrets no es poden desar en text pla a Propietats personalitzades. Configureu els secrets definits per l'usuari a Xifratge i secrets, o les propietats de servidor als seus paràmetres dedicats o a properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>Introduïu noms d'orígens de dades JNDI separats per espais o comes, * per a qualsevol origen de dades, o deixeu-ho buit</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Il·limitat</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Testimonis (tokens)</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Serveis de base de dades</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Màscares d'entrada</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Contrasenya dels testimonis d'accés</label>
         <hint>Contrasenya utilitzada per signar i verificar testimonis d'accés externs &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Activar els serveis de base de dades</label>
+        <hint>Permetre que els formularis cridin serveis de base de dades &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Per defecte (No)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Sí</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>No</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Orígens de dades permesos per als serveis de base de dades</label>
+        <hint>Noms d'orígens de dades JNDI separats per espais o comes, o &lt;code&gt;*&lt;/code&gt; per permetre qualsevol origen de dades &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Modes editables</editable>
         <review>Mode de revisió</review>

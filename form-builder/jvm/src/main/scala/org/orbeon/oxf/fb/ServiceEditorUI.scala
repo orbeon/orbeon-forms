@@ -14,6 +14,7 @@
 package org.orbeon.oxf.fb
 
 import org.orbeon.oxf.fb.XMLNames.{FB, FBInstanceTest, FBSubmissionTest}
+import org.orbeon.oxf.fr.FormRunnerDatabaseServiceAccess.DatabaseServicePolicy
 import org.orbeon.oxf.fr.XMLNames.{FR, XFInstanceTest}
 import org.orbeon.oxf.fr.process.ProcessEditorUI
 import org.orbeon.oxf.util.MarkupUtils.*
@@ -120,15 +121,48 @@ object ServiceEditorUI {
   }
 
   def newDatabaseServiceTemplateXml(): NodeInfo =
-    ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(emptyDatabaseServiceSubmissionXml)
+    newDatabaseServiceTemplateXml("")
 
-  def loadDatabaseServicesXml(inDoc: NodeInfo, isReadonlyMode: Boolean): NodeInfo = {
+  def newDatabaseServiceTemplateXml(defaultDatasource: String): NodeInfo =
+    ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(emptyDatabaseServiceSubmissionXml(defaultDatasource))
+
+  def databaseServicePolicyXml(policy: DatabaseServicePolicy): NodeInfo = {
+    val datasourcesXml =
+      policy.specificDatasourceNames
+        .map(ds => s"<datasource>${ds.escapeXmlMinimal}</datasource>")
+        .mkString
+    ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+      s"""<database-service-policy enabled="${policy.enabled}" mode="${policy.authoringMode.entryName}">$datasourcesXml</database-service-policy>"""
+    )
+  }
+
+  def extractDatabaseServiceDatasourceOpt(modelElem: NodeInfo, serviceName: String): Option[String] = {
+    val instBodyStrOpt =
+      ((modelElem / FBInstanceTest) ++ (modelElem / XFInstanceTest))
+        .find(_.id == s"$serviceName-instance")
+        .flatMap(i => (i / *).headOption)
+        .map(_.stringValue)
+
+    instBodyStrOpt.flatMap(parseXmlOpt).flatMap { sqlConfig =>
+      (sqlConfig / (SQL -> "datasource")).headOption.map(_.stringValue.trimAllToEmpty)
+    }
+  }
+
+  def loadDatabaseServicesXml(inDoc: NodeInfo, isReadonlyMode: Boolean): NodeInfo =
+    loadDatabaseServicesXml(inDoc, isReadonlyMode, defaultDatasource = "", allowEmptyNew = true)
+
+  def loadDatabaseServicesXml(
+    inDoc            : NodeInfo,
+    isReadonlyMode   : Boolean,
+    defaultDatasource: String,
+    allowEmptyNew    : Boolean
+  ): NodeInfo = {
     implicit val ctx: FormBuilderDocContext = FormBuilderDocContext(inDoc)
 
     val existingSubmissions = findServiceSubmissions(ctx.modelElem, DatabaseServiceClass)
     val submissionsXml =
       if (existingSubmissions.isEmpty) {
-        if (isReadonlyMode) "" else emptyDatabaseServiceSubmissionXml
+        if (isReadonlyMode || ! allowEmptyNew) "" else emptyDatabaseServiceSubmissionXml(defaultDatasource)
       } else {
         existingSubmissions.map(sub => deserializeDatabaseSubmissionXml(ctx.modelElem, sub)).mkString
       }
@@ -198,11 +232,11 @@ object ServiceEditorUI {
          |  $emptyResponseXml
          |</submission>""".stripMargin
 
-    def emptyDatabaseServiceSubmissionXml: String =
+    def emptyDatabaseServiceSubmissionXml(defaultDatasource: String): String =
       s"""<submission>
          |  <name/>
          |  <initial-name/>
-         |  <datasource/>
+         |  <datasource>${Option(defaultDatasource).map(_.trimAllToEmpty).getOrElse("").escapeXmlMinimal}</datasource>
          |  <query>${DefaultSqlQuery.escapeXmlMinimal}</query>
          |  <query-xml/>
          |</submission>""".stripMargin

@@ -2582,12 +2582,60 @@ object FormBuilderXPathApi {
     ServiceEditorUI.saveHttpServices(inDoc, submissionsRootElem)
 
   //@XPathFunction
+  def databaseServicePolicyXml(formOrModelElem: NodeInfo): NodeInfo = {
+    val policy = resolveDatabaseServicePolicyForAuthoring(formOrModelElem)
+    ServiceEditorUI.databaseServicePolicyXml(policy)
+  }
+
+  //@XPathFunction
+  def isDatabaseServiceAllowedForForm(formOrModelElem: NodeInfo): Boolean =
+    resolveDatabaseServicePolicyForAuthoring(formOrModelElem).isAllowed
+
+  //@XPathFunction
+  def isValidDatabaseServiceDatasource(name: String): Boolean =
+    FormRunnerDatabaseServiceAccess.isValidDatasourceName(Option(name).map(_.trimAllToEmpty).getOrElse(""))
+
+  private def resolveDatabaseServicePolicyForAuthoring(
+    formOrModelElem: NodeInfo
+  ): FormRunnerDatabaseServiceAccess.DatabaseServicePolicy =
+    if (! FormBuilderPermissionsOps.isFormBuilderAuthorized) {
+      FormRunnerDatabaseServiceAccess.DatabaseServicePolicy(
+        enabled            = false,
+        allowedDatasources = FormRunnerDatabaseServiceAccess.AllowedDatasources.None
+      )
+    } else {
+      val (rawApp, rawForm) = extractEditedAppForm(formOrModelElem)
+      val candidateAppForm =
+        if (AppForm(rawApp, rawForm).isSpecificAppForm && FormBuilderPermissionsOps.isFormBuilderPublishAuthorized(rawApp, rawForm))
+          AppForm(rawApp, rawForm)
+        else if (rawApp.nonEmpty && rawApp != "*" && FormBuilderPermissionsOps.isFormBuilderPublishAuthorized(rawApp, "*"))
+          AppForm(rawApp, "*")
+        else
+          AppForm("*", "*")
+
+      FormRunnerDatabaseServiceAccess.policyForAuthoring(candidateAppForm)
+    }
+
+  //@XPathFunction
   def newDatabaseServiceTemplateXml(): NodeInfo =
     ServiceEditorUI.newDatabaseServiceTemplateXml()
 
   //@XPathFunction
+  def newDatabaseServiceTemplateXml(defaultDatasource: String): NodeInfo =
+    ServiceEditorUI.newDatabaseServiceTemplateXml(defaultDatasource)
+
+  //@XPathFunction
   def loadDatabaseServicesXml(inDoc: NodeInfo, isReadonlyMode: Boolean): NodeInfo =
     ServiceEditorUI.loadDatabaseServicesXml(inDoc, isReadonlyMode)
+
+  //@XPathFunction
+  def loadDatabaseServicesXml(
+    inDoc            : NodeInfo,
+    isReadonlyMode   : Boolean,
+    defaultDatasource: String,
+    allowEmptyNew    : Boolean
+  ): NodeInfo =
+    ServiceEditorUI.loadDatabaseServicesXml(inDoc, isReadonlyMode, defaultDatasource, allowEmptyNew)
 
   //@XPathFunction
   def saveDatabaseServices(inDoc: NodeInfo, submissionsRootElem: NodeInfo): Unit =

@@ -1779,9 +1779,12 @@
         <label>Tietokantapalvelut</label>
         <new-service>Uusi palvelu</new-service>
         <delete-service>Poista palvelu</delete-service>
+        <disabled-notice>Tietokantapalvelut on poistettu käytöstä tai tälle lomakkeelle ei ole sallittu tietolähteitä. Poista olemassa olevat tietokantapalvelut tai pyydä järjestelmänvalvojaa ottamaan ne käyttöön.</disabled-notice>
         <alerts>
             <invalid-service-name>Kelvollinen ja yksilöllinen palvelun nimi vaaditaan</invalid-service-name>
             <invalid-query>SQL-kyselyn XML on virheellinen</invalid-query>
+            <invalid-datasource>Virheellinen tietolähteen nimi</invalid-datasource>
+            <disallowed-datasource>Tämä tietolähde ei ole sallittu tälle lomakkeelle</disallowed-datasource>
         </alerts>
         <service-name>
             <label>Palvelun nimi</label>
@@ -1790,6 +1793,7 @@
         <datasource>
             <label>Datalähde</label>
             <hint>JNDI-datalähde tälle palvelulle</hint>
+            <select-placeholder>Valitse tietolähde…</select-placeholder>
         </datasource>
         <query>
             <label>SQL-kysely</label>
@@ -2499,6 +2503,8 @@
             <duplicate-control-label>Kentällä "{0}" on sekä sisäinen että erillinen otsikko</duplicate-control-label>
             <unresolved-action>Kuuntelija ({0}) viittaa tuntemattomaan toimintoon "{1}"</unresolved-action>
             <unresolved-service>Toiminto "{0}" viittaa tuntemattomaan palveluun "{1}"</unresolved-service>
+            <database-services-disabled>Tietokantapalvelu "{0}" ei ole sallittu, koska tietokantapalvelut on poistettu käytöstä tälle lomakkeelle</database-services-disabled>
+            <disallowed-database-service-datasource>Tietokantapalvelu "{0}" viittaa tietolähteeseen "{1}", joka ei ole sallittu tälle lomakkeelle</disallowed-database-service-datasource>
             <invalid-xml-schema>Virheellinen sisäinen XML-skeema: {0}</invalid-xml-schema>
             <invalid-permissions>Virheellinen käyttöoikeusmääritys: {0}</invalid-permissions>
             <unknown-detail-button>Painikerivi "{0}" viittaa tuntemattomaan painikkeeseen "{1}"</unknown-detail-button>

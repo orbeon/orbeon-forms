@@ -69,6 +69,7 @@
         <preview-devices-json>Ogiltig JSON-konfiguration för förhandsgranskningsenheter</preview-devices-json>
         <positive-duration>Ange en positiv varaktighet</positive-duration>
         <sensitive-custom-property>Känsliga egenskaper och hemligheter får inte sparas i klartext under Anpassade egenskaper. Konfigurera användardefinierade hemligheter under Kryptering och hemligheter, eller serveregenskaper i deras respektive inställningar eller i properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>Ange JNDI-datakällsnamn separerade med blanksteg eller kommatecken, * för valfri datakälla, eller lämna tomt</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Obegränsat</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Tokens</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Databastjänster</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Inmatningsmasker</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Lösenord för åtkomsttoken</label>
         <hint>Lösenord som används för att signera och verifiera externa åtkomsttoken &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Aktivera databastjänster</label>
+        <hint>Tillåt formulär att anropa databastjänster &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Nej)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Ja</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Nej</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Tillåtna datakällor för databastjänster</label>
+        <hint>JNDI-datakällsnamn separerade med blanksteg eller kommatecken, eller &lt;code&gt;*&lt;/code&gt; för att tillåta valfri datakälla &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Redigerbara lägen</editable>
         <review>Granskningsläge</review>

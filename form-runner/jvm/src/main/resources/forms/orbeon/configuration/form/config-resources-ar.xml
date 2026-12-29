@@ -69,6 +69,7 @@
         <preview-devices-json>تكوين JSON غير صالح لأجهزة المعاينة</preview-devices-json>
         <positive-duration>أدخل مدة موجبة</positive-duration>
         <sensitive-custom-property>لا يمكن تخزين الخصائص الحساسة والأسرار كنص عادي في الخصائص المخصصة. قم بتكوين الأسرار المعرّفة من قِبل المستخدم في التشفير والأسرار، أو خصائص الخادم في إعداداتها المخصصة أو في properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>أدخل أسماء مصادر بيانات JNDI مفصولة بمسافات أو فواصل، أو * لأي مصدر بيانات، أو اتركه فارغاً</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>غير محدود</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>الرموز المميزة</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>خدمات قواعد البيانات</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>أقنعة الإدخال</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>كلمة مرور رموز الوصول</label>
         <hint>كلمة المرور المستخدمة لتوقيع رموز الوصول الخارجية والتحقق منها &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>تفعيل خدمات قواعد البيانات</label>
+        <hint>السماح للنماذج باستدعاء خدمات قواعد البيانات &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>الافتراضي (لا)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>نعم</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>لا</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>مصادر البيانات المسموح بها لخدمات قواعد البيانات</label>
+        <hint>أسماء مصادر بيانات JNDI مفصولة بمسافات أو فواصل، أو &lt;code&gt;*&lt;/code&gt; للسماح بأي مصدر بيانات &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>أوضاع قابلة للتحرير</editable>
         <review>وضع المراجعة</review>

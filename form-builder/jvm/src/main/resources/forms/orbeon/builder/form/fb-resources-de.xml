@@ -1735,9 +1735,12 @@
         <label>Datenbankdienste</label>
         <new-service>Neuer Dienst</new-service>
         <delete-service>Dienst löschen</delete-service>
+        <disabled-notice>Datenbankdienste sind für dieses Formular deaktiviert oder es sind keine Datenquellen zulässig. Entfernen Sie vorhandene Datenbankdienste oder bitten Sie einen Administrator, sie zu aktivieren.</disabled-notice>
         <alerts>
             <invalid-service-name>Ein gültiger und eindeutiger Dienstname ist erforderlich</invalid-service-name>
             <invalid-query>SQL-Abfrage-XML ist ungültig</invalid-query>
+            <invalid-datasource>Ungültiger Datenquellenname</invalid-datasource>
+            <disallowed-datasource>Diese Datenquelle ist für dieses Formular nicht zulässig</disallowed-datasource>
         </alerts>
         <service-name>
             <label>Name des Dienstes</label>
@@ -1746,6 +1749,7 @@
         <datasource>
             <label>Datenquelle</label>
             <hint>JNDI-Datenquelle für diesen Dienst</hint>
+            <select-placeholder>Datenquelle auswählen…</select-placeholder>
         </datasource>
         <query>
             <label>SQL-Abfrage</label>
@@ -2456,6 +2460,8 @@
             <duplicate-control-label>Steuerelement „{0}“ hat sowohl eine Inline- als auch eine separate Beschriftung</duplicate-control-label>
             <unresolved-action>Listener ({0}) verweist auf unbekannte Aktion „{1}“</unresolved-action>
             <unresolved-service>Aktion „{0}“ verweist auf unbekannten Dienst „{1}“</unresolved-service>
+            <database-services-disabled>Der Datenbankdienst "{0}" ist nicht zulässig, da Datenbankdienste für dieses Formular deaktiviert sind</database-services-disabled>
+            <disallowed-database-service-datasource>Der Datenbankdienst "{0}" verweist auf die Datenquelle "{1}", die für dieses Formular nicht zulässig ist</disallowed-database-service-datasource>
             <invalid-xml-schema>Ungültiges eingebettetes XML-Schema: {0}</invalid-xml-schema>
             <invalid-permissions>Ungültige Berechtigungskonfiguration: {0}</invalid-permissions>
             <unknown-detail-button>Schaltflächenleiste „{0}“ verweist auf unbekannte Schaltfläche „{1}“</unknown-detail-button>

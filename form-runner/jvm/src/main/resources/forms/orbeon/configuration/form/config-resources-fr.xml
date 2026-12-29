@@ -69,6 +69,7 @@
         <preview-devices-json>Configuration JSON des appareils d'aperçu invalide</preview-devices-json>
         <positive-duration>Saisissez une durée positive</positive-duration>
         <sensitive-custom-property>Les propriétés sensibles et les secrets ne peuvent pas être enregistrés en clair dans les propriétés personnalisées. Configurez les secrets définis par l'utilisateur dans Chiffrement et secrets, ou les propriétés serveur dans leurs paramètres dédiés ou dans properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>Saisissez des noms de sources de données JNDI séparés par des espaces ou des virgules, * pour toute source de données, ou laissez vide</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Illimité</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Jetons</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Services de base de données</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Masques de saisie</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Mot de passe des jetons d'accès</label>
         <hint>Mot de passe utilisé pour signer et vérifier les jetons d'accès externes &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Activer les services de base de données</label>
+        <hint>Autoriser les formulaires à appeler des services de base de données &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Par défaut (Non)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Oui</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Non</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Sources de données autorisées pour les services de base de données</label>
+        <hint>Noms de sources de données JNDI séparés par des espaces ou des virgules, ou &lt;code&gt;*&lt;/code&gt; pour autoriser toute source de données &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Modes éditables</editable>
         <review>Mode lecture seule</review>

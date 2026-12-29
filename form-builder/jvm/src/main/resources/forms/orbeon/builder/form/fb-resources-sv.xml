@@ -1785,9 +1785,12 @@
         <label>Databasfunktioner</label>
         <new-service>Ny tjänst</new-service>
         <delete-service>Ta bort tjänst</delete-service>
+        <disabled-notice>Databastjänster är inaktiverade eller inga datakällor är tillåtna för detta formulär. Ta bort befintliga databastjänster eller be en administratör att aktivera dem.</disabled-notice>
         <alerts>
             <invalid-service-name>Ett giltigt och unikt tjänstenamn krävs</invalid-service-name>
             <invalid-query>SQL-frågans XML är ogiltig</invalid-query>
+            <invalid-datasource>Ogiltigt datakällsnamn</invalid-datasource>
+            <disallowed-datasource>Denna datakälla är inte tillåten för detta formulär</disallowed-datasource>
         </alerts>
         <service-name>
             <label>Namn</label>
@@ -1796,6 +1799,7 @@
         <datasource>
             <label>Datakälla</label>
             <hint>Använd JNDI för att identifiera datakällan</hint>
+            <select-placeholder>Välj en datakälla…</select-placeholder>
         </datasource>
         <query>
             <label>SQL-fråga</label>
@@ -2533,6 +2537,8 @@
             <duplicate-control-label>Kontrollen "{0}" har både en inbäddad etikett och en separat etikett</duplicate-control-label>
             <unresolved-action>Lyssnare ({0}) refererar till okänd åtgärd "{1}"</unresolved-action>
             <unresolved-service>Åtgärden "{0}" refererar till okänd tjänst "{1}"</unresolved-service>
+            <database-services-disabled>Databastjänsten "{0}" är inte tillåten eftersom databastjänster är inaktiverade för detta formulär</database-services-disabled>
+            <disallowed-database-service-datasource>Databastjänsten "{0}" hänvisar till datakällan "{1}", som inte är tillåten för detta formulär</disallowed-database-service-datasource>
             <invalid-xml-schema>Ogiltigt inbäddat XML-schema: {0}</invalid-xml-schema>
             <invalid-permissions>Ogiltig behörighetskonfiguration: {0}</invalid-permissions>
             <unknown-detail-button>Knappraden "{0}" refererar till okänd knapp "{1}"</unknown-detail-button>

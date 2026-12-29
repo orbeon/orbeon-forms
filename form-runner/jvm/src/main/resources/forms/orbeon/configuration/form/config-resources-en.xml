@@ -69,6 +69,7 @@
         <preview-devices-json>Invalid preview devices JSON configuration</preview-devices-json>
         <positive-duration>Enter a positive duration</positive-duration>
         <sensitive-custom-property>Sensitive properties and secrets cannot be stored in plaintext in Custom Properties. Configure user-defined secrets in Encryption &amp; Secrets, or server properties in their dedicated settings or properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>Enter space- or comma-separated JNDI datasource names, * for any datasource, or leave blank</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Unlimited</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Tokens</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Database Services</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Input Masks</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Access Token Password</label>
         <hint>Password used to sign and verify external access tokens &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Enable Database Services</label>
+        <hint>Allow forms to call database services &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Default (No)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Yes</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>No</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Allowed Database Service Datasources</label>
+        <hint>Space- or comma-separated JNDI datasource names, or &lt;code&gt;*&lt;/code&gt; to allow any datasource &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Editable modes</editable>
         <review>Review mode</review>

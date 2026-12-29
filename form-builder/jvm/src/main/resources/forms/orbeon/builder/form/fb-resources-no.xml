@@ -1766,9 +1766,12 @@
         <label>Databasetjenester</label>
         <new-service>Ny tjeneste</new-service>
         <delete-service>Slett tjeneste</delete-service>
+        <disabled-notice>Databasetjenester er deaktivert eller ingen datakilder er tillatt for dette skjemaet. Fjern eksisterende databasetjenester eller be en administrator om å aktivere dem.</disabled-notice>
         <alerts>
             <invalid-service-name>Et gyldig og unikt tjenestenavn er påkrevd</invalid-service-name>
             <invalid-query>SQL-spørrings-XML er ugyldig</invalid-query>
+            <invalid-datasource>Ugyldig datakildenavn</invalid-datasource>
+            <disallowed-datasource>Denne datakilden er ikke tillatt for dette skjemaet</disallowed-datasource>
         </alerts>
         <service-name>
             <label>Tjenestenavn</label>
@@ -1777,6 +1780,7 @@
         <datasource>
             <label>Datakilde</label>
             <hint>JNDI-datakilde for denne tjenesten</hint>
+            <select-placeholder>Velg en datakilde…</select-placeholder>
         </datasource>
         <query>
             <label>SQL-spørring</label>
@@ -2486,6 +2490,8 @@
             <duplicate-control-label>Kontrollen «{0}» har både en innebygd etikett og en separat etikett</duplicate-control-label>
             <unresolved-action>Lytter ({0}) refererer til ukjent handling «{1}»</unresolved-action>
             <unresolved-service>Handlingen «{0}» refererer til ukjent tjeneste «{1}»</unresolved-service>
+            <database-services-disabled>Databasetjenesten "{0}" er ikke tillatt fordi databasetjenester er deaktivert for dette skjemaet</database-services-disabled>
+            <disallowed-database-service-datasource>Databasetjenesten "{0}" refererer til datakilden "{1}", som ikke er tillatt for dette skjemaet</disallowed-database-service-datasource>
             <invalid-xml-schema>Ugyldig innebygd XML-skjema: {0}</invalid-xml-schema>
             <invalid-permissions>Ugyldig tilgangskonfigurasjon: {0}</invalid-permissions>
             <unknown-detail-button>Knapperaden «{0}» refererer til ukjent knapp «{1}»</unknown-detail-button>

@@ -1777,9 +1777,12 @@
         <label>データベースサービス</label>
         <new-service>新しいサービス</new-service>
         <delete-service>サービスを削除</delete-service>
+        <disabled-notice>このフォームではデータベースサービスが無効になっているか、許可されたデータソースがありません。既存のデータベースサービスを削除するか、管理者に有効化を依頼してください。</disabled-notice>
         <alerts>
             <invalid-service-name>有効で一意のサービス名が必要です</invalid-service-name>
             <invalid-query>SQLクエリのXMLが無効です</invalid-query>
+            <invalid-datasource>無効なデータソース名です</invalid-datasource>
+            <disallowed-datasource>このデータソースはこのフォームでは許可されていません</disallowed-datasource>
         </alerts>
         <service-name>
             <label>サービス名</label>
@@ -1788,6 +1791,7 @@
         <datasource>
             <label>データソース</label>
             <hint>このサービスのJNDIデータソース</hint>
+            <select-placeholder>データソースを選択…</select-placeholder>
         </datasource>
         <query>
             <label>SQLクエリ</label>
@@ -2497,6 +2501,8 @@
             <duplicate-control-label>コントロール「{0}」にインラインラベルと個別ラベルの両方があります</duplicate-control-label>
             <unresolved-action>リスナー（{0}）が不明なアクション「{1}」を参照しています</unresolved-action>
             <unresolved-service>アクション「{0}」が不明なサービス「{1}」を参照しています</unresolved-service>
+            <database-services-disabled>このフォームではデータベースサービスが無効になっているため、データベースサービス「{0}」は許可されていません</database-services-disabled>
+            <disallowed-database-service-datasource>データベースサービス「{0}」はこのフォームで許可されていないデータソース「{1}」を参照しています</disallowed-database-service-datasource>
             <invalid-xml-schema>無効なインライン XML スキーマ：{0}</invalid-xml-schema>
             <invalid-permissions>無効な権限設定：{0}</invalid-permissions>
             <unknown-detail-button>ボタンバー「{0}」が不明なボタン「{1}」を参照しています</unknown-detail-button>

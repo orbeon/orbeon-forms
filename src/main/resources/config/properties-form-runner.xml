@@ -841,6 +841,12 @@
     <!-- Service processes -->
     <property as="xs:string"  name="oxf.fr.service.duplicate.transform.*.*"                        value=""/>
 
+    <!-- Database services access control (secure by default) -->
+    <property as="xs:boolean" name="oxf.fr.service.database.enable.*.*"                            value="false"/>
+    <property as="xs:boolean" name="oxf.fr.service.database.enable.orbeon.builder"                 value="false"/>
+    <property as="xs:boolean" name="oxf.fr.service.database.enable.orbeon.configuration"           value="false"/>
+    <property as="xs:string"  name="oxf.fr.service.database.datasources.*.*"                       value=""/>
+
     <property as="xs:string"  name="oxf.fr.landing.cards">
       [
         {

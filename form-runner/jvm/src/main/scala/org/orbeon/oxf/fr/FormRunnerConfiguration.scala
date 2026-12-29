@@ -146,6 +146,10 @@ trait FormRunnerConfiguration {
     org.orbeon.oxf.fr.permission.PermissionsEditorUI.isValidPermissionsJson(value)
 
   //@XPathFunction
+  def isValidDatabaseServiceDatasources(value: String): Boolean =
+    FormRunnerDatabaseServiceAccess.isValidDatasourcesPropertyValue(value)
+
+  //@XPathFunction
   def isThemeEditorEnabled(): Boolean =
     Properties.instance.getPropertySet.getBoolean(ThemeEditorEnableProperty, default = true)
 
@@ -3340,6 +3344,23 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       hasProfiles   = true,
       defaultValue  = "15",
       validationOpt = Some("non-negative-integer")
+    ),
+    CuratedPropertyDef(
+      key           = "database-services-enable",
+      category      = "security",
+      baseName      = "oxf.fr.service.database.enable",
+      xsType        = XsBoolean,
+      hasAppForm    = true,
+      defaultValue  = "false"
+    ),
+    CuratedPropertyDef(
+      key           = "database-services-datasources",
+      category      = "security",
+      baseName      = "oxf.fr.service.database.datasources",
+      xsType        = XsString,
+      hasAppForm    = true,
+      defaultValue  = "",
+      validationOpt = Some("database-service-datasources")
     )
   )
 

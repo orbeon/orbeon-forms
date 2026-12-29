@@ -83,7 +83,11 @@ class FormBuilderDatabaseServiceE2eTest extends E2eFunSpec {
         //    - Save valid parameterized SQL query against `sqlite` (`orbeon_form_definition`)
         val dbDialog = fb.openDatabaseServicesDialog()
         fillAndBlur(dbDialog.locator("[id*='fb-database-service-name-input'] input").first(), "forms-by-app", ajax)
-        fillAndBlur(dbDialog.locator("[id*='fb-database-service-datasource-input'] input").first(), "sqlite", ajax)
+        // `e2e-fb-db.*` allows only `sqlite`, so the datasource field is pre-populated and read-only
+        assert(
+          dbDialog.locator("[id*='fb-database-service-datasource-output']").first().innerText().trimAllToEmpty.contains("sqlite"),
+          "Expected single allowed datasource `sqlite` to be shown read-only"
+        )
         fillAndBlur(
           dbDialog.locator("[id*='fb-database-service-query-textarea'] textarea").first(),
           "SELECT DISTINCT form FROM orbeon_form_definition WHERE app = <sql:param broken",

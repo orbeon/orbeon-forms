@@ -69,6 +69,7 @@
         <preview-devices-json>プレビューデバイスの JSON 設定が無効です</preview-devices-json>
         <positive-duration>正の期間を入力してください</positive-duration>
         <sensitive-custom-property>機密プロパティやシークレットを「カスタムプロパティ」に平文で保存することはできません。ユーザー定義シークレットは「暗号化とシークレット」で、サーバープロパティは専用の設定項目または properties-local.xml で設定してください。</sensitive-custom-property>
+        <database-service-datasources>スペースまたはカンマ区切りのJNDIデータソース名、すべてのデータソースを許可する場合は * を入力するか、空白のままにしてください</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>無制限</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>トークン</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>データベースサービス</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>入力マスク</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>アクセストークン用パスワード</label>
         <hint>外部アクセストークンの署名および検証に使用するパスワード &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>データベースサービスを有効にする</label>
+        <hint>フォームがデータベースサービスを呼び出すことを許可します &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>デフォルト (いいえ)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>はい</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>いいえ</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>データベースサービスで許可するデータソース</label>
+        <hint>スペースまたはカンマ区切りのJNDIデータソース名、またはすべてのデータソースを許可する場合は &lt;code&gt;*&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>編集モード</editable>
         <review>レビューモード</review>

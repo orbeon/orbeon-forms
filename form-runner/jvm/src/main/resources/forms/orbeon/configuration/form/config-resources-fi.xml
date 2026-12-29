@@ -69,6 +69,7 @@
         <preview-devices-json>Virheellinen esikatselulaitteiden JSON-määritys</preview-devices-json>
         <positive-duration>Anna positiivinen kesto</positive-duration>
         <sensitive-custom-property>Arkaluonteisia ominaisuuksia ja salaisuuksia ei voi tallentaa selkokielisinä Mukautettuihin ominaisuuksiin. Määritä käyttäjän salaisuudet kohdassa Salaus ja salaisuudet tai palvelinominaisuudet niiden omissa asetuksissa tai tiedostossa properties-local.xml.</sensitive-custom-property>
+        <database-service-datasources>Anna välilyönnein tai pilkuin erotetut JNDI-tietolähteiden nimet, * kaikille tietolähteille, tai jätä tyhjäksi</database-service-datasources>
     </alerts>
     <size-modes>
         <unlimited>Rajoittamaton</unlimited>
@@ -557,6 +558,9 @@
     <security-tokens-group>
         <label>Valtuustunnukset (tokenit)</label>
     </security-tokens-group>
+    <security-database-services-group>
+        <label>Tietokantapalvelut</label>
+    </security-database-services-group>
     <formats-input-group>
         <label>Syöttömuodot</label>
     </formats-input-group>
@@ -3460,6 +3464,26 @@
         <label>Käyttöoikeustunnisteiden salasana</label>
         <hint>Ulkoisten käyttöoikeustunnisteiden allekirjoittamiseen ja tarkistamiseen käytettävä salasana &lt;code class="fr-config-prop-name"&gt;oxf.fr.access-token.password&lt;/code&gt;</hint>
     </access-token-password>
+    <database-services-enable>
+        <label>Ota tietokantapalvelut käyttöön</label>
+        <hint>Salli lomakkeiden kutsua tietokantapalveluita &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.enable.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Oletus (Ei)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Kyllä</label>
+            <value>true</value>
+        </item>
+        <item>
+            <label>Ei</label>
+            <value>false</value>
+        </item>
+    </database-services-enable>
+    <database-services-datasources>
+        <label>Sallitut tietolähteet tietokantapalveluille</label>
+        <hint>Välilyönnein tai pilkuin erotetut JNDI-tietolähteiden nimet tai &lt;code&gt;*&lt;/code&gt; kaikkien tietolähteiden sallimiseksi &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
+    </database-services-datasources>
     <modes>
         <editable>Muokattavat tilat</editable>
         <review>Katselutila</review>

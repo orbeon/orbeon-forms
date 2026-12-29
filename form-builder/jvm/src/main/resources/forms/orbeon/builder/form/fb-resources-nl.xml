@@ -1766,9 +1766,12 @@
         <label>Database services</label>
         <new-service>Nieuwe service</new-service>
         <delete-service>Service verwijderen</delete-service>
+        <disabled-notice>Databaseservices zijn uitgeschakeld of er zijn geen gegevensbronnen toegestaan voor dit formulier. Verwijder bestaande databaseservices of vraag een beheerder om ze in te schakelen.</disabled-notice>
         <alerts>
             <invalid-service-name>Een geldige en unieke servicenaam is vereist</invalid-service-name>
             <invalid-query>SQL-query-XML is ongeldig</invalid-query>
+            <invalid-datasource>Ongeldige gegevensbronnaam</invalid-datasource>
+            <disallowed-datasource>Deze gegevensbron is niet toegestaan voor dit formulier</disallowed-datasource>
         </alerts>
         <service-name>
             <label>Servicenaam</label>
@@ -1777,6 +1780,7 @@
         <datasource>
             <label>Data-source</label>
             <hint>JNDI data-source voor deze service</hint>
+            <select-placeholder>Selecteer een gegevensbron…</select-placeholder>
         </datasource>
         <query>
             <label>SQL Query</label>
@@ -2486,6 +2490,8 @@
             <duplicate-control-label>Besturingselement "{0}" heeft zowel een inline label als een afzonderlijk label</duplicate-control-label>
             <unresolved-action>Listener ({0}) verwijst naar onbekende actie "{1}"</unresolved-action>
             <unresolved-service>Actie "{0}" verwijst naar onbekende service "{1}"</unresolved-service>
+            <database-services-disabled>Databaseservice "{0}" is niet toegestaan omdat databaseservices zijn uitgeschakeld voor dit formulier</database-services-disabled>
+            <disallowed-database-service-datasource>Databaseservice "{0}" verwijst naar gegevensbron "{1}", die niet is toegestaan voor dit formulier</disallowed-database-service-datasource>
             <invalid-xml-schema>Ongeldig ingesloten XML-schema: {0}</invalid-xml-schema>
             <invalid-permissions>Ongeldige machtigingsconfiguratie: {0}</invalid-permissions>
             <unknown-detail-button>Knoppenbalk "{0}" verwijst naar onbekende knop "{1}"</unknown-detail-button>

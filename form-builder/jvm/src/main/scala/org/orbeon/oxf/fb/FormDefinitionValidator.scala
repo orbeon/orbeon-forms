@@ -25,7 +25,7 @@ import org.orbeon.oxf.fr.permission.*
 import org.orbeon.oxf.fr.process.{ProcessEditorParams, ProcessEditorUI, ProcessInterpreter, ProcessParser}
 import org.orbeon.oxf.fr.process.ProcessEditorParams.*
 import org.orbeon.oxf.fr.process.ProcessParser.{ActionNode, ConditionNode, ExprNode, GroupNode}
-import org.orbeon.oxf.fr.{ButtonsEditorUI, FormRunner, FormRunnerDocContext, Names, NodeInfoCell, SchemaOps}
+import org.orbeon.oxf.fr.{AppForm, ButtonsEditorUI, FormRunner, FormRunnerDatabaseServiceAccess, FormRunnerDocContext, Names, NodeInfoCell, SchemaOps}
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory, XPath}
@@ -250,6 +250,25 @@ object ValidationIssue {
     val severity   : ValidationSeverity = ValidationSeverity.Error
     val blocking   : Boolean            = false
     val code       : String             = "unresolved-service"
+    val controlName: Option[String]     = None
+  }
+
+  case class DatabaseServicesDisabled(
+    serviceName: String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Error
+    val blocking   : Boolean            = false
+    val code       : String             = "database-services-disabled"
+    val controlName: Option[String]     = None
+  }
+
+  case class DisallowedDatabaseServiceDatasource(
+    serviceName: String,
+    datasource : String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Error
+    val blocking   : Boolean            = false
+    val code       : String             = "disallowed-database-service-datasource"
     val controlName: Option[String]     = None
   }
 
@@ -1478,6 +1497,34 @@ object FormDefinitionValidator {
       if ! definedServiceNames.contains(serviceName)
     } locally {
       issues += UnresolvedServiceReference(actionName, serviceName)
+    }
+
+    // 4b. Database services access control (enablement and datasource allowlist)
+    val formApp  = ctx.metadataRootElemOpt.flatMap(m => (m / "application-name").headOption).map(_.stringValue.trimAllToEmpty).getOrElse("")
+    val formName = ctx.metadataRootElemOpt.flatMap(m => (m / "form-name").headOption).map(_.stringValue.trimAllToEmpty).getOrElse("")
+    val dbPolicy = FormRunnerDatabaseServiceAccess.policyForAuthoring(AppForm(formApp, formName))
+
+    for {
+      modelElem <- ctx.modelElemOpt.toList
+      sub       <- (modelElem / ServiceSubmissionTest).toList
+      isDbService =
+        sub.attValueOpt("class").exists(_.splitTo[List]().contains(ServiceEditorUI.DatabaseServiceClass)) ||
+          sub.attValueOpt("resource").exists(_.trimAllToEmpty.endsWith("/fr/service/custom/orbeon/database"))
+      if isDbService
+    } locally {
+      val serviceName =
+        sub.idOpt
+          .map(_.stripSuffix("-submission"))
+          .getOrElse("database-service")
+
+      if (! dbPolicy.isAllowed) {
+        issues += DatabaseServicesDisabled(serviceName)
+      } else {
+        ServiceEditorUI.extractDatabaseServiceDatasourceOpt(modelElem, serviceName).foreach { ds =>
+          if (ds.nonEmpty && ! dbPolicy.allowsDatasource(ds))
+            issues += DisallowedDatabaseServiceDatasource(serviceName, ds)
+        }
+      }
     }
 
     // 5. `<fr:synchronize-repeated-content left="..." right="...">` and `<fr:map left="..." right="..."/>`
@@ -3335,6 +3382,21 @@ object FormDefinitionValidator {
           "Action \"{0}\" references unknown service \"{1}\"",
           actionName,
           serviceName
+        )
+
+      case DatabaseServicesDisabled(serviceName) =>
+        formatWith(
+          "database-services-disabled",
+          "Database service \"{0}\" is not allowed because database services are disabled for this form",
+          serviceName
+        )
+
+      case DisallowedDatabaseServiceDatasource(serviceName, datasource) =>
+        formatWith(
+          "disallowed-database-service-datasource",
+          "Database service \"{0}\" references datasource \"{1}\", which is not allowed for this form",
+          serviceName,
+          datasource
         )
 
       case InvalidXmlSchema(details) =>

@@ -2541,6 +2541,7 @@
             <orphan-data-holder>Oanvänt dataelement \"{0}\" i formulärdata saknar motsvarande bindning</orphan-data-holder>
             <orphan-resource-holder>Oanvänd resurspost "{0}" i formulärresurser refereras inte av någon kontroll</orphan-resource-holder>
             <missing-resource-subelement>Kontrollen "{0}" refererar till saknad resurs \"{1}\"</missing-resource-subelement>
+            <incompatible-control-appearance>Kontrollen "{0}" använder utseendet "{1}", som inte är kompatibelt med medietypen "{2}"</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

@@ -2494,6 +2494,7 @@
             <orphan-data-holder>Ubrukt dataelement \"{0}\" i skjemadata mangler tilsvarende binding</orphan-data-holder>
             <orphan-resource-holder>Ubrukt ressursoppføring «{0}» i skjemaressurser refereres ikke av noen kontroll</orphan-resource-holder>
             <missing-resource-subelement>Kontrollen «{0}» refererer til manglende ressurs \"{1}\"</missing-resource-subelement>
+            <incompatible-control-appearance>Kontrollen «{0}» bruker utseendet «{1}», som ikke er kompatibelt med medietypen «{2}»</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

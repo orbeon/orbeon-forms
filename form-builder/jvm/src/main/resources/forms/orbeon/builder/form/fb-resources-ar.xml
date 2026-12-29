@@ -2513,6 +2513,7 @@
             <orphan-data-holder>عنصر البيانات غير المستخدم \"{0}\" في بيانات النموذج لا يحتوي على ربط مطابق</orphan-data-holder>
             <orphan-resource-holder>إدخال المورد غير المستخدم "{0}" في موارد النموذج غير مشار إليه بواسطة أي عنصر تحكم</orphan-resource-holder>
             <missing-resource-subelement>يشير عنصر التحكم "{0}" إلى مورد مفقود \"{1}\"</missing-resource-subelement>
+            <incompatible-control-appearance>يستخدم عنصر التحكم "{0}" المظهر "{1}" غير المتوافق مع نوع الوسائط "{2}"</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

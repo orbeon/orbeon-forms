@@ -2507,6 +2507,7 @@
             <orphan-data-holder>El elemento de datos no utilizado \"{0}\" en los datos del formulario no tiene un enlace coincidente</orphan-data-holder>
             <orphan-resource-holder>La entrada de recurso no utilizada "{0}" en los recursos del formulario no está referenciada por ningún control</orphan-resource-holder>
             <missing-resource-subelement>El control "{0}" hace referencia a un recurso \"{1}\" faltante</missing-resource-subelement>
+            <incompatible-control-appearance>El control "{0}" utiliza la apariencia "{1}", que es incompatible con el tipo de medio "{2}"</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

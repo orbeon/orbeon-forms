@@ -2510,6 +2510,7 @@
             <orphan-data-holder>Nieużywany element danych \"{0}\" w danych formularza nie ma odpowiadającego powiązania</orphan-data-holder>
             <orphan-resource-holder>Nieużywany wpis zasobu „{0}” w zasobach formularza nie jest używany przez żadną kontrolkę</orphan-resource-holder>
             <missing-resource-subelement>Kontrolka „{0}” odwołuje się do brakującego zasobu \"{1}\"</missing-resource-subelement>
+            <incompatible-control-appearance>Kontrolka „{0}” używa wyglądu „{1}”, który jest niezgodny z typem multimediów „{2}”</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

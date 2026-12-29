@@ -2466,6 +2466,7 @@
             <orphan-data-holder>L''elemento dati inutilizzato \"{0}\" nei dati del modulo non ha alcun bind corrispondente</orphan-data-holder>
             <orphan-resource-holder>La voce di risorsa inutilizzata "{0}" nelle risorse del modulo non è referenziata da alcun controllo</orphan-resource-holder>
             <missing-resource-subelement>Il controllo "{0}" fa riferimento alla risorsa mancante \"{1}\"</missing-resource-subelement>
+            <incompatible-control-appearance>Il controllo "{0}" utilizza l''aspetto "{1}", incompatibile con il tipo di contenuto "{2}"</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

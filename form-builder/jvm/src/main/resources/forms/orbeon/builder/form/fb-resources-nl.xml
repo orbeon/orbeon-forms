@@ -2494,6 +2494,7 @@
             <orphan-data-holder>Ongebruikt gegevenselement \"{0}\" in formuliergegevens heeft geen bijbehorende binding</orphan-data-holder>
             <orphan-resource-holder>Ongebruikte bronvermelding "{0}" in formulierbronnen wordt door geen enkel besturingselement gebruikt</orphan-resource-holder>
             <missing-resource-subelement>Besturingselement "{0}" verwijst naar ontbrekende bron \"{1}\"</missing-resource-subelement>
+            <incompatible-control-appearance>Besturingselement "{0}" gebruikt weergave "{1}", wat niet compatibel is met mediatype "{2}"</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

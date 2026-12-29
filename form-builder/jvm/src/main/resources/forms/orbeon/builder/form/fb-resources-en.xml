@@ -2531,6 +2531,7 @@
             <orphan-data-holder>Unused data element \"{0}\" in form data has no matching bind</orphan-data-holder>
             <orphan-resource-holder>Unused resource entry "{0}" in form resources is not referenced by any control</orphan-resource-holder>
             <missing-resource-subelement>Control "{0}" references missing \"{1}\" resource</missing-resource-subelement>
+            <incompatible-control-appearance>Control "{0}" uses appearance "{1}" which is incompatible with mediatype "{2}"</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

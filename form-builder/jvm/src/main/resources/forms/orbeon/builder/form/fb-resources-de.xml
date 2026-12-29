@@ -2464,6 +2464,7 @@
             <orphan-data-holder>Unbenutztes Datenelement \"{0}\" in den Formulardaten hat keine passende Bindung</orphan-data-holder>
             <orphan-resource-holder>Unbenutzter Ressourceneintrag „{0}“ in den Formularressourcen wird von keinem Steuerelement referenziert</orphan-resource-holder>
             <missing-resource-subelement>Steuerelement „{0}“ verweist auf fehlende Ressource \"{1}\"</missing-resource-subelement>
+            <incompatible-control-appearance>Steuerelement „{0}“ verwendet das Erscheinungsbild „{1}“, das mit dem Medientyp „{2}“ nicht kompatibel ist</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

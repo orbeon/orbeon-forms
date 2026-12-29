@@ -2507,6 +2507,7 @@
             <orphan-data-holder>Käyttämättömällä tietoelementillä \"{0}\" lomaketiedoissa ei ole vastaavaa sidontaa</orphan-data-holder>
             <orphan-resource-holder>Käyttämättömään resurssiin "{0}" lomakkeen resursseissa ei viittaa yksikään kenttä</orphan-resource-holder>
             <missing-resource-subelement>Kenttä "{0}" viittaa puuttuvaan resurssiin \"{1}\"</missing-resource-subelement>
+            <incompatible-control-appearance>Kenttä "{0}" käyttää ulkoasua "{1}", joka ei ole yhteensopiva mediatyypin "{2}" kanssa</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

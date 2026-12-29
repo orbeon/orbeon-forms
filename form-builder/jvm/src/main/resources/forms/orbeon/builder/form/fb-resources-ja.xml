@@ -2505,6 +2505,7 @@
             <orphan-data-holder>フォームデータ内の未使用のデータ要素 \"{0}\" に対応するバインドがありません</orphan-data-holder>
             <orphan-resource-holder>フォームリソース内の未使用のリソース項目「{0}」はどのコントロールからも参照されていません</orphan-resource-holder>
             <missing-resource-subelement>コントロール「{0}」が欠落している \"{1}\" リソースを参照しています</missing-resource-subelement>
+            <incompatible-control-appearance>コントロール「{0}」で使用されている外観「{1}」は、メディアタイプ「{2}」と互換性がありません</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

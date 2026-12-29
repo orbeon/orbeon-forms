@@ -337,6 +337,17 @@ object ValidationIssue {
     val code       : String             = "missing-resource-subelement"
     val controlName: Option[String]     = Some(controlNameValue)
   }
+
+  case class IncompatibleControlAppearance(
+    controlNameValue: String,
+    appearance      : String,
+    mediatype       : String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "incompatible-control-appearance"
+    val controlName: Option[String]     = Some(controlNameValue)
+  }
 }
 
 object FormDefinitionValidator {
@@ -439,6 +450,11 @@ object FormDefinitionValidator {
     "short-label", "iteration-label", "add-iteration-label", "remove-iteration-label"
   )
 
+  private val IncompatibleTextareaMediatypeAppearances: Map[String, Set[String]] = Map(
+    "text/html"     -> Set("xxf:autosize", "clipboard-copy", "content-filter", "xpath-completion"),
+    "text/markdown" -> Set("xxf:autosize", "character-counter", "clipboard-copy", "content-filter", "xpath-completion")
+  )
+
   private val MetadataEnumValues: Map[String, Set[String]] = Map(
     "wizard"                     -> Set("true", "false"),
     "wizard-mode"                -> Set("free", "lax", "strict"),
@@ -475,10 +491,30 @@ object FormDefinitionValidator {
       checkSchemaTypes(ctx) ++
       checkInlineXmlSchema(ctx) ++
       checkSemanticCrossReferences(ctx) ++
+      checkControlAttributes(ctx) ++
       checkMetadataValues(ctx) ++
       checkOrphansAndMissingResourceSubElements(ctx)
     ).distinct
   }
+
+  private def checkControlAttributes(ctx: SafeFormDocContext): List[IncompatibleControlAppearance] =
+    for {
+      viewBody       <- ctx.viewContainerElemOpt.toList
+      textarea       <- viewBody descendant (XF -> "textarea")
+      if ! FormRunner.isSectionTemplateContent(textarea)
+      mediatype      <- textarea.attValueOpt("mediatype").flatMap(_.trimAllToOpt).toList
+      badAppearances <- IncompatibleTextareaMediatypeAppearances.get(mediatype).toList
+      rawAppearance  <- textarea.attValueOpt(APPEARANCE_QNAME).flatMap(_.trimAllToOpt).toList
+      appearance     <- rawAppearance.splitTo[List]()
+      if badAppearances(appearance)
+    } yield {
+      val controlName =
+        textarea.idOpt
+          .flatMap(frc.controlNameFromIdOpt)
+          .orElse(textarea.idOpt)
+          .getOrElse(textarea.localname)
+      IncompatibleControlAppearance(controlName, appearance, mediatype)
+    }
 
   private def checkSchemaTypes(ctx: SafeFormDocContext): List[UnresolvedSchemaType] = {
     val rootElem  = ctx.formDefinitionRootElem
@@ -3366,6 +3402,15 @@ object FormDefinitionValidator {
           "Control \"{0}\" references missing \"{1}\" resource",
           controlNameValue,
           subElementName
+        )
+
+      case IncompatibleControlAppearance(controlNameValue, appearance, mediatype) =>
+        formatWith(
+          "incompatible-control-appearance",
+          "Control \"{0}\" uses appearance \"{1}\" which is incompatible with mediatype \"{2}\"",
+          controlNameValue,
+          appearance,
+          mediatype
         )
     }
   }

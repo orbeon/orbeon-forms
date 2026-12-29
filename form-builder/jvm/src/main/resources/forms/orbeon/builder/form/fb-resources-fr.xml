@@ -2532,6 +2532,7 @@
             <orphan-data-holder>L''élément de données inutilisé \"{0}\" dans les données du formulaire n''a aucune liaison correspondante</orphan-data-holder>
             <orphan-resource-holder>L''entrée de ressource inutilisée « {0} » n''est référencée par aucun contrôle</orphan-resource-holder>
             <missing-resource-subelement>Le contrôle « {0} » référence une ressource \"{1}\" manquante</missing-resource-subelement>
+            <incompatible-control-appearance>Le contrôle « {0} » utilise l''apparence « {1} », qui est incompatible avec le type de média « {2} »</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

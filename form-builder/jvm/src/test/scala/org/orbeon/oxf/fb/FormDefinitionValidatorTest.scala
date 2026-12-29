@@ -3124,4 +3124,192 @@ class FormDefinitionValidatorTest
       assert((validateFormStructure(validItemsetForm) ++ validateFormDefinition(validItemsetForm)).isEmpty)
     }
   }
+
+  describe("Incompatible control appearance and mediatype detection") {
+
+    it("must warn on incompatible textarea appearance and mediatype combinations") {
+      val badForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <html-autosize/>
+                    <html-mixed/>
+                    <md-autosize/>
+                    <md-counter/>
+                  </section-1>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="html-autosize-bind" name="html-autosize" ref="html-autosize"/>
+                  <xf:bind id="html-mixed-bind" name="html-mixed" ref="html-mixed"/>
+                  <xf:bind id="md-autosize-bind" name="md-autosize" ref="md-autosize"/>
+                  <xf:bind id="md-counter-bind" name="md-counter" ref="md-counter"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata/>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <html-autosize><label>HTML Autosize</label></html-autosize>
+                    <html-mixed><label>HTML Mixed</label></html-mixed>
+                    <md-autosize><label>Markdown Autosize</label></md-autosize>
+                    <md-counter><label>Markdown Counter</label></md-counter>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="6">
+                      <xf:textarea id="html-autosize-control" bind="html-autosize-bind" mediatype="text/html" appearance="xxf:autosize">
+                        <xf:label ref="$form-resources/html-autosize/label"/>
+                      </xf:textarea>
+                    </fr:c>
+                    <fr:c x="7" y="1" w="6">
+                      <xf:textarea id="html-mixed-control" bind="html-mixed-bind" mediatype="text/html" appearance="character-counter xxf:autosize">
+                        <xf:label ref="$form-resources/html-mixed/label"/>
+                      </xf:textarea>
+                    </fr:c>
+                    <fr:c x="1" y="2" w="6">
+                      <xf:textarea id="md-autosize-control" bind="md-autosize-bind" mediatype="text/markdown" appearance="xxf:autosize">
+                        <xf:label ref="$form-resources/md-autosize/label"/>
+                      </xf:textarea>
+                    </fr:c>
+                    <fr:c x="7" y="2" w="6">
+                      <xf:textarea id="md-counter-control" bind="md-counter-bind" mediatype="text/markdown" appearance="character-counter">
+                        <xf:label ref="$form-resources/md-counter/label"/>
+                      </xf:textarea>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val issues = validateFormDefinition(badForm)
+      assert(issues == List(
+        IncompatibleControlAppearance("html-autosize", "xxf:autosize",      "text/html"),
+        IncompatibleControlAppearance("html-mixed",    "xxf:autosize",      "text/html"),
+        IncompatibleControlAppearance("md-autosize",   "xxf:autosize",      "text/markdown"),
+        IncompatibleControlAppearance("md-counter",    "character-counter", "text/markdown")
+      ))
+      assert(issues.forall(_.severity == ValidationSeverity.Warning))
+      assert(issues.forall(! _.blocking))
+
+      val checkXml = validateFormAsXml(badForm)
+      assert(checkXml.attValue("blocking") == "false")
+      assert(checkXml.attValue("warning-count") == "4")
+      assert((checkXml / "issue").map(_.attValue("code")).toSet == Set("incompatible-control-appearance"))
+
+      val editSourceXml = validateFormStructureAsXml(badForm)
+      assert(editSourceXml.attValue("blocking") == "false")
+      assert(editSourceXml.attValue("warning-count") == "4")
+    }
+
+    it("must accept valid textarea appearance and mediatype combinations") {
+      val validForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <plain-autosize/>
+                    <plain-both/>
+                    <html-plain/>
+                    <html-counter/>
+                    <md-plain/>
+                  </section-1>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="plain-autosize-bind" name="plain-autosize" ref="plain-autosize"/>
+                  <xf:bind id="plain-both-bind" name="plain-both" ref="plain-both"/>
+                  <xf:bind id="html-plain-bind" name="html-plain" ref="html-plain"/>
+                  <xf:bind id="html-counter-bind" name="html-counter" ref="html-counter"/>
+                  <xf:bind id="md-plain-bind" name="md-plain" ref="md-plain"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata/>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <plain-autosize><label>Plain Autosize</label></plain-autosize>
+                    <plain-both><label>Plain Both</label></plain-both>
+                    <html-plain><label>HTML Plain</label></html-plain>
+                    <html-counter><label>HTML Counter</label></html-counter>
+                    <md-plain><label>Markdown Plain</label></md-plain>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="6">
+                      <xf:textarea id="plain-autosize-control" bind="plain-autosize-bind" appearance="xxf:autosize">
+                        <xf:label ref="$form-resources/plain-autosize/label"/>
+                      </xf:textarea>
+                    </fr:c>
+                    <fr:c x="7" y="1" w="6">
+                      <xf:textarea id="plain-both-control" bind="plain-both-bind" appearance="xxf:autosize character-counter">
+                        <xf:label ref="$form-resources/plain-both/label"/>
+                      </xf:textarea>
+                    </fr:c>
+                    <fr:c x="1" y="2" w="4">
+                      <xf:textarea id="html-plain-control" bind="html-plain-bind" mediatype="text/html">
+                        <xf:label ref="$form-resources/html-plain/label"/>
+                      </xf:textarea>
+                    </fr:c>
+                    <fr:c x="5" y="2" w="4">
+                      <xf:textarea id="html-counter-control" bind="html-counter-bind" mediatype="text/html" appearance="character-counter">
+                        <xf:label ref="$form-resources/html-counter/label"/>
+                      </xf:textarea>
+                    </fr:c>
+                    <fr:c x="9" y="2" w="4">
+                      <xf:textarea id="md-plain-control" bind="md-plain-bind" mediatype="text/markdown">
+                        <xf:label ref="$form-resources/md-plain/label"/>
+                      </xf:textarea>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      assert((validateFormStructure(validForm) ++ validateFormDefinition(validForm)).isEmpty)
+    }
+  }
 }

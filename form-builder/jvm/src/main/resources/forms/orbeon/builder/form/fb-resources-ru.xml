@@ -2505,6 +2505,7 @@
             <orphan-data-holder>Неиспользуемый элемент данных \"{0}\" в данных формы не имеет соответствующей привязки</orphan-data-holder>
             <orphan-resource-holder>Неиспользуемая запись ресурсов «{0}» не используется ни одним элементом управления</orphan-resource-holder>
             <missing-resource-subelement>Элемент управления «{0}» ссылается на отсутствующий ресурс \"{1}\"</missing-resource-subelement>
+            <incompatible-control-appearance>Элемент управления «{0}» использует отображение «{1}», несовместимое с типом данных «{2}»</incompatible-control-appearance>
         </issue>
     </dialog-check-form>
     <pull-published>

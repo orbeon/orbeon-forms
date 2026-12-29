@@ -1659,6 +1659,7 @@
             <hint>(Filter formula, metadata choices)</hint>
             <customized>Customized</customized>
         </advanced-options>
+        <apply-and-open-control-settings>Apply &amp; Open Control Settings…</apply-and-open-control-settings>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP Services</label>

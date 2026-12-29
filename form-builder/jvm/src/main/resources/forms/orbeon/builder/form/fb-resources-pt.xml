@@ -1621,6 +1621,7 @@
             <hint>(Fórmula de filtro, opções dos metadados)</hint>
             <customized>Personalizado</customized>
         </advanced-options>
+        <apply-and-open-control-settings>Aplicar e abrir configurações do controlo…</apply-and-open-control-settings>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Serviços HTTP</label>

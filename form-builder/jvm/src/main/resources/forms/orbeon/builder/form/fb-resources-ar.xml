@@ -1641,6 +1641,7 @@
             <hint>(صيغة التصفية، خيارات البيانات الوصفية)</hint>
             <customized>مخصّص</customized>
         </advanced-options>
+        <apply-and-open-control-settings>تطبيق وفتح إعدادات عنصر التحكم…</apply-and-open-control-settings>
     </dialog-itemsets>
     <dialog-http-services>
         <label>خدمات HTTP</label>

@@ -17,7 +17,7 @@ import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
 import org.orbeon.oxf.xforms.action.XFormsAPI.setvalue
 import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
 import org.orbeon.oxf.xforms.control.controls.{XFormsSelect1Control, XXFormsDialogControl}
-import org.orbeon.oxf.xforms.control.{XFormsComponentControl, XFormsControl, XFormsValueControl}
+import org.orbeon.oxf.xforms.control.{XFormsComponentControl, XFormsControl, XFormsSingleNodeControl, XFormsValueControl}
 import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.NodeConversions
@@ -735,6 +735,325 @@ class DialogControlSettingsTest
           val savedMultiCtrl = (fbFormRoot descendant "*:attachment").find(_.id == "multi-docs-control").get
           assert(savedMultiCtrl.attValueOpt("multiple").contains("true"))
           assert(savedMultiCtrl.attValueOpt("allow-download").contains("false"))
+        }
+      }
+    }
+  }
+
+  private def buildHostDocWithItemsets =
+    NodeConversions.elemToOrbeonDom(
+      <xh:html
+        xml:lang="en"
+        xmlns:xh="http://www.w3.org/1999/xhtml"
+        xmlns:xf="http://www.w3.org/2002/xforms"
+        xmlns:xs="http://www.w3.org/2001/XMLSchema"
+        xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+        xmlns:xbl="http://www.w3.org/ns/xbl"
+        xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+        xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
+        xmlns:frf="java:org.orbeon.oxf.fr.FormRunner">
+        <xh:head>
+          <xf:model
+            id="fr-form-model"
+            xxf:expose-xpath-types="true"
+            xxf:function-library="org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary">
+
+            <xf:instance id="fb-form-instance" xxf:index="id"><_/></xf:instance>
+
+            <xf:instance id="fr-form-instance">
+              <xh:html>
+                <xh:head>
+                  <xh:title>Selection Form</xh:title>
+                  <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
+                    <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all">
+                      <form>
+                        <section-1>
+                          <color/>
+                        </section-1>
+                      </form>
+                    </xf:instance>
+                    <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                      <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                        <xf:bind id="color-bind" name="color" ref="color"/>
+                      </xf:bind>
+                    </xf:bind>
+                    <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                      <metadata>
+                        <application-name>acme</application-name>
+                        <form-name>selection</form-name>
+                        <title xml:lang="en">Selection Form</title>
+                        <description xml:lang="en"/>
+                      </metadata>
+                    </xf:instance>
+                    <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                      <attachments/>
+                    </xf:instance>
+                    <xf:instance id="fr-form-resources" xxf:readonly="false" xxf:exclude-result-prefixes="#all">
+                      <resources>
+                        <resource xml:lang="en">
+                          <section-1><label>Section 1</label></section-1>
+                          <color>
+                            <label>Color</label>
+                            <hint/>
+                            <item>
+                              <label>Red</label>
+                              <value>red</value>
+                            </item>
+                            <item>
+                              <label>Blue</label>
+                              <value>blue</value>
+                            </item>
+                          </color>
+                        </resource>
+                      </resources>
+                    </xf:instance>
+                  </xf:model>
+                </xh:head>
+                <xh:body>
+                  <fr:view>
+                    <fr:body>
+                      <fr:section id="section-1-section" bind="section-1-bind">
+                        <xf:label ref="$form-resources/section-1/label"/>
+                        <fr:grid id="grid-1-grid">
+                          <fr:c x="1" y="1" w="6">
+                            <xf:select1 id="color-control" bind="color-bind" appearance="dropdown">
+                              <xf:label ref="$form-resources/color/label"/>
+                              <xf:hint ref="$form-resources/color/hint"/>
+                              <xf:itemset ref="$form-resources/color/item">
+                                <xf:label ref="label"/>
+                                <xf:value ref="value"/>
+                              </xf:itemset>
+                            </xf:select1>
+                          </fr:c>
+                        </fr:grid>
+                      </fr:section>
+                    </fr:body>
+                  </fr:view>
+                </xh:body>
+              </xh:html>
+            </xf:instance>
+
+            <xf:instance id="fr-form-resources" src="oxf:/forms/orbeon/builder/form/resources.xml"
+                         xxf:readonly="true" xxf:cache="true" xxf:xinclude="true"/>
+            <xf:instance id="fr-fr-resources" src="oxf:/apps/fr/i18n/resources.xml"
+                         xxf:readonly="true" xxf:cache="true" xxf:xinclude="true"/>
+
+            <xf:var name="model"             value="instance('fb-form-instance')/xh:head/xf:model[@id = 'fr-form-model']"/>
+            <xf:var name="metadata-instance" value="frf:metadataInstanceRootOpt(instance('fb-form-instance'))"/>
+            <xf:var name="resources"         value="frf:resourcesInstanceRootOpt(instance('fb-form-instance'))"/>
+            <xf:var name="current-resources" value="$resources/resource[1]"/>
+
+            <xf:instance id="fb-variables">
+              <variables>
+                <selected-cell/>
+                <starting-cell/>
+              </variables>
+            </xf:instance>
+            <xf:var name="variables"     value="instance('fb-variables')"/>
+            <xf:var name="selected-cell" value="$variables/selected-cell"/>
+            <xf:var name="starting-cell" value="$variables/starting-cell"/>
+
+            <xf:instance id="fb-undo-instance">
+              <_>
+                <undos/>
+                <redos/>
+                <undo-trigger/>
+                <redo-trigger/>
+              </_>
+            </xf:instance>
+            <xf:var name="undo" value="instance('fb-undo-instance')"/>
+
+            <xf:instance id="fb-toolbar-instance">
+              <toolbar visible="true" show-cell-badges="true" outline-visible="true" toolbox-tab="controls"/>
+            </xf:instance>
+            <xf:var name="toolbar" value="instance('fb-toolbar-instance')"/>
+
+            <xf:instance id="fb-permissions">
+              <permissions has-roles="false"/>
+            </xf:instance>
+
+            <xf:instance id="fb-user-agent-instance">
+              <_>
+                <is-supported-browser>true</is-supported-browser>
+                <browser-name>Chrome</browser-name>
+              </_>
+            </xf:instance>
+
+            <xf:instance id="pdf-field-names-instance">
+              <fields/>
+            </xf:instance>
+
+            <xf:var
+              name="components-doc"
+              value="xxf:call-xpl('oxf:/org/orbeon/oxf/fb/simple-toolbox.xpl', (), (), 'data')"/>
+
+            <xf:var
+              name="component-bindings"
+              value="$components-doc//xbl:binding"/>
+
+            <xf:action event="xforms-model-construct-done">
+              <xf:var name="temp" value="xxf:create-document()"/>
+
+              <xf:insert
+                context="$temp"
+                origin="
+                  xxf:call-xpl(
+                    'oxf:/forms/orbeon/builder/form/annotate.xpl',
+                    ('data', 'bindings', 'is-readonly-mode'),
+                    (
+                      xxf:call-xpl(
+                        'oxf:/forms/orbeon/builder/form/add-template-bindings.xpl',
+                        ('data', 'bindings', 'for-form-builder'),
+                        (
+                          instance('fr-form-instance'),
+                          $components-doc,
+                          xf:element('for-form-builder', 'false')
+                        ),
+                        'data'
+                      ),
+                      $components-doc,
+                      xf:element('_', '')
+                    ),
+                    'data'
+                  )"/>
+
+              <xf:action type="xpath" xmlns:fbf="java:org.orbeon.oxf.fb.FormBuilderXPathApi">
+                fbf:initializeGrids($temp),
+                fbf:updateSectionTemplateContentHolders($temp),
+                fbf:removeUnneededNamespaceDeclarationsFromForm($temp)
+              </xf:action>
+
+              <xf:insert ref="instance('fb-form-instance')" origin="$temp"/>
+            </xf:action>
+          </xf:model>
+          <xf:model id="fb-toolbox-model">
+            <xf:instance id="fb-components-instance">
+              <components/>
+            </xf:instance>
+          </xf:model>
+          <xf:model id="fr-resources-model">
+            <xf:var name="fr-form-resources" value="xxf:instance('fr-form-resources')/resource[@xml:lang = 'en']"/>
+            <xf:var name="fr-fr-resources"   value="xxf:instance('fr-fr-resources')/resource[@xml:lang = 'en']"/>
+            <xf:var name="lang"              value="$fr-form-resources/@xml:lang"/>
+          </xf:model>
+          <xf:model id="fr-persistence-model">
+            <xf:instance id="fr-persistence-instance">
+              <save xmlns="">
+                <message/>
+              </save>
+            </xf:instance>
+          </xf:model>
+          <xf:model id="fr-parameters-model">
+            <xf:instance id="fr-parameters-instance">
+              <request xmlns="">
+                <app>orbeon</app>
+                <form>builder</form>
+                <form-version>1</form-version>
+                <document>test-doc</document>
+                <mode>edit</mode>
+              </request>
+            </xf:instance>
+          </xf:model>
+        </xh:head>
+        <xh:body>
+          <fb:dialog-control-settings
+            id="dialog-control-settings"
+            ref="instance('fb-form-instance')"
+            resources-ref="instance('fr-form-resources')/resource[@xml:lang = 'en']"/>
+          <fb:dialog-itemsets
+            id="dialog-itemsets"
+            resources-ref="instance('fr-form-resources')/resource[@xml:lang = 'en']">
+            <xf:action
+              xmlns:fbf="java:org.orbeon.oxf.fb.FormBuilderXPathApi"
+              event="fb-open-control-settings"
+              if="xxf:non-blank(event('control-name'))">
+              <xf:var name="control-element" value="fbf:findControlByNameOrEmpty(event('control-name'))"/>
+              <xf:dispatch
+                if="exists($control-element/@id)"
+                name="fb-show-dialog"
+                targetid="dialog-control-settings">
+                <xf:property name="control-id" value="$control-element/@id/string()"/>
+              </xf:dispatch>
+            </xf:action>
+          </fb:dialog-itemsets>
+        </xh:body>
+      </xh:html>
+    )
+
+  describe("<fb:dialog-itemsets> Apply & Open Control Settings") {
+
+    it("saves choices, closes Edit Choices, and opens Control Settings for the same control") {
+      withTestExternalContext { implicit ec =>
+        val doc = setupDocument(buildHostDocWithItemsets)
+        withActionAndDoc(doc) {
+          def itemsetsComp: XFormsComponentControl =
+            doc.controls.getCurrentControlTree.findControl("dialog-itemsets").get.asInstanceOf[XFormsComponentControl]
+
+          def itemsetsInstanceRoot: NodeInfo =
+            itemsetsComp.nestedContainerOpt.get.findInstance("i").get.rootElement
+
+          def itemsetsDialog: XXFormsDialogControl =
+            doc.controls.getCurrentControlTree.findControl("dialog-itemsets≡dialog").get.asInstanceOf[XXFormsDialogControl]
+
+          def controlSettingsComp: XFormsComponentControl =
+            doc.controls.getCurrentControlTree.findControl("dialog-control-settings").get.asInstanceOf[XFormsComponentControl]
+
+          def controlSettingsInstanceRoot: NodeInfo =
+            controlSettingsComp.nestedContainerOpt.get.findInstance("i").get.rootElement
+
+          def controlSettingsDialog: XXFormsDialogControl =
+            doc.controls.getCurrentControlTree.findControl("dialog-control-settings≡dialog").get.asInstanceOf[XXFormsDialogControl]
+
+          def findByStaticId(staticId: String): Option[XFormsControl] =
+            ControlsIterator(doc.controls.getCurrentControlTree)
+              .find(c => c.isRelevant && c.staticControl.staticId == staticId)
+
+          val fbFormRoot = instance("fb-form-instance").get.rootElement
+          val colorElem  = (fbFormRoot descendant "*:select1").find(_.id == "color-control").get
+
+          doc.withOutermostActionHandler {
+            dispatch(
+              name        = "fb-show-dialog",
+              effectiveId = "dialog-itemsets",
+              properties  = Map(
+                "control-element"      -> Some(colorElem),
+                "control-effective-id" -> Some("color-control")
+              )
+            )
+          }
+
+          assert(itemsetsDialog.isDialogVisible)
+          assert(! controlSettingsDialog.isDialogVisible)
+
+          def isReadonly(staticId: String): Boolean =
+            findByStaticId(staticId).get.asInstanceOf[XFormsSingleNodeControl].isReadonly
+
+          assert(! isReadonly("apply-and-open-control-settings-trigger"))
+
+          // Making a value blank invalidates the itemset and disables both Apply buttons
+          doc.withOutermostActionHandler {
+            setvalue((itemsetsInstanceRoot / "items" / "item").head / "value", "")
+          }
+          assert(isReadonly("apply-and-open-control-settings-trigger"))
+          assert(isReadonly("save-trigger"))
+
+          // Restoring a valid value and updating the label re-enables the button
+          doc.withOutermostActionHandler {
+            setvalue((itemsetsInstanceRoot / "items" / "item").head / "value", "crimson")
+            setvalue((itemsetsInstanceRoot / "items" / "item").head / "label", "Crimson")
+          }
+          assert(! isReadonly("apply-and-open-control-settings-trigger"))
+
+          // Activating Apply & Open Control Settings saves changes, closes Edit Choices, and opens Control Settings
+          activateControlWithEvent(findByStaticId("apply-and-open-control-settings-trigger").get.effectiveId)
+
+          assert(! itemsetsDialog.isDialogVisible)
+          assert(controlSettingsDialog.isDialogVisible)
+          assert((controlSettingsInstanceRoot / "control-name").stringValue == "color")
+
+          val savedItems = fbFormRoot descendant "resource" child "color" child "item"
+          assert((savedItems.head / "label").stringValue == "Crimson")
+          assert((savedItems.head / "value").stringValue == "crimson")
         }
       }
     }

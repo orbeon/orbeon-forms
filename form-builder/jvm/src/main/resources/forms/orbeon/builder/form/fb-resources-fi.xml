@@ -1635,6 +1635,7 @@
             <hint>(Suodatuskaava, valinnat metatiedoista)</hint>
             <customized>Mukautettu</customized>
         </advanced-options>
+        <apply-and-open-control-settings>Käytä ja avaa kentän asetukset…</apply-and-open-control-settings>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-palvelut</label>

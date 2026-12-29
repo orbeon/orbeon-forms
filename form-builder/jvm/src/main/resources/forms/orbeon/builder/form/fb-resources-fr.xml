@@ -1660,6 +1660,7 @@
             <hint>(Formule de filtre, choix depuis les métadonnées)</hint>
             <customized>Personnalisé</customized>
         </advanced-options>
+        <apply-and-open-control-settings>Appliquer et ouvrir les paramètres du contrôle…</apply-and-open-control-settings>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Services HTTP</label>

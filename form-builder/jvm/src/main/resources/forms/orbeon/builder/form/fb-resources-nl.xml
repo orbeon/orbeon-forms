@@ -1622,6 +1622,7 @@
             <hint>(Filterformule, keuzes uit metadata)</hint>
             <customized>Aangepast</customized>
         </advanced-options>
+        <apply-and-open-control-settings>Toepassen en instellingen besturingselement openen…</apply-and-open-control-settings>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP services</label>

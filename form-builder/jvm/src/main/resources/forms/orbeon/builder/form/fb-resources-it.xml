@@ -1594,6 +1594,7 @@
             <hint>(Formula di filtro, scelte dai metadati)</hint>
             <customized>Personalizzato</customized>
         </advanced-options>
+        <apply-and-open-control-settings>Applica e apri impostazioni controllo…</apply-and-open-control-settings>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Servizi HTTP</label>

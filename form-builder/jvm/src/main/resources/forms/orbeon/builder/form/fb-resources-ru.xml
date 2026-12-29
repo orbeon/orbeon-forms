@@ -1633,6 +1633,7 @@
             <hint>(Формула фильтра, варианты из метаданных)</hint>
             <customized>Изменено</customized>
         </advanced-options>
+        <apply-and-open-control-settings>Применить и открыть настройки элемента…</apply-and-open-control-settings>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-сервисы</label>

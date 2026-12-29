@@ -1607,6 +1607,7 @@
             <hint>(Fórmula de filtro, opciones de metadatos)</hint>
             <customized>Personalizado</customized>
         </advanced-options>
+        <apply-and-open-control-settings>Aplicar y abrir configuración del control…</apply-and-open-control-settings>
     </dialog-itemsets>
     <dialog-http-services>
         <label>Servicios HTTP</label>

@@ -1591,6 +1591,7 @@
             <hint>(Filterformel, Metadaten-Auswahl)</hint>
             <customized>Angepasst</customized>
         </advanced-options>
+        <apply-and-open-control-settings>Übernehmen &amp; Steuerelement-Einstellungen öffnen…</apply-and-open-control-settings>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-Dienste</label>

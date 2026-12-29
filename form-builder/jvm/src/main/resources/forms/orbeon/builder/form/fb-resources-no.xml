@@ -1622,6 +1622,7 @@
             <hint>(Filterformel, valg fra metadata)</hint>
             <customized>Tilpasset</customized>
         </advanced-options>
+        <apply-and-open-control-settings>Bruk og åpne kontrollinnstillinger…</apply-and-open-control-settings>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-tjenester</label>

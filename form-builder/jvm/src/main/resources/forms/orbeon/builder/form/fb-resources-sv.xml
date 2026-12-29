@@ -1641,6 +1641,7 @@
             <hint>(Filterformel, val från metadata)</hint>
             <customized>Anpassad</customized>
         </advanced-options>
+        <apply-and-open-control-settings>Verkställ och öppna kontrollinställningar…</apply-and-open-control-settings>
     </dialog-itemsets>
     <dialog-http-services>
         <label>HTTP-funktioner</label>

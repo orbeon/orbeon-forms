@@ -1733,7 +1733,20 @@
                     <xf:dispatch name="fb-sync-toolbar" targetid="fr-form-model"/>
                 </xf:action>
             </fb:dialog-controls>
-            <fb:dialog-itemsets           id="dialog-itemsets"                            resources-ref="$form-resources"/>
+            <fb:dialog-itemsets           id="dialog-itemsets"                            resources-ref="$form-resources">
+                <xf:action
+                    xmlns:fbf="java:org.orbeon.oxf.fb.FormBuilderXPathApi"
+                    event="fb-open-control-settings"
+                    if="xxf:non-blank(event('control-name'))">
+                    <xf:var name="control-element" value="fbf:findControlByNameOrEmpty(event('control-name'))"/>
+                    <xf:dispatch
+                        if="exists($control-element/@id)"
+                        name="fb-show-dialog"
+                        targetid="dialog-control-settings">
+                        <xf:property name="control-id" value="$control-element/@id/string()"/>
+                    </xf:dispatch>
+                </xf:action>
+            </fb:dialog-itemsets>
             <fb:dialog-edit-source        id="dialog-edit-source"        ref="$form"      resources-ref="$form-resources"/>
             <fb:dialog-ids                id="dialog-ids"                ref="$form"      resources-ref="$form-resources"/>
             <fb:dialog-keyboard-shortcuts id="dialog-keyboard-shortcuts"                  resources-ref="$form-resources"/>

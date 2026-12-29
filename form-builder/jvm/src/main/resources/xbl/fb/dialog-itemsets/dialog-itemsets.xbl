@@ -89,7 +89,7 @@
             </xbl:handler>
 
             <!-- Close dialog upon click on save/cancel -->
-            <xbl:handler event="DOMActivate" observer="save-trigger cancel-trigger">
+            <xbl:handler event="DOMActivate" observer="save-trigger apply-and-open-control-settings-trigger cancel-trigger">
                 <xxf:hide dialog="dialog"/>
             </xbl:handler>
 
@@ -194,7 +194,7 @@
             </xbl:handler>
 
             <!-- Save on click on save -->
-            <xbl:handler event="DOMActivate" observer="save-trigger">
+            <xbl:handler event="DOMActivate" observer="save-trigger apply-and-open-control-settings-trigger">
                 <xf:action type="xpath">
                     fbf:saveControlToUndoStack($i/control-name, $i/control-name)
                 </xf:action>
@@ -247,6 +247,13 @@
                     <xf:var name="control" value="fbf:findControlByNameOrEmpty($i/control-name)"/>
                     <xf:delete ref="$control/@fr:itemsetid-mode"/>
                 </xf:action>
+            </xbl:handler>
+
+            <!-- Save choices and jump directly to Control Settings -->
+            <xbl:handler event="DOMActivate" observer="apply-and-open-control-settings-trigger">
+                <xf:dispatch name="fb-open-control-settings" targetid="fb-dialog-itemsets">
+                    <xf:property name="control-name" value="$i/control-name/string()"/>
+                </xf:dispatch>
             </xbl:handler>
 
             <!-- Add line when users press enter -->
@@ -1071,6 +1078,12 @@
                             </xf:group>
                 </xh:div>
                 <xh:div class="fr-dialog-buttons">
+                    <xf:trigger
+                        id="apply-and-open-control-settings-trigger"
+                        ref="$i/triggers/(if (valid($i)) then enabled else disabled)"
+                        class="fb-apply-and-open-control-settings-button">
+                        <xf:label><xh:i class="fa fa-fw fa-cogs" aria-hidden="true"/> <xf:output value="$resources/dialog-itemsets/apply-and-open-control-settings"/></xf:label>
+                    </xf:trigger>
                     <xf:trigger ref="$i/triggers/(if (valid($i)) then enabled else disabled)" id="save-trigger" appearance="xxf:primary">
                         <xf:label ref="$resources/apply/label"/>
                     </xf:trigger>

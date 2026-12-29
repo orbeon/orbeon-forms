@@ -14,7 +14,7 @@
 package org.orbeon.oxf.fb
 
 import org.orbeon.css.CSSSelectorParser
-import org.orbeon.css.CSSSelectorParser.{AttributePredicate, ElementWithFiltersSelector, Selector, TypeSelector}
+import org.orbeon.css.CSSSelectorParser.AttributePredicate
 import org.orbeon.dom.{Namespace, QName}
 import org.orbeon.oxf.fb.XMLNames.*
 import org.orbeon.oxf.fr.{FormRunner, FormRunnerLang, SchemaOps, XMLNames as FRXMLNames}
@@ -223,42 +223,56 @@ trait BindingOps {
 
     val datatypeMatch = DatatypeMatch.makeExcludeStringMatch(originalDatatype)
 
-    def resolveDirect(atts: Iterable[(QName, String)], requireConversions: Boolean): Option[(QName, Option[NodeInfo])] =
+    def resolveBinding(atts: Iterable[(QName, String)], requireConversions: Boolean): Option[NodeInfo] =
       for {
         specificDescriptor <- findMostSpecificBindingUseEqualOrToken(
           searchElemName = originalVirtualName,
           datatypeMatch  = datatypeMatch,
           searchAtts     = atts
         )
+        bindingElem        <- specificDescriptor.binding
         relatedDescriptors = findRelatedDescriptors(specificDescriptor)
-        directQNames       = BindingOps.findAllDirectInRelated(relatedDescriptors)
-        directQName        <- if (requireConversions) directQNames.find(ctx.conversions.contains) else directQNames.headOption
+        hasPrimarySelector = relatedDescriptors.exists {
+          case BindingDescriptor(Some(_), None, EmptySet(), _) => true
+          case _                                               => false
+        }
+        if hasPrimarySelector
+        if ! requireConversions || ctx.conversions.contains(bindingElem)
       } yield
-        directQName -> specificDescriptor.binding
+        bindingElem
 
-    val originalDirectOpt =
-      resolveDirect(effectiveAttsIncludingAppearance, requireConversions = true)
-        .orElse(resolveDirect(originalAttsWithoutAppearance, requireConversions = true))
+    val originalBindingOpt =
+      resolveBinding(effectiveAttsIncludingAppearance, requireConversions = true)
+        .orElse(resolveBinding(originalAttsWithoutAppearance, requireConversions = true))
         .orElse(
           includeAllControls.flatOption(
-            resolveDirect(effectiveAttsIncludingAppearance, requireConversions = false)
-              .orElse(resolveDirect(originalAttsWithoutAppearance, requireConversions = false))
+            resolveBinding(effectiveAttsIncludingAppearance, requireConversions = false)
+              .orElse(resolveBinding(originalAttsWithoutAppearance, requireConversions = false))
           )
         )
 
     val originalNonCommonAtts =
       BindingOps.filterCommonAtts(originalAttsWithoutAppearance).toSet
 
+    def makeUniqueItemValue(
+      elemName     : QName,
+      appearanceOpt: Option[String],
+      templateAtts : Set[(QName, String)]
+    ): String =
+      s"${elemName.uriQualifiedName}|${appearanceOpt.getOrElse("")}|${
+        templateAtts.toList.sortBy(_._1.qualifiedName).map { case (k, v) => s"${k.qualifiedName}=$v" }.mkString(",")
+      }"
+
     def buildConversionResult(
-      originalDirectQName  : QName,
-      conversionDirectQName: QName,
+      originalBindingElem  : NodeInfo,
+      conversionBindingElem: NodeInfo,
       compatible           : Boolean
-    ): Option[(NodeInfo, ConversionResult)] =
+    ): Option[(NodeInfo, ConversionResult)] = {
+      val conversionRelatedDescriptors =
+        bindingIndex.iterateDescriptors.filter(_.binding.contains(conversionBindingElem)).toList
+
       for {
-        conversionDirectDescriptor       <- BindingOps.findDescriptorForDirectName(conversionDirectQName)
-        conversionRelatedDescriptors     = findRelatedDescriptors(conversionDirectDescriptor)
         conversionMostSpecificDescriptor <- findMostSpecificStaticBindingInRelated(conversionRelatedDescriptors)
-        conversionBindingElem            <- conversionMostSpecificDescriptor.binding
       } yield {
 
         val viewTemplateOpt =
@@ -284,6 +298,16 @@ trait BindingOps {
                   case BindingAttributeDescriptor(name, AttributePredicate.Token(value)) => name -> value
                 }
               (elemName, appearanceOpt, descriptorAtts, "")
+          }
+
+        val (conversionValueQName, itemValueOpt) =
+          BindingOps.findFirstDirectInRelated(conversionRelatedDescriptors) match {
+            case Some(directQName) =>
+              directQName -> None
+            case None =>
+              conversionStaticElemName -> Some(
+                makeUniqueItemValue(conversionStaticElemName, conversionStaticAppearanceOpt, templateAtts)
+              )
           }
 
         val templateDatatypeOpt =
@@ -313,7 +337,7 @@ trait BindingOps {
               Some(normalizedOriginalDatatype)
             else
               templateDatatypeOpt
-          } else if (viewTemplateOpt.isEmpty && conversionRelatedDescriptors.exists(d => d.datatype.isDefined && ! d.elementName.contains(conversionDirectQName))) {
+          } else if (viewTemplateOpt.isEmpty && conversionRelatedDescriptors.exists(d => d.datatype.isDefined && ! d.elementName.contains(conversionValueQName))) {
             if (originalMatchesPossibleDatatype)
               Some(normalizedOriginalDatatype)
             else
@@ -338,7 +362,7 @@ trait BindingOps {
 
         conversionBindingElem -> ConversionResult(
           fullLabelOpt    = conversionDisplayNameOpt,
-          value           = conversionDirectQName,
+          value           = conversionValueQName,
           elemName        = conversionStaticElemName,
           appearanceOpt   = conversionStaticAppearanceOpt,
           datatypeOpt     = conversionDatatypeOpt,
@@ -347,27 +371,29 @@ trait BindingOps {
           standardClasses = conversionStandardClasses,
           iconPathOpt     = conversionIconPathOpt,
           iconClasses     = conversionIconClasses,
-          isCurrent       = originalDirectQName == conversionDirectQName,
-          compatible      = compatible
+          isCurrent       = originalBindingElem == conversionBindingElem,
+          compatible      = compatible,
+          itemValueOpt    = itemValueOpt
         )
       }
+    }
 
-    originalDirectOpt match {
+    originalBindingOpt match {
       case None =>
         Nil
-      case Some((originalDirectQName, originalBindingElemOpt)) =>
-        val compatibleQNames =
-          ctx.conversions.get(originalDirectQName) match {
+      case Some(originalBindingElem) =>
+        val compatibleBindings =
+          ctx.conversions.get(originalBindingElem) match {
             case Some(group) => group.toList
-            case None if includeAllControls => List(originalDirectQName)
+            case None if includeAllControls => List(originalBindingElem)
             case None => Nil
           }
 
         val compatiblePairs =
-          compatibleQNames.flatMap(buildConversionResult(originalDirectQName, _, compatible = true))
+          compatibleBindings.flatMap(buildConversionResult(originalBindingElem, _, compatible = true))
 
         val universalResults =
-          if (includeAllControls && originalBindingElemOpt.exists(isEligibleForUniversalConversion)) {
+          if (includeAllControls && isEligibleForUniversalConversion(originalBindingElem)) {
             val seenBindings = compatiblePairs.map(_._1).toSet
 
             val allBindings =
@@ -392,10 +418,7 @@ trait BindingOps {
                 val conversionIconClasses = findMetadata(lang, metadata / FBIconTest / FBIconClassTest).getOrElse("fa fa-fw fa-puzzle-piece")
                 val conversionIconPathOpt = findMetadata(lang, metadata / FBIconTest / FBSmallIconTest)
                 val attsToRemove          = originalNonCommonAtts.collect { case (name, _) if ! templateAtts.exists(_._1 == name) => name }
-                val uniqueItemValue =
-                  s"${conversionStaticElemName.uriQualifiedName}|${conversionStaticAppearanceOpt.getOrElse("")}|${
-                    templateAtts.toList.sortBy(_._1.qualifiedName).map { case (k, v) => s"${k.qualifiedName}=$v" }.mkString(",")
-                  }"
+                val uniqueItemValue       = makeUniqueItemValue(conversionStaticElemName, conversionStaticAppearanceOpt, templateAtts)
 
                 ConversionResult(
                   fullLabelOpt    = Some(displayName),
@@ -802,66 +825,64 @@ trait BindingOps {
       (editorAttributeValueOpt contains "true") && ! hasNonStaticItemset
     }
 
-  def createConversionsMap(implicit index: BindingIndex[BindingDescriptor]): Map[QName, Set[QName]] = {
+  def createConversionsMap(implicit index: BindingIndex[BindingDescriptor]): Map[NodeInfo, Set[NodeInfo]] = {
 
-    // `index.nameOnlySelectors` is prepended in reverse registration order and also includes datatype-only selectors
-    // (`xf|input:xxf-type(...)`). Filter to direct-name selectors only (`datatype.isEmpty`) in registration/toolbox
-    // order, keeping only the primary (first-declared) direct selector per `<xbl:binding>` (e.g. `fr|range` in
-    // `fr|range, xf|range`).
+    // `index.nameOnlySelectors` and `index.nameAndAttSelectors` are prepended in reverse registration order. Collect
+    // direct selectors (`datatype.isEmpty`, `appearances.isEmpty`, `otherAtts.isEmpty`) and non-appearance attribute
+    // selectors (e.g. `fr|attachment[multiple ~= true]`) in registration/toolbox order.
     val allDirectDescriptorsInOrder =
       index.nameOnlySelectors.reverseIterator.collect {
         case (b @ BindingDescriptor(Some(_), None, EmptySet(), EmptySet()), _) => b
       }.toList
 
-    val directDescriptorsInOrder =
-      allDirectDescriptorsInOrder.keepDistinctBy(_.binding)
+    val allNameAndAttDescriptorsInOrder =
+      index.nameAndAttSelectors.reverseIterator.collect {
+        case (b @ BindingDescriptor(Some(_), None, EmptySet(), otherAtts), _) if otherAtts.nonEmpty => b
+      }.toList
 
-    val bindingToPrimaryDirectQName =
+    val allCandidateDescriptorsInOrder =
+      allDirectDescriptorsInOrder ::: allNameAndAttDescriptorsInOrder
+
+    val primaryDescriptorsInOrder =
+      allCandidateDescriptorsInOrder.keepDistinctBy(_.binding)
+
+    val descriptorToBinding: Map[BindingDescriptor, NodeInfo] =
       (for {
-        d <- directDescriptorsInOrder
+        d <- allCandidateDescriptorsInOrder.keepDistinctBy(identity)
         b <- d.binding
-        q <- d.elementName
-      } yield b -> q).toMap
+      } yield d -> b).toMap
 
-    val aliasToPrimaryDirectQName =
-      (for {
-        d <- allDirectDescriptorsInOrder
-        q <- d.elementName
-      } yield q -> d.binding.flatMap(bindingToPrimaryDirectQName.get).getOrElse(q)).toMap
+    val builder = mutable.ListBuffer[(NodeInfo, NodeInfo)]()
 
-    val builder = mutable.ListBuffer[(QName, QName)]()
-
-    directDescriptorsInOrder.foreach { sourceDescriptor =>
-
-      val directName = sourceDescriptor.elementName.get
-
-      sourceDescriptor
-        .binding
-        .toList
-        .flatMap(bindingMetadata(_).headOption)
-        .flatMap(_.firstChildOpt(FBConversionsTest))
-        .flatMap(e => e.attValue("element").trimAllToOpt.map(_ -> NamespaceMapping(e.namespaceMappings.toMap)))
-        .flatMap { case (selectorsString, ns) =>
-          CSSSelectorParser.parseSelectors(selectorsString).map(_ -> ns)
-        }
-        .collect { case (Selector(ElementWithFiltersSelector(Some(ts: TypeSelector), Nil), Seq()), ns) => // direct name only for now
-          ts.toQName(ns)
-        }
-        .flatMap(aliasToPrimaryDirectQName.get)
-        .foreach { conversionDirectName =>
-          builder += directName -> conversionDirectName
-        }
+    primaryDescriptorsInOrder.foreach { sourceDescriptor =>
+      sourceDescriptor.binding.foreach { sourceBinding =>
+        bindingMetadata(sourceBinding)
+          .headOption
+          .flatMap(_.firstChildOpt(FBConversionsTest))
+          .flatMap(e => e.attValue("element").trimAllToOpt.map(_ -> NamespaceMapping(e.namespaceMappings.toMap)))
+          .toList
+          .flatMap { case (selectorsString, ns) =>
+            val selectorPF =
+              BindingDescriptor.directBindingPF(ns, None) orElse
+                BindingDescriptor.attributeBindingPF(ns, None, includeBindingsWithDatatype = false)
+            CSSSelectorParser.parseSelectors(selectorsString).collect(selectorPF)
+          }
+          .flatMap(descriptorToBinding.get)
+          .foreach { targetBinding =>
+            builder += sourceBinding -> targetBinding
+          }
+      }
     }
 
     val rawGroups = BindingOps.createGroups(builder.result())
-    val orderMap  = directDescriptorsInOrder.iterator.flatMap(_.elementName).zipWithIndex.toMap
-    val compCache = mutable.Map.empty[Set[QName], Set[QName]]
+    val orderMap  = primaryDescriptorsInOrder.iterator.flatMap(_.binding).zipWithIndex.toMap
+    val compCache = mutable.Map.empty[Set[NodeInfo], Set[NodeInfo]]
 
     rawGroups.map { case (k, comp) =>
       val orderedComp =
         compCache.getOrElseUpdate(
           comp,
-          comp.toList.sortBy(q => orderMap.getOrElse(q, Int.MaxValue)).to(ListSet)
+          comp.toList.sortBy(b => orderMap.getOrElse(b, Int.MaxValue)).to(ListSet)
         )
       k -> orderedComp
     }
@@ -1248,21 +1269,21 @@ object BindingOps {
         ) => b
     }
 
-  def createGroups(pairs: List[(QName, QName)]): Map[QName, Set[QName]] = {
+  def createGroups[A](pairs: List[(A, A)]): Map[A, Set[A]] = {
 
-    val adj = mutable.LinkedHashMap[QName, mutable.LinkedHashSet[QName]]()
+    val adj = mutable.LinkedHashMap[A, mutable.LinkedHashSet[A]]()
     for ((u, v) <- pairs) {
       adj.getOrElseUpdate(u, mutable.LinkedHashSet.empty) += v
       adj.getOrElseUpdate(v, mutable.LinkedHashSet.empty) += u
     }
 
-    val visited    = mutable.Set[QName]()
-    val components = mutable.ListBuffer[Set[QName]]()
+    val visited    = mutable.Set[A]()
+    val components = mutable.ListBuffer[Set[A]]()
 
     for (node <- adj.keys) {
       if (! visited.contains(node)) {
-        val component = mutable.LinkedHashSet[QName]()
-        def traverse(n: QName): Unit = {
+        val component = mutable.LinkedHashSet[A]()
+        def traverse(n: A): Unit = {
           if (visited.add(n)) {
             component += n
             adj(n).foreach(traverse)

@@ -792,6 +792,41 @@ class BindingDescriptorTest
         )
       )
 
+    def expectedMultipleAttachmentConversions(
+      current   : QName,
+      removeAtts: Set[QName] = Set.empty
+    ): List[ConversionResult] =
+      List(
+        ConversionResult(
+          fullLabelOpt    = Some("Multiple File Attachments"),
+          value           = FR -> "attachment",
+          elemName        = FR -> "attachment",
+          appearanceOpt   = None,
+          datatypeOpt     = None,
+          addAtts         = Set(QName("multiple") -> "true"),
+          removeAtts      = removeAtts,
+          standardClasses = "fr-attachment",
+          iconPathOpt     = None,
+          iconClasses     = "fa fa-fw fa-files-o",
+          isCurrent       = isSameQName(current, FR -> "attachment"),
+          itemValueOpt    = Some(s"Q{$FR}attachment||multiple=true")
+        ),
+        ConversionResult(
+          fullLabelOpt    = Some("Multiple Image Attachments"),
+          value           = FR -> "image-attachment",
+          elemName        = FR -> "image-attachment",
+          appearanceOpt   = None,
+          datatypeOpt     = None,
+          addAtts         = Set(QName("multiple") -> "true"),
+          removeAtts      = removeAtts,
+          standardClasses = "fr-attachment",
+          iconPathOpt     = None,
+          iconClasses     = "fa fa-fw fa-file-image-o",
+          isCurrent       = isSameQName(current, FR -> "image-attachment"),
+          itemValueOpt    = Some(s"Q{$FR}image-attachment||multiple=true")
+        )
+      )
+
     def expectedStaticMediaConversions(
       current: QName
     ): List[ConversionResult] =
@@ -946,9 +981,11 @@ class BindingDescriptorTest
         (<fr:attachment xmlns:fr="http://orbeon.org/oxf/xml/form-runner" class="fr-attachment" allow-download="false"/>,
           XF -> "anyURI", None, expectedAttachmentConversions(FR -> "attachment", removeAtts = Set(QName("allow-download")))),
         (<fr:attachment xmlns:fr="http://orbeon.org/oxf/xml/form-runner" multiple="true" class="fr-attachment"/>,
-          XS -> "string", None, Nil),
+          XS -> "string", None, expectedMultipleAttachmentConversions(FR -> "attachment")),
+        (<fr:attachment xmlns:fr="http://orbeon.org/oxf/xml/form-runner" multiple="true" class="fr-attachment" allow-download="false"/>,
+          XS -> "string", None, expectedMultipleAttachmentConversions(FR -> "attachment", removeAtts = Set(QName("allow-download")))),
         (<fr:image-attachment xmlns:fr="http://orbeon.org/oxf/xml/form-runner" multiple="true" class="fr-attachment"/>,
-          XS -> "string", None, Nil),
+          XS -> "string", None, expectedMultipleAttachmentConversions(FR -> "image-attachment")),
         (<fr:image xmlns:fr="http://orbeon.org/oxf/xml/form-runner" class="fr-static-attachment"/>,
           XF -> "anyURI", None, expectedStaticMediaConversions(FR -> "image")),
         (<fr:video xmlns:fr="http://orbeon.org/oxf/xml/form-runner" class="fr-static-attachment"/>,
@@ -1248,6 +1285,24 @@ class BindingDescriptorTest
           includeAllControls      = true
         )
         assert(triggerAll.filterNot(_.compatible).isEmpty)
+
+        // Multiple attachment source controls receive compatible multiple attachment conversions AND universal targets
+        val multiAttachAll = FormBuilder.findPossibleControlConversions2(
+          originalControlElemAtts = <fr:attachment xmlns:fr="http://orbeon.org/oxf/xml/form-runner" multiple="true" class="fr-attachment"/>,
+          originalDatatype        = XS_STRING_QNAME,
+          originalAppearanceOpt   = None,
+          lang                    = "en",
+          includeAllControls      = true
+        )
+        val multiCompatLabels = multiAttachAll.filter(_.compatible).flatMap(_.fullLabelOpt)
+        val multiOtherLabels  = multiAttachAll.filterNot(_.compatible).flatMap(_.fullLabelOpt).toSet
+        assert(multiCompatLabels == List("Multiple File Attachments", "Multiple Image Attachments"))
+        assert(multiAttachAll.find(_.isCurrent).flatMap(_.fullLabelOpt).contains("Multiple File Attachments"))
+        assert(multiOtherLabels.contains("Single File Attachment"))
+        assert(multiOtherLabels.contains("Single Image Attachment"))
+        assert(multiOtherLabels.contains("Text Field"))
+        assert(! multiOtherLabels.contains("Multiple File Attachments"))
+        assert(! multiOtherLabels.contains("Multiple Image Attachments"))
       }
     }
   }

@@ -50,6 +50,7 @@
                     </fr:image-attachment>
                 </view>
             </templates>
+            <conversions element="fr|attachment[multiple ~= true]"/>
             <xi:include
                 xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
                 href="/xbl/orbeon/image-attachment/image-attachment.xbl"

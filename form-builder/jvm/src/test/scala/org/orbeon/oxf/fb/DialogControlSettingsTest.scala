@@ -61,6 +61,7 @@ class DialogControlSettingsTest
                         <section-1>
                           <control-1/>
                           <control-2/>
+                          <multi-docs/>
                         </section-1>
                       </form>
                     </xf:instance>
@@ -77,6 +78,7 @@ class DialogControlSettingsTest
                           <xf:constraint id="constraint-1-validation" value="string-length(.) ge 2" level="error"/>
                         </xf:bind>
                         <xf:bind id="control-2-bind" name="control-2" ref="control-2"/>
+                        <xf:bind id="multi-docs-bind" name="multi-docs" ref="multi-docs"/>
                       </xf:bind>
                     </xf:bind>
                     <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
@@ -105,6 +107,10 @@ class DialogControlSettingsTest
                             <label>Department</label>
                             <hint/>
                           </control-2>
+                          <multi-docs>
+                            <label>Multiple Documents</label>
+                            <hint/>
+                          </multi-docs>
                         </resource>
                       </resources>
                     </xf:instance>
@@ -133,6 +139,12 @@ class DialogControlSettingsTest
                               <xf:label ref="$form-resources/control-2/label"/>
                               <xf:hint ref="$form-resources/control-2/hint"/>
                             </xf:input>
+                          </fr:c>
+                          <fr:c x="1" y="2" w="12">
+                            <fr:attachment id="multi-docs-control" bind="multi-docs-bind" multiple="true" class="fr-attachment">
+                              <xf:label ref="$form-resources/multi-docs/label"/>
+                              <xf:hint ref="$form-resources/multi-docs/hint"/>
+                            </fr:attachment>
                           </fr:c>
                         </fr:grid>
                       </fr:section>
@@ -193,14 +205,14 @@ class DialogControlSettingsTest
             </xf:instance>
 
             <xf:var
+              name="components-doc"
+              value="xxf:call-xpl('oxf:/org/orbeon/oxf/fb/simple-toolbox.xpl', (), (), 'data')"/>
+
+            <xf:var
               name="component-bindings"
-              value="xxf:instance('fb-components-instance')//xbl:binding"/>
+              value="$components-doc//xbl:binding"/>
 
             <xf:action event="xforms-model-construct-done">
-              <xf:insert
-                ref="xxf:instance('fb-components-instance')"
-                origin="xxf:call-xpl('oxf:/org/orbeon/oxf/fb/simple-toolbox.xpl', (), (), 'data')"/>
-
               <xf:var name="temp" value="xxf:create-document()"/>
 
               <xf:insert
@@ -215,12 +227,12 @@ class DialogControlSettingsTest
                         ('data', 'bindings', 'for-form-builder'),
                         (
                           instance('fr-form-instance'),
-                          xxf:instance('fb-components-instance'),
+                          $components-doc,
                           xf:element('for-form-builder', 'false')
                         ),
                         'data'
                       ),
-                      xxf:instance('fb-components-instance'),
+                      $components-doc,
                       xf:element('_', '')
                     ),
                     'data'
@@ -658,6 +670,71 @@ class DialogControlSettingsTest
 
           assert((dialogInstanceRoot("i") / "conversions" /@ "selection").stringValue == targetOtherVal)
           assert((dialogInstanceRoot("i") / "control-local-name").stringValue == targetOtherLocalName)
+        }
+      }
+    }
+
+    it("loads custom control details and conversions for Multiple File Attachments") {
+      withTestExternalContext { implicit ec =>
+        val doc = setupDocument(buildHostDoc)
+        withActionAndDoc(doc) {
+          def findByStaticId(staticId: String): Option[XFormsControl] =
+            ControlsIterator(doc.controls.getCurrentControlTree)
+              .find(c => c.isRelevant && c.staticControl.staticId == staticId)
+
+          def dialogComp: XFormsComponentControl =
+            doc.controls.getCurrentControlTree.findControl("dialog-control-settings").get.asInstanceOf[XFormsComponentControl]
+
+          def dialogInstanceRoot(instanceId: String): NodeInfo =
+            dialogComp.nestedContainerOpt.get.findInstance(instanceId).get.rootElement
+
+          doc.withOutermostActionHandler {
+            dispatch(
+              name        = "fb-show-dialog",
+              effectiveId = "dialog-control-settings",
+              properties  = Map("control-id" -> Some("multi-docs-control"))
+            )
+          }
+
+          // Custom control details from `attachment.xbl` are included and rendered
+          assert(findByStaticId("allow-download-control").isDefined)
+          assert(findByStaticId("upload-error-appearance-control").isDefined)
+
+          // Compatible conversions dropdown shows Multiple File Attachments and Multiple Image Attachments
+          val compatCtrl = findByStaticId("fb-control-conversion-compatible").get.asInstanceOf[XFormsComponentControl]
+          val compatInnerSelect =
+            ControlsIterator(compatCtrl, includeSelf = false).collectFirst {
+              case s: XFormsSelect1Control if s.staticControl.staticId == "select1" => s
+            }.get
+          val compatLabels = compatInnerSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).map(_._1.label.label).toList
+          assert(compatLabels == List("Multiple File Attachments", "Multiple Image Attachments"))
+
+          // Toggling "Show all control types" exposes single attachments and other controls
+          doc.withOutermostActionHandler {
+            setvalue(dialogInstanceRoot("ui-state") / "show-all-conversions", "true")
+          }
+          val allCtrl = findByStaticId("fb-control-conversion-all").get.asInstanceOf[XFormsComponentControl]
+          val allInnerSelect =
+            ControlsIterator(allCtrl, includeSelf = false).collectFirst {
+              case s: XFormsSelect1Control if s.staticControl.staticId == "select1" => s
+            }.get
+          val allLabels = allInnerSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).map(_._1.label.label).toSet
+          assert(allLabels.contains("Single File Attachment"))
+          assert(allLabels.contains("Single Image Attachment"))
+
+          // Saving a custom setting change preserves `multiple="true"` on the control element
+          val allowDownloadCtrl = findByStaticId("allow-download-control").get
+          val allowDownloadInput =
+            ControlsIterator(allowDownloadCtrl, includeSelf = false).collectFirst {
+              case s: XFormsSelect1Control => s
+            }.get
+          setControlValueWithEventSearchNested(allowDownloadInput.effectiveId, "false")
+          activateControlWithEvent(findByStaticId("save-button").get.effectiveId)
+
+          val fbFormRoot     = instance("fb-form-instance").get.rootElement
+          val savedMultiCtrl = (fbFormRoot descendant "*:attachment").find(_.id == "multi-docs-control").get
+          assert(savedMultiCtrl.attValueOpt("multiple").contains("true"))
+          assert(savedMultiCtrl.attValueOpt("allow-download").contains("false"))
         }
       }
     }

@@ -13,7 +13,8 @@
   -->
 <xbl:xbl xmlns:xf="http://www.w3.org/2002/xforms"
          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
-         xmlns:xbl="http://www.w3.org/ns/xbl">
+         xmlns:xbl="http://www.w3.org/ns/xbl"
+         xmlns:xi="http://www.w3.org/2001/XInclude">
 
     <xbl:binding id="fr-attachment" element="fr|attachment[multiple ~= true]">
         <metadata xmlns="http://orbeon.org/oxf/xml/form-builder">
@@ -31,6 +32,7 @@
         <display-name lang="ar">مرفقات ملفات متعددة</display-name>
         <display-name lang="pl">Wiele załączników plików</display-name>
         <display-name lang="ja">複数添付ファイル</display-name>
+            <form-settings show="false"/>
             <icon>
                 <icon-class>fa fa-fw fa-files-o</icon-class>
             </icon>
@@ -44,12 +46,10 @@
                     </fr:attachment>
                 </view>
             </templates>
-            <custom-settings>
-                <setting name="allow-download" type="xs:boolean" default="true"/>
-                <setting name="show-size" type="xs:boolean" default="true"/>
-                <setting name="show-quota" type="xs:boolean"/>
-                <setting name="upload-error-appearance" type="xs:string" values="dialog inline"/>
-            </custom-settings>
+            <xi:include
+                xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
+                href="/xbl/orbeon/attachment/attachment.xbl"
+                xpointer="xpath(/xbl:xbl/xbl:binding/fb:metadata/(fb:custom-settings, fb:control-details))"/>
         </metadata>
     </xbl:binding>
 </xbl:xbl>

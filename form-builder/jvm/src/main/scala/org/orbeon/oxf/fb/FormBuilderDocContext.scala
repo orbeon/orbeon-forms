@@ -13,7 +13,6 @@
  */
 package org.orbeon.oxf.fb
 
-import org.orbeon.dom.QName
 import org.orbeon.oxf.fb.FormBuilderDocContext.{BindingIndexKey, FormBuilderNs}
 import org.orbeon.oxf.fr.{FormRunnerDocContext, Names}
 import org.orbeon.oxf.xforms.action.XFormsAPI.*
@@ -39,10 +38,10 @@ case class FormBuilderDocContext(
 
   lazy val undoRootElem = undoInstance.get.rootElement
 
-  type CachedIndexAndDeps = (BindingIndex[BindingDescriptor], Map[QName, Set[QName]])
+  type CachedIndexAndDeps = (BindingIndex[BindingDescriptor], Map[NodeInfo, Set[NodeInfo]])
 
   // We cache the index against the form definition document
-  lazy implicit val (bindingIndex: BindingIndex[BindingDescriptor], conversions: Map[QName, Set[QName]]): CachedIndexAndDeps =
+  lazy implicit val (bindingIndex: BindingIndex[BindingDescriptor], conversions: Map[NodeInfo, Set[NodeInfo]]): CachedIndexAndDeps =
     formBuilderModel
       .flatMap(_.containingDocument.getAttribute(FormBuilderNs, BindingIndexKey))
       .map(_.asInstanceOf[CachedIndexAndDeps])

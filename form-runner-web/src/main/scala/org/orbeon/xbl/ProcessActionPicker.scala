@@ -67,6 +67,28 @@ object ProcessActionPicker {
       }
     )
 
+    // Prevent `xxforms-blur` (which marks the hidden action input as visited) when focus transfers from the hidden
+    // input to its visible trigger button or into its open action picker popover.
+    dom.document.addEventListener(
+      "focusout",
+      (event: dom.FocusEvent) => {
+        for {
+          target  <- event.targetOpt
+          if target.matches(s"$HiddenInputSelector input")
+          fieldEl <- target.closestOpt(FieldSelector)
+          trigger <- fieldEl.querySelectorOpt(TriggerSelector)
+        } {
+          val related         = Option(event.relatedTarget).collect { case n: dom.Node => n }
+          val movingToTrigger = related.exists(trigger.contains)
+          val movingToPopover =
+            PopoverSelectPicker.isOpenFor(trigger) && related.forall(PopoverSelectPicker.isEventInsideOpenPopover)
+          if (movingToTrigger || movingToPopover)
+            event.stopPropagation()
+        }
+      },
+      useCapture = true
+    )
+
     dom.document.addEventListener(
       "focusin",
       (event: dom.FocusEvent) => {
@@ -76,12 +98,13 @@ object ProcessActionPicker {
           fieldEl <- target.closestOpt(FieldSelector)
           trigger <- fieldEl.querySelectorOpt(TriggerSelector)
         } {
+          // Move focus off the hidden input onto the visible trigger first so the native Popover API never records
+          // the hidden input as the previously focused element when opening the picker.
+          trigger.focus()
           val currentAction = fieldEl.attValueOpt("data-orbeon-action-name").flatMap(_.trimAllToOpt)
           val isReadonly    = fieldEl.booleanAttValueOpt("data-orbeon-readonly").contains(true)
-          if (currentAction.isEmpty && ! isReadonly)
+          if (currentAction.isEmpty && ! isReadonly && ! PopoverSelectPicker.isOpenFor(trigger))
             openForField(fieldEl, trigger)
-          else
-            trigger.focus()
         }
       }
     )

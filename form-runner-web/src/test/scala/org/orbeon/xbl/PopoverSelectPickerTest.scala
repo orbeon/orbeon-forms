@@ -76,6 +76,19 @@ class PopoverSelectPickerTest extends AnyFunSpecLike with CleanDocumentBody {
       val popover = openPicker()
       assert(popover.querySelectorT("[role=listbox]").getAttribute("aria-labelledby") == "label")
     }
+
+    it("must restore focus to the trigger when closing via Escape or Tab") {
+      for (keyName <- List("Escape", "Tab")) {
+        val popover = openPicker()
+        val trigger = dom.document.getElementByIdT("trigger")
+        popover.dispatchEvent(
+          new dom.KeyboardEvent("keydown", new dom.KeyboardEventInit { key = keyName; bubbles = true; cancelable = true })
+        )
+        assert(! PopoverSelectPicker.isOpenFor(trigger))
+        assert(dom.document.querySelector(".fr-select1-picker-popover") == null)
+        assert(dom.document.activeElement == trigger)
+      }
+    }
   }
 
   describe("Searchable dropdown trigger") {

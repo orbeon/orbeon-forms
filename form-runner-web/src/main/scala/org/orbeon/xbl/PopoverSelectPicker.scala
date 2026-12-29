@@ -462,7 +462,7 @@ object PopoverSelectPicker {
               closePopover(restoreFocus = true)
 
             case "Tab" =>
-              closePopover(restoreFocus = false)
+              closePopover(restoreFocus = true)
 
             case _ =>
           }
@@ -983,9 +983,10 @@ object PopoverSelectPicker {
         state.config.triggerBtn.classList.remove("fr-process-action-trigger-open")
         state.config.triggerBtn.classList.remove("fr-select1-picker-trigger-open")
 
-        if (hasNativePopover && dom.document.contains(state.popoverEl))
-          scala.util.Try(state.popoverEl.asInstanceOf[js.Dynamic].hidePopover())
-
+        // Remove the popover element before restoring focus rather than calling `hidePopover()` first: per the HTML
+        // Popover spec, removing a showing popover exits the top layer cleanly without synchronously restoring focus
+        // to whatever element happened to be focused when `showPopover()` was called (which could cause focus bounce
+        // or a re-entrant `showPopover()` `InvalidStateError` if a `focusin` listener tries to open a popover).
         if (state.popoverEl.parentNode != null)
           state.popoverEl.parentNode.removeChild(state.popoverEl)
 

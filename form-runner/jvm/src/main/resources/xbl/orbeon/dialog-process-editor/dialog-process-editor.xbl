@@ -4480,7 +4480,7 @@
                                                                     <xf:case value="'group'">
                                                                         <xh:div class="fr-process-keyword-row">
                                                                             <xh:span class="fr-process-keyword fr-process-keyword-group">group</xh:span>
-                                                                            <xf:output ref="." value="''" class="fr-process-container-alert">
+                                                                            <xf:output ref=".[$step-type = 'group']" value="''" appearance="minimal" class="fr-process-container-alert">
                                                                                 <xf:label value="$r/process-definition/label"/>
                                                                                 <xf:alert value="$r/alerts/step-required"/>
                                                                             </xf:output>
@@ -4501,7 +4501,7 @@
                                                                                         else
                                                                                             $r/alerts/invalid-xpath"/>
                                                                                 </xf:input>
-                                                                                <xf:output ref="then" value="''" class="fr-process-container-alert">
+                                                                                <xf:output ref="then[$step-type = 'condition']" value="''" appearance="minimal" class="fr-process-container-alert">
                                                                                     <xf:label value="$r/process-definition/label"/>
                                                                                     <xf:alert value="$r/alerts/step-required"/>
                                                                                 </xf:output>
@@ -4513,7 +4513,7 @@
                                                                     <xf:case value="'else'">
                                                                         <xh:div class="fr-process-keyword-row">
                                                                             <xh:span class="fr-process-keyword fr-process-keyword-else">else</xh:span>
-                                                                            <xf:output ref="." value="''" class="fr-process-container-alert">
+                                                                            <xf:output ref=".[$step-type = 'else']" value="''" appearance="minimal" class="fr-process-container-alert">
                                                                                 <xf:label value="$r/process-definition/label"/>
                                                                                 <xf:alert value="$r/alerts/step-required"/>
                                                                             </xf:output>

@@ -19,15 +19,16 @@ import org.orbeon.oxf.resources.ResourceManagerWrapper
 import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport}
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.XPath
-import org.orbeon.oxf.xforms.action.XFormsAPI.setvalue
+import org.orbeon.oxf.xforms.action.XFormsAPI.{delete, setvalue}
 import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
+import org.orbeon.oxf.xforms.control.controls.XFormsOutputControl
 import org.orbeon.oxf.xforms.control.{XFormsComponentControl, XFormsSingleNodeControl, XFormsValueControl}
 import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.oxf.xforms.submission.ReplaceType
 import org.orbeon.oxf.xml.TransformerUtils
 import org.orbeon.scaxon.NodeConversions
 import org.orbeon.scaxon.SimplePath.*
-import org.orbeon.xforms.RelevanceHandling
+import org.orbeon.xforms.{RelevanceHandling, XFormsNames}
 import org.scalatest.funspec.AnyFunSpecLike
 
 import java.util as ju
@@ -943,6 +944,98 @@ class ProcessEditorUITest extends DocumentTestBase with ResourceManagerSupport w
               )
             )
           }
+        }
+      }
+    }
+
+    it("must report each empty container once in Error Summary and use minimal output appearance (#8312)") {
+      withTestExternalContext { _ =>
+        val hostDoc =
+          setupDocument(
+            NodeConversions.elemToOrbeonDom(
+              <xh:html
+                xmlns:xh="http://www.w3.org/1999/xhtml"
+                xmlns:xf="http://www.w3.org/2002/xforms"
+                xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+                <xh:head>
+                  <xf:model id="fr-form-model" xxf:function-library="org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+                    <xf:instance id="fr-form-instance"><form/></xf:instance>
+                    <xf:instance id="fr-language-instance"><lang>en</lang></xf:instance>
+                    <xf:instance id="fr-fr-resources" xxf:readonly="true" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+                      <resources><resource xml:lang="en"><detail><labels><errors>Errors</errors></labels></detail></resource></resources>
+                    </xf:instance>
+                  </xf:model>
+                </xh:head>
+                <xh:body>
+                  <fr:dialog-process-editor id="test-process-editor-empty-containers"/>
+                </xh:body>
+              </xh:html>
+            )
+          )
+
+        withActionAndDoc(hostDoc) {
+          val initConfig =
+            ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+              """<processes><process name="p1">(save) then if ("true()") then save else save</process></processes>"""
+            )
+
+          hostDoc.withOutermostActionHandler {
+            dispatch(
+              name        = "fr-show-dialog",
+              effectiveId = "test-process-editor-empty-containers",
+              properties  = Map(
+                "config" -> Some(initConfig),
+                "mode"   -> Some("single")
+              )
+            )
+          }
+          hostDoc.synchronizeAndRefresh()
+
+          val comp = ControlsIterator(hostDoc.controls.getCurrentControlTree).collectFirst {
+            case c: XFormsComponentControl if c.staticControl.staticId == "test-process-editor-empty-containers" => c
+          }.get
+
+          // Empty out the `group`, `if` (`then`), and `else` containers by deleting their child action steps
+          val procModel    = comp.nestedContainerOpt.get.models.head
+          val procInstance = procModel.defaultInstanceOpt.get
+          val actionSteps  = (procInstance.rootElement descendant "step").filter(_.attValueOpt("type").contains("action")).toList
+          assert(actionSteps.size == 3)
+
+          hostDoc.withOutermostActionHandler {
+            delete(actionSteps)
+          }
+          hostDoc.synchronizeAndRefresh()
+
+          // Trigger Apply so the dialog controls are marked visited and Error Summary lists all errors
+          val saveTrigger = ControlsIterator(comp, includeSelf = false)
+            .find(_.staticControl.staticId == "fr-save-trigger")
+            .get
+
+          hostDoc.withOutermostActionHandler {
+            dispatch(name = "DOMActivate", effectiveId = saveTrigger.effectiveId)
+          }
+          hostDoc.synchronizeAndRefresh()
+
+          val errorSummaryComp = ControlsIterator(comp, includeSelf = false).collectFirst {
+            case c: XFormsComponentControl if c.staticControl.staticId == "error-summary" => c
+          }.get
+          val errorsInstance = errorSummaryComp.nestedContainerOpt.get.findInstance("fr-errors-instance").get
+          val errors = (errorsInstance.rootElement / "error").toList
+
+          // Exactly one error per empty container (`group`, `if`/`then`, `else`) — no duplicates
+          assert(errors.size == 3)
+          assert(errors.forall(_.attValue("label") == "Process definition"))
+          assert(errors.forall(_.attValue("alert") == "At least one step is required"))
+
+          // Every relevant `.fr-process-container-alert` output uses `appearance="minimal"` so it doesn't render a `.xforms-field` box
+          val containerAlertOutputs = ControlsIterator(comp, includeSelf = false).collect {
+            case o: XFormsOutputControl
+                if o.isRelevant &&
+                  o.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[Set]().contains("fr-process-container-alert")) =>
+              o
+          }.toList
+          assert(containerAlertOutputs.size == 3)
+          assert(containerAlertOutputs.forall(_.appearances.contains(XFormsNames.XFORMS_MINIMAL_APPEARANCE_QNAME)))
         }
       }
     }

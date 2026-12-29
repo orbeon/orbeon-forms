@@ -2204,6 +2204,13 @@ body.orbeon {
 
         .fr-dialog-buttons .xforms-trigger.xforms-trigger-appearance-full button {
             min-width: 10em;
+
+            &:has(> i.fa) {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                column-gap: 0.45em;
+            }
         }
 
         // Improve layout of prefixes/suffixes

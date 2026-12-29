@@ -120,13 +120,70 @@ object ProcessEditorUI {
     }
   }
 
+  private def repeatAtItemToXml(repeatName: String, token: StructuredRepeatAtToken): String =
+    s"""<at-item repeat="${repeatName.escapeXmlForAttribute}" type="${token.atType.escapeXmlForAttribute}" index="${token.index.escapeXmlForAttribute}"/>"""
+
+  private def serializeRepeatAtItem(atItemElem: NodeInfo): String =
+    atItemElem.attValueOpt("type").map(_.trim).getOrElse("end") match {
+      case "index" => atItemElem.attValueOpt("index").map(_.trim).getOrElse("")
+      case other   => other
+    }
+
+  private def repeatAtItemsXmlString(
+    controlName    : String,
+    rawAtValue     : String,
+    formContextOpt : Option[NodeInfo]
+  ): String = {
+    import StructuredRepeatAtToken.*
+
+    val trimmedControlName = Option(controlName).flatMap(_.trimAllToOpt).filterNot(containsAvtBraces)
+    val controlItemOpt =
+      for {
+        fc    <- formContextOpt
+        cName <- trimmedControlName
+        item  <- (fc / "controls" / "item").find(_.attValueOpt("value").contains(cName))
+      } yield item
+
+    val targetRepeats: List[String] =
+      controlItemOpt
+        .flatMap(_.attValueOpt("ancestor-repeats"))
+        .map(_.splitTo[List]())
+        .getOrElse(Nil)
+
+    val tokens: List[StructuredRepeatAtToken] =
+      parseStructuredRepeatAt(rawAtValue).getOrElse(List(End))
+
+    if (targetRepeats.nonEmpty) {
+      val depth = targetRepeats.size
+      val alignedTokens =
+        if (tokens.size == depth)
+          tokens
+        else if (tokens.size < depth)
+          if (tokens == List(All))
+            List.fill(depth)(All)
+          else
+            List.fill(depth - tokens.size)(End) ::: tokens
+        else
+          tokens.takeRight(depth)
+      targetRepeats.zip(alignedTokens).map { case (rep, tok) => repeatAtItemToXml(rep, tok) }.mkString
+    } else if (controlItemOpt.isDefined) {
+      // Control is known in form context to have no enclosing repeats: keep a single slot
+      repeatAtItemToXml("", tokens.last)
+    } else {
+      // No form context or dynamic control name: preserve all tokens losslessly
+      tokens.map(tok => repeatAtItemToXml("", tok)).mkString
+    }
+  }
+
   private def paramElementXml(
-    paramName : String,
-    rawValue  : String,
-    kindOpt   : Option[ParamControlKind],
-    avtMode   : Boolean,
-    isCustom  : Boolean,
-    unnamed   : Boolean = false
+    paramName      : String,
+    rawValue       : String,
+    kindOpt        : Option[ParamControlKind],
+    avtMode        : Boolean,
+    isCustom       : Boolean,
+    unnamed        : Boolean          = false,
+    controlNameOpt : Option[String]   = None,
+    formContextOpt : Option[NodeInfo] = None
   ): String = {
     val unnamedAttr = if (unnamed) """ unnamed="true"""" else ""
     if (kindOpt.contains(ParamControlKind.HttpHeaders)) {
@@ -141,6 +198,9 @@ object ProcessEditorUI {
       } else {
         s"""<param name="${paramName.escapeXmlForAttribute}" avt-mode="true" custom="$isCustom"$unnamedAttr>${normalized.escapeXmlMinimal}</param>"""
       }
+    } else if (! avtMode && kindOpt.contains(ParamControlKind.RepeatAtInput)) {
+      val childrenXml = repeatAtItemsXmlString(controlNameOpt.getOrElse(""), rawValue, formContextOpt)
+      s"""<param name="${paramName.escapeXmlForAttribute}" avt-mode="false" custom="$isCustom"$unnamedAttr>$childrenXml</param>"""
     } else if (! avtMode && kindOpt.contains(ParamControlKind.DurationInput)) {
       val (amount, unit) = splitDurationLiteral(rawValue).getOrElse((rawValue, "ms"))
       s"""<param name="${paramName.escapeXmlForAttribute}" avt-mode="false" custom="$isCustom"$unnamedAttr unit="${unit.escapeXmlForAttribute}">${amount.escapeXmlMinimal}</param>"""
@@ -152,8 +212,11 @@ object ProcessEditorUI {
   private def effectiveParamValue(paramElem: NodeInfo): String = {
     val avtMode     = paramElem.attValueOpt("avt-mode").contains("true")
     val headerElems = (paramElem / "header").toList
+    val atItemElems = (paramElem / "at-item").toList
     if (! avtMode && headerElems.nonEmpty) {
       headerElems.flatMap(serializeHeaderElem).mkString("\n")
+    } else if (! avtMode && atItemElems.nonEmpty) {
+      atItemElems.map(serializeRepeatAtItem).mkString(" ")
     } else {
       val rawText = paramElem.stringValue
       val unitOpt = paramElem.attValueOpt("unit").flatMap(_.trimAllToOpt)
@@ -176,15 +239,46 @@ object ProcessEditorUI {
 
   /*@XPathFunction*/
   def singleParamTemplateXml(actionName: String, paramName: String): NodeInfo =
+    singleParamTemplateXml(actionName, paramName, "", null)
+
+  /*@XPathFunction*/
+  def singleParamTemplateXml(
+    actionName      : String,
+    paramName       : String,
+    controlName     : String,
+    formContextElem : NodeInfo
+  ): NodeInfo =
     if (paramName == CustomParamSentinel) {
       xmlStringToMutableNodeInfoRootElem("""<param name="" avt-mode="false" custom="true"/>""")
     } else {
       val paramDefOpt = ActionDefsByName.get(actionName).flatMap(_.paramsByName.get(paramName))
       val initialVal  = paramDefOpt.map(_.initialValue).getOrElse("")
       xmlStringToMutableNodeInfoRootElem(
-        paramElementXml(paramName, initialVal, paramDefOpt.map(_.kind), avtMode = false, isCustom = false)
+        paramElementXml(
+          paramName      = paramName,
+          rawValue       = initialVal,
+          kindOpt        = paramDefOpt.map(_.kind),
+          avtMode        = false,
+          isCustom       = false,
+          controlNameOpt = Option(controlName).flatMap(_.trimAllToOpt),
+          formContextOpt = Option(formContextElem)
+        )
       )
     }
+
+  /*@XPathFunction*/
+  def repeatAtItemsXml(
+    controlName     : String,
+    rawAtValue      : String,
+    formContextElem : NodeInfo
+  ): NodeInfo =
+    xmlStringToMutableNodeInfoRootElem(
+      s"<at-items>${repeatAtItemsXmlString(controlName, rawAtValue, Option(formContextElem))}</at-items>"
+    )
+
+  /*@XPathFunction*/
+  def serializeRepeatAtParam(paramElem: NodeInfo): String =
+    effectiveParamValue(paramElem)
 
   /*@XPathFunction*/
   def defaultValueWhenLeavingAvtMode(actionName: String, paramName: String, currentValue: String): String =
@@ -482,7 +576,7 @@ object ProcessEditorUI {
 
   /*@XPathFunction*/
   def isParamValueValid(paramElem: NodeInfo, formContextElem: NodeInfo): Boolean =
-    (! paramElem.attValueOpt("avt-mode").contains("true") && (paramElem / "header").nonEmpty) ||
+    (! paramElem.attValueOpt("avt-mode").contains("true") && ((paramElem / "header").nonEmpty || (paramElem / "at-item").nonEmpty)) ||
       computeParamStaticError(paramElem, Option(formContextElem)).isEmpty
 
   private val DefaultAlertMessages: Map[String, String] = Map(
@@ -635,7 +729,7 @@ object ProcessEditorUI {
     }
 
   // AST ExprNode to XML String
-  def exprNodeToXmlString(expr: ExprNode, combinator: String): String = expr match {
+  def exprNodeToXmlString(expr: ExprNode, combinator: String, formContextOpt: Option[NodeInfo] = None): String = expr match {
     case ActionNode(name, params) if ! ActionDefsByName.contains(name) && params.isEmpty =>
       // Normalize bare sub-process calls (e.g. `require-uploads` or `my-helper`) into `process(name = "...")`
       // so the editor presents a single unified "Call Process" UI.
@@ -662,17 +756,24 @@ object ProcessEditorUI {
             (sortKey, defaultName, true, false, avtMode, pVal)
         }.sortBy(_._1)
 
+      val controlNameOpt =
+        actionDefOpt.flatMap { ad =>
+          ad.params.find(_.kind == ParamControlKind.ControlNameSelect).flatMap { ctrlParam =>
+            resolvedEntries.collectFirst { case (_, pName, _, _, _, pVal) if pName == ctrlParam.name => pVal }
+          }
+        }
+
       val paramsXml = resolvedEntries.map {
         case (_, pName, unnamed, isCustom, avtMode, pVal) =>
           val kindOpt = actionDefOpt.flatMap(_.paramsByName.get(pName)).map(_.kind)
-          paramElementXml(pName, pVal, kindOpt, avtMode, isCustom, unnamed)
+          paramElementXml(pName, pVal, kindOpt, avtMode, isCustom, unnamed, controlNameOpt, formContextOpt)
       }.mkString
 
       s"""<step type="action" combinator="${combinator.escapeXmlForAttribute}" name="${name.escapeXmlForAttribute}" _add-param="">$paramsXml</step>"""
 
     case GroupNode(first, rest) =>
       val childrenXml = (("then", first) :: rest.map { case (c, e) => (c.name, e) }).map {
-        case (comb, childExpr) => exprNodeToXmlString(childExpr, comb)
+        case (comb, childExpr) => exprNodeToXmlString(childExpr, comb, formContextOpt)
       }.mkString
       s"""<step type="group" combinator="${combinator.escapeXmlForAttribute}">$childrenXml</step>"""
 
@@ -680,19 +781,19 @@ object ProcessEditorUI {
       val thenStepsXml = thenBranch match {
         case GroupNode(first, rest) =>
           (("then", first) :: rest.map { case (c, e) => (c.name, e) }).map {
-            case (comb, childExpr) => exprNodeToXmlString(childExpr, comb)
+            case (comb, childExpr) => exprNodeToXmlString(childExpr, comb, formContextOpt)
           }.mkString
         case single =>
-          exprNodeToXmlString(single, "then")
+          exprNodeToXmlString(single, "then", formContextOpt)
       }
       val elseXml = elseBranch match {
         case Some(GroupNode(first, rest)) =>
           val elseSteps = (("then", first) :: rest.map { case (c, e) => (c.name, e) }).map {
-            case (comb, childExpr) => exprNodeToXmlString(childExpr, comb)
+            case (comb, childExpr) => exprNodeToXmlString(childExpr, comb, formContextOpt)
           }.mkString
           s"""<else>$elseSteps</else>"""
         case Some(single) =>
-          s"""<else>${exprNodeToXmlString(single, "then")}</else>"""
+          s"""<else>${exprNodeToXmlString(single, "then", formContextOpt)}</else>"""
         case None =>
           ""
       }
@@ -700,14 +801,14 @@ object ProcessEditorUI {
   }
 
   // Parse process string into XML String for <process>
-  def processStringToXmlString(processString: String): String = {
+  def processStringToXmlString(processString: String, formContextOpt: Option[NodeInfo] = None): String = {
     if (processString.trim.isEmpty) {
       """<step type="action" combinator="then" name="" _add-param=""/>"""
     } else {
       Try(ProcessParser.parse(processString)) match {
         case Success(rootGroup) =>
           val steps = ("then", rootGroup.expr) :: rootGroup.rest.map { case (c, e) => (c.name, e) }
-          steps.map { case (comb, expr) => exprNodeToXmlString(expr, comb) }.mkString
+          steps.map { case (comb, expr) => exprNodeToXmlString(expr, comb, formContextOpt) }.mkString
         case Failure(_) =>
           // Fallback if parsing fails: create a single empty action step
           """<step type="action" combinator="then" name="" _add-param=""/>"""
@@ -717,7 +818,11 @@ object ProcessEditorUI {
 
   /*@XPathFunction*/
   def processStringToXml(processString: String): NodeInfo =
-    xmlStringToMutableNodeInfoRootElem(s"""<process $ProcessNamespaceDeclsXml>${processStringToXmlString(processString)}</process>""")
+    processStringToXml(processString, null)
+
+  /*@XPathFunction*/
+  def processStringToXml(processString: String, formContextElem: NodeInfo): NodeInfo =
+    xmlStringToMutableNodeInfoRootElem(s"""<process $ProcessNamespaceDeclsXml>${processStringToXmlString(processString, Option(formContextElem))}</process>""")
 
   private val IndentSpaces = "    "
 
@@ -989,8 +1094,13 @@ object ProcessEditorUI {
     }
 
   /*@XPathFunction*/
-  def deserializeProcesses(configNode: NodeInfo): NodeInfo = {
-    val processes = Option(configNode).toList.flatMap(c => (c / "process").toList)
+  def deserializeProcesses(configNode: NodeInfo): NodeInfo =
+    deserializeProcesses(configNode, null)
+
+  /*@XPathFunction*/
+  def deserializeProcesses(configNode: NodeInfo, formContextElem: NodeInfo): NodeInfo = {
+    val formContextOpt = Option(formContextElem)
+    val processes      = Option(configNode).toList.flatMap(c => (c / "process").toList)
     val processesXml =
       if (processes.isEmpty) {
         """<process name="" _view-mode="visual"><_text/><step type="action" combinator="then" name="" _add-param=""/></process>"""
@@ -998,7 +1108,7 @@ object ProcessEditorUI {
         processes.map { p =>
           val name     = p attValueOpt "name" getOrElse ""
           val source   = p.stringValue
-          val stepsXml = processStringToXmlString(source)
+          val stepsXml = processStringToXmlString(source, formContextOpt)
           s"""<process name="${name.escapeXmlForAttribute}" _view-mode="visual"><_text/>$stepsXml</process>"""
         }.mkString
       }

@@ -42,12 +42,12 @@
                 <xf:setvalue ref="instance('ui-instance')/title"          value="(event('title'), '')[1]"/>
 
                 <xf:insert
-                    ref="instance()"
-                    origin="peu:deserializeProcesses((event('config'), instance('empty-processes-instance'))[1])"/>
-
-                <xf:insert
                     ref="instance('form-context-instance')"
                     origin="(event('form-context'), instance('empty-form-context-instance'))[1]"/>
+
+                <xf:insert
+                    ref="instance()"
+                    origin="peu:deserializeProcesses((event('config'), instance('empty-processes-instance'))[1], instance('form-context-instance'))"/>
 
                 <xf:rebuild/>
                 <xf:recalculate/>
@@ -153,6 +153,7 @@
                     <form-context>
                         <controls/>
                         <sections/>
+                        <repeats/>
                         <email-templates/>
                         <pdf-templates/>
                         <custom-modes/>
@@ -165,6 +166,7 @@
                     <form-context>
                         <controls/>
                         <sections/>
+                        <repeats/>
                         <email-templates/>
                         <pdf-templates/>
                         <custom-modes/>
@@ -261,6 +263,7 @@
                                 <invalid-param-name>A unique, valid parameter name is required</invalid-param-name>
                                 <invalid-header-name>Valid HTTP header name is required</invalid-header-name>
                                 <invalid-secret-name>Invalid secret name</invalid-secret-name>
+                                <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
                                 <step-unknown-action>Unknown action or sub-process "{action}"</step-unknown-action>
                                 <step-self-process>Process "{process}" cannot call itself</step-self-process>
                                 <step-subprocess-params>Sub-process "{action}" does not accept parameters</step-subprocess-params>
@@ -283,6 +286,14 @@
                                 <add-header>Add header</add-header>
                                 <remove-header>Remove header</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iteration</label>
+                                <end>Last iteration</end>
+                                <start>First iteration</start>
+                                <all>All iterations</all>
+                                <index>Specific iteration</index>
+                                <position>Iteration number</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Move</move>
                                 <remove>Remove</remove>
@@ -457,6 +468,7 @@
                                 <invalid-param-name>Un nom de paramètre valide et unique est requis</invalid-param-name>
                                 <invalid-header-name>Un nom d’en-tête HTTP valide est requis</invalid-header-name>
                                 <invalid-secret-name>Nom de secret invalide</invalid-secret-name>
+                                <invalid-positive-integer>Doit être un entier positif</invalid-positive-integer>
                                 <step-unknown-action>Action ou sous-processus inconnu « {action} »</step-unknown-action>
                                 <step-self-process>Le processus « {process} » ne peut pas s’appeler lui-même</step-self-process>
                                 <step-subprocess-params>Le sous-processus « {action} » n’accepte pas de paramètres</step-subprocess-params>
@@ -479,6 +491,14 @@
                                 <add-header>Ajouter un en-tête</add-header>
                                 <remove-header>Supprimer l’en-tête</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Itération</label>
+                                <end>Dernière itération</end>
+                                <start>Première itération</start>
+                                <all>Toutes les itérations</all>
+                                <index>Itération spécifique</index>
+                                <position>Numéro d’itération</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Déplacer</move>
                                 <remove>Supprimer</remove>
@@ -653,6 +673,7 @@
                                 <invalid-param-name>Ein eindeutiger, gültiger Parametername ist erforderlich</invalid-param-name>
                                 <invalid-header-name>Ein gültiger HTTP-Header-Name ist erforderlich</invalid-header-name>
                                 <invalid-secret-name>Ungültiger Geheimnisname</invalid-secret-name>
+                                <invalid-positive-integer>Muss eine positive ganze Zahl sein</invalid-positive-integer>
                                 <step-unknown-action>Unbekannte Aktion oder unbekannter Unterprozess „{action}“</step-unknown-action>
                                 <step-self-process>Prozess „{process}“ kann sich nicht selbst aufrufen</step-self-process>
                                 <step-subprocess-params>Unterprozess „{action}“ akzeptiert keine Parameter</step-subprocess-params>
@@ -675,6 +696,14 @@
                                 <add-header>Header hinzufügen</add-header>
                                 <remove-header>Header entfernen</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iteration</label>
+                                <end>Letzte Iteration</end>
+                                <start>Erste Iteration</start>
+                                <all>Alle Iterationen</all>
+                                <index>Bestimmte Iteration</index>
+                                <position>Iterationsnummer</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Verschieben</move>
                                 <remove>Entfernen</remove>
@@ -849,6 +878,7 @@
                                 <invalid-param-name>Se requiere un nombre de parámetro válido y único</invalid-param-name>
                                 <invalid-header-name>Se requiere un nombre de encabezado HTTP válido</invalid-header-name>
                                 <invalid-secret-name>Nombre de secreto no válido</invalid-secret-name>
+                                <invalid-positive-integer>Debe ser un entero positivo</invalid-positive-integer>
                                 <step-unknown-action>Acción o subproceso desconocido "{action}"</step-unknown-action>
                                 <step-self-process>El proceso "{process}" no puede llamarse a sí mismo</step-self-process>
                                 <step-subprocess-params>El subproceso "{action}" no acepta parámetros</step-subprocess-params>
@@ -871,6 +901,14 @@
                                 <add-header>Añadir encabezado</add-header>
                                 <remove-header>Eliminar encabezado</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iteración</label>
+                                <end>Última iteración</end>
+                                <start>Primera iteración</start>
+                                <all>Todas las iteraciones</all>
+                                <index>Iteración específica</index>
+                                <position>Número de iteración</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Mover</move>
                                 <remove>Eliminar</remove>
@@ -1045,6 +1083,7 @@
                                 <invalid-param-name>È richiesto un nome di parametro valido e univoco</invalid-param-name>
                                 <invalid-header-name>È richiesto un nome di intestazione HTTP valido</invalid-header-name>
                                 <invalid-secret-name>Nome del segreto non valido</invalid-secret-name>
+                                <invalid-positive-integer>Deve essere un numero intero positivo</invalid-positive-integer>
                                 <step-unknown-action>Azione o sottoprocesso sconosciuto "{action}"</step-unknown-action>
                                 <step-self-process>Il processo "{process}" non può richiamare se stesso</step-self-process>
                                 <step-subprocess-params>Il sottoprocesso "{action}" non accetta parametri</step-subprocess-params>
@@ -1067,6 +1106,14 @@
                                 <add-header>Aggiungi intestazione</add-header>
                                 <remove-header>Rimuovi intestazione</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iterazione</label>
+                                <end>Ultima iterazione</end>
+                                <start>Prima iterazione</start>
+                                <all>Tutte le iterazioni</all>
+                                <index>Iterazione specifica</index>
+                                <position>Numero di iterazione</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Sposta</move>
                                 <remove>Rimuovi</remove>
@@ -1241,6 +1288,7 @@
                                 <invalid-param-name>É necessário um nome de parâmetro válido e único</invalid-param-name>
                                 <invalid-header-name>É necessário um nome de cabeçalho HTTP válido</invalid-header-name>
                                 <invalid-secret-name>Nome de segredo inválido</invalid-secret-name>
+                                <invalid-positive-integer>Tem de ser um número inteiro positivo</invalid-positive-integer>
                                 <step-unknown-action>Ação ou subprocesso desconhecido "{action}"</step-unknown-action>
                                 <step-self-process>O processo "{process}" não pode chamar a si mesmo</step-self-process>
                                 <step-subprocess-params>O subprocesso "{action}" não aceita parâmetros</step-subprocess-params>
@@ -1263,6 +1311,14 @@
                                 <add-header>Adicionar cabeçalho</add-header>
                                 <remove-header>Remover cabeçalho</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iteração</label>
+                                <end>Última iteração</end>
+                                <start>Primeira iteração</start>
+                                <all>Todas as iterações</all>
+                                <index>Iteração específica</index>
+                                <position>Número da iteração</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Mover</move>
                                 <remove>Remover</remove>
@@ -1437,6 +1493,7 @@
                                 <invalid-param-name>Ett unikt, giltigt parameternamn krävs</invalid-param-name>
                                 <invalid-header-name>Ett giltigt HTTP-rubriknamn krävs</invalid-header-name>
                                 <invalid-secret-name>Ogiltigt hemlighetsnamn</invalid-secret-name>
+                                <invalid-positive-integer>Måste vara ett positivt heltal</invalid-positive-integer>
                                 <step-unknown-action>Okänd åtgärd eller underprocess "{action}"</step-unknown-action>
                                 <step-self-process>Processen "{process}" kan inte anropa sig själv</step-self-process>
                                 <step-subprocess-params>Underprocessen "{action}" tar inte emot parametrar</step-subprocess-params>
@@ -1459,6 +1516,14 @@
                                 <add-header>Lägg till rubrik</add-header>
                                 <remove-header>Ta bort rubrik</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iteration</label>
+                                <end>Sista iterationen</end>
+                                <start>Första iterationen</start>
+                                <all>Alla iterationer</all>
+                                <index>Specifik iteration</index>
+                                <position>Iterationsnummer</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Flytta</move>
                                 <remove>Ta bort</remove>
@@ -1633,6 +1698,7 @@
                                 <invalid-param-name>Yksilöllinen, kelvollinen parametrin nimi vaaditaan</invalid-param-name>
                                 <invalid-header-name>Kelvollinen HTTP-otsakkeen nimi vaaditaan</invalid-header-name>
                                 <invalid-secret-name>Virheellinen salaisuuden nimi</invalid-secret-name>
+                                <invalid-positive-integer>On oltava positiivinen kokonaisluku</invalid-positive-integer>
                                 <step-unknown-action>Tuntematon toiminto tai aliprosessi "{action}"</step-unknown-action>
                                 <step-self-process>Prosessi "{process}" ei voi kutsua itseään</step-self-process>
                                 <step-subprocess-params>Aliprosessi "{action}" ei hyväksy parametreja</step-subprocess-params>
@@ -1655,6 +1721,14 @@
                                 <add-header>Lisää otsake</add-header>
                                 <remove-header>Poista otsake</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iteraatio</label>
+                                <end>Viimeinen iteraatio</end>
+                                <start>Ensimmäinen iteraatio</start>
+                                <all>Kaikki iteraatiot</all>
+                                <index>Tietty iteraatio</index>
+                                <position>Iteraation numero</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Siirrä</move>
                                 <remove>Poista</remove>
@@ -1829,6 +1903,7 @@
                                 <invalid-param-name>Een unieke, geldige parameternaam is vereist</invalid-param-name>
                                 <invalid-header-name>Een geldige HTTP-headernaam is vereist</invalid-header-name>
                                 <invalid-secret-name>Ongeldige geheimnaam</invalid-secret-name>
+                                <invalid-positive-integer>Moet een positief geheel getal zijn</invalid-positive-integer>
                                 <step-unknown-action>Onbekende actie of subproces "{action}"</step-unknown-action>
                                 <step-self-process>Proces "{process}" kan zichzelf niet aanroepen</step-self-process>
                                 <step-subprocess-params>Subproces "{action}" accepteert geen parameters</step-subprocess-params>
@@ -1851,6 +1926,14 @@
                                 <add-header>Header toevoegen</add-header>
                                 <remove-header>Header verwijderen</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iteratie</label>
+                                <end>Laatste iteratie</end>
+                                <start>Eerste iteratie</start>
+                                <all>Alle iteraties</all>
+                                <index>Specifieke iteratie</index>
+                                <position>Iteratienummer</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Verplaatsen</move>
                                 <remove>Verwijderen</remove>
@@ -2025,6 +2108,7 @@
                                 <invalid-param-name>Et unikt, gyldig parameternavn er påkrevd</invalid-param-name>
                                 <invalid-header-name>Et gyldig HTTP-headernavn er påkrevd</invalid-header-name>
                                 <invalid-secret-name>Ugyldig hemmelighetsnavn</invalid-secret-name>
+                                <invalid-positive-integer>Må være et positivt heltall</invalid-positive-integer>
                                 <step-unknown-action>Ukjent handling eller delprosess "{action}"</step-unknown-action>
                                 <step-self-process>Prosessen "{process}" kan ikke kalle seg selv</step-self-process>
                                 <step-subprocess-params>Delprosessen "{action}" godtar ikke parametere</step-subprocess-params>
@@ -2047,6 +2131,14 @@
                                 <add-header>Legg til header</add-header>
                                 <remove-header>Fjern header</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iterasjon</label>
+                                <end>Siste iterasjon</end>
+                                <start>Første iterasjon</start>
+                                <all>Alle iterasjoner</all>
+                                <index>Bestemt iterasjon</index>
+                                <position>Iterasjonsnummer</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Flytt</move>
                                 <remove>Fjern</remove>
@@ -2221,6 +2313,7 @@
                                 <invalid-param-name>Wymagana jest unikalna, prawidłowa nazwa parametru</invalid-param-name>
                                 <invalid-header-name>Wymagana jest prawidłowa nazwa nagłówka HTTP</invalid-header-name>
                                 <invalid-secret-name>Nieprawidłowa nazwa sekretu</invalid-secret-name>
+                                <invalid-positive-integer>Musi być dodatnią liczbą całkowitą</invalid-positive-integer>
                                 <step-unknown-action>Nieznana akcja lub podproces "{action}"</step-unknown-action>
                                 <step-self-process>Proces "{process}" nie może wywoływać samego siebie</step-self-process>
                                 <step-subprocess-params>Podproces "{action}" nie akceptuje parametrów</step-subprocess-params>
@@ -2243,6 +2336,14 @@
                                 <add-header>Dodaj nagłówek</add-header>
                                 <remove-header>Usuń nagłówek</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iteracja</label>
+                                <end>Ostatnia iteracja</end>
+                                <start>Pierwsza iteracja</start>
+                                <all>Wszystkie iteracje</all>
+                                <index>Określona iteracja</index>
+                                <position>Numer iteracji</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Przenieś</move>
                                 <remove>Usuń</remove>
@@ -2417,6 +2518,7 @@
                                 <invalid-param-name>Требуется уникальное корректное имя параметра</invalid-param-name>
                                 <invalid-header-name>Требуется корректное имя HTTP-заголовка</invalid-header-name>
                                 <invalid-secret-name>Недопустимое имя секрета</invalid-secret-name>
+                                <invalid-positive-integer>Должно быть положительным целым числом</invalid-positive-integer>
                                 <step-unknown-action>Неизвестное действие или подпроцесс "{action}"</step-unknown-action>
                                 <step-self-process>Процесс "{process}" не может вызывать сам себя</step-self-process>
                                 <step-subprocess-params>Подпроцесс "{action}" не принимает параметры</step-subprocess-params>
@@ -2439,6 +2541,14 @@
                                 <add-header>Добавить заголовок</add-header>
                                 <remove-header>Удалить заголовок</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Повторение</label>
+                                <end>Последнее повторение</end>
+                                <start>Первое повторение</start>
+                                <all>Все повторения</all>
+                                <index>Определённое повторение</index>
+                                <position>Номер повторения</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Переместить</move>
                                 <remove>Удалить</remove>
@@ -2613,6 +2723,7 @@
                                 <invalid-param-name>一意で有効なパラメータ名が必要です</invalid-param-name>
                                 <invalid-header-name>有効な HTTP ヘッダー名が必要です</invalid-header-name>
                                 <invalid-secret-name>無効なシークレット名です</invalid-secret-name>
+                                <invalid-positive-integer>正の整数である必要があります</invalid-positive-integer>
                                 <step-unknown-action>不明なアクションまたはサブプロセス「{action}」</step-unknown-action>
                                 <step-self-process>プロセス「{process}」は自身を呼び出せません</step-self-process>
                                 <step-subprocess-params>サブプロセス「{action}」はパラメータを受け取りません</step-subprocess-params>
@@ -2635,6 +2746,14 @@
                                 <add-header>ヘッダーを追加</add-header>
                                 <remove-header>ヘッダーを削除</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>繰り返し項目</label>
+                                <end>最後の繰り返し項目</end>
+                                <start>最初の繰り返し項目</start>
+                                <all>すべての繰り返し項目</all>
+                                <index>特定の繰り返し項目</index>
+                                <position>繰り返し項目の番号</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>移動</move>
                                 <remove>削除</remove>
@@ -2809,6 +2928,7 @@
                                 <invalid-param-name>مطلوب اسم معامل صالح وفريد</invalid-param-name>
                                 <invalid-header-name>مطلوب اسم ترويسة HTTP صالح</invalid-header-name>
                                 <invalid-secret-name>اسم السر غير صالح</invalid-secret-name>
+                                <invalid-positive-integer>يجب أن يكون عددًا صحيحًا موجبًا</invalid-positive-integer>
                                 <step-unknown-action>إجراء أو عملية فرعية غير معروفة "{action}"</step-unknown-action>
                                 <step-self-process>لا يمكن للعملية "{process}" استدعاء نفسها</step-self-process>
                                 <step-subprocess-params>العملية الفرعية "{action}" لا تقبل معاملات</step-subprocess-params>
@@ -2831,6 +2951,14 @@
                                 <add-header>إضافة ترويسة</add-header>
                                 <remove-header>إزالة الترويسة</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>التكرار</label>
+                                <end>التكرار الأخير</end>
+                                <start>التكرار الأول</start>
+                                <all>جميع التكرارات</all>
+                                <index>تكرار محدد</index>
+                                <position>رقم التكرار</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>نقل</move>
                                 <remove>إزالة</remove>
@@ -3005,6 +3133,7 @@
                                 <invalid-param-name>Cal un nom de paràmetre únic i vàlid</invalid-param-name>
                                 <invalid-header-name>Cal un nom de capçalera HTTP vàlid</invalid-header-name>
                                 <invalid-secret-name>Nom de secret no vàlid</invalid-secret-name>
+                                <invalid-positive-integer>Ha de ser un nombre enter positiu</invalid-positive-integer>
                                 <step-unknown-action>Acció o subprocés desconegut "{action}"</step-unknown-action>
                                 <step-self-process>El procés "{process}" no es pot cridar a si mateix</step-self-process>
                                 <step-subprocess-params>El subprocés "{action}" no accepta paràmetres</step-subprocess-params>
@@ -3027,6 +3156,14 @@
                                 <add-header>Afegir una capçalera</add-header>
                                 <remove-header>Eliminar la capçalera</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iteració</label>
+                                <end>Última iteració</end>
+                                <start>Primera iteració</start>
+                                <all>Totes les iteracions</all>
+                                <index>Iteració específica</index>
+                                <position>Número d’iteració</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Moure</move>
                                 <remove>Eliminar</remove>
@@ -3201,6 +3338,7 @@
                                 <invalid-param-name>Et entydigt, gyldigt parameternavn er påkrævet</invalid-param-name>
                                 <invalid-header-name>Et gyldigt HTTP-headernavn er påkrævet</invalid-header-name>
                                 <invalid-secret-name>Ugyldigt hemmelighedsnavn</invalid-secret-name>
+                                <invalid-positive-integer>Skal være et positivt heltal</invalid-positive-integer>
                                 <step-unknown-action>Ukendt handling eller underproces "{action}"</step-unknown-action>
                                 <step-self-process>Processen "{process}" kan ikke kalde sig selv</step-self-process>
                                 <step-subprocess-params>Underprocessen "{action}" accepterer ikke parametre</step-subprocess-params>
@@ -3223,6 +3361,14 @@
                                 <add-header>Tilføj header</add-header>
                                 <remove-header>Fjern header</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iteration</label>
+                                <end>Sidste iteration</end>
+                                <start>Første iteration</start>
+                                <all>Alle iterationer</all>
+                                <index>Bestemt iteration</index>
+                                <position>Iterationsnummer</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Flyt</move>
                                 <remove>Fjern</remove>
@@ -3397,6 +3543,7 @@
                                 <invalid-param-name>Egyedi, érvényes paraméternév megadása kötelező</invalid-param-name>
                                 <invalid-header-name>Érvényes HTTP-fejlécnév megadása kötelező</invalid-header-name>
                                 <invalid-secret-name>Érvénytelen titoknév</invalid-secret-name>
+                                <invalid-positive-integer>Pozitív egész számnak kell lennie</invalid-positive-integer>
                                 <step-unknown-action>Ismeretlen művelet vagy alfolyamat: "{action}"</step-unknown-action>
                                 <step-self-process>A(z) "{process}" folyamat nem hívhatja meg önmagát</step-self-process>
                                 <step-subprocess-params>A(z) "{action}" alfolyamat nem fogad el paramétereket</step-subprocess-params>
@@ -3419,6 +3566,14 @@
                                 <add-header>Fejléc hozzáadása</add-header>
                                 <remove-header>Fejléc eltávolítása</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Iteráció</label>
+                                <end>Utolsó iteráció</end>
+                                <start>Első iteráció</start>
+                                <all>Összes iteráció</all>
+                                <index>Meghatározott iteráció</index>
+                                <position>Iteráció sorszáma</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Áthelyezés</move>
                                 <remove>Eltávolítás</remove>
@@ -3593,6 +3748,7 @@
                                 <invalid-param-name>Benzersiz ve geçerli bir parametre adı gerekli</invalid-param-name>
                                 <invalid-header-name>Geçerli bir HTTP başlık adı gerekli</invalid-header-name>
                                 <invalid-secret-name>Geçersiz sır adı</invalid-secret-name>
+                                <invalid-positive-integer>Pozitif bir tam sayı olmalıdır</invalid-positive-integer>
                                 <step-unknown-action>Bilinmeyen eylem veya alt süreç "{action}"</step-unknown-action>
                                 <step-self-process>"{process}" süreci kendisini çağıramaz</step-self-process>
                                 <step-subprocess-params>"{action}" alt süreci parametre kabul etmez</step-subprocess-params>
@@ -3615,6 +3771,14 @@
                                 <add-header>Başlık ekle</add-header>
                                 <remove-header>Başlığı kaldır</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>Yineleme</label>
+                                <end>Son yineleme</end>
+                                <start>İlk yineleme</start>
+                                <all>Tüm yinelemeler</all>
+                                <index>Belirli yineleme</index>
+                                <position>Yineleme numarası</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>Taşı</move>
                                 <remove>Kaldır</remove>
@@ -3789,6 +3953,7 @@
                                 <invalid-param-name>需要唯一且有效的参数名称</invalid-param-name>
                                 <invalid-header-name>需要有效的 HTTP 标头名称</invalid-header-name>
                                 <invalid-secret-name>无效的密钥名称</invalid-secret-name>
+                                <invalid-positive-integer>必须为正整数</invalid-positive-integer>
                                 <step-unknown-action>未知操作或子流程“{action}”</step-unknown-action>
                                 <step-self-process>流程“{process}”不能调用自身</step-self-process>
                                 <step-subprocess-params>子流程“{action}”不接受参数</step-subprocess-params>
@@ -3811,6 +3976,14 @@
                                 <add-header>添加标头</add-header>
                                 <remove-header>移除标头</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>重复项</label>
+                                <end>最后一项</end>
+                                <start>第一项</start>
+                                <all>所有项</all>
+                                <index>指定项</index>
+                                <position>项编号</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>移动</move>
                                 <remove>移除</remove>
@@ -3985,6 +4158,7 @@
                                 <invalid-param-name>需要唯一且有效的參數名稱</invalid-param-name>
                                 <invalid-header-name>需要有效的 HTTP 標頭名稱</invalid-header-name>
                                 <invalid-secret-name>無效的密鑰名稱</invalid-secret-name>
+                                <invalid-positive-integer>必須為正整數</invalid-positive-integer>
                                 <step-unknown-action>未知操作或子流程「{action}」</step-unknown-action>
                                 <step-self-process>流程「{process}」不能呼叫自身</step-self-process>
                                 <step-subprocess-params>子流程「{action}」不接受參數</step-subprocess-params>
@@ -4007,6 +4181,14 @@
                                 <add-header>新增標頭</add-header>
                                 <remove-header>移除標頭</remove-header>
                             </http-headers>
+                            <repeat-at>
+                                <label>重複項</label>
+                                <end>最後一項</end>
+                                <start>第一項</start>
+                                <all>所有項</all>
+                                <index>指定項</index>
+                                <position>項編號</position>
+                            </repeat-at>
                             <step-actions>
                                 <move>移動</move>
                                 <remove>移除</remove>
@@ -4115,6 +4297,21 @@
                         origin="peu:availableActionsXml()/*"/>
                 </xf:action>
 
+                <xf:action event="fr-sync-repeat-at">
+                    <xf:var name="step"     value="event('step')"/>
+                    <xf:var name="at-param" value="$step/param[@name = 'at' and @avt-mode != 'true'][1]"/>
+                    <xf:action if="exists($at-param)">
+                        <xf:var
+                            name="synced-items"
+                            value="peu:repeatAtItemsXml(string($step/param[@name = 'control-name'][1]), peu:serializeRepeatAtParam($at-param), instance('form-context-instance'))/at-item"/>
+                        <xf:action if="not(count($at-param/at-item) = count($synced-items) and string-join($at-param/at-item/@repeat, ' ') = string-join($synced-items/@repeat, ' '))">
+                            <xf:delete ref="$at-param/at-item"/>
+                            <xf:insert context="$at-param" origin="$synced-items"/>
+                            <xf:rebuild/>
+                        </xf:action>
+                    </xf:action>
+                </xf:action>
+
                 <xf:var name="i" value="instance()"/>
 
                 <xf:bind
@@ -4163,10 +4360,10 @@
                         constraint="peu:isActionStepValid(.., instance('form-context-instance'))"/>
                     <xf:bind ref=".//step[@type = 'action']/param">
                         <xf:bind
-                            ref=".[peu:paramValueMode(.) = 'xpath' and empty(header)]"
+                            ref=".[peu:paramValueMode(.) = 'xpath' and empty(header) and empty(at-item)]"
                             type="xxf:XPath2"/>
                         <xf:bind
-                            ref=".[peu:paramValueMode(.) = 'avt' and empty(header)]"
+                            ref=".[peu:paramValueMode(.) = 'avt' and empty(header) and empty(at-item)]"
                             type="xxf:XPath2ValueTemplate"/>
                         <xf:bind
                             ref="."
@@ -4192,6 +4389,13 @@
                                 xxf:whitespace="trim"
                                 required="../@type = 'secret'"
                                 constraint="../@type != 'secret' or peu:isValidSecretName(.)"/>
+                        </xf:bind>
+                        <xf:bind ref="at-item">
+                            <xf:bind
+                                ref="@index"
+                                xxf:whitespace="trim"
+                                required="../@type = 'index'"
+                                constraint="../@type != 'index' or (xxf:trim(.) castable as xs:positiveInteger)"/>
                         </xf:bind>
                     </xf:bind>
                 </xf:bind>
@@ -4273,7 +4477,7 @@
                                         <xf:action event="DOMActivate" if="$view-mode = 'text'">
                                             <xf:action if="xxf:is-blank(_text) or peu:isProcessSyntaxValid(_text)">
                                                 <xf:delete ref="step"/>
-                                                <xf:insert context="." origin="peu:processStringToXml(_text)/step"/>
+                                                <xf:insert context="." origin="peu:processStringToXml(_text, instance('form-context-instance'))/step"/>
                                                 <xf:setvalue ref="@_view-mode" value="'visual'"/>
                                             </xf:action>
                                             <xf:action if="xxf:non-blank(_text) and not(peu:isProcessSyntaxValid(_text))">
@@ -4470,7 +4674,7 @@
                                                                                     <xf:insert
                                                                                         context="$current"
                                                                                         ref="param"
-                                                                                        origin="peu:singleParamTemplateXml($current/@name, $chosen)"/>
+                                                                                        origin="peu:singleParamTemplateXml($current/@name, $chosen, string($current/param[@name = 'control-name'][1]), instance('form-context-instance'))"/>
                                                                                 </xf:action>
                                                                             </xf:select1>
                                                                         </xh:div>
@@ -4556,7 +4760,7 @@
                                                                                         if (empty(instance('form-context-instance')/email-templates/item)) then $text-widget else 'email-template'
                                                                                     else if ($raw-kind = 'pdf-template') then
                                                                                         if (empty(instance('form-context-instance')/pdf-templates/item)) then $text-widget else 'pdf-template'
-                                                                                    else if ($raw-kind = ('boolean', 'enum', 'tokens', 'detail-mode', 'process-name', 'duration', 'http-headers')) then
+                                                                                    else if ($raw-kind = ('boolean', 'enum', 'tokens', 'detail-mode', 'process-name', 'duration', 'repeat-at', 'http-headers')) then
                                                                                         $raw-kind
                                                                                     else
                                                                                         $text-widget
@@ -4670,6 +4874,9 @@
                                                                                                         <xf:label value="."/>
                                                                                                         <xf:value value="."/>
                                                                                                     </xf:itemset>
+                                                                                                    <xf:dispatch event="xforms-value-changed" name="fr-sync-repeat-at" targetid="model">
+                                                                                                        <xf:property name="step" value="$current"/>
+                                                                                                    </xf:dispatch>
                                                                                                 </xf:select1>
                                                                                             </xf:case>
 
@@ -4772,6 +4979,60 @@
                                                                                                     <xf:label value="$summary-label"/>
                                                                                                     <xf:alert value="$alert-text"/>
                                                                                                 </fr:quantity>
+                                                                                            </xf:case>
+
+                                                                                            <xf:case value="'repeat-at'">
+                                                                                                <xh:div class="fr-process-repeat-at">
+                                                                                                    <xf:repeat ref="at-item">
+                                                                                                        <xf:var name="repeat-name"  value="string(@repeat)"/>
+                                                                                                        <xf:var name="repeat-item"  value="instance('form-context-instance')/repeats/item[@value = $repeat-name][1]"/>
+                                                                                                        <xf:var name="repeat-label" value="
+                                                                                                            if (xxf:non-blank($repeat-item/@label)) then
+                                                                                                                string($repeat-item/@label)
+                                                                                                            else if (xxf:non-blank($repeat-name)) then
+                                                                                                                $repeat-name
+                                                                                                            else
+                                                                                                                concat($r/repeat-at/label, ' ', count(preceding-sibling::at-item) + 1)
+                                                                                                        "/>
+                                                                                                        <xh:div class="fr-process-repeat-at-row">
+                                                                                                            <xf:output
+                                                                                                                ref=".[count(../at-item) gt 1]"
+                                                                                                                value="concat($repeat-label, ':')"
+                                                                                                                class="fr-process-repeat-at-label"/>
+                                                                                                            <xf:select1 ref="@type" class="fr-process-repeat-at-type">
+                                                                                                                <xf:label value="$summary-label"/>
+                                                                                                                <xf:item>
+                                                                                                                    <xf:label ref="$r/repeat-at/end"/>
+                                                                                                                    <xf:value>end</xf:value>
+                                                                                                                </xf:item>
+                                                                                                                <xf:item>
+                                                                                                                    <xf:label ref="$r/repeat-at/start"/>
+                                                                                                                    <xf:value>start</xf:value>
+                                                                                                                </xf:item>
+                                                                                                                <xf:item>
+                                                                                                                    <xf:label ref="$r/repeat-at/all"/>
+                                                                                                                    <xf:value>all</xf:value>
+                                                                                                                </xf:item>
+                                                                                                                <xf:item>
+                                                                                                                    <xf:label ref="$r/repeat-at/index"/>
+                                                                                                                    <xf:value>index</xf:value>
+                                                                                                                </xf:item>
+                                                                                                                <xf:setvalue
+                                                                                                                    event="xforms-value-changed"
+                                                                                                                    if=". = 'index' and xxf:is-blank(../@index)"
+                                                                                                                    ref="../@index"
+                                                                                                                    value="'1'"/>
+                                                                                                            </xf:select1>
+                                                                                                            <xf:input
+                                                                                                                ref="@index[../@type = 'index']"
+                                                                                                                incremental="true"
+                                                                                                                class="fr-process-repeat-at-index">
+                                                                                                                <xf:label value="$summary-label"/>
+                                                                                                                <xf:alert value="$r/alerts/invalid-positive-integer"/>
+                                                                                                            </xf:input>
+                                                                                                        </xh:div>
+                                                                                                    </xf:repeat>
+                                                                                                </xh:div>
                                                                                             </xf:case>
 
                                                                                             <xf:case value="'http-headers'">
@@ -4900,6 +5161,9 @@
                                                                                                     <xf:label value="$summary-label"/>
                                                                                                     <xf:hint value="$param-placeholder" appearance="minimal"/>
                                                                                                     <xf:alert value="$alert-text"/>
+                                                                                                    <xf:dispatch event="xforms-value-changed" if="$raw-kind = 'control-name'" name="fr-sync-repeat-at" targetid="model">
+                                                                                                        <xf:property name="step" value="$current"/>
+                                                                                                    </xf:dispatch>
                                                                                                 </xf:input>
                                                                                             </xf:case>
 
@@ -4947,11 +5211,20 @@
                                                                                                         <xf:insert context="$param-elem" origin="$parsed-headers/header"/>
                                                                                                         <xf:rebuild/>
                                                                                                     </xf:action>
+                                                                                                    <xf:action if="$raw-kind = 'repeat-at'">
+                                                                                                        <xf:var name="parsed-at-items" value="peu:repeatAtItemsXml(string($current/param[@name = 'control-name'][1]), string($param-elem), instance('form-context-instance'))"/>
+                                                                                                        <xf:setvalue ref="$param-elem" value="''"/>
+                                                                                                        <xf:insert context="$param-elem" origin="$parsed-at-items/at-item"/>
+                                                                                                        <xf:rebuild/>
+                                                                                                    </xf:action>
                                                                                                     <xf:setvalue
-                                                                                                        if="not($raw-kind = ('duration', 'http-headers'))"
+                                                                                                        if="not($raw-kind = ('duration', 'http-headers', 'repeat-at'))"
                                                                                                         ref="$param-elem"
                                                                                                         value="peu:defaultValueWhenLeavingAvtMode($current/@name, $param-elem/@name, $param-elem)"/>
                                                                                                     <xf:setvalue ref="$param-elem/@avt-mode" value="'false'"/>
+                                                                                                    <xf:dispatch if="$raw-kind = 'control-name'" name="fr-sync-repeat-at" targetid="model">
+                                                                                                        <xf:property name="step" value="$current"/>
+                                                                                                    </xf:dispatch>
                                                                                                 </xf:action>
                                                                                                 <xf:action if="not($is-avt-mode)">
                                                                                                     <xf:action if="$raw-kind = 'duration'">
@@ -4967,7 +5240,16 @@
                                                                                                         <xf:setvalue ref="$param-elem" value="$serialized-headers"/>
                                                                                                         <xf:rebuild/>
                                                                                                     </xf:action>
+                                                                                                    <xf:action if="$raw-kind = 'repeat-at'">
+                                                                                                        <xf:var name="serialized-at" value="peu:serializeRepeatAtParam($param-elem)"/>
+                                                                                                        <xf:delete ref="$param-elem/at-item"/>
+                                                                                                        <xf:setvalue ref="$param-elem" value="$serialized-at"/>
+                                                                                                        <xf:rebuild/>
+                                                                                                    </xf:action>
                                                                                                     <xf:setvalue ref="$param-elem/@avt-mode" value="'true'"/>
+                                                                                                    <xf:dispatch if="$raw-kind = 'control-name'" name="fr-sync-repeat-at" targetid="model">
+                                                                                                        <xf:property name="step" value="$current"/>
+                                                                                                    </xf:dispatch>
                                                                                                 </xf:action>
                                                                                             </xf:action>
                                                                                         </xf:trigger>

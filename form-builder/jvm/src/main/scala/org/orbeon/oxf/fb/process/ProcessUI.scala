@@ -29,7 +29,7 @@ object ProcessUI {
 
   /*@XPathFunction*/
   def formContextXml(): NodeInfo = {
-    val (hasDocContext, controlsXml, sectionsXml, emailTemplatesXml, pdfTemplatesXml, customModesXml, secretsXml) =
+    val (hasDocContext, controlsXml, sectionsXml, repeatsXml, emailTemplatesXml, pdfTemplatesXml, customModesXml, secretsXml) =
       Try {
         implicit val ctx: FormBuilderDocContext = FormBuilderDocContext()
 
@@ -38,9 +38,10 @@ object ProcessUI {
 
         val controls =
           FormBuilderXPathApi.getControlsLabelValueItemset().map { item =>
-            val label = item.attValue("label")
-            val value = item.attValue("value")
-            s"""<item label="${label.escapeXmlForAttribute}" value="${value.escapeXmlForAttribute}"/>"""
+            val label           = item.attValue("label")
+            val value           = item.attValue("value")
+            val ancestorRepeats = item.attValue("ancestor-repeats")
+            s"""<item label="${label.escapeXmlForAttribute}" value="${value.escapeXmlForAttribute}" ancestor-repeats="${ancestorRepeats.escapeXmlForAttribute}"/>"""
           }.mkString
 
         val sections =
@@ -59,6 +60,14 @@ object ProcessUI {
                 s"""<item label="${label.escapeXmlForAttribute}" value="${sectionName.escapeXmlForAttribute}"/>"""
               }
             }.mkString
+
+        val repeats =
+          FormBuilderXPathApi.getRepeatsLabelValueItemset().map { item =>
+            val label           = item.attValue("label")
+            val value           = item.attValue("value")
+            val ancestorRepeats = item.attValue("ancestor-repeats")
+            s"""<item label="${label.escapeXmlForAttribute}" value="${value.escapeXmlForAttribute}" ancestor-repeats="${ancestorRepeats.escapeXmlForAttribute}"/>"""
+          }.mkString
 
         val emailTemplates =
           (ctx.metadataRootElem / "email" / "templates" / "template")
@@ -91,13 +100,14 @@ object ProcessUI {
             .map(n => s"""<item label="${n.escapeXmlForAttribute}" value="${n.escapeXmlForAttribute}"/>""")
             .mkString
 
-        (true, controls, sections, emailTemplates, pdfTemplates, customModes, secrets)
-      }.getOrElse((false, "", "", "", "", "", ""))
+        (true, controls, sections, repeats, emailTemplates, pdfTemplates, customModes, secrets)
+      }.getOrElse((false, "", "", "", "", "", "", ""))
 
     ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
       s"""<form-context has-doc-context="$hasDocContext">
          |  <controls>$controlsXml</controls>
          |  <sections>$sectionsXml</sections>
+         |  <repeats>$repeatsXml</repeats>
          |  <email-templates>$emailTemplatesXml</email-templates>
          |  <pdf-templates>$pdfTemplatesXml</pdf-templates>
          |  <custom-modes>$customModesXml</custom-modes>

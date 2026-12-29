@@ -713,6 +713,55 @@
                         max-width: 240px;
                     }
 
+                    .fr-process-repeat-at {
+                        display: flex;
+                        flex-direction: column;
+                        row-gap: 6px;
+                        width: 100%;
+
+                        // Hide XForms repeat sentinels and whitespace-only spans around the selected
+                        // iteration so they don't become flex items or break inter-row spacing
+                        > :not(.fr-process-repeat-at-row) {
+                            display: none;
+                        }
+
+                        .fr-process-repeat-at-row {
+                            display: flex;
+                            align-items: center;
+                            flex-wrap: wrap;
+                            gap: 6px;
+
+                            .fr-process-repeat-at-label:not(.xforms-disabled) {
+                                font-size: 12px;
+                                color: var(--orbeon-base-color);
+                                opacity: 0.85;
+                                white-space: nowrap;
+                            }
+
+                            .fr-process-repeat-at-type {
+                                display: inline-block;
+                                max-width: 100%;
+
+                                select {
+                                    width: auto;
+                                    min-width: 160px;
+                                    max-width: 100%;
+                                }
+                            }
+
+                            .fr-process-repeat-at-index:not(.xforms-disabled) {
+                                display: inline-block;
+                                width: 64px;
+
+                                input.xforms-input-input {
+                                    width: 100%;
+                                    box-sizing: border-box;
+                                    text-align: center;
+                                }
+                            }
+                        }
+                    }
+
                     .fr-process-http-headers {
                         display: flex;
                         flex-direction: column;

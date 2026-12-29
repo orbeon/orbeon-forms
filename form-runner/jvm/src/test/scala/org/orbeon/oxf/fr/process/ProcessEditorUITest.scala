@@ -912,6 +912,11 @@ class ProcessEditorUITest extends DocumentTestBase with ResourceManagerSupport w
           for (k <- expectedPlaceholderKeys)
             assert((res / "placeholders" / k).stringValue.nonAllBlank, s"$lang missing placeholders/$k")
 
+          // Repeat-at dropdown labels & positive-integer alert
+          assert((res / "alerts" / "invalid-positive-integer").stringValue.nonAllBlank, s"$lang missing alerts/invalid-positive-integer")
+          for (k <- List("label", "end", "start", "all", "index", "position"))
+            assert((res / "repeat-at" / k).stringValue.nonAllBlank, s"$lang missing repeat-at/$k")
+
           // All step-level validation alert templates and substitution tokens
           for ((k, tokens) <- expectedStepAlerts) {
             val tmpl = (res / "alerts" / k).stringValue
@@ -1043,8 +1048,17 @@ class ProcessEditorUITest extends DocumentTestBase with ResourceManagerSupport w
             ).get
             assert(customNameInput.getHint(EventCollector.Throw).contains("propriété"))
 
-            // Parameter prose placeholder is localized (e.g. `control-setvalue` `at`)
-            assert(allControls.exists(_.getHint(EventCollector.Throw).contains("start, end, all ou index à partir de 1")))
+            // Parameter prose placeholder is localized (e.g. `control-setvalue` `value`)
+            assert(allControls.exists(_.getHint(EventCollector.Throw).contains("Expression XPath (ex : 'valeur' ou $autre + 1)")))
+
+            // `at` uses the localized repeat-at structured dropdown
+            assert(
+              allControls.collectFirst {
+                case c: org.orbeon.oxf.xforms.control.controls.XFormsSelect1Control
+                  if c.boundNodeOpt.exists(n => n.getLocalPart == "type" && n.parentOption.exists(_.localname == "at-item")) =>
+                    c.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).map(_._1.label.label).toList
+              }.exists(_.contains("Toutes les itérations"))
+            )
 
             // Step-level alert on `control-setvalue` with mutually exclusive `at` and `section-name` is localized
             val stepActionInputs = allControls.filter(_.staticControl.staticId == "fr-process-action-input")
@@ -1260,6 +1274,288 @@ class ProcessEditorUITest extends DocumentTestBase with ResourceManagerSupport w
           clickButtonFor("fr-process-btn-add", elseElem)
           assert((elseElem / "step").size == 2)
           assert((procElem / "step").size == 4)
+        }
+      }
+    }
+
+    describe("Structured repeat-aware `at` parameter") {
+
+      it("should parse, validate, default to `end`, and align `at` tokens with ancestor repeats") {
+        // Multi-token validation
+        assert(ProcessEditorParams.isValidRepeatAtLiteral("end"))
+        assert(ProcessEditorParams.isValidRepeatAtLiteral("start"))
+        assert(ProcessEditorParams.isValidRepeatAtLiteral("all"))
+        assert(ProcessEditorParams.isValidRepeatAtLiteral("2"))
+        assert(ProcessEditorParams.isValidRepeatAtLiteral("1 end"))
+        assert(ProcessEditorParams.isValidRepeatAtLiteral("all 2 start"))
+        assert(! ProcessEditorParams.isValidRepeatAtLiteral(""))
+        assert(! ProcessEditorParams.isValidRepeatAtLiteral("0"))
+        assert(! ProcessEditorParams.isValidRepeatAtLiteral("-1"))
+        assert(! ProcessEditorParams.isValidRepeatAtLiteral("1 bogus"))
+
+        // AVT mode detection
+        assert(! ProcessEditorParams.shouldStartInAvtMode("control-setvalue", "at", "end"))
+        assert(! ProcessEditorParams.shouldStartInAvtMode("control-setvalue", "at", "1 end"))
+        assert(ProcessEditorParams.shouldStartInAvtMode("control-setvalue", "at", "{$row}"))
+        assert(ProcessEditorParams.shouldStartInAvtMode("control-setvalue", "at", "1 {$col}"))
+        assert(ProcessEditorParams.shouldStartInAvtMode("control-setvalue", "at", "bogus"))
+        assert(ProcessEditorParams.shouldStartInAvtMode("control-setvalue", "at", ""))
+
+        val formContext = ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+          """<form-context has-doc-context="true">
+            |  <controls>
+            |    <item label="Plain (plain)" value="plain" ancestor-repeats=""/>
+            |    <item label="Item Name (item-name)" value="item-name" ancestor-repeats="items-repeat"/>
+            |    <item label="Sub Value (sub-val)" value="sub-val" ancestor-repeats="outer-repeat inner-repeat"/>
+            |  </controls>
+            |  <repeats>
+            |    <item label="Items (items-repeat)" value="items-repeat" ancestor-repeats=""/>
+            |    <item label="Outer (outer-repeat)" value="outer-repeat" ancestor-repeats=""/>
+            |    <item label="Inner (inner-repeat)" value="inner-repeat" ancestor-repeats="outer-repeat"/>
+            |  </repeats>
+            |</form-context>""".stripMargin
+        )
+
+        // Default template uses `end` and creates one `<at-item>` per enclosing repeat
+        val defaultSingle = ProcessEditorUI.singleParamTemplateXml("control-setvalue", "at")
+        assert((defaultSingle / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"), n.attValue("index"))).toList == List(("", "end", "1")))
+
+        val defaultNested = ProcessEditorUI.singleParamTemplateXml("control-setvalue", "at", "sub-val", formContext)
+        assert(
+          (defaultNested / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"), n.attValue("index"))).toList ==
+            List(("outer-repeat", "end", "1"), ("inner-repeat", "end", "1"))
+        )
+        assert(ProcessEditorUI.serializeRepeatAtParam(defaultNested) == "end end")
+
+        // Runtime-consistent padding when fewer tokens are provided for nested repeats
+        val paddedAll = ProcessEditorUI.repeatAtItemsXml("sub-val", "all", formContext)
+        assert(
+          (paddedAll / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"))).toList ==
+            List(("outer-repeat", "all"), ("inner-repeat", "all"))
+        )
+
+        val paddedStart = ProcessEditorUI.repeatAtItemsXml("sub-val", "start", formContext)
+        assert(
+          (paddedStart / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"))).toList ==
+            List(("outer-repeat", "end"), ("inner-repeat", "start"))
+        )
+
+        // Exact mapping for 2 tokens on 2 nested repeats (regardless of parameter order in process string)
+        val nestedXml = ProcessEditorUI.processStringToXml(
+          """control-setvalue(at = "2 start", control-name = "sub-val", value = "'x'")""",
+          formContext
+        )
+        val atParam = (nestedXml / "step" / "param").find(_.attValue("name") == "at").get
+        assert(atParam.attValue("avt-mode") == "false")
+        assert(
+          (atParam / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"), n.attValue("index"))).toList ==
+            List(("outer-repeat", "index", "2"), ("inner-repeat", "start", "1"))
+        )
+        assert(ProcessEditorUI.xmlToProcessString(nestedXml) == """control-setvalue(control-name = "sub-val", value = "'x'", at = "2 start")""")
+
+        // Known non-repeating control collapses extra tokens to a single slot
+        val plainItems = ProcessEditorUI.repeatAtItemsXml("plain", "2 start", formContext)
+        assert((plainItems / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"))).toList == List(("", "start")))
+
+        // Dynamic/AVT control name or no form context preserves all tokens losslessly
+        val avtCtrlItems = ProcessEditorUI.repeatAtItemsXml("{'foo'}", "2 start", formContext)
+        assert(
+          (avtCtrlItems / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"), n.attValue("index"))).toList ==
+            List(("", "index", "2"), ("", "start", "1"))
+        )
+      }
+
+      it("should sync `at` repeat rows on `control-name` change, validate positive index, and round-trip AVT and Code modes") {
+        withTestExternalContext { _ =>
+          val hostDoc =
+            setupDocument(
+              NodeConversions.elemToOrbeonDom(
+                <xh:html
+                  xmlns:xh="http://www.w3.org/1999/xhtml"
+                  xmlns:xf="http://www.w3.org/2002/xforms"
+                  xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+                  <xh:head>
+                    <xf:model id="fr-form-model" xxf:function-library="org.orbeon.oxf.fr.library.FormRunnerFunctionLibrary" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+                      <xf:instance id="fr-form-instance"><form/></xf:instance>
+                      <xf:instance id="fr-language-instance"><lang>en</lang></xf:instance>
+                      <xf:instance id="fr-fr-resources" xxf:readonly="true" xmlns:xxf="http://orbeon.org/oxf/xml/xforms">
+                        <resources><resource xml:lang="en"><detail><labels><errors>Errors</errors></labels></detail></resource></resources>
+                      </xf:instance>
+                    </xf:model>
+                  </xh:head>
+                  <xh:body>
+                    <fr:dialog-process-editor id="test-process-editor-repeat-at"/>
+                  </xh:body>
+                </xh:html>
+              )
+            )
+
+          withActionAndDoc(hostDoc) {
+            val initConfig =
+              ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+                """<processes><process name="set-nested">control-setvalue(control-name = "sub-val", value = "'hello'", at = "2 start")</process></processes>"""
+              )
+            val initCtx =
+              ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+                """<form-context has-doc-context="true">
+                  |  <controls>
+                  |    <item label="Plain (plain)" value="plain" ancestor-repeats=""/>
+                  |    <item label="Item Name (item-name)" value="item-name" ancestor-repeats="items-repeat"/>
+                  |    <item label="Sub Value (sub-val)" value="sub-val" ancestor-repeats="outer-repeat inner-repeat"/>
+                  |  </controls>
+                  |  <repeats>
+                  |    <item label="Items (items-repeat)" value="items-repeat" ancestor-repeats=""/>
+                  |    <item label="Outer (outer-repeat)" value="outer-repeat" ancestor-repeats=""/>
+                  |    <item label="Inner (inner-repeat)" value="inner-repeat" ancestor-repeats="outer-repeat"/>
+                  |  </repeats>
+                  |</form-context>""".stripMargin
+              )
+
+            hostDoc.withOutermostActionHandler {
+              dispatch(
+                name        = "fr-show-dialog",
+                effectiveId = "test-process-editor-repeat-at",
+                properties  = Map(
+                  "config"       -> Some(initConfig),
+                  "form-context" -> Some(initCtx),
+                  "mode"         -> Some("single")
+                )
+              )
+            }
+            hostDoc.synchronizeAndRefresh()
+
+            val comp   = ControlsIterator(hostDoc.controls.getCurrentControlTree).collectFirst { case c: XFormsComponentControl if c.staticControl.staticId == "test-process-editor-repeat-at" => c }.get
+            val pModel = comp.nestedContainerOpt.get.models.find(_.getId == "model").get
+
+            def atParamElem: NodeInfo =
+              (pModel.getDefaultInstance.rootElement / "process" / "step" / "param").find(_.attValue("name") == "at").get
+
+            // Initially loaded as 2 repeat-aware `<at-item>` rows
+            assert(atParamElem.attValue("avt-mode") == "false")
+            assert(
+              (atParamElem / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"), n.attValue("index"))).toList ==
+                List(("outer-repeat", "index", "2"), ("inner-repeat", "start", "1"))
+            )
+
+            // Both repeat labels are rendered when there are multiple nested repeats
+            val repeatLabels =
+              ControlsIterator(comp, includeSelf = false)
+                .collect {
+                  case c: XFormsOutputControl
+                    if c.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[Set]().contains("fr-process-repeat-at-label")) && c.isRelevant =>
+                      c.getValue(EventCollector.Throw)
+                }
+                .toList
+            assert(repeatLabels == List("Outer (outer-repeat):", "Inner (inner-repeat):"))
+
+            // Invalid index (`0`) is flagged on the `@index` input
+            val indexInput =
+              ControlsIterator(comp, includeSelf = false)
+                .collectFirst {
+                  case c: XFormsInputControl
+                    if c.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[Set]().contains("fr-process-repeat-at-index")) && c.isRelevant => c
+                }
+                .get
+            hostDoc.withOutermostActionHandler {
+              setvalue(Seq(indexInput.boundNodeOpt.get), "0")
+            }
+            hostDoc.synchronizeAndRefresh()
+            assert(! indexInput.isValid)
+            assert(indexInput.getAlert(EventCollector.Throw).contains("Must be a positive integer"))
+
+            // Restore valid positive integer
+            hostDoc.withOutermostActionHandler {
+              setvalue(Seq(indexInput.boundNodeOpt.get), "3")
+            }
+            hostDoc.synchronizeAndRefresh()
+            assert(indexInput.isValid)
+
+            // Toggle `{…}` AVT mode ON -> serializes to `3 start`
+            def findAtAvtToggle =
+              ControlsIterator(comp, includeSelf = false)
+                .collectFirst {
+                  case c: XFormsSingleNodeControl
+                    if c.extensionAttributeValue(XFormsNames.CLASS_QNAME).exists(_.splitTo[Set]().contains("fr-process-avt-toggle")) &&
+                       c.boundNodeOpt.exists(_.attValueOpt("name").contains("at")) => c
+                }
+                .get
+
+            hostDoc.withOutermostActionHandler {
+              dispatch(name = "DOMActivate", effectiveId = findAtAvtToggle.effectiveId)
+            }
+            hostDoc.synchronizeAndRefresh()
+            assert(atParamElem.attValue("avt-mode") == "true")
+            assert((atParamElem / "at-item").isEmpty)
+            assert(atParamElem.stringValue == "3 start")
+
+            // Toggle `{…}` AVT mode OFF -> parses back into 2 structured `<at-item>` rows
+            hostDoc.withOutermostActionHandler {
+              dispatch(name = "DOMActivate", effectiveId = findAtAvtToggle.effectiveId)
+            }
+            hostDoc.synchronizeAndRefresh()
+            assert(atParamElem.attValue("avt-mode") == "false")
+            assert(
+              (atParamElem / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"), n.attValue("index"))).toList ==
+                List(("outer-repeat", "index", "3"), ("inner-repeat", "start", "1"))
+            )
+
+            // Change `control-name` from 2-repeat `sub-val` to 1-repeat `item-name` -> `at-item`s sync to 1 row
+            val ctrlSelectComp =
+              ControlsIterator(comp, includeSelf = false)
+                .collectFirst {
+                  case c: XFormsComponentControl
+                    if c.staticControl.commonBinding.bindingElemId.contains("fr-dropdown-select1-search") &&
+                       c.boundNodeOpt.exists(_.attValueOpt("name").contains("control-name")) => c
+                }
+                .get
+
+            hostDoc.withOutermostActionHandler {
+              setvalue(Seq(ctrlSelectComp.boundNodeOpt.get), "item-name")
+            }
+            hostDoc.synchronizeAndRefresh()
+            assert(
+              (atParamElem / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"))).toList ==
+                List(("items-repeat", "start"))
+            )
+
+            // Change `control-name` from 1-repeat `item-name` to non-repeating `plain` -> single unlabeled slot
+            hostDoc.withOutermostActionHandler {
+              setvalue(Seq(ctrlSelectComp.boundNodeOpt.get), "plain")
+            }
+            hostDoc.synchronizeAndRefresh()
+            assert(
+              (atParamElem / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"))).toList ==
+                List(("", "start"))
+            )
+
+            // Change `control-name` back to 2-repeat `sub-val` -> expands to 2 repeat rows with left-padded `end`
+            hostDoc.withOutermostActionHandler {
+              setvalue(Seq(ctrlSelectComp.boundNodeOpt.get), "sub-val")
+            }
+            hostDoc.synchronizeAndRefresh()
+            assert(
+              (atParamElem / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"))).toList ==
+                List(("outer-repeat", "end"), ("inner-repeat", "start"))
+            )
+
+            // Switch Visual -> Code -> Visual preserves repeat-aware `<at-item>`
+            val codeBtn   = ControlsIterator(comp, includeSelf = false).find(_.getLabel(EventCollector.Throw).contains("Code")).get
+            val visualBtn = ControlsIterator(comp, includeSelf = false).find(_.getLabel(EventCollector.Throw).contains("Visual")).get
+
+            hostDoc.withOutermostActionHandler {
+              dispatch(name = "DOMActivate", effectiveId = codeBtn.effectiveId)
+            }
+            val codeText = (pModel.getDefaultInstance.rootElement / "process" / "_text").stringValue
+            assert(codeText == """control-setvalue(control-name = "sub-val", value = "'hello'", at = "end start")""")
+
+            hostDoc.withOutermostActionHandler {
+              dispatch(name = "DOMActivate", effectiveId = visualBtn.effectiveId)
+            }
+            assert(
+              (atParamElem / "at-item").map(n => (n.attValue("repeat"), n.attValue("type"))).toList ==
+                List(("outer-repeat", "end"), ("inner-repeat", "start"))
+            )
+          }
         }
       }
     }

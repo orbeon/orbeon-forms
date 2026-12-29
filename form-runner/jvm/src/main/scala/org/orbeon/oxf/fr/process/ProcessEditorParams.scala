@@ -100,7 +100,8 @@ object ProcessEditorParams {
       override val hasConstrainedWidget = true
     }
     case object RepeatAtInput extends ParamControlKind {
-      val entryName = "repeat-at"
+      val entryName                   = "repeat-at"
+      override val hasConstrainedWidget = true
     }
     case object DetailModeSelect extends ParamControlKind {
       val entryName                   = "detail-mode"
@@ -243,7 +244,7 @@ object ProcessEditorParams {
       params                  = List(
         ActionParamDef("control-name", Required, Avt,   ControlNameSelect, initialValue = ""),
         ActionParamDef("value",        Required, XPath, Text,              initialValue = "''",    placeholder = "XPath expression (e.g. 'value' or $other + 1)", placeholderKey = "xpath-value-example"),
-        ActionParamDef("at",           Advanced, Avt,   RepeatAtInput,     initialValue = "start", placeholder = "start, end, all, or 1-based index",             placeholderKey = "repeat-at"),
+        ActionParamDef("at",           Advanced, Avt,   RepeatAtInput,     initialValue = "end",   placeholder = "start, end, all, or 1-based index",             placeholderKey = "repeat-at"),
         ActionParamDef("section-name", Advanced, Avt,   SectionNameSelect, initialValue = "")
       )
     ),
@@ -1022,11 +1023,48 @@ object ProcessEditorParams {
       Try(Duration(SubmissionUtils.normalizeDurationString(trimmed))).isSuccess
     }
 
-  def isValidRepeatAtLiteral(value: String): Boolean =
-    value.trimAllToOpt.exists {
+  sealed trait StructuredRepeatAtToken {
+    def atType: String
+    def index : String
+  }
+  object StructuredRepeatAtToken {
+    case object Start                extends StructuredRepeatAtToken { val atType = "start"; val index = "1" }
+    case object End                  extends StructuredRepeatAtToken { val atType = "end";   val index = "1" }
+    case object All                  extends StructuredRepeatAtToken { val atType = "all";   val index = "1" }
+    case class  Index(value: String) extends StructuredRepeatAtToken { val atType = "index"; def index = value }
+  }
+
+  def isValidRepeatAtToken(token: String): Boolean =
+    token match {
       case "start" | "end" | "all" => true
       case other                   => other.toIntOption.exists(_ >= 1)
     }
+
+  def isValidRepeatAtLiteral(value: String): Boolean = {
+    val tokens = value.trimAllToEmpty.splitTo[List]()
+    tokens.nonEmpty && tokens.forall(isValidRepeatAtToken)
+  }
+
+  def parseStructuredRepeatAt(rawValue: String): Option[List[StructuredRepeatAtToken]] = {
+    import StructuredRepeatAtToken.*
+    Option(rawValue).flatMap(_.trimAllToOpt).flatMap { trimmed =>
+      if (containsAvtBraces(trimmed)) {
+        None
+      } else {
+        val parsed =
+          trimmed.splitTo[List]().map {
+            case "start" => Some(Start)
+            case "end"   => Some(End)
+            case "all"   => Some(All)
+            case other   => other.toIntOption.filter(_ >= 1).map(n => Index(n.toString))
+          }
+        if (parsed.nonEmpty && parsed.forall(_.isDefined))
+          Some(parsed.flatten)
+        else
+          None
+      }
+    }
+  }
 
   def isValidDetailModeLiteral(value: String): Boolean =
     value.trimAllToOpt.exists { trimmed =>
@@ -1217,6 +1255,8 @@ object ProcessEditorParams {
     ActionDefsByName.get(actionName).flatMap(_.paramsByName.get(paramName)) match {
       case Some(paramDef) if paramDef.valueMode == Avt && paramDef.kind == HttpHeaders =>
         parseStructuredHeaders(rawValue).isEmpty
+      case Some(paramDef) if paramDef.valueMode == Avt && paramDef.kind == RepeatAtInput =>
+        parseStructuredRepeatAt(rawValue).isEmpty
       case Some(paramDef) if paramDef.valueMode == Avt && paramDef.kind.hasConstrainedWidget =>
         if (containsAvtBraces(rawValue)) {
           true

@@ -1073,6 +1073,45 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
   // Unneeded for JVM platform
   private implicit val resourceResolver: Option[ResourceResolver] = None
 
+  private[proxy] def buildOutgoingUrlAndHeaders(
+    request        : OutgoingRequest,
+    uri            : String,
+    headers        : Map[String, String],
+    credentials    : Option[BasicCredentials]
+  )(implicit
+    externalContext: ExternalContext,
+    indentedLogger : IndentedLogger
+  ): (URI, Map[String, List[String]]) = {
+
+    implicit val safeRequestCtx: SafeRequestContext = SafeRequestContext(externalContext)
+
+    val outgoingURL =
+      URI.create(URLRewriterUtils.rewriteServiceURL(externalContext.getRequest, uri, UrlRewriteMode.Absolute))
+
+    val hasCredentials = credentials.isDefined
+
+    val persistenceHeaders =
+      for ((name, value) <- headers)
+      yield capitalizeCommonOrSplitHeader(name) -> List(value)
+
+    // Forwards all incoming headers, with exceptions like connection headers, cookie headers, and `Orbeon-Token`
+    val proxiedHeaders =
+      proxyAndCapitalizeHeaders(request.headers, request = true)
+        .filterNot { case (name, _) => hasCredentials && name.equalsIgnoreCase(Headers.Authorization) }
+
+    val allHeaders =
+      Connection.buildConnectionHeadersCapitalizedIfNeeded(
+        url              = outgoingURL,
+        hasCredentials   = hasCredentials,
+        customHeaders    = proxiedHeaders.toMap ++ persistenceHeaders, // give precedence to persistence headers
+        headersToForward = Set.empty,                                  // handled by proxyAndCapitalizeHeaders()
+        cookiesToForward = Connection.cookiesToForwardFromProperty,    // NOT handled by proxyAndCapitalizeHeaders()
+        getHeader        = request.headers.get
+      )
+
+    (outgoingURL, allHeaders)
+  }
+
   protected def proxyEstablishConnection(
     request        : OutgoingRequest,
     requestContent : Option[StreamedContent],
@@ -1083,29 +1122,10 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
     indentedLogger : IndentedLogger
   ): ConnectionResult = {
 
-    implicit val externalContext: ExternalContext    = NetUtils.getExternalContext
-    implicit val safeRequestCtx : SafeRequestContext = SafeRequestContext(externalContext)
+    implicit val externalContext: ExternalContext = NetUtils.getExternalContext
 
-    val outgoingURL =
-      URI.create(URLRewriterUtils.rewriteServiceURL(externalContext.getRequest, uri, UrlRewriteMode.Absolute))
-
-    val persistenceHeaders =
-      for ((name, value) <- headers)
-      yield capitalizeCommonOrSplitHeader(name) -> List(value)
-
-    // Forwards all incoming headers, with exceptions like connection headers and, importantly, cookie headers
-    val proxiedHeaders =
-      proxyAndCapitalizeHeaders(request.headers, request = true)
-
-    val allHeaders =
-      Connection.buildConnectionHeadersCapitalizedIfNeeded(
-        url              = outgoingURL,
-        hasCredentials   = false,
-        customHeaders    = proxiedHeaders.toMap ++ persistenceHeaders, // give precedence to persistence headers
-        headersToForward = Set.empty,                                  // handled by proxyAndCapitalizeHeaders()
-        cookiesToForward = Connection.cookiesToForwardFromProperty,    // NOT handled by proxyAndCapitalizeHeaders()
-        getHeader        = request.headers.get
-      )
+    val (outgoingURL, allHeaders) =
+      buildOutgoingUrlAndHeaders(request, uri, headers, credentials)
 
     if (! SupportedMethods(request.method))
       throw HttpStatusCodeException(StatusCode.MethodNotAllowed)

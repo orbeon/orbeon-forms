@@ -257,6 +257,74 @@ class ConnectionTest
         assert(mustIncludeToken == firstItemIgnoreCase(headersCapitalized, Headers.OrbeonToken).isDefined)
       }
     }
+
+    it("must not forward incoming `Orbeon-Token` via `headersToForward` to external URLs and must replace it with webapp token on internal URLs") {
+      val incomingRequest = new RequestAdapter {
+        override val getHeaderValuesMap: ju.Map[String, Array[String]] = mutable.LinkedHashMap(
+          "orbeon-token" -> Array("incoming-or-forged-token"),
+          "user-agent"   -> Array("Mozilla 12.1")
+        ).asJava
+        override val getContextPath: String = OrbeonBaseUrl.getPath
+        override val servicePrefix: String = OrbeonBaseUrl.toString
+        override def incomingCookies: Iterable[(String, String)] = Nil
+        override val getAttributesMap: ju.Map[String, AnyRef] = new ju.HashMap
+      }
+
+      PropertyLoader.getPropertyStore(Some(incomingRequest))
+
+      val webAppContext = Mockito.mock(classOf[WebAppContext])
+      Mockito when webAppContext.attributes thenReturn mutable.Map[String, AnyRef](
+        Headers.OrbeonTokenLower -> "real-webapp-token"
+      )
+
+      val externalContext = Mockito.mock(classOf[ExternalContext])
+      Mockito when externalContext.getRequest thenReturn incomingRequest
+      Mockito when externalContext.getWebAppContext thenReturn webAppContext
+
+      for (forwardedTokenName <- List(Headers.OrbeonToken, Headers.OrbeonTokenLower, "ORBEON-TOKEN")) {
+        val externalHeaders =
+          Connection.buildConnectionHeadersCapitalizedIfNeeded(
+            url              = URI.create("https://other.example.org/orbeon/service"),
+            hasCredentials   = false,
+            customHeaders    = Map.empty,
+            headersToForward = Set(forwardedTokenName, "User-Agent"),
+            cookiesToForward = Nil,
+            getHeader        = Connection.getHeaderFromRequest(incomingRequest)
+          )(
+            logger           = ResourceManagerSupport.newIndentedLogger,
+            safeRequestCtx   = SafeRequestContext(externalContext)
+          )
+
+        assert(allItemsIgnoreCase(externalHeaders, Headers.OrbeonToken).isEmpty)
+        assert(firstItemIgnoreCase(externalHeaders, "User-Agent").contains("Mozilla 12.1"))
+
+        val internalUrl =
+          URI.create(
+            URLRewriterImpl.rewriteServiceUrl(
+              incomingRequest,
+              "/fr/service/custom/orbeon/echo",
+              UrlRewriteMode.Absolute,
+              OrbeonBaseUrl.toString
+            )
+          )
+
+        val internalHeaders =
+          Connection.buildConnectionHeadersCapitalizedIfNeeded(
+            url              = internalUrl,
+            hasCredentials   = false,
+            customHeaders    = Map.empty,
+            headersToForward = Set(forwardedTokenName, "User-Agent"),
+            cookiesToForward = Nil,
+            getHeader        = Connection.getHeaderFromRequest(incomingRequest)
+          )(
+            logger           = ResourceManagerSupport.newIndentedLogger,
+            safeRequestCtx   = SafeRequestContext(externalContext)
+          )
+
+        assert(allItemsIgnoreCase(internalHeaders, Headers.OrbeonToken).toList == List("real-webapp-token"))
+        assert(firstItemIgnoreCase(internalHeaders, "User-Agent").contains("Mozilla 12.1"))
+      }
+    }
   }
 
   describe("#6780: `ConnectionState` HTTP state saving and loading") {

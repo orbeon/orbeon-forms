@@ -47,7 +47,9 @@ class HeadersTest extends AnyFunSpec {
     }
 
     it("must filter request headers") {
-      val toFilterInRequest  = RequestHeadersToRemove  map (_ -> List("NOT!"))
+      val toFilterInRequest =
+        (RequestHeadersToRemove map (_ -> List("NOT!"))) ++
+        List("Orbeon-Token" -> List("NOT!"), "ORBEON-TOKEN" -> List("NOT!"))
       assert(lists == proxyAndCapitalizeHeaders(lists ++ toFilterInRequest, request = true))
     }
 

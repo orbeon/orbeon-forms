@@ -289,15 +289,16 @@ trait ConnectionTrait {
 
     // NOTE: Forwarding the `Cookie` header may yield unpredictable results.
 
-    def canForwardHeader(nameLower: String) = {
-      // Only forward Authorization header if there is no credentials provided
-      val canForward = nameLower != AuthorizationLower || ! hasCredentials
-
-      if (! canForward)
+    def canForwardHeader(nameLower: String) =
+      if (nameLower == OrbeonTokenLower) {
+        debug("not forwarding Orbeon-Token header")
+        false
+      } else if (nameLower == AuthorizationLower && hasCredentials) {
         debug("not forwarding Authorization header because credentials are present")
-
-      canForward
-    }
+        false
+      } else {
+        true
+      }
 
     for {
       nameCapitalized <- headerNamesCapitalized.toList

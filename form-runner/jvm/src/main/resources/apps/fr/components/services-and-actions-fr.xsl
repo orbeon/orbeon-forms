@@ -999,7 +999,15 @@
         <xsl:param tunnel="yes" name="view-elem" as="element()"/>
 
         <xsl:variable name="to-control-name"   select="@control/string()" as="xs:string"/>
-        <xsl:variable name="target-control-id" select="frf:findControlByNameUnderXPath($to-control-name, $view-elem)/@id/string()" as="xs:string?"/>
+        <xsl:variable name="section-name"      select="@section-name/string()[normalize-space() != '']" as="xs:string?"/>
+        <xsl:variable
+            name="target-control-id"
+            select="
+                if (exists($section-name)) then
+                    frf:controlId($to-control-name)
+                else
+                    frf:findControlByNameUnderXPath($to-control-name, $view-elem)/@id/string()"
+            as="xs:string?"/>
         <xsl:variable name="at"                select="@at/string()"      as="xs:string?"/>
         <xsl:variable name="visited"           select="@visited/string()" as="xs:string?"/>
 
@@ -1021,7 +1029,7 @@
 
         <xf:action
             class="fr-action-impl"
-            iterate="frf:resolveTargetControlIdsRelativeToActionSource(xxf:get-document-attribute($current-action-id, 'action-source'), '{$target-control-id}', '{string-join($at-tokens, ' ')}')">
+            iterate="frf:resolveTargetControlIdsRelativeToActionSource(xxf:get-document-attribute($current-action-id, 'action-source'), '{$target-control-id}', '{string-join($at-tokens, ' ')}', '{$section-name}')">
             <xxf:setvisited
                 control="{{.}}"
                 recurse="true"
@@ -1035,7 +1043,15 @@
         <xsl:param tunnel="yes" name="view-elem" as="element()"/>
 
         <xsl:variable name="to-control-name"   select="@control/string()" as="xs:string"/>
-        <xsl:variable name="target-control-id" select="frf:findControlByNameUnderXPath($to-control-name, $view-elem)/@id/string()" as="xs:string?"/>
+        <xsl:variable name="section-name"      select="@section-name/string()[normalize-space() != '']" as="xs:string?"/>
+        <xsl:variable
+            name="target-control-id"
+            select="
+                if (exists($section-name)) then
+                    frf:controlId($to-control-name)
+                else
+                    frf:findControlByNameUnderXPath($to-control-name, $view-elem)/@id/string()"
+            as="xs:string?"/>
         <xsl:variable name="at"                select="@at/string()"      as="xs:string?"/>
 
         <xsl:variable name="at-tokens" select="p:split($at)" as="xs:string*"/>
@@ -1056,7 +1072,7 @@
 
         <xf:action
             class="fr-action-impl"
-            iterate="frf:resolveTargetControlIdsRelativeToActionSource(xxf:get-document-attribute($current-action-id, 'action-source'), '{$target-control-id}', '{string-join($at-tokens, ' ')}')[1]">
+            iterate="frf:resolveTargetControlIdsRelativeToActionSource(xxf:get-document-attribute($current-action-id, 'action-source'), '{$target-control-id}', '{string-join($at-tokens, ' ')}', '{$section-name}')[1]">
             <xf:setfocus
                 control="{{.}}"/>
         </xf:action>

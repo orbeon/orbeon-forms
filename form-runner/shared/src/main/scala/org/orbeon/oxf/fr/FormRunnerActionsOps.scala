@@ -164,6 +164,20 @@ trait FormRunnerActionsOps extends FormRunnerBaseOps {
     actionSourceAbsoluteId : String,
     targetControlStaticId  : String,
     at                     : String
+  ): SequenceIterator =
+    resolveTargetControlIdsRelativeToActionSource(
+      actionSourceAbsoluteId,
+      targetControlStaticId,
+      at,
+      ""
+    )
+
+  //@XPathFunction
+  def resolveTargetControlIdsRelativeToActionSource(
+    actionSourceAbsoluteId : String,
+    targetControlStaticId  : String,
+    at                     : String,
+    sectionName            : String
   ): SequenceIterator = {
 
     val xfc = XFormsFunction.context
@@ -174,65 +188,100 @@ trait FormRunnerActionsOps extends FormRunnerBaseOps {
     val ops  = doc.staticOps
     val tree = doc.controls.getCurrentControlTree
 
+    val tokens =
+      Option(at)
+        .map(_.trimAllToEmpty.splitTo[List]().map(TargetPosition.fromString))
+        .getOrElse(Nil)
+
     val resolvedAbsoluteIds: List[String] =
       if (tree.children.isEmpty) {
         Nil
       } else {
         Option(targetControlStaticId).flatMap(_.trimAllToOpt).toList.flatMap { staticId =>
-          val rawSourceEffectiveId =
-            Option(actionSourceAbsoluteId)
-              .flatMap(_.trimAllToOpt)
-              .filter(XFormsId.isAbsoluteId)
-              .map(XFormsId.absoluteIdToEffectiveId)
-              .getOrElse(xfc.sourceEffectiveId)
+          Option(sectionName).flatMap(_.trimAllToOpt) match {
+            case Some(secName) =>
+              tree.getSectionTemplateControls.iterator
+                .filter(st => FRComponentParamSupport.closestAncestorSectionName(st).contains(secName))
+                .flatMap(_.innerRootControlOpt)
+                .toList
+                .flatMap { root =>
+                  Option(root.container.innerScope.prefixedIdForStaticId(staticId)).toList.flatMap { targetPrefixedId =>
+                    val effectiveIds =
+                      if (tokens.isEmpty) {
+                        Controls.resolveControlsEffectiveIds(
+                          ops               = ops,
+                          tree              = tree,
+                          sourceEffectiveId = root.effectiveId,
+                          targetPrefixedId  = targetPrefixedId,
+                          followIndexes     = true
+                        )
+                      } else {
+                        resolveControlEffectiveIdsWithAt(
+                          ops                    = ops,
+                          tree                   = tree,
+                          container              = root.container,
+                          actionSourceAbsoluteId = root.absoluteId,
+                          sourceEffectiveId      = root.effectiveId,
+                          targetPrefixedId       = targetPrefixedId,
+                          targetStaticId         = staticId,
+                          tokens                 = tokens,
+                          at                     = at
+                        )
+                      }
+                    effectiveIds.map(XFormsId.effectiveIdToAbsoluteId)
+                  }
+                }
+            case None =>
+              val rawSourceEffectiveId =
+                Option(actionSourceAbsoluteId)
+                  .flatMap(_.trimAllToOpt)
+                  .filter(XFormsId.isAbsoluteId)
+                  .map(XFormsId.absoluteIdToEffectiveId)
+                  .getOrElse(xfc.sourceEffectiveId)
 
-          val targetPrefixedIdOpt =
-            Option(xfc.container.innerScope.prefixedIdForStaticId(staticId))
-              .orElse {
-                Try(ops.scopeForPrefixedId(XFormsId.getPrefixedId(rawSourceEffectiveId)))
-                  .toOption
-                  .flatMap(s => Option(s.prefixedIdForStaticId(staticId)))
+              val targetPrefixedIdOpt =
+                Option(xfc.container.innerScope.prefixedIdForStaticId(staticId))
+                  .orElse {
+                    Try(ops.scopeForPrefixedId(XFormsId.getPrefixedId(rawSourceEffectiveId)))
+                      .toOption
+                      .flatMap(s => Option(s.prefixedIdForStaticId(staticId)))
+                  }
+
+              targetPrefixedIdOpt.toList.flatMap { targetPrefixedId =>
+                val targetScope = ops.scopeForPrefixedId(targetPrefixedId)
+                val sourceEffectiveId =
+                  Try(ops.scopeForPrefixedId(XFormsId.getPrefixedId(rawSourceEffectiveId)))
+                    .toOption
+                    .filter(_ == targetScope)
+                    .map(_ => rawSourceEffectiveId)
+                    .orElse(xfc.container.associatedControlOpt.map(_.effectiveId))
+                    .getOrElse(rawSourceEffectiveId)
+
+                val effectiveIds =
+                  if (tokens.isEmpty) {
+                    Controls.resolveControlsEffectiveIds(
+                      ops               = ops,
+                      tree              = tree,
+                      sourceEffectiveId = sourceEffectiveId,
+                      targetPrefixedId  = targetPrefixedId,
+                      followIndexes     = true
+                    )
+                  } else {
+                    resolveControlEffectiveIdsWithAt(
+                      ops                    = ops,
+                      tree                   = tree,
+                      container              = xfc.container,
+                      actionSourceAbsoluteId = actionSourceAbsoluteId,
+                      sourceEffectiveId      = sourceEffectiveId,
+                      targetPrefixedId       = targetPrefixedId,
+                      targetStaticId         = staticId,
+                      tokens                 = tokens,
+                      at                     = at
+                    )
+                  }
+
+                effectiveIds.map(XFormsId.effectiveIdToAbsoluteId)
               }
-
-          targetPrefixedIdOpt.toList.flatMap { targetPrefixedId =>
-            val targetScope = ops.scopeForPrefixedId(targetPrefixedId)
-            val sourceEffectiveId =
-              Try(ops.scopeForPrefixedId(XFormsId.getPrefixedId(rawSourceEffectiveId)))
-                .toOption
-                .filter(_ == targetScope)
-                .map(_ => rawSourceEffectiveId)
-                .orElse(xfc.container.associatedControlOpt.map(_.effectiveId))
-                .getOrElse(rawSourceEffectiveId)
-
-            val tokens =
-              Option(at)
-                .map(_.trimAllToEmpty.splitTo[List]().map(TargetPosition.fromString))
-                .getOrElse(Nil)
-
-            val effectiveIds =
-              if (tokens.isEmpty) {
-                Controls.resolveControlsEffectiveIds(
-                  ops               = ops,
-                  tree              = tree,
-                  sourceEffectiveId = sourceEffectiveId,
-                  targetPrefixedId  = targetPrefixedId,
-                  followIndexes     = true
-                )
-              } else {
-                resolveControlEffectiveIdsWithAt(
-                  ops                    = ops,
-                  tree                   = tree,
-                  container              = xfc.container,
-                  actionSourceAbsoluteId = actionSourceAbsoluteId,
-                  sourceEffectiveId      = sourceEffectiveId,
-                  targetPrefixedId       = targetPrefixedId,
-                  targetStaticId         = staticId,
-                  tokens                 = tokens,
-                  at                     = at
-                )
-              }
-
-            effectiveIds.map(XFormsId.effectiveIdToAbsoluteId)
           }
         }
       }

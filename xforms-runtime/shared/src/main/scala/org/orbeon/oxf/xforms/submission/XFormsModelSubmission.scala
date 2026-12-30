@@ -101,7 +101,11 @@ class XFormsModelSubmission(
 
         // `processDueDelayedEvents()` passes us `SubmissionParameters.EventName`
         val submissionParameters = e.property[SubmissionParameters](SubmissionParameters.EventName).getOrElse(throw new IllegalStateException)
-        doSubmitSecondPass(submissionParameters).foreach(processReplaceResultAndCloseConnection)
+        val replaceResultOpt =
+          InternalServiceRestrictionContext.withPolicyOverrideOpt(submissionParameters.internalServicePolicyOverrideOpt) {
+            doSubmitSecondPass(submissionParameters)
+          }
+        replaceResultOpt.foreach(processReplaceResultAndCloseConnection)
 
       case _ =>
     }

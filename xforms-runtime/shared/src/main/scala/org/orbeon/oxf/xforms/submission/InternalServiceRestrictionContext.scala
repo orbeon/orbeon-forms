@@ -53,4 +53,10 @@ object InternalServiceRestrictionContext {
     allowedExternalUrls : AllowedExternalUrls = AllowedExternalUrls.DenyAll
   )(body: => T): T =
     overrideDyn.withValue(PolicyOverride.RestrictedWith(allowedInternalPaths, allowedExternalUrls))(body)
+
+  def withPolicyOverrideOpt[T](overrideOpt: Option[PolicyOverride])(body: => T): T =
+    overrideOpt match {
+      case Some(policyOverride) => overrideDyn.withValue(policyOverride)(body)
+      case None                 => body
+    }
 }

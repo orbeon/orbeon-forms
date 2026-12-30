@@ -72,7 +72,8 @@ case class SubmissionParameters(
   isReadonly                     : Boolean,
   applyDefaults                  : Boolean,
   isCache                        : Boolean,
-  timeToLive                     : Long
+  timeToLive                     : Long,
+  internalServicePolicyOverrideOpt: Option[InternalServiceRestrictionContext.PolicyOverride]
 ) {
   def tunnelProperties: Option[TunnelProperties] =
     actionProperties.map(_.tunnelProperties)
@@ -408,7 +409,8 @@ object SubmissionParameters {
       isReadonly                     = isReadonly,
       applyDefaults                  = staticSubmission.avtXxfDefaultsOpt        flatMap booleanAvtOpt       getOrElse false,
       isCache                        = isCache,
-      timeToLive                     = staticSubmission.timeToLive
+      timeToLive                     = staticSubmission.timeToLive,
+      internalServicePolicyOverrideOpt = InternalServiceRestrictionContext.currentOverrideOpt
     )
   }
 

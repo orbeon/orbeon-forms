@@ -6,7 +6,7 @@
 
     // Make default button a little darker
     .btn {
-        .buttonBackgroundOrbeon(var(--orbeon-button-background-color), var(--orbeon-button-highlight-background-color), var(--orbeon-button-color), var(--orbeon-button-disabled-background-color), var(--orbeon-button-disabled-color));
+        .buttonBackgroundOrbeon(var(--orbeon-button-background-color), var(--orbeon-button-highlight-background-color), var(--orbeon-button-color), var(--orbeon-button-disabled-background-color), var(--orbeon-button-disabled-color), var(--orbeon-button-border-color), none, var(--orbeon-button-disabled-border-color));
     }
 
     button.btn {
@@ -49,6 +49,11 @@
         .btn {
             color: var(--orbeon-dropdown-menu-color);
             background-color: var(--orbeon-dropdown-menu-background-color);
+            border-color: transparent;
+            --bs-btn-border-color: transparent;
+            --bs-btn-hover-border-color: transparent;
+            --bs-btn-active-border-color: transparent;
+            --bs-btn-disabled-border-color: transparent;
 
             &.disabled, &[disabled] {
                 color: var(--orbeon-dropdown-menu-disabled-color);
@@ -94,18 +99,38 @@
         }
     }
 
-    .buttonBackgroundOrbeon(@backgroundColor, @highlightBackgroundColor, @color, @disabledBackgroundColor, @disabledColor, @borderColor: none, @highlightBorderColor: none) {
+    .buttonBackgroundOrbeon(@backgroundColor, @highlightBackgroundColor, @color, @disabledBackgroundColor, @disabledColor, @borderColor: transparent, @highlightBorderColor: none, @disabledBorderColor: none) {
 
         color: @color;
         background-color: @backgroundColor;
         background-image: none;
         text-shadow: none;
-        & when not (@borderColor = none) {
-            border: 1px solid @borderColor;
+        border: 1px solid @borderColor;
+        --bs-btn-border-color: @borderColor;
+        & when (@highlightBorderColor = none) {
+            --bs-btn-hover-border-color: @borderColor;
+            --bs-btn-active-border-color: @borderColor;
+        }
+        & when not (@highlightBorderColor = none) {
+            --bs-btn-hover-border-color: @highlightBorderColor;
+            --bs-btn-active-border-color: @highlightBorderColor;
+        }
+        & when (@disabledBorderColor = none) {
+            --bs-btn-disabled-border-color: @borderColor;
+        }
+        & when not (@disabledBorderColor = none) {
+            --bs-btn-disabled-border-color: @disabledBorderColor;
         }
 
         &:not(.disabled):not([disabled]) {
-            &:hover, &:focus-visible, &:active, &.active {
+            &:focus-visible {
+                color: @color;
+                background-color: @backgroundColor;
+                & when not (@highlightBorderColor = none) {
+                    border-color: @borderColor;
+                }
+            }
+            &:hover, &:active, &.active {
                 color: @color;
                 background-color: @highlightBackgroundColor;
                 & when not (@highlightBorderColor = none) {
@@ -123,6 +148,9 @@
         &.disabled, &[disabled] {
             color: @disabledColor;
             background-color: @disabledBackgroundColor;
+            & when not (@disabledBorderColor = none) {
+                border-color: @disabledBorderColor;
+            }
             opacity: var(--orbeon-button-disabled-opacity);
             .fa {
                 color: @disabledColor;
@@ -159,10 +187,13 @@
         .buttonBackgroundOrbeon(var(--orbeon-button-outline-danger-background-color), var(--orbeon-button-outline-danger-highlight-background-color), var(--orbeon-button-outline-danger-color), var(--orbeon-button-outline-danger-disabled-background-color), var(--orbeon-button-outline-danger-disabled-color), var(--orbeon-button-outline-danger-border-color), var(--orbeon-button-outline-danger-highlight-border-color));
     }
 
+    .btn.btn-link {
+        border: none;
+    }
+
     button.btn, label.btn {
         background-image: none;
         text-shadow: none;
-        border: none;
     }
 
     // Updates to Bootstrap btn-link

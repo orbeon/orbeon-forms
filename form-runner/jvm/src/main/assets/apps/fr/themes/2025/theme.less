@@ -264,8 +264,10 @@
     --orbeon-button-color                                    : var(--orbeon-base-color);
     --orbeon-button-background-color                         : #e8e8e8; /* darken(@wellBackground, 5%) */
     --orbeon-button-highlight-background-color               : #e6e6e6;
+    --orbeon-button-border-color                             : transparent;
     --orbeon-button-disabled-color                           : var(--orbeon-button-color);
     --orbeon-button-disabled-background-color                : var(--orbeon-button-background-color);
+    --orbeon-button-disabled-border-color                    : var(--orbeon-button-border-color);
     --orbeon-button-primary-color                            : var(--orbeon-accent-contrast-color);
     --orbeon-button-primary-background-color                 : var(--orbeon-accent-color);
     --orbeon-button-primary-highlight-background-color       : color-mix(in oklab, var(--orbeon-accent-color) 88%, black);
@@ -902,6 +904,7 @@
       --orbeon-button-highlight-background-color               : @gray-27;
       --orbeon-button-disabled-color                           : @gray-46;
       --orbeon-button-disabled-background-color                : hsl(@dark-hue, 22%, 15%);
+      --orbeon-button-disabled-border-color                    : var(--orbeon-button-border-color);
       --orbeon-button-primary-color                            : var(--orbeon-accent-contrast-color);
       --orbeon-button-primary-background-color                 : var(--orbeon-accent-color);
       --orbeon-button-primary-highlight-background-color       : hsl(@primary-hue, 98%, 70%);

@@ -200,6 +200,7 @@ object XFormsNames {
   val XXFORMS_MAXLENGTH_QNAME       = xxformsQName("maxlength")
   val XXFORMS_PATTERN_QNAME         = xxformsQName("pattern")
   val XXFORMS_AUTOCOMPLETE_QNAME    = xxformsQName("autocomplete")
+  val XXFORMS_ARIA_DESCRIBEDBY_QNAME = xxformsQName("aria-describedby")
   val XXFORMS_COLS_QNAME            = xxformsQName("cols")
   val XXFORMS_ROWS_QNAME            = xxformsQName("rows")
   val XXFORMS_GROUP_QNAME           = xxformsQName("group")

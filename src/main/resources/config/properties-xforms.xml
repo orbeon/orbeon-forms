@@ -378,6 +378,7 @@
         fr:masked-input
         fr:url
         fr:handwritten-signature
+        fr:agreement-checkbox
         fr:timestamp
         fr:image-attachment
     </property>

@@ -15,6 +15,7 @@ package org.orbeon.oxf.xforms.processor.handlers.xhtml
 
 import cats.syntax.option.*
 import org.orbeon.oxf.util.CoreUtils.*
+import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xforms.analysis.ElementAnalysis
 import org.orbeon.oxf.xforms.analysis.controls.{ComponentControl, LHHA, LHHAAnalysis, StaticLHHASupport}
 import org.orbeon.oxf.xforms.control.ControlAjaxSupport.AriaReadonlyQName
@@ -211,7 +212,18 @@ abstract class XFormsControlLifecycleHandler(
     val it = ControlAjaxSupport.iterateAriaByAtts(elementAnalysis, currentControl.effectiveId, condition)(containingDocument)
     val nonEmpty = it.nonEmpty
     it foreach { case (attName, attValues) =>
-      atts.addOrReplace(attName, attValues.mkString(" "))
+      val existingList = Option(atts.getValue(attName)).toList.flatMap(_.splitTo[List]())
+      atts.addOrReplace(attName, (attValues ::: existingList).distinct.mkString(" "))
+    }
+    Option(atts.getValue(ControlAjaxSupport.AriaDescribedby)).foreach { v =>
+      val tokens = v.splitTo[List]()
+      if (tokens.isEmpty) {
+        val idx = atts.getIndex(ControlAjaxSupport.AriaDescribedby)
+        if (idx != -1)
+          atts.removeAttribute(idx)
+      } else {
+        atts.addOrReplace(ControlAjaxSupport.AriaDescribedby, tokens.distinct.mkString(" "))
+      }
     }
     nonEmpty
   }

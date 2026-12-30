@@ -130,6 +130,7 @@ object XMLNames {
   val FRScaleQName                  : QName = QName("scale",                    FRNamespace)
   val FRQrCodeQName                 : QName = QName("qr-code",                  FRNamespace)
   val FRBarcodeQName                : QName = QName("barcode",                  FRNamespace)
+  val FRAgreementCheckboxQName      : QName = QName("agreement-checkbox",       FRNamespace)
 
   val FRPdfAutomaticQName           : QName  = QName("pdf-automatic",           FRNamespace)
   val FRPdfTemplateQName            : QName  = QName("pdf-template",            FRNamespace)

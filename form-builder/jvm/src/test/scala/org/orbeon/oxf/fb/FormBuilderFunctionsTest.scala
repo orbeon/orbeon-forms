@@ -1344,5 +1344,18 @@ class FormBuilderFunctionsTest
         assert(FormDefinitionValidator.validateFormDefinition(ctx.formDefinitionRootElem).isEmpty)
       }
     }
+
+    it("must insert fr:agreement-checkbox with required=true() and initial false value") {
+      withActionAndFBDoc(TemplateWithSingleControlDoc) { implicit ctx =>
+        selectFirstCell()
+
+        val agreementBinding = ctx.bindingIndex.iterateDescriptors.flatMap(_.binding).find(_.attValueOpt("id").contains("fr-agreement-checkbox")).get
+        val agreementName    = insertNewControl(agreementBinding).get
+        val agreementBind    = FormRunner.findBindByName(agreementName).get
+        assert(agreementBind.attValueOpt("required").contains("true()"))
+        assert(agreementBind.attValueOpt("type").contains("fr:agreement-checkbox"))
+        assert(FormRunner.findDataHolders(agreementName).head.stringValue == "false")
+      }
+    }
   }
 }

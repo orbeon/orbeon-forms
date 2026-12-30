@@ -1,0 +1,33 @@
+<!--
+  Copyright (C) 2026 Orbeon, Inc.
+
+  This program is free software; you can redistribute it and/or modify it under the terms of the
+  GNU Lesser General Public License as published by the Free Software Foundation; either version
+  2.1 of the License, or (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+  without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+  See the GNU Lesser General Public License for more details.
+
+  The full text of the license is available at http://www.gnu.org/copyleft/lesser.html
+  -->
+<xbl:xbl xmlns:xbl="http://www.w3.org/ns/xbl">
+
+    <metadata xmlns="http://orbeon.org/oxf/xml/form-builder">
+        <display-name lang="en">Signatures &amp; Consent</display-name>
+        <display-name lang="es">Firmas y consentimiento</display-name>
+        <display-name lang="fi">Allekirjoitukset ja suostumus</display-name>
+        <display-name lang="fr">Signatures et consentement</display-name>
+        <display-name lang="ru">Подписи и согласие</display-name>
+        <display-name lang="it">Firme e consenso</display-name>
+        <display-name lang="de">Unterschriften und Zustimmung</display-name>
+        <display-name lang="sv">Signaturer och samtycke</display-name>
+        <display-name lang="nl">Handtekeningen en toestemming</display-name>
+        <display-name lang="pt">Assinaturas e consentimento</display-name>
+        <display-name lang="no">Signaturer og samtykke</display-name>
+        <display-name lang="ar">التوقيعات والموافقة</display-name>
+        <display-name lang="pl">Podpisy i zgoda</display-name>
+        <display-name lang="ja">署名と同意</display-name>
+    </metadata>
+
+</xbl:xbl>

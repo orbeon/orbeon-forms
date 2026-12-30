@@ -1,0 +1,45 @@
+@import (reference) "../../../apps/fr/style/form-runner-common";
+
+.orbeon {
+    .required-star-modes({
+        .xbl-fr-agreement-checkbox.xforms-required .checkbox span:before {
+            .required-star();
+            content      : "\f005";
+            margin-right : 1ch;
+        }
+    });
+}
+
+.orbeon .xbl-fr-agreement-checkbox {
+    &.xforms-required .checkbox span > div:first-child { // Make the first `div`, in case of an HTML label, `inline`, so it shows
+        display: inline;                                 // on the same line as the star.
+    }
+    & > .xforms-select-appearance-full {
+        display: flex;
+        width: fit-content;
+        max-width: 100%;
+        align-items: center;
+        .xforms-items {
+            width: auto;
+            .checkbox { margin: 0; }
+        }
+    }
+}
+
+.orbeon .fr-grid {
+    .fr-grid-td.fr-horizontal-align-center > .xbl-fr-agreement-checkbox > .xforms-select-appearance-full {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .fr-grid-td.fr-horizontal-align-right > .xbl-fr-agreement-checkbox > .xforms-select-appearance-full {
+        margin-left: auto;
+        margin-right: 0;
+    }
+}
+
+// #7998: in PDF/A-2a and 3a, replace the FontAwesome star (U+F005, Unicode Private Use Area, forbidden) with a regular
+// star (U+2B50), which is allowed
+.orbeon .fr-pdf-no-private-use-glyphs.fr-static-readonly-required.fr-mode-pdf .xbl-fr-agreement-checkbox.xforms-required .checkbox span:before {
+    content: "\2b50";
+}

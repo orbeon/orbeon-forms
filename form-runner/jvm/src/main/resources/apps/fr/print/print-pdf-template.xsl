@@ -80,6 +80,7 @@
                 'fr-yesno-input',
                 'fr-databound-select1',
                 'fr-checkbox-input',
+                'fr-agreement-checkbox',
                 'fr-switch-input'
             "
         as="xs:string*"/>

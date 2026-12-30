@@ -143,7 +143,7 @@
         -/forms/orbeon/builder/resources/scalajs/orbeon-form-builder.js
 
         <!-- Form Runner CSS -->
-        +/apps/fr/themes/2025/theme.css
+        +/apps/fr/themes/2026/theme.css
         +/apps/fr/style/form-runner-fonts.css
         +/apps/fr/style/form-runner-common.css
         +/apps/fr/style/form-runner-base.css
@@ -212,6 +212,7 @@
         +fr:open-select1
         +fr:open-select
         +fr:tags-input
+        +fr:agreement-checkbox
         +fr:country
         +fr:phone
         +fr:us-phone
@@ -318,6 +319,7 @@
         +fr:open-select1
         +fr:open-select
         +fr:tags-input
+        +fr:agreement-checkbox
         +fr:country
         +fr:phone
         +fr:us-phone
@@ -469,6 +471,7 @@
     <property as="xs:string"  name="oxf.fr.pdf.map.*.*.fr-yesno-input.*"                  value="select-value"/>
     <property as="xs:string"  name="oxf.fr.pdf.map.*.*.fr-databound-select1.*"            value="select-label"/>
     <property as="xs:string"  name="oxf.fr.pdf.map.*.*.fr-checkbox-input.*"               value="select-value"/>
+    <property as="xs:string"  name="oxf.fr.pdf.map.*.*.fr-agreement-checkbox.*"           value="select-value"/>
     <property as="xs:string"  name="oxf.fr.pdf.map.*.*.fr-switch-input.*"                 value="select-value"/>
     <property as="xs:string"  name="oxf.fr.pdf.map.*.*.fr-explanation.*"                  value="output-string"/>
     <property as="xs:string"  name="oxf.fr.pdf.map.*.*.fr-tinymce.*"                      value="output-string"/>

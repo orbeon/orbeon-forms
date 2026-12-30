@@ -7,7 +7,7 @@ import sloth.*
 
 import scala.concurrent.{Future, Promise}
 import scala.scalajs.js.URIUtils
-import scala.util.Success
+import scala.util.{Failure, Success}
 
 
 trait FormRunnerRpcClientBase {
@@ -53,7 +53,20 @@ trait FormRunnerRpcClientBase {
     pending.get(id.toInt) match {
       case Some(promise) =>
         pending -= id.toInt
-        promise.complete(Success(parse(URIUtils.decodeURIComponent(response)).getOrElse(throw new NoSuchElementException)))
+        parse(URIUtils.decodeURIComponent(response)) match {
+          case Right(json) =>
+            val rpcErrorOpt =
+              json.asObject
+                .filter(_.size == 1)
+                .flatMap(_("error"))
+                .flatMap(_.asString)
+            rpcErrorOpt match {
+              case Some(errMsg) => promise.complete(Failure(new RuntimeException(errMsg)))
+              case None         => promise.complete(Success(json))
+            }
+          case Left(parseErr) =>
+            promise.complete(Failure(parseErr))
+        }
       case None =>
         println(s"RPC: got incorrect id in response: $id")
     }

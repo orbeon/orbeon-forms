@@ -61,12 +61,12 @@ object PermissionsJSON {
               error()
 
             def findSimplePermission(key: String): Option[Permission] =
-                topLevelMap.get(key) map { jsonArray =>
-                  Permission(
-                    keyToSimpleConditions(key),
-                    jsonToOperations(jsonArray)
-                  )
-                }
+              topLevelMap.get(key) map { jsonArray =>
+                Permission(
+                  keyToSimpleConditions(key),
+                  jsonToOperations(jsonArray)
+                )
+              }
 
             def findRolePermissions: Option[List[Permission]] =
               topLevelMap.get("roles") map { jsonObject =>

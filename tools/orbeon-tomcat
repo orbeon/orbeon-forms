@@ -1,0 +1,1131 @@
+#!/usr/bin/env -S scala-cli shebang -S 3
+
+import java.io.{ByteArrayInputStream, ByteArrayOutputStream, File, RandomAccessFile, StringWriter}
+import java.net.{InetSocketAddress, Socket, URI}
+import java.net.http.{HttpClient, HttpRequest, HttpResponse}
+import java.nio.channels.FileChannel
+import java.nio.charset.StandardCharsets
+import java.nio.file.{Files, LinkOption, Path, Paths, StandardOpenOption}
+import java.nio.file.attribute.PosixFilePermissions
+import java.time.Duration
+import java.util.Properties
+import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.transform.{OutputKeys, TransformerFactory}
+import javax.xml.transform.dom.DOMSource
+import javax.xml.transform.stream.StreamResult
+import org.w3c.dom.{Document, Element, Node, NodeList}
+import scala.jdk.CollectionConverters.*
+import scala.util.Using
+
+import Private.*
+
+object OrbeonTomcat:
+
+  def main(args: Array[String]): Unit =
+    parseArgs(args.toList) match
+      case Left(err) =>
+        System.err.println(err)
+        System.exit(1)
+      case Right(cli) if cli.command == Command.Help =>
+        printUsage()
+      case Right(cli) =>
+        runCommand(cli) match
+          case Left(err) =>
+            System.err.println(s"Error: $err")
+            System.exit(1)
+          case Right(()) => ()
+
+private object Private:
+
+  enum Command:
+    case Start, Stop, Restart, Status, Url, Logs, Help
+
+  final case class CliOptions(
+    command      : Command,
+    debug        : Boolean,
+    waitSeconds  : Int,
+    lines        : Int,
+    catalinaBase : Option[Path],
+    catalinaHome : Option[Path],
+    worktree     : Option[Path]
+  )
+
+  final case class GitContext(
+    worktreeDir    : Path,
+    mainCodeDir    : Path,
+    gitCommonDir   : Path,
+    isMainCheckout : Boolean
+  )
+
+  final case class ServerInfo(
+    baseHttpPort       : Int,
+    baseJdwpPort       : Int,
+    contextPath        : String,
+    mainDocBase        : Option[Path],
+    sharedSandboxDirs  : List[Path]
+  )
+
+  final case class TomcatEnv(
+    mainCatalinaBase : Path,
+    catalinaHome     : Path,
+    catalinaSh       : Path,
+    javaHome         : Option[String],
+    catalinaOpts     : Option[String],
+    pathEnv          : String,
+    serverInfo       : ServerInfo
+  )
+
+  final case class InstanceSpec(
+    slot               : Int,
+    port               : Int,
+    jdwpPort           : Option[Int],
+    worktreeDir        : Path,
+    catalinaBase       : Path,
+    localOverrideDir   : Option[Path],
+    propertiesOverride : Option[Path],
+    docBase            : Option[Path],
+    contextPath        : String,
+    isMain             : Boolean
+  ):
+    def baseUrl: String =
+      val normalized = if contextPath == "/" || contextPath.isEmpty then "" else contextPath
+      s"http://localhost:$port$normalized"
+
+    def readinessUrl: String =
+      s"$baseUrl/fr/"
+
+    def orbeonLog: Path =
+      catalinaBase.resolve("logs/orbeon.log")
+
+    def catalinaOut: Path =
+      catalinaBase.resolve("logs/catalina.out")
+
+    def pidFile: Path =
+      catalinaBase.resolve("catalina.pid")
+
+    def playwrightSession: String =
+      if isMain then "main" else s"wt-$slot"
+
+  private val MaxSlots = 20
+
+  def printUsage(): Unit =
+    println(
+      """Usage: orbeon-tomcat <command> [options]
+        |
+        |Commands:
+        |  start      Start Tomcat for the current checkout or worktree (alias: up)
+        |  stop       Stop Tomcat for the current checkout or worktree (alias: down)
+        |  restart    Restart Tomcat for the current checkout or worktree
+        |  status     Show status of main and worktree Tomcat instances
+        |  url        Print base Orbeon URL for the current checkout or worktree
+        |  logs       Print recent lines from orbeon.log for the current instance
+        |  help       Show this help message
+        |
+        |Options:
+        |  --debug                 Enable JDWP debugger on worktree instance (baseJdwpPort + slot)
+        |  --wait-seconds=<N>      Max seconds to wait for start/stop (default: 90 for start, 20 for stop)
+        |  --lines=<N>             Number of log lines for 'logs' (default: 100)
+        |  --catalina-base=<path>  Override main CATALINA_BASE directory
+        |  --catalina-home=<path>  Override CATALINA_HOME directory
+        |  --worktree=<path>       Override target git checkout/worktree directory""".stripMargin
+    )
+
+  def parseArgs(args: List[String]): Either[String, CliOptions] =
+    val initial = CliOptions(
+      command      = Command.Help,
+      debug        = false,
+      waitSeconds  = -1,
+      lines        = 100,
+      catalinaBase = None,
+      catalinaHome = None,
+      worktree     = None
+    )
+
+    val (cmdArgs, optArgs) = args.partition(!_.startsWith("--"))
+
+    val parsedCommand: Either[String, Command] = cmdArgs match
+      case Nil | "help" :: Nil        => Right(Command.Help)
+      case ("start" | "up") :: Nil    => Right(Command.Start)
+      case ("stop" | "down") :: Nil   => Right(Command.Stop)
+      case "restart" :: Nil           => Right(Command.Restart)
+      case "status" :: Nil            => Right(Command.Status)
+      case "url" :: Nil               => Right(Command.Url)
+      case "logs" :: Nil              => Right(Command.Logs)
+      case other                      => Left(s"Unknown command: ${other.mkString(" ")}. Run with --help for usage.")
+
+    parsedCommand.flatMap { cmd =>
+      optArgs.foldLeft[Either[String, CliOptions]](Right(initial.copy(command = cmd))) {
+        case (Left(err), _) => Left(err)
+        case (Right(acc), "--help") => Right(acc.copy(command = Command.Help))
+        case (Right(acc), "--debug") => Right(acc.copy(debug = true))
+        case (Right(acc), s"--wait-seconds=$v") =>
+          v.toIntOption.filter(_ > 0).map(n => acc.copy(waitSeconds = n)).toRight(s"Invalid --wait-seconds value: $v")
+        case (Right(acc), s"--lines=$v") =>
+          v.toIntOption.filter(_ > 0).map(n => acc.copy(lines = n)).toRight(s"Invalid --lines value: $v")
+        case (Right(acc), s"--catalina-base=$v") =>
+          Right(acc.copy(catalinaBase = Some(Paths.get(v).toAbsolutePath.normalize)))
+        case (Right(acc), s"--catalina-home=$v") =>
+          Right(acc.copy(catalinaHome = Some(Paths.get(v).toAbsolutePath.normalize)))
+        case (Right(acc), s"--worktree=$v") =>
+          Right(acc.copy(worktree = Some(Paths.get(v).toAbsolutePath.normalize)))
+        case (Right(_), unknown) =>
+          Left(s"Unknown option: $unknown. Run with --help for usage.")
+      }
+    }
+
+  def runCommand(cli: CliOptions): Either[String, Unit] =
+    resolveGitContext(cli.worktree).flatMap { gitCtx =>
+      resolveTomcatEnv(gitCtx, cli).flatMap { env =>
+        cli.command match
+          case Command.Status =>
+            showStatus(gitCtx, env)
+          case Command.Url =>
+            resolveInstance(gitCtx, env, cli.debug, reassignBusyPort = false).map(inst => println(inst.baseUrl))
+          case Command.Logs =>
+            resolveInstance(gitCtx, env, cli.debug, reassignBusyPort = false).flatMap(inst => showLogs(inst, cli.lines))
+          case Command.Start =>
+            val waitSec = if cli.waitSeconds > 0 then cli.waitSeconds else 90
+            resolveInstance(gitCtx, env, cli.debug, reassignBusyPort = true).flatMap(inst => startInstance(env, inst, waitSec))
+          case Command.Stop =>
+            val waitSec = if cli.waitSeconds > 0 then cli.waitSeconds else 20
+            resolveInstance(gitCtx, env, cli.debug, reassignBusyPort = false).flatMap(inst => stopInstance(env, inst, waitSec))
+          case Command.Restart =>
+            val stopWait  = 20
+            val startWait = if cli.waitSeconds > 0 then cli.waitSeconds else 90
+            resolveInstance(gitCtx, env, cli.debug, reassignBusyPort = false)
+              .flatMap(inst => stopInstance(env, inst, stopWait))
+              .flatMap(_ => resolveInstance(gitCtx, env, cli.debug, reassignBusyPort = true))
+              .flatMap(inst => startInstance(env, inst, startWait))
+          case Command.Help =>
+            Right(printUsage())
+      }
+    }
+
+  def resolveGitContext(worktreeOverride: Option[Path]): Either[String, GitContext] =
+    val startDir = worktreeOverride.getOrElse(Paths.get(System.getProperty("user.dir")).toAbsolutePath.normalize)
+    val effectiveDir =
+      if runExecCapture(Seq("git", "rev-parse", "--show-toplevel"), Some(startDir)).isRight then startDir
+      else
+        Option(System.getProperty("script.path"))
+          .map(p => Paths.get(p).toAbsolutePath.normalize.getParent)
+          .filter(d => d != null && Files.isDirectory(d))
+          .getOrElse(startDir)
+
+    runExecCapture(Seq("git", "rev-parse", "--show-toplevel"), Some(effectiveDir)).flatMap { topRaw =>
+      runExecCapture(Seq("git", "rev-parse", "--git-common-dir"), Some(effectiveDir)).flatMap { commonRaw =>
+        val worktreeDir  = realOrNormalized(Paths.get(topRaw))
+        val commonPath   = Paths.get(commonRaw)
+        val gitCommonDir = realOrNormalized(if commonPath.isAbsolute then commonPath else effectiveDir.resolve(commonPath))
+        Option(gitCommonDir.getParent) match
+          case None => Left(s"Cannot determine main repository directory from $gitCommonDir")
+          case Some(parent) =>
+            val mainCodeDir = realOrNormalized(parent)
+            Right(
+              GitContext(
+                worktreeDir    = worktreeDir,
+                mainCodeDir    = mainCodeDir,
+                gitCommonDir   = gitCommonDir,
+                isMainCheckout = worktreeDir == mainCodeDir
+              )
+            )
+      }
+    }
+
+  def resolveTomcatEnv(gitCtx: GitContext, cli: CliOptions): Either[String, TomcatEnv] =
+    val baseEnv = sys.env
+    val currentBaseValid = cli.catalinaBase
+      .orElse(baseEnv.get("CATALINA_BASE").filter(_.nonEmpty).map(Paths.get(_)))
+      .exists(p => Files.isRegularFile(p.resolve("conf/server.xml")))
+
+    val mergedEnv: Map[String, String] =
+      if currentBaseValid || baseEnv.contains("FISH_VERSION") then baseEnv
+      else queryFishEnv().foldLeft(baseEnv) { case (acc, (k, v)) => if v.nonEmpty then acc.updated(k, v) else acc }
+
+    val candidateBases: List[Path] = List(
+      cli.catalinaBase,
+      mergedEnv.get("CATALINA_BASE").filter(_.nonEmpty).map(Paths.get(_)),
+      Option(gitCtx.mainCodeDir.getParent).map(_.resolve("catalina"))
+    ).flatten
+
+    val resolvedBaseOpt = candidateBases
+      .find(p => Files.isRegularFile(p.resolve("conf/server.xml")))
+      .map(realOrNormalized)
+
+    resolvedBaseOpt.toRight(
+      "Cannot find main CATALINA_BASE with conf/server.xml. Set CATALINA_BASE or pass --catalina-base=<dir>."
+    ).flatMap { mainCatalinaBase =>
+      val pathEnv = mergedEnv.getOrElse("PATH", "")
+      val catalinaHomeOpt: Option[Path] = List(
+        cli.catalinaHome,
+        mergedEnv.get("CATALINA_HOME").filter(_.nonEmpty).map(Paths.get(_)),
+        findExecutableOnPath("catalina.sh", pathEnv).flatMap(p => Option(realOrNormalized(p).getParent).flatMap(b => Option(b.getParent)))
+      ).flatten.find(h => Files.isExecutable(h.resolve("bin/catalina.sh"))).map(realOrNormalized)
+
+      catalinaHomeOpt.toRight(
+        "Cannot find Tomcat installation (bin/catalina.sh). Set CATALINA_HOME, add Tomcat bin/ to PATH, or pass --catalina-home=<dir>."
+      ).flatMap { catalinaHome =>
+        val catalinaOpts = mergedEnv.get("CATALINA_OPTS").filter(_.nonEmpty)
+        parseServerInfo(mainCatalinaBase, gitCtx.mainCodeDir, catalinaOpts).map { serverInfo =>
+          TomcatEnv(
+            mainCatalinaBase = mainCatalinaBase,
+            catalinaHome     = catalinaHome,
+            catalinaSh       = catalinaHome.resolve("bin/catalina.sh"),
+            javaHome         = mergedEnv.get("JAVA_HOME").filter(_.nonEmpty),
+            catalinaOpts     = catalinaOpts,
+            pathEnv          = pathEnv,
+            serverInfo       = serverInfo
+          )
+        }
+      }
+    }
+
+  def queryFishEnv(): Map[String, String] =
+    val fishConfig = Paths.get(System.getProperty("user.home"), ".config/fish/config.fish")
+    if !Files.isRegularFile(fishConfig) then Map.empty
+    else
+      val expr = """printf "CATALINA_BASE=%s\nCATALINA_HOME=%s\nJAVA_HOME=%s\nCATALINA_OPTS=%s\nPATH=%s\n" "$CATALINA_BASE" "$CATALINA_HOME" "$JAVA_HOME" "$CATALINA_OPTS" "$PATH""""
+      runExecCapture(Seq("fish", "--command", expr), None).toOption.toList
+        .flatMap(_.linesIterator.toList)
+        .flatMap { line =>
+          val idx = line.indexOf('=')
+          if idx > 0 then Some(line.substring(0, idx) -> line.substring(idx + 1)) else None
+        }
+        .toMap
+
+  def findExecutableOnPath(name: String, pathEnv: String): Option[Path] =
+    pathEnv
+      .split(File.pathSeparatorChar)
+      .iterator
+      .filter(_.nonEmpty)
+      .map(dir => Paths.get(dir).resolve(name))
+      .find(p => Files.isRegularFile(p) && Files.isExecutable(p))
+
+  def parseServerInfo(mainCatalinaBase: Path, mainCodeDir: Path, catalinaOpts: Option[String]): Either[String, ServerInfo] =
+    parseXmlFile(mainCatalinaBase.resolve("conf/server.xml")).map { doc =>
+      val connectors = elementsByTag(doc, "Connector")
+      val httpConnector = connectors
+        .find { el =>
+          val proto = el.getAttribute("protocol")
+          val ssl   = el.getAttribute("SSLEnabled")
+          !ssl.equalsIgnoreCase("true") && (proto.isEmpty || proto.startsWith("HTTP/") || proto.contains("Http11"))
+        }
+        .orElse(connectors.headOption)
+
+      val baseHttpPort = httpConnector
+        .flatMap(el => el.getAttribute("port").toIntOption)
+        .getOrElse(8080)
+
+      val jdwpRegex = """address=(?:\*:)?(\d+)""".r
+      val baseJdwpPort = catalinaOpts
+        .flatMap(opts => jdwpRegex.findFirstMatchIn(opts).flatMap(_.group(1).toIntOption))
+        .getOrElse(61155)
+
+      val serverContexts: List[(String, Element)] =
+        elementsByTag(doc, "Context").map(el => el.getAttribute("path") -> el)
+
+      val hostContextDir = mainCatalinaBase.resolve("conf/Catalina/localhost")
+      val externalContexts: List[(String, Element)] =
+        if !Files.isDirectory(hostContextDir) then Nil
+        else
+          Using.resource(Files.list(hostContextDir))(_.iterator().asScala.toList)
+            .filter(p => p.getFileName.toString.endsWith(".xml") && Files.isRegularFile(p))
+            .flatMap { xmlFile =>
+              val baseName = xmlFile.getFileName.toString.stripSuffix(".xml")
+              val defaultPath = if baseName == "ROOT" then "" else s"/$baseName"
+              parseXmlFile(xmlFile).toOption.toList.map { cDoc =>
+                val root = cDoc.getDocumentElement
+                val p    = Option(root.getAttribute("path")).filter(_.nonEmpty).getOrElse(defaultPath)
+                p -> root
+              }
+            }
+
+      val allContexts = serverContexts ++ externalContexts
+      val primaryCtx  = allContexts.find(_._1 == "/orbeon").orElse(allContexts.headOption)
+
+      val contextPath = primaryCtx.map(_._1).filter(_.nonEmpty).getOrElse("/orbeon")
+      val mainDocBase = primaryCtx
+        .map(_._2.getAttribute("docBase"))
+        .filter(_.nonEmpty)
+        .map(p => Paths.get(p).toAbsolutePath.normalize)
+
+      val sandboxRegex = """^oxf\.resources\.priority\.(-?\d+)\.oxf\.resources\.filesystem\.sandbox-directory$""".r
+      val sharedSandboxDirs = allContexts
+        .flatMap { case (_, ctxEl) => childElements(ctxEl, "Parameter") }
+        .flatMap { param =>
+          param.getAttribute("name") match
+            case sandboxRegex(num) =>
+              val v = param.getAttribute("value")
+              num.toIntOption.filter(_ => v.nonEmpty).map(prio => prio -> Paths.get(v).toAbsolutePath.normalize)
+            case _ => None
+        }
+        .sortBy(_._1)
+        .map(_._2)
+        .filter(p => !isUnderOrEqual(p, mainCodeDir))
+        .distinct
+
+      ServerInfo(
+        baseHttpPort      = baseHttpPort,
+        baseJdwpPort      = baseJdwpPort,
+        contextPath       = contextPath,
+        mainDocBase       = mainDocBase,
+        sharedSandboxDirs = sharedSandboxDirs
+      )
+    }
+
+  def resolveInstance(
+    gitCtx           : GitContext,
+    env              : TomcatEnv,
+    debug            : Boolean,
+    reassignBusyPort : Boolean
+  ): Either[String, InstanceSpec] =
+    if gitCtx.isMainCheckout then
+      Right(
+        InstanceSpec(
+          slot               = 0,
+          port               = env.serverInfo.baseHttpPort,
+          jdwpPort           = None,
+          worktreeDir        = gitCtx.mainCodeDir,
+          catalinaBase       = env.mainCatalinaBase,
+          localOverrideDir   = None,
+          propertiesOverride = None,
+          docBase            = env.serverInfo.mainDocBase,
+          contextPath        = env.serverInfo.contextPath,
+          isMain             = true
+        )
+      )
+    else
+      allocateSlot(gitCtx, env, reassignBusyPort).map { slot =>
+        buildWorktreeInstanceSpec(gitCtx, env, slot, debug)
+      }
+
+  def buildWorktreeInstanceSpec(
+    gitCtx : GitContext,
+    env    : TomcatEnv,
+    slot   : Int,
+    debug  : Boolean
+  ): InstanceSpec =
+    val tomcatRoot         = gitCtx.worktreeDir.resolve(".tomcat")
+    val catalinaBase       = tomcatRoot.resolve("catalina")
+    val localOverride      = tomcatRoot.resolve("local")
+    val propertiesOverride = localOverride.resolve("config/properties-local-prod.xml")
+    val rewrittenDocBase   = env.serverInfo.mainDocBase.map(p => rewritePrefix(p, gitCtx.mainCodeDir, gitCtx.worktreeDir))
+    InstanceSpec(
+      slot               = slot,
+      port               = env.serverInfo.baseHttpPort + slot,
+      jdwpPort           = if debug then Some(env.serverInfo.baseJdwpPort + slot) else None,
+      worktreeDir        = gitCtx.worktreeDir,
+      catalinaBase       = catalinaBase,
+      localOverrideDir   = Some(localOverride),
+      propertiesOverride = Some(propertiesOverride),
+      docBase            = rewrittenDocBase,
+      contextPath        = env.serverInfo.contextPath,
+      isMain             = false
+    )
+
+  def allocateSlot(gitCtx: GitContext, env: TomcatEnv, reassignBusyPort: Boolean): Either[String, Int] =
+    withLockedSlots(gitCtx.gitCommonDir) { slots =>
+      val activePids = listBootstrapProcesses()
+      val cleaned = pruneSlots(slots, activePids)
+      val existingSlotOpt = cleaned.collectFirst { case (slot, wt) if wt == gitCtx.worktreeDir => slot }
+
+      val chosenOpt: Option[Int] = existingSlotOpt match
+        case Some(existingSlot) =>
+          val wtCatalinaBase = gitCtx.worktreeDir.resolve(".tomcat/catalina")
+          val ownRunning     = findPidInList(wtCatalinaBase, activePids).isDefined
+          val portBusy       = !ownRunning && reassignBusyPort && isPortInUse(env.serverInfo.baseHttpPort + existingSlot)
+          if !portBusy then Some(existingSlot)
+          else findFreeSlot(cleaned - existingSlot, env.serverInfo.baseHttpPort)
+        case None =>
+          findFreeSlot(cleaned, env.serverInfo.baseHttpPort)
+
+      chosenOpt match
+        case None =>
+          (cleaned, Left(s"No free Tomcat slot available in range 1..$MaxSlots."))
+        case Some(slot) =>
+          val updated = cleaned.filterNot(_._2 == gitCtx.worktreeDir).updated(slot, gitCtx.worktreeDir)
+          (updated, Right(slot))
+    }
+
+  def findFreeSlot(allocated: Map[Int, Path], basePort: Int): Option[Int] =
+    (1 to MaxSlots).find(s => !allocated.contains(s) && !isPortInUse(basePort + s))
+
+  def pruneSlots(slots: Map[Int, Path], activePids: List[(Long, String)]): Map[Int, Path] =
+    slots.filter { case (_, wt) =>
+      val wtExists   = Files.isDirectory(wt)
+      val pidRunning = findPidInList(wt.resolve(".tomcat/catalina"), activePids).isDefined
+      wtExists || pidRunning
+    }
+
+  def withLockedSlots[A](gitCommonDir: Path)(fn: Map[Int, Path] => (Map[Int, Path], A)): A =
+    val lockPath  = gitCommonDir.resolve("tomcat-slots.lock")
+    val propsPath = gitCommonDir.resolve("tomcat-slots.properties")
+    Files.createDirectories(gitCommonDir)
+    Using.resource(FileChannel.open(lockPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) { channel =>
+      Using.resource(channel.lock()) { _ =>
+        val props = new Properties()
+        if Files.isRegularFile(propsPath) then
+          Using.resource(Files.newInputStream(propsPath))(props.load)
+
+        val current: Map[Int, Path] = props
+          .stringPropertyNames()
+          .asScala
+          .toList
+          .flatMap { key =>
+            key.stripPrefix("slot.").stripSuffix(".worktree") match
+              case s if key.startsWith("slot.") && key.endsWith(".worktree") =>
+                s.toIntOption.map(slot => slot -> realOrNormalized(Paths.get(props.getProperty(key))))
+              case _ => None
+          }
+          .toMap
+
+        val (updated, result) = fn(current)
+        if updated != current then
+          val outProps = new Properties()
+          updated.toList.sortBy(_._1).foreach { case (slot, wt) =>
+            outProps.setProperty(s"slot.$slot.worktree", wt.toString)
+          }
+          Using.resource(Files.newOutputStream(propsPath, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) { out =>
+            outProps.store(out, null)
+          }
+        result
+      }
+    }
+
+  def provisionWorktree(gitCtx: GitContext, env: TomcatEnv, inst: InstanceSpec): Either[String, Unit] =
+    val catalinaBase     = inst.catalinaBase
+    val localOverrideDir = inst.localOverrideDir.getOrElse(inst.worktreeDir.resolve(".tomcat/local"))
+
+    List("bin", "conf", "lib", "logs", "temp", "webapps", "work")
+      .foreach(sub => Files.createDirectories(catalinaBase.resolve(sub)))
+    Files.createDirectories(localOverrideDir.resolve("config"))
+
+    writeSetenvSh(catalinaBase.resolve("bin/setenv.sh"), inst.jdwpPort)
+    symlinkConfFiles(env.mainCatalinaBase.resolve("conf"), catalinaBase.resolve("conf"))
+    provisionLibDir(env.mainCatalinaBase.resolve("lib"), catalinaBase.resolve("lib"), catalinaBase.resolve("logs/spy.log"))
+    ensurePropertiesOverride(localOverrideDir.resolve("config/properties-local-prod.xml"), env.serverInfo.sharedSandboxDirs)
+    warnOnSharedConfigCoupling(env.serverInfo.sharedSandboxDirs)
+
+    transformServerXml(
+      sourceServerXml      = env.mainCatalinaBase.resolve("conf/server.xml"),
+      targetServerXml      = catalinaBase.resolve("conf/server.xml"),
+      slot                 = inst.slot,
+      httpPort             = inst.port,
+      mainCodeDir          = gitCtx.mainCodeDir,
+      worktreeDir          = inst.worktreeDir,
+      mainCatalinaBase     = env.mainCatalinaBase,
+      worktreeCatalinaBase = catalinaBase,
+      localOverrideDir     = localOverrideDir
+    ).flatMap { _ =>
+      transformHostContexts(
+        sourceHostDir        = env.mainCatalinaBase.resolve("conf/Catalina/localhost"),
+        targetHostDir        = catalinaBase.resolve("conf/Catalina/localhost"),
+        mainCodeDir          = gitCtx.mainCodeDir,
+        worktreeDir          = inst.worktreeDir,
+        mainCatalinaBase     = env.mainCatalinaBase,
+        worktreeCatalinaBase = catalinaBase,
+        localOverrideDir     = localOverrideDir
+      )
+    }
+
+  def writeSetenvSh(setenvPath: Path, jdwpPort: Option[Int]): Unit =
+    val jdwpFlag = jdwpPort
+      .map(p => s"-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=$p ")
+      .getOrElse("")
+    val content =
+      s"""#!/bin/sh
+         |CATALINA_PID="$$CATALINA_BASE/catalina.pid"
+         |CATALINA_OPTS="${jdwpFlag}-Xms512m -Xmx2048m -Djava.awt.headless=true -verbose:gc"
+         |""".stripMargin
+    Files.writeString(setenvPath, content, StandardCharsets.UTF_8)
+    Files.setPosixFilePermissions(setenvPath, PosixFilePermissions.fromString("rwxr-xr-x"))
+
+  def symlinkConfFiles(sourceConf: Path, targetConf: Path): Unit =
+    if Files.isDirectory(sourceConf) then
+      Using.resource(Files.list(sourceConf))(_.iterator().asScala.toList)
+        .filter { p =>
+          val name = p.getFileName.toString
+          name != "server.xml" && name != "Catalina" && name != ".DS_Store"
+        }
+        .foreach(p => ensureSymlink(targetConf.resolve(p.getFileName), p.toAbsolutePath.normalize))
+
+  def provisionLibDir(sourceLib: Path, targetLib: Path, spyLogPath: Path): Unit =
+    if Files.isDirectory(sourceLib) then
+      Using.resource(Files.list(sourceLib))(_.iterator().asScala.toList)
+        .filter(_.getFileName.toString != ".DS_Store")
+        .foreach { p =>
+          val name   = p.getFileName.toString
+          val target = targetLib.resolve(name)
+          if name == "spy.properties" && Files.isRegularFile(p) then
+            val lines = Files.readAllLines(p, StandardCharsets.UTF_8).asScala.toList
+            val rewritten = lines.map { line =>
+              if line.trim.startsWith("logfile=") then s"logfile=$spyLogPath" else line
+            }
+            if Files.exists(target, LinkOption.NOFOLLOW_LINKS) && Files.isSymbolicLink(target) then Files.delete(target)
+            Files.writeString(target, rewritten.mkString("\n") + "\n", StandardCharsets.UTF_8)
+          else
+            ensureSymlink(target, p.toAbsolutePath.normalize)
+        }
+
+  def ensureSymlink(link: Path, target: Path): Unit =
+    if Files.exists(link, LinkOption.NOFOLLOW_LINKS) then
+      val matches = Files.isSymbolicLink(link) && Files.readSymbolicLink(link) == target
+      if !matches then
+        deleteRecursively(link)
+        Files.createSymbolicLink(link, target)
+    else
+      Files.createSymbolicLink(link, target)
+
+  def ensurePropertiesOverride(overrideFile: Path, sharedSandboxDirs: List[Path]): Unit =
+    if !Files.exists(overrideFile) then
+      val existingSharedProd = sharedSandboxDirs
+        .map(_.resolve("config/properties-local-prod.xml"))
+        .filter(Files.isRegularFile(_))
+      val includes = existingSharedProd
+        .map(p => s"""    <xi:include href="${p.toUri}"/>""")
+        .mkString("\n")
+      val body = if includes.nonEmpty then s"\n$includes\n" else "\n"
+      val content =
+        s"""<properties
+           |    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           |    xmlns:oxf="http://www.orbeon.com/oxf/processors"
+           |    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+           |    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+           |    xmlns:xi="http://www.w3.org/2001/XInclude">$body</properties>
+           |""".stripMargin
+      Files.writeString(overrideFile, content, StandardCharsets.UTF_8)
+
+  def warnOnSharedConfigCoupling(sharedSandboxDirs: List[Path]): Unit =
+    sharedSandboxDirs
+      .map(_.resolve("config/properties-local.xml"))
+      .find(Files.isRegularFile(_))
+      .foreach { propsFile =>
+        parseXmlFile(propsFile).toOption.foreach { doc =>
+          val hasHardcodedPersistencePort = elementsByTag(doc, "property").exists { el =>
+            val name  = el.getAttribute("name")
+            val value = el.getAttribute("value")
+            name.startsWith("oxf.fr.persistence.") && name.endsWith(".uri") && value.contains(":8080/")
+          }
+          if hasHardcodedPersistencePort then
+            System.err.println(
+              s"Warning: $propsFile contains a hardcoded ':8080/' persistence URI; worktree Tomcats may send persistence calls to port 8080."
+            )
+        }
+      }
+
+    sharedSandboxDirs
+      .map(_.resolve("config/log4j2.xml"))
+      .find(Files.isRegularFile(_))
+      .foreach { log4jFile =>
+        parseXmlFile(log4jFile).toOption.foreach { doc =>
+          val hasStaticFileAppender = elementsByTag(doc, "File").exists { el =>
+            val fileName = el.getAttribute("fileName")
+            fileName.nonEmpty && !fileName.contains("${sys:catalina.base}")
+          }
+          if hasStaticFileAppender then
+            System.err.println(
+              s"Warning: $log4jFile defines a FileAppender without $${sys:catalina.base}; logs from multiple instances may interleave."
+            )
+        }
+      }
+
+  def transformServerXml(
+    sourceServerXml      : Path,
+    targetServerXml      : Path,
+    slot                 : Int,
+    httpPort             : Int,
+    mainCodeDir          : Path,
+    worktreeDir          : Path,
+    mainCatalinaBase     : Path,
+    worktreeCatalinaBase : Path,
+    localOverrideDir     : Path
+  ): Either[String, Unit] =
+    parseXmlFile(sourceServerXml).map { doc =>
+      val serverEl = doc.getDocumentElement
+      if serverEl.getTagName == "Server" then
+        serverEl.setAttribute("port", "-1")
+
+      val connectors = elementsByTag(doc, "Connector")
+      val primaryHttp = connectors
+        .find { el =>
+          val proto = el.getAttribute("protocol")
+          val ssl   = el.getAttribute("SSLEnabled")
+          !ssl.equalsIgnoreCase("true") && (proto.isEmpty || proto.startsWith("HTTP/") || proto.contains("Http11"))
+        }
+        .orElse(connectors.headOption)
+
+      connectors.foreach { el =>
+        if primaryHttp.exists(_ eq el) then
+          el.setAttribute("port", httpPort.toString)
+        else
+          el.getAttribute("port").toIntOption.filter(_ > 0).foreach(p => el.setAttribute("port", (p + slot).toString))
+
+        el.getAttribute("redirectPort").toIntOption.filter(_ > 0).foreach { rp =>
+          el.setAttribute("redirectPort", (rp + slot).toString)
+        }
+      }
+
+      rewriteDocumentPaths(doc, mainCodeDir, worktreeDir, mainCatalinaBase, worktreeCatalinaBase)
+
+      val contexts = elementsByTag(doc, "Context")
+      contexts.foreach { ctxEl =>
+        val path = ctxEl.getAttribute("path")
+        val hasPriorityParams = childElements(ctxEl, "Parameter")
+          .exists(_.getAttribute("name").startsWith("oxf.resources.priority."))
+        if path == "/orbeon" || hasPriorityParams then
+          augmentContextElement(doc, ctxEl, localOverrideDir)
+        tuneContextResources(ctxEl)
+      }
+
+      writeXmlFile(doc, targetServerXml)
+    }
+
+  def transformHostContexts(
+    sourceHostDir        : Path,
+    targetHostDir        : Path,
+    mainCodeDir          : Path,
+    worktreeDir          : Path,
+    mainCatalinaBase     : Path,
+    worktreeCatalinaBase : Path,
+    localOverrideDir     : Path
+  ): Either[String, Unit] =
+    if !Files.isDirectory(sourceHostDir) then Right(())
+    else
+      Files.createDirectories(targetHostDir)
+      val xmlFiles = Using.resource(Files.list(sourceHostDir))(_.iterator().asScala.toList)
+        .filter(p => p.getFileName.toString.endsWith(".xml") && Files.isRegularFile(p))
+
+      xmlFiles.foldLeft[Either[String, Unit]](Right(())) {
+        case (Left(err), _) => Left(err)
+        case (Right(()), srcFile) =>
+          parseXmlFile(srcFile).map { doc =>
+            rewriteDocumentPaths(doc, mainCodeDir, worktreeDir, mainCatalinaBase, worktreeCatalinaBase)
+            val root = doc.getDocumentElement
+            if root.getTagName == "Context" then
+              val fileName = srcFile.getFileName.toString
+              val hasPriorityParams = childElements(root, "Parameter")
+                .exists(_.getAttribute("name").startsWith("oxf.resources.priority."))
+              if fileName == "orbeon.xml" || root.getAttribute("path") == "/orbeon" || hasPriorityParams then
+                augmentContextElement(doc, root, localOverrideDir)
+              tuneContextResources(root)
+            writeXmlFile(doc, targetHostDir.resolve(srcFile.getFileName))
+          }
+      }
+
+  def rewriteDocumentPaths(
+    doc                  : Document,
+    mainCodeDir          : Path,
+    worktreeDir          : Path,
+    mainCatalinaBase     : Path,
+    worktreeCatalinaBase : Path
+  ): Unit =
+    def visit(node: Node): Unit =
+      Option(node.getAttributes).foreach { attrs =>
+        (0 until attrs.getLength).map(attrs.item).foreach { attr =>
+          val v1 = rewriteStringPrefix(attr.getNodeValue, mainCodeDir.toString, worktreeDir.toString)
+          val v2 = rewriteStringPrefix(v1, mainCatalinaBase.toString, worktreeCatalinaBase.toString)
+          if v2 != attr.getNodeValue then attr.setNodeValue(v2)
+        }
+      }
+      childNodes(node).foreach(visit)
+
+    visit(doc.getDocumentElement)
+
+  def augmentContextElement(doc: Document, ctxEl: Element, localOverrideDir: Path): Unit =
+    val priorityRegex = """^oxf\.resources\.priority\.(-?\d+)(?:\..+)?$""".r
+    val params        = childElements(ctxEl, "Parameter")
+    val alreadyAdded  = params.exists(p => p.getAttribute("value") == localOverrideDir.toString)
+    if !alreadyAdded then
+      val existingPriorities = params.flatMap { p =>
+        p.getAttribute("name") match
+          case priorityRegex(num) => num.toIntOption
+          case _                  => None
+      }
+      val overlayPriority = (existingPriorities :+ 1).min - 1
+
+      val sandboxParam = doc.createElement("Parameter")
+      sandboxParam.setAttribute("override", "false")
+      sandboxParam.setAttribute("name", s"oxf.resources.priority.$overlayPriority.oxf.resources.filesystem.sandbox-directory")
+      sandboxParam.setAttribute("value", localOverrideDir.toString)
+
+      val factoryParam = doc.createElement("Parameter")
+      factoryParam.setAttribute("override", "false")
+      factoryParam.setAttribute("name", s"oxf.resources.priority.$overlayPriority")
+      factoryParam.setAttribute("value", "org.orbeon.oxf.resources.FilesystemResourceManagerFactory")
+
+      val anchorOpt = params.find(_.getAttribute("name").startsWith("oxf.resources.priority."))
+      anchorOpt match
+        case Some(anchor) =>
+          ctxEl.insertBefore(sandboxParam, anchor)
+          ctxEl.insertBefore(doc.createTextNode("\n                    "), anchor)
+          ctxEl.insertBefore(factoryParam, anchor)
+          ctxEl.insertBefore(doc.createTextNode("\n                    "), anchor)
+        case None =>
+          val firstChild = ctxEl.getFirstChild
+          ctxEl.insertBefore(doc.createTextNode("\n                    "), firstChild)
+          ctxEl.insertBefore(sandboxParam, firstChild)
+          ctxEl.insertBefore(doc.createTextNode("\n                    "), firstChild)
+          ctxEl.insertBefore(factoryParam, firstChild)
+
+  def tuneContextResources(ctxEl: Element): Unit =
+    childElements(ctxEl, "Resource").foreach { res =>
+      capIntAttr(res, "initialSize", 1)
+      capIntAttr(res, "maxActive", 5)
+      capIntAttr(res, "maxTotal", 5)
+      capIntAttr(res, "maxIdle", 5)
+    }
+
+  def capIntAttr(el: Element, attrName: String, maxVal: Int): Unit =
+    el.getAttribute(attrName).toIntOption.filter(_ > maxVal).foreach { _ =>
+      el.setAttribute(attrName, maxVal.toString)
+    }
+
+  def startInstance(env: TomcatEnv, inst: InstanceSpec, waitSeconds: Int): Either[String, Unit] =
+    val provisionRes =
+      if inst.isMain then Right(())
+      else resolveGitContext(Some(inst.worktreeDir)).flatMap(realGitCtx => provisionWorktree(realGitCtx, env, inst))
+
+    provisionRes.flatMap { _ =>
+      inst.docBase.filter(!Files.isDirectory(_)) match
+        case Some(missingDocBase) =>
+          Left(s"Missing webapp directory $missingDocBase; run 'sbt package' in ${inst.worktreeDir} first.")
+        case None =>
+          findTomcatPid(inst.catalinaBase) match
+            case Some(existingPid) =>
+              waitForHttpReady(inst, waitSeconds).map { _ =>
+                printInstanceSummary(inst, Some(existingPid), "already running")
+              }
+            case None =>
+              if Files.exists(inst.pidFile) then Files.deleteIfExists(inst.pidFile)
+              if isPortInUse(inst.port) then
+                Left(s"Port ${inst.port} is already in use by another process.")
+              else
+                launchCatalina(env, inst, "start").flatMap { _ =>
+                  waitForHttpReady(inst, waitSeconds).map { _ =>
+                    val pid = findTomcatPid(inst.catalinaBase)
+                    printInstanceSummary(inst, pid, "running")
+                  }
+                }
+    }
+
+  def stopInstance(env: TomcatEnv, inst: InstanceSpec, waitSeconds: Int): Either[String, Unit] =
+    findTomcatPid(inst.catalinaBase) match
+      case None =>
+        Files.deleteIfExists(inst.pidFile)
+        println(s"slot: ${inst.slot}")
+        println("status: stopped")
+        Right(())
+      case Some(pid) =>
+        if inst.isMain then
+          val _ = launchCatalina(env, inst, "stop")
+        else
+          ProcessHandle.of(pid).ifPresent(_.destroy())
+
+        val exited = waitUntilExited(inst.catalinaBase, waitSeconds * 1000L)
+        if !exited then
+          findTomcatPid(inst.catalinaBase).foreach { remainingPid =>
+            ProcessHandle.of(remainingPid).ifPresent(_.destroy())
+          }
+          if !waitUntilExited(inst.catalinaBase, 5000L) then
+            findTomcatPid(inst.catalinaBase).foreach { remainingPid =>
+              ProcessHandle.of(remainingPid).ifPresent(_.destroyForcibly())
+            }
+            val _ = waitUntilExited(inst.catalinaBase, 3000L)
+
+        Files.deleteIfExists(inst.pidFile)
+        println(s"slot: ${inst.slot}")
+        println("status: stopped")
+        Right(())
+
+  def launchCatalina(env: TomcatEnv, inst: InstanceSpec, action: String): Either[String, Unit] =
+    val cmd =
+      if action == "start" && findExecutableOnPath("python3", env.pathEnv).isDefined then
+        Seq("python3", "-c", "import os, sys; os.setsid(); os.execv(sys.argv[1], sys.argv[1:])", env.catalinaSh.toString, action)
+      else
+        Seq(env.catalinaSh.toString, action)
+
+    val pb = new java.lang.ProcessBuilder(cmd.asJava)
+    pb.directory(inst.worktreeDir.toFile)
+    val procEnv = pb.environment()
+    procEnv.put("CATALINA_HOME", env.catalinaHome.toString)
+    procEnv.put("CATALINA_BASE", inst.catalinaBase.toString)
+    env.javaHome.foreach(jh => procEnv.put("JAVA_HOME", jh))
+    if inst.isMain then
+      env.catalinaOpts.foreach(opts => procEnv.put("CATALINA_OPTS", opts))
+    else
+      procEnv.remove("CATALINA_OPTS")
+
+    pb.redirectInput(java.lang.ProcessBuilder.Redirect.from(new File("/dev/null")))
+    pb.redirectOutput(java.lang.ProcessBuilder.Redirect.DISCARD)
+    pb.redirectError(java.lang.ProcessBuilder.Redirect.DISCARD)
+
+    try
+      val proc = pb.start()
+      val code = proc.waitFor()
+      if code == 0 then Right(())
+      else Left(s"catalina.sh $action exited with code $code (see ${inst.catalinaOut})")
+    catch
+      case e: Exception => Left(s"Failed to run catalina.sh $action: ${e.getMessage}")
+
+  def waitForHttpReady(inst: InstanceSpec, waitSeconds: Int): Either[String, Unit] =
+    val client = HttpClient.newBuilder()
+      .connectTimeout(Duration.ofSeconds(2))
+      .followRedirects(HttpClient.Redirect.NEVER)
+      .build()
+    val request = HttpRequest.newBuilder()
+      .uri(URI.create(inst.readinessUrl))
+      .timeout(Duration.ofSeconds(4))
+      .GET()
+      .build()
+
+    val deadline = System.currentTimeMillis() + waitSeconds * 1000L
+
+    @annotation.tailrec
+    def loop(sawProcess: Boolean, serverErrors: Int): Either[String, Unit] =
+      val pidOpt = findTomcatPid(inst.catalinaBase)
+      if sawProcess && pidOpt.isEmpty then
+        Left(s"Tomcat process exited during startup.\n${recentLogSnippet(inst, 40)}")
+      else
+        val statusOpt: Option[Int] =
+          try
+            val resp = client.send(request, HttpResponse.BodyHandlers.discarding())
+            Some(resp.statusCode())
+          catch
+            case _: Exception => None
+
+        statusOpt match
+          case Some(code) if code >= 200 && code < 500 =>
+            Right(())
+          case Some(code) if code >= 500 && serverErrors + 1 >= 2 =>
+            System.err.println(
+              s"Warning: ${inst.readinessUrl} returned HTTP $code; Tomcat is up, check '${inst.orbeonLog}' for details."
+            )
+            Right(())
+          case other =>
+            val detail        = other.map(c => s"HTTP $c").getOrElse("connection refused")
+            val nextSrvErrors = if other.exists(_ >= 500) then serverErrors + 1 else 0
+            if System.currentTimeMillis() >= deadline then
+              Left(
+                s"Timed out after ${waitSeconds}s waiting for ${inst.readinessUrl} (last result: $detail).\n${recentLogSnippet(inst, 40)}"
+              )
+            else
+              Thread.sleep(500L)
+              loop(sawProcess || pidOpt.isDefined, nextSrvErrors)
+
+    loop(sawProcess = false, serverErrors = 0)
+
+  def waitUntilExited(catalinaBase: Path, timeoutMs: Long): Boolean =
+    val deadline = System.currentTimeMillis() + timeoutMs
+
+    @annotation.tailrec
+    def loop(): Boolean =
+      if findTomcatPid(catalinaBase).isEmpty then true
+      else if System.currentTimeMillis() >= deadline then false
+      else
+        Thread.sleep(250L)
+        loop()
+
+    loop()
+
+  def printInstanceSummary(inst: InstanceSpec, pid: Option[Long], state: String): Unit =
+    println(s"slot: ${inst.slot}")
+    println(s"status: $state")
+    pid.foreach(p => println(s"pid: $p"))
+    println(s"port: ${inst.port}")
+    println(s"url: ${inst.baseUrl}")
+    println(s"catalina_base: ${inst.catalinaBase}")
+    println(s"log: ${inst.orbeonLog}")
+    inst.propertiesOverride.foreach(p => println(s"properties_override: $p"))
+    inst.jdwpPort.foreach(p => println(s"jdwp_port: $p"))
+    println(s"playwright_session: ${inst.playwrightSession}")
+
+  def showStatus(gitCtx: GitContext, env: TomcatEnv): Either[String, Unit] =
+    val activePids = listBootstrapProcesses()
+    val slots = withLockedSlots(gitCtx.gitCommonDir) { current =>
+      val cleaned = pruneSlots(current, activePids)
+      (cleaned, cleaned)
+    }
+
+    val mainInst = InstanceSpec(
+      slot               = 0,
+      port               = env.serverInfo.baseHttpPort,
+      jdwpPort           = None,
+      worktreeDir        = gitCtx.mainCodeDir,
+      catalinaBase       = env.mainCatalinaBase,
+      localOverrideDir   = None,
+      propertiesOverride = None,
+      docBase            = env.serverInfo.mainDocBase,
+      contextPath        = env.serverInfo.contextPath,
+      isMain             = true
+    )
+
+    val allInstances = mainInst :: slots.toList.sortBy(_._1).map { case (slot, wt) =>
+      buildWorktreeInstanceSpec(gitCtx.copy(worktreeDir = wt, isMainCheckout = false), env, slot, debug = false)
+    }
+
+    allInstances.foreach { inst =>
+      val pidOpt = findPidInList(inst.catalinaBase, activePids)
+      val state  = pidOpt.map(p => s"running (pid $p)").getOrElse("stopped")
+      val marker = if inst.worktreeDir == gitCtx.worktreeDir then "*" else " "
+      println(f"$marker slot ${inst.slot}%-2d  port ${inst.port}%-5d  $state%-20s  ${inst.baseUrl}%-32s  session=${inst.playwrightSession}%-6s  ${inst.worktreeDir}")
+    }
+    Right(())
+
+  def showLogs(inst: InstanceSpec, lines: Int): Either[String, Unit] =
+    val target =
+      if Files.isRegularFile(inst.orbeonLog) then Some(inst.orbeonLog)
+      else if Files.isRegularFile(inst.catalinaOut) then Some(inst.catalinaOut)
+      else None
+
+    target match
+      case None => Left(s"No log file found at ${inst.orbeonLog} or ${inst.catalinaOut}")
+      case Some(path) =>
+        println(tailFile(path, lines))
+        Right(())
+
+  def recentLogSnippet(inst: InstanceSpec, lines: Int): String =
+    val pathOpt =
+      if Files.isRegularFile(inst.orbeonLog) && Files.size(inst.orbeonLog) > 0 then Some(inst.orbeonLog)
+      else if Files.isRegularFile(inst.catalinaOut) then Some(inst.catalinaOut)
+      else None
+    pathOpt
+      .map(p => s"--- Last $lines lines of $p ---\n${tailFile(p, lines)}")
+      .getOrElse(s"(No log output found in ${inst.catalinaBase.resolve("logs")})")
+
+  def tailFile(path: Path, maxLines: Int): String =
+    Using.resource(new RandomAccessFile(path.toFile, "r")) { raf =>
+      val length    = raf.length()
+      val chunkSize = 65536
+      val chunks    = scala.collection.mutable.ArrayBuffer.empty[Array[Byte]]
+
+      @annotation.tailrec
+      def readBackwards(pos: Long, newlineCount: Int): Unit =
+        if pos > 0 && newlineCount <= maxLines then
+          val readLen = math.min(chunkSize.toLong, pos).toInt
+          val nextPos = pos - readLen
+          val buf     = new Array[Byte](readLen)
+          raf.seek(nextPos)
+          raf.readFully(buf)
+          chunks.prepend(buf)
+          val addedNewlines = buf.count(_ == '\n'.toByte)
+          readBackwards(nextPos, newlineCount + addedNewlines)
+
+      readBackwards(length, 0)
+      val out = new ByteArrayOutputStream()
+      chunks.foreach(c => out.write(c))
+      val text = out.toString(StandardCharsets.UTF_8)
+      text.linesIterator.toSeq.takeRight(maxLines).mkString("\n")
+    }
+
+  def findTomcatPid(catalinaBase: Path): Option[Long] =
+    val processes = listBootstrapProcesses()
+    val pidFromFile =
+      val pidFile = catalinaBase.resolve("catalina.pid")
+      if !Files.isRegularFile(pidFile) then None
+      else
+        Files.readString(pidFile, StandardCharsets.UTF_8).trim.toLongOption
+          .filter(pid => processes.exists(_._1 == pid))
+    pidFromFile.orElse(findPidInList(catalinaBase, processes))
+
+  def findPidInList(catalinaBase: Path, processes: List[(Long, String)]): Option[Long] =
+    val normalized = realOrNormalized(catalinaBase).toString
+    val raw        = catalinaBase.toAbsolutePath.normalize.toString
+    val tokens     = Set(s"-Dcatalina.base=$normalized", s"-Dcatalina.base=$raw")
+    processes
+      .find { case (_, cmd) =>
+        tokens.exists { token =>
+          cmd.indexOf(token) match
+            case -1 => false
+            case idx =>
+              val end = idx + token.length
+              end == cmd.length || cmd.charAt(end).isWhitespace
+        }
+      }
+      .map(_._1)
+
+  def listBootstrapProcesses(): List[(Long, String)] =
+    runExecCapture(Seq("ps", "-axo", "pid=,command="), None).toOption.toList
+      .flatMap(_.linesIterator.toList)
+      .map(_.trim)
+      .filter(_.contains("org.apache.catalina.startup.Bootstrap"))
+      .flatMap { line =>
+        val idx = line.indexWhere(_.isWhitespace)
+        if idx > 0 then
+          line.substring(0, idx).toLongOption.map(pid => pid -> line.substring(idx + 1).trim)
+        else None
+      }
+
+  def isPortInUse(port: Int): Boolean =
+    Using(new Socket()) { socket =>
+      socket.connect(new InetSocketAddress("127.0.0.1", port), 200)
+      true
+    }.getOrElse(false)
+
+  def parseXmlFile(path: Path): Either[String, Document] =
+    try
+      val factory = DocumentBuilderFactory.newInstance()
+      factory.setNamespaceAware(false)
+      factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+      val builder = factory.newDocumentBuilder()
+      val bytes   = Files.readAllBytes(path)
+      Right(builder.parse(new ByteArrayInputStream(bytes)))
+    catch
+      case e: Exception => Left(s"Failed to parse XML file $path: ${e.getMessage}")
+
+  def writeXmlFile(doc: Document, target: Path): Unit =
+    val transformer = TransformerFactory.newInstance().newTransformer()
+    transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes")
+    transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8")
+    val writer = new StringWriter()
+    transformer.transform(new DOMSource(doc), new StreamResult(writer))
+    Files.writeString(target, writer.toString + "\n", StandardCharsets.UTF_8)
+
+  def elementsByTag(doc: Document, tag: String): List[Element] =
+    nodeListToList(doc.getElementsByTagName(tag)).collect { case e: Element => e }
+
+  def childElements(parent: Element, tag: String): List[Element] =
+    childNodes(parent).collect { case e: Element if e.getTagName == tag => e }
+
+  def childNodes(node: Node): List[Node] =
+    nodeListToList(node.getChildNodes)
+
+  def nodeListToList(nl: NodeList): List[Node] =
+    if nl == null then Nil else (0 until nl.getLength).map(nl.item).toList
+
+  def isUnderOrEqual(path: Path, prefix: Path): Boolean =
+    path == prefix || path.startsWith(prefix)
+
+  def rewritePrefix(path: Path, fromPrefix: Path, toPrefix: Path): Path =
+    if path == fromPrefix then toPrefix
+    else if path.startsWith(fromPrefix) then toPrefix.resolve(fromPrefix.relativize(path))
+    else path
+
+  def rewriteStringPrefix(value: String, fromPrefix: String, toPrefix: String): String =
+    if value == fromPrefix then toPrefix
+    else if value.startsWith(fromPrefix + "/") then toPrefix + value.substring(fromPrefix.length)
+    else value
+
+  def realOrNormalized(path: Path): Path =
+    val abs = path.toAbsolutePath.normalize
+    if Files.exists(abs) then
+      try abs.toRealPath()
+      catch case _: Exception => abs
+    else abs
+
+  def deleteRecursively(path: Path): Unit =
+    if Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS) then
+      Using.resource(Files.list(path))(_.iterator().asScala.toList).foreach(deleteRecursively)
+    Files.deleteIfExists(path)
+
+  def runExecCapture(cmd: Seq[String], cwd: Option[Path]): Either[String, String] =
+    try
+      val pb = new java.lang.ProcessBuilder(cmd.asJava)
+      cwd.foreach(d => pb.directory(d.toFile))
+      pb.redirectInput(java.lang.ProcessBuilder.Redirect.from(new File("/dev/null")))
+      val proc   = pb.start()
+      val stdout = new String(proc.getInputStream.readAllBytes(), StandardCharsets.UTF_8).trim
+      val stderr = new String(proc.getErrorStream.readAllBytes(), StandardCharsets.UTF_8).trim
+      val code   = proc.waitFor()
+      if code == 0 then Right(stdout)
+      else Left(if stderr.nonEmpty then stderr else s"Command '${cmd.mkString(" ")}' exited with code $code")
+    catch
+      case e: Exception => Left(s"Failed to execute '${cmd.mkString(" ")}': ${e.getMessage}")

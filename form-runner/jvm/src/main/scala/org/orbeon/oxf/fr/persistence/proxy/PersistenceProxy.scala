@@ -191,7 +191,7 @@ private[persistence] object PersistenceProxy extends FormProxyLogic {
     (request.getMethod, request.getRequestPath) match {
       case (_,      FormPath(path, app, form, _))                                 => proxyRequest               (request, response, AppForm(app, form), FormOrData.Form, isDraft = false,                  None          , path)
       case (_,      DataPath(path, app, form, dataOrDraft, documentId, filename)) => proxyRequest               (request, response, AppForm(app, form), FormOrData.Data, isDraft = dataOrDraft == "draft", Some(filename), path, Some(documentId))
-      case (DELETE, DataCollectionPath(path, app, form))                          => BatchDelete.process        (request, response, AppForm(app, form))
+      case (DELETE, DataCollectionPath(_, app, form))                             => BatchDelete.process        (request, response, AppForm(app, form))
       case (POST,   SearchPath(path, app, form))                                  => proxySimpleRequest         (request, response, AppForm(app, form), FormOrData.Data, path)
       case (POST,   ReEncryptAppFormPath(path, app, form))                        =>
         if (

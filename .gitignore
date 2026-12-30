@@ -10,6 +10,7 @@ scratch.txt
 *~
 build-local.properties
 .playwright-cli
+.tomcat/
 
 # IDE/editor
 .idea/
@@ -29,6 +30,7 @@ metals.sbt
 .java-version
 
 # JavaScript / Node
+node_modules
 node_modules/
 package-lock.json
 .angular

@@ -71,7 +71,7 @@ trait FormRunnerActions
   import FormRunnerRenderedFormat.*
 
   val AllowedFormRunnerActions: Map[String, Action] =
-    CommonAllowedFormRunnerActions                      +
+    CommonAllowedFormRunnerActions                          +
       ("email"                  -> trySendEmail          _) +
       ("send"                   -> trySend               _) +
       ("send-s3"                -> trySendS3             _) +

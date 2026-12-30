@@ -236,6 +236,21 @@ class RestApiTest
         }
       }
     }
+
+    it("must support long form names") {
+      withTestSafeRequestContext { implicit safeRequestCtx =>
+        Connect.withOrbeonTables("long form names") { (_, provider) =>
+
+          val formName = "eec343702cdd4504aed1e68d161f673ceec343702c"
+          val dataURL  = HttpCall.crudURLPrefix(provider, formName) + "data/123/data.xml"
+          val data     = HttpCall.XML(<gaga/>.toDocument)
+
+          createForm(provider, formName)
+          HttpAssert.put(dataURL, Specific(1), data, StatusCode.Created)
+          HttpAssert.get(dataURL, Unspecified, HttpAssert.ExpectedBody(data, AnyOperation, Some(1)))
+        }
+      }
+    }
   }
 
   describe("Form definition corresponding to a document") {
@@ -526,9 +541,9 @@ class RestApiTest
           val sizesToTest = List(0, 1, 1024, largestSize)
 
           for ((size, position) <- sizesToTest.zipWithIndex) {
-            val bodyArray                  = new Array[Byte](size) |!> Random.nextBytes
-            val body                       = bodyArray |> HttpCall.Binary.apply
-            val url                        = HttpCall.crudURLPrefix(provider, formName) + s"data/123/file$position"
+            val bodyArray = new Array[Byte](size) |!> Random.nextBytes
+            val body      = bodyArray |> HttpCall.Binary.apply
+            val url       = HttpCall.crudURLPrefix(provider, formName) + s"data/123/file$position"
             val (hashAlgorithm, hashValue) = computeHash(bodyArray)
 
             HttpAssert.put(url, Specific(1), body, StatusCode.Created, hashAlgorithm = Some(hashAlgorithm), hashValue = Some(hashValue))

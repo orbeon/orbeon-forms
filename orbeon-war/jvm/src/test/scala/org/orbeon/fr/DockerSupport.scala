@@ -53,14 +53,12 @@ object DockerSupport {
 
   // Return existing container ids or new container id
   def runContainer(image: String, containerName: String, params: String, checkImageRunning: Boolean): Try[List[String]] = {
-    def getContainerIds: Option[String] = runProcessSync("docker", s"ps -q --filter name=^/$containerName$$").trimAllToOpt
-      .orElse(runProcessSync("docker", s"ps -q --filter ancestor=$image").trimAllToOpt)
+    def getContainerIds: Option[String] =
+      runProcessSync("docker", s"ps -q --filter name=^/$containerName$$").trimAllToOpt
     def runNewContainer: List[String] = {
-      // Clean up any stopped container with the same name so `docker run --name` does not collide
-      runProcessSync("docker", s"ps -aq --filter status=exited --filter name=^/$containerName$$").trimAllToOpt
-        .foreach(ids => runProcessSync("docker", s"rm -f $ids"))
-      runProcessSync("docker", s"ps -aq --filter status=created --filter name=^/$containerName$$").trimAllToOpt
-        .foreach(ids => runProcessSync("docker", s"rm -f $ids"))
+      // Clean up any existing container with the same name so `docker run --name` does not collide
+      runProcessSync("docker", s"ps -aq --filter name=^/$containerName$$").trimAllToOpt
+        .foreach(ids => ids.splitTo[List]().foreach(id => runProcessSync("docker", s"rm -f $id")))
       List(runProcessSync("docker", s"run -d --name $containerName ${params.trim} $image").trim)
     }
 

@@ -103,8 +103,6 @@ trait FormDefinition {
       lang -> (resourceElem.copy(child = baseChildren ++ items): NodeInfo)
     }
 
-
-
   // Returns the controls and other values that are searchable from a form definition
   def searchableValues(
     formDoc                     : DocumentNodeInfoType,

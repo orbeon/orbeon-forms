@@ -2,7 +2,7 @@ package org.orbeon.fr
 
 import com.microsoft.playwright.*
 import com.microsoft.playwright.options.{ColorScheme, Cookie, SelectOption, WaitForSelectorState}
-import org.orbeon.fr.DockerSupport.{BaseDirectory, eventually, eventuallyAsTry, removeContainerByImage, removeContainerByName, runContainer}
+import org.orbeon.fr.DockerSupport.{BaseDirectory, eventually, eventuallyAsTry, removeContainerByName, runContainer}
 import org.orbeon.oxf.externalcontext.Credentials
 import org.orbeon.oxf.util.StringUtils.*
 import org.scalatest.Suite
@@ -571,11 +571,12 @@ trait ClientTestSupport {
   }
 
   def withRunContainer[T](image: String, containerName: String, params: String, checkImageRunning: Boolean)(block: => T): T = {
-    runContainer(image, containerName, params, checkImageRunning)
+    val r = runContainer(image, containerName, params, checkImageRunning)
+    assert(r.isSuccess, s"Failed to start `$containerName`: ${r.failed.toOption.map(_.getMessage).getOrElse("")}")
     try {
       block
     } finally {
-      removeContainerByImage(image)
+      removeContainerByName(containerName)
     }
   }
 

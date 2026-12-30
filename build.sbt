@@ -18,7 +18,6 @@ credentials ++= sys.env.get("GITHUB_TOKEN").map { token =>
 
 evictionErrorLevel := Level.Info
 
-
 lazy val scala213 = "2.13.18"
 lazy val scala3   = "3.7.4"
 lazy val mainScalaVersion       = scala213
@@ -263,10 +262,11 @@ def scalaJsBundleFromReport(modName: String, report: Report, outputDir: File): S
     report.publicModules.headOption.getOrElse(
       throw new MessageOnlyException(s"Scala.js linker produced no public modules for `$modName`")
     )
+  val moduleFileName = publicModule.moduleFileName
   ScalaJsBundle(
     moduleName    = modName,
-    jsFile        = outputDir / publicModule.moduleFileName,
-    sourceMapFile = Some(outputDir / s"${publicModule.moduleFileName}.map").filter(_.exists())
+    jsFile        = outputDir / moduleFileName,
+    sourceMapFile = Some(outputDir / s"$moduleFileName.map").filter(_.exists())
   )
 }
 

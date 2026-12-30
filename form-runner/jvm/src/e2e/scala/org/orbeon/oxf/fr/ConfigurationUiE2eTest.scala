@@ -179,6 +179,8 @@ class ConfigurationUiE2eTest
             assert(resolveObject[XFormsValueControl]("email-smtp-port-value-control").isDefined)
             assert(resolveObject[XFormsValueControl]("landing-cards-value-control").isDefined)
             assert(resolveObject[XFormsSingleNodeControl]("cache-documents-size-value-control").isDefined)
+            assert(resolveObject[XFormsControl]("ai-tab").exists(_.isRelevant) == org.orbeon.oxf.common.Version.isPE)
+            assert(resolveObject[XFormsControl]("mcp-tab").exists(_.isRelevant) == org.orbeon.oxf.common.Version.isPE)
 
             val smtpPortOverride       = resolveObject[XFormsSingleNodeControl]("email-smtp-port-override-control").get
             val smtpPortOverrideSelect = ControlsIterator(smtpPortOverride, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
@@ -1502,12 +1504,17 @@ class ConfigurationUiE2eTest
     }
 
     it("must manage operational passwords, Step 1 to Step 2 fallback promotion, user-defined secrets, and custom-property guardrails end-to-end in orbeon/configuration UI with zero plaintext leakage (#2745)") {
+      val isPe               = org.orbeon.oxf.common.Version.isPE
       val kek1               = "Primary-Configuration-KEK-Secret-2026!"
       val step1BootFieldPass = "Step1-Legacy-Boot-Field-Password-2026!"
       val step2NewFieldPass  = "Step2-Rotated-DB-Field-Password-2026!"
       val newAccessTokenPass = "Step2-Access-Token-Signing-Secret-2026!"
       val crmApiTokenPlain   = "Bearer-CRM-Super-Secret-Integration-42!"
-      val allPlaintexts      = List(step1BootFieldPass, step2NewFieldPass, newAccessTokenPass, crmApiTokenPlain)
+      val allPlaintexts      =
+        if (isPe)
+          List(step1BootFieldPass, step2NewFieldPass, newAccessTokenPass, crmApiTokenPlain)
+        else
+          List(newAccessTokenPass, crmApiTokenPlain)
 
       val bootProps =
         PropertySet.forTests(
@@ -1549,53 +1556,63 @@ class ConfigurationUiE2eTest
                 setControlValueWithEventSearchNested(customNameCtrl.effectiveId, "")
                 assert(customNameCtrl.isValid)
 
-                // 1b. "Set Read-Fallback Password…" must not offer to generate a password
-                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("set-field-encryption-fallback-button").get.effectiveId)
-                assert(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("generate-system-password-button").forall(! _.isRelevant))
-                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("cancel-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+                if (isPe) {
+                  // 1b. "Set Read-Fallback Password…" must not offer to generate a password
+                  activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("set-field-encryption-fallback-button").get.effectiveId)
+                  assert(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("generate-system-password-button").forall(! _.isRelevant))
+                  activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("cancel-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
 
-                // 2. Rotate Field-Level Encryption Password from Step 1 boot property -> Step 2 DB encrypted + automatic read-fallback promotion
-                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("set-field-encryption-password-button").get.effectiveId)
-                assert(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("generate-system-password-button").exists(_.isRelevant))
+                  // 2. Rotate Field-Level Encryption Password from Step 1 boot property -> Step 2 DB encrypted + automatic read-fallback promotion
+                  activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                  assert(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("generate-system-password-button").exists(_.isRelevant))
 
-                // Weak password must be rejected
-                val sysPwdInput = resolveObject[XFormsValueControl]("system-password-secret-control").get
-                setControlValueWithEventSearchNested(sysPwdInput.effectiveId, "too-short")
-                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+                  // Weak password must be rejected
+                  val sysPwdInput = resolveObject[XFormsValueControl]("system-password-secret-control").get
+                  setControlValueWithEventSearchNested(sysPwdInput.effectiveId, "too-short")
+                  activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
 
-                // Strong password WITHOUT checking "I have saved this password" must be rejected for field-encryption-password
-                setControlValueWithEventSearchNested(sysPwdInput.effectiveId, step2NewFieldPass)
-                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+                  // Strong password WITHOUT checking "I have saved this password" must be rejected for field-encryption-password
+                  setControlValueWithEventSearchNested(sysPwdInput.effectiveId, step2NewFieldPass)
+                  activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
 
-                // Check "I have saved this password" WITHOUT re-encryption acknowledgment must still be rejected during rotation
-                val savedConfirmCtrl   = resolveObject[XFormsSingleNodeControl]("confirm-saved-encryption-password-control").get
-                val savedConfirmSelect = ControlsIterator(savedConfirmCtrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
-                val encodedTrue        = savedConfirmSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).next()._1.externalValue(savedConfirmSelect.mustEncodeValues)
-                setControlValueWithEventSearchNested(savedConfirmSelect.effectiveId, encodedTrue)
-                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+                  // Check "I have saved this password" WITHOUT re-encryption acknowledgment must still be rejected during rotation
+                  val savedConfirmCtrl   = resolveObject[XFormsSingleNodeControl]("confirm-saved-encryption-password-control").get
+                  val savedConfirmSelect = ControlsIterator(savedConfirmCtrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
+                  val encodedTrue        = savedConfirmSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).next()._1.externalValue(savedConfirmSelect.mustEncodeValues)
+                  setControlValueWithEventSearchNested(savedConfirmSelect.effectiveId, encodedTrue)
+                  activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
 
-                // Check re-encryption acknowledgment and apply
-                val reencConfirmCtrl   = resolveObject[XFormsSingleNodeControl]("confirm-reencrypt-encryption-password-control").get
-                val reencConfirmSelect = ControlsIterator(reencConfirmCtrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
-                val encodedReencTrue   = reencConfirmSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).next()._1.externalValue(reencConfirmSelect.mustEncodeValues)
-                setControlValueWithEventSearchNested(reencConfirmSelect.effectiveId, encodedReencTrue)
-                activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+                  // Check re-encryption acknowledgment and apply
+                  val reencConfirmCtrl   = resolveObject[XFormsSingleNodeControl]("confirm-reencrypt-encryption-password-control").get
+                  val reencConfirmSelect = ControlsIterator(reencConfirmCtrl, includeSelf = false).collectFirst { case c: XFormsSelect1Control => c }.get
+                  val encodedReencTrue   = reencConfirmSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).next()._1.externalValue(reencConfirmSelect.mustEncodeValues)
+                  setControlValueWithEventSearchNested(reencConfirmSelect.effectiveId, encodedReencTrue)
+                  activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
 
-                val afterFepRoot = instance("fr-configuration-instance").get.rootElement
-                assert((afterFepRoot / "system-secrets" / "field-encryption-password" /@ "envelope").stringValue.startsWith("v1:local:"))
-                assert((afterFepRoot / "system-secrets" / "field-encryption-password-read-fallback" /@ "envelope").stringValue.startsWith("v1:local:"))
+                  val afterFepRoot = instance("fr-configuration-instance").get.rootElement
+                  assert((afterFepRoot / "system-secrets" / "field-encryption-password" /@ "envelope").stringValue.startsWith("v1:local:"))
+                  assert((afterFepRoot / "system-secrets" / "field-encryption-password-read-fallback" /@ "envelope").stringValue.startsWith("v1:local:"))
 
-                val outputValues =
-                  ControlsIterator(doc.controls.getCurrentControlTree.rootOpt.get, includeSelf = false)
-                    .collect { case c: XFormsValueControl if c.isRelevant => c.getValue(EventCollector.Throw) }
-                    .toList
-                assert(outputValues.exists(_.startsWith("Active Root Key: local:")))
-                assert(outputValues.count(_.startsWith("Encrypted in Database (root key local:")) >= 2)
+                  val outputValues =
+                    ControlsIterator(doc.controls.getCurrentControlTree.rootOpt.get, includeSelf = false)
+                      .collect { case c: XFormsValueControl if c.isRelevant => c.getValue(EventCollector.Throw) }
+                      .toList
+                  assert(outputValues.exists(_.startsWith("Active Root Key: local:")))
+                  assert(outputValues.count(_.startsWith("Encrypted in Database (root key local:")) >= 2)
+                } else {
+                  assert(resolveObject[XFormsControl]("set-field-encryption-password-button").forall(! _.isRelevant))
+                  assert(resolveObject[XFormsControl]("set-field-encryption-fallback-button").forall(! _.isRelevant))
+                  val outputValues =
+                    ControlsIterator(doc.controls.getCurrentControlTree.rootOpt.get, includeSelf = false)
+                      .collect { case c: XFormsValueControl if c.isRelevant => c.getValue(EventCollector.Throw) }
+                      .toList
+                  assert(outputValues.exists(_.startsWith("Active Root Key: local:")))
+                }
 
                 // 3. Set Access Token Password in Authentication & Security (omits "I have saved this password" requirement)
                 activateControlWithEvent(resolveObject[org.orbeon.oxf.xforms.control.XFormsControl]("set-access-token-password-button").get.effectiveId)
@@ -1641,7 +1658,7 @@ class ConfigurationUiE2eTest
                       assert(! rawDbXml.contains(plain), "Plaintext secret leaked into orbeon_form_data XML")
                     val savedDoc = IOSupport.readOrbeonDom(rawDbXml)
                     val props    = savedDoc.getRootElement.elements("property")
-                    assert(props.size == 4)
+                    assert(props.size == (if (isPe) 4 else 2))
                     assert(props.forall(_.attributeValue("encrypted") == "true"))
                     assert(props.forall(_.attributeValue("value").startsWith("v1:local:")))
                   }
@@ -1649,14 +1666,16 @@ class ConfigurationUiE2eTest
                 }
               }
 
-              // 8. PersistencePropertyProvider unwraps all 4 secrets cleanly in JVM memory and keeps them marked sensitive
+              // 8. PersistencePropertyProvider unwraps all configured secrets cleanly in JVM memory and keeps them marked sensitive
               ProcessorService.withProcessorService(processorService) {
                 PersistencePropertyProvider.invalidateCache()
                 ec.getRequest.getAttributesMap.remove(PropertyLoader.RequestPropertiesAttributeName)
 
                 val combinedProps = PropertyLoader.getPropertyStore(Option(ec.getRequest)).globalPropertySet
-                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.field-encryption.password").contains(step2NewFieldPass))
-                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.field-encryption.password.read-fallback").contains(step1BootFieldPass))
+                if (isPe) {
+                  assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.field-encryption.password").contains(step2NewFieldPass))
+                  assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.field-encryption.password.read-fallback").contains(step1BootFieldPass))
+                }
                 assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.access-token.password").contains(newAccessTokenPass))
                 val crmProp = combinedProps.getPropertyOpt("oxf.fr.secret.crm-api-token.*.*").get
                 assert(crmProp.stringValue == crmApiTokenPlain)
@@ -1672,13 +1691,18 @@ class ConfigurationUiE2eTest
     }
 
     it("must set strong MCP token passwords and short vendor secrets (AI, Email, Captcha) across global and override scopes in orbeon/configuration UI (#2745)") {
+      val isPe               = org.orbeon.oxf.common.Version.isPE
       val kek1               = "Phase-A1-UI-Root-Key-Secret-2026!"
       val strongMcpPass      = "Mcp-FormBuilder-Signing-2026!"
       val shortVendorAiKey   = "AIzaShort1"
       val shortVendorSmtpPwd = "smtpPwd9!"
       val shortSendgridKey   = "SG.acmeOrderKey1"
       val shortRecaptchaKey  = "6LcSecret1"
-      val allPlaintexts      = List(strongMcpPass, shortVendorAiKey, shortVendorSmtpPwd, shortSendgridKey, shortRecaptchaKey)
+      val allPlaintexts      =
+        if (isPe)
+          List(strongMcpPass, shortVendorAiKey, shortVendorSmtpPwd, shortSendgridKey, shortRecaptchaKey)
+        else
+          List(shortVendorSmtpPwd, shortSendgridKey, shortRecaptchaKey)
 
       val bootProps =
         PropertySet.forTests(
@@ -1709,26 +1733,32 @@ class ConfigurationUiE2eTest
 
                 mountCategoryTabs(doc, "detail-tab", "captcha-tab", "email-tab", "ai-tab", "mcp-tab")
 
-                // 1. MCP Token Password enforces >= 15 bytes + entropy and shows Generate button
-                activateControlWithEvent(resolveObject[XFormsControl]("set-mcp-token-password-button").get.effectiveId)
-                assert(resolveObject[XFormsControl]("generate-system-password-button").exists(_.isRelevant))
-                val mcpInput = resolveObject[XFormsValueControl]("system-password-secret-control").get
-                setControlValueWithEventSearchNested(mcpInput.effectiveId, "short-mcp")
-                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+                if (isPe) {
+                  // 1. MCP Token Password enforces >= 15 bytes + entropy and shows Generate button
+                  activateControlWithEvent(resolveObject[XFormsControl]("set-mcp-token-password-button").get.effectiveId)
+                  assert(resolveObject[XFormsControl]("generate-system-password-button").exists(_.isRelevant))
+                  val mcpInput = resolveObject[XFormsValueControl]("system-password-secret-control").get
+                  setControlValueWithEventSearchNested(mcpInput.effectiveId, "short-mcp")
+                  activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
 
-                setControlValueWithEventSearchNested(mcpInput.effectiveId, strongMcpPass)
-                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+                  setControlValueWithEventSearchNested(mcpInput.effectiveId, strongMcpPass)
+                  activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
 
-                // 2. Vendor AI API Key (`fr-ai-secrets-repeat` iteration 1 = `fr-ai-proxy-api-key`) hides Generate and accepts short vendor values
-                val frAiButtons = controlsById("set-fr-ai-secret-button")
-                assert(frAiButtons.size == 2)
-                activateControlWithEvent(frAiButtons.head.effectiveId)
-                assert(resolveObject[XFormsControl]("generate-system-password-button").forall(! _.isRelevant))
-                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, shortVendorAiKey)
-                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+                  // 2. Vendor AI API Key (`fr-ai-secrets-repeat` iteration 1 = `fr-ai-proxy-api-key`) hides Generate and accepts short vendor values
+                  val frAiButtons = controlsById("set-fr-ai-secret-button")
+                  assert(frAiButtons.size == 2)
+                  activateControlWithEvent(frAiButtons.head.effectiveId)
+                  assert(resolveObject[XFormsControl]("generate-system-password-button").forall(! _.isRelevant))
+                  setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, shortVendorAiKey)
+                  activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+                } else {
+                  assert(resolveObject[XFormsControl]("set-mcp-token-password-button").forall(! _.isRelevant))
+                  assert(controlsById("set-fr-ai-secret-button").isEmpty)
+                  assert(resolveObject[XFormsControl]("detail-ai-enable-value-control").forall(! _.isRelevant))
+                }
 
                 // 3. Global SMTP Password (`email-transport-secrets-repeat` shows only `email-smtp-credentials` when `transport = smtp`)
                 assert(resolveObject[XFormsValueControl]("email-smtp-host-value-control").exists(_.isRelevant))
@@ -1799,8 +1829,10 @@ class ConfigurationUiE2eTest
                 ec.getRequest.getAttributesMap.remove(PropertyLoader.RequestPropertiesAttributeName)
 
                 val combinedProps = PropertyLoader.getPropertyStore(Option(ec.getRequest)).globalPropertySet
-                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.mcp.token.password").contains(strongMcpPass))
-                assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.ai.proxy.api-key").contains(shortVendorAiKey))
+                if (isPe) {
+                  assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.mcp.token.password").contains(strongMcpPass))
+                  assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.ai.proxy.api-key").contains(shortVendorAiKey))
+                }
                 assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.email.smtp.credentials.*.*").contains(shortVendorSmtpPwd))
                 assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.email.transport.acme.order").contains("sendgrid"))
                 assert(combinedProps.getStringOrURIAsStringOpt("oxf.fr.email.sendgrid.api-key.acme.order").contains(shortSendgridKey))
@@ -2956,24 +2988,35 @@ class ConfigurationUiE2eTest
       val bootAccessToken  = "Boot-Access-Token-Password-2026!"
       val bootRecaptchaV2  = "6Lc-legacy-boot-recaptcha-secret"
       val bootS3AccessKey  = "AKIA-BOOT-IMPORT-01"
+      val isPe             = org.orbeon.oxf.common.Version.isPE
       val bootS3SecretKey  = "s3-boot-import-secret-01"
       val rotatedPass2     = "Rotated-Field-Encryption-Pass-2-2026!"
       val rotatedPass3     = "Rotated-Field-Encryption-Pass-3-2026!"
       val rotatedPass4     = "Rotated-Field-Encryption-Pass-4-2026!"
       val replacedFallback = "Replaced-Fallback-Encryption-Pass-2026!"
 
-      val allPlaintext = List(
-        rootKey,
-        bootLegacyFep,
-        bootAccessToken,
-        bootRecaptchaV2,
-        bootS3AccessKey,
-        bootS3SecretKey,
-        rotatedPass2,
-        rotatedPass3,
-        rotatedPass4,
-        replacedFallback
-      )
+      val allPlaintext =
+        if (isPe)
+          List(
+            rootKey,
+            bootLegacyFep,
+            bootAccessToken,
+            bootRecaptchaV2,
+            bootS3AccessKey,
+            bootS3SecretKey,
+            rotatedPass2,
+            rotatedPass3,
+            rotatedPass4,
+            replacedFallback
+          )
+        else
+          List(
+            rootKey,
+            bootAccessToken,
+            bootRecaptchaV2,
+            bootS3AccessKey,
+            bootS3SecretKey
+          )
 
       val bootPs =
         PropertySet.forTests(
@@ -3064,10 +3107,14 @@ class ConfigurationUiE2eTest
                 assert((instance("fr-configuration-ui-instance").get.rootElement / "s3-dialog" / "open").stringValue == "false")
 
                 // F.1: One-click Import to Database across Field-Level Encryption, Access Token, Legacy reCAPTCHA v2, and S3 credentials
-                activateControlWithEvent(resolveObject[XFormsControl]("import-field-encryption-password-button").get.effectiveId)
-                assert(! resolveObject[XFormsControl]("import-field-encryption-password-button").exists(_.isRelevant))
-                val importedFepEnv = (instance("fr-configuration-instance").get.rootElement / "system-secrets" / "field-encryption-password" /@ "envelope").stringValue
-                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", importedFepEnv).get._1 == bootLegacyFep)
+                if (isPe) {
+                  activateControlWithEvent(resolveObject[XFormsControl]("import-field-encryption-password-button").get.effectiveId)
+                  assert(! resolveObject[XFormsControl]("import-field-encryption-password-button").exists(_.isRelevant))
+                  val importedFepEnv = (instance("fr-configuration-instance").get.rootElement / "system-secrets" / "field-encryption-password" /@ "envelope").stringValue
+                  assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", importedFepEnv).get._1 == bootLegacyFep)
+                } else {
+                  assert(resolveObject[XFormsControl]("import-field-encryption-password-button").forall(! _.isRelevant))
+                }
 
                 activateControlWithEvent(resolveObject[XFormsControl]("import-access-token-password-button").get.effectiveId)
                 val importedAtpEnv = (instance("fr-configuration-instance").get.rootElement / "system-secrets" / "access-token-password" /@ "envelope").stringValue
@@ -3087,68 +3134,70 @@ class ConfigurationUiE2eTest
                 assert(ConfigurationSecretCrypto.decrypt("oxf.fr.s3.boot-archive.accesskey", (s3CfgNode / "accesskey" /@ "envelope").stringValue).get._1 == bootS3AccessKey)
                 assert(ConfigurationSecretCrypto.decrypt("oxf.fr.s3.boot-archive.secretaccesskey", (s3CfgNode / "secretaccesskey" /@ "envelope").stringValue).get._1 == bootS3SecretKey)
 
-                // F.2a: High-risk check — unchecking "Keep previous password as read-only fallback" requires typing ROTATE
-                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
-                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass2)
-                checkBooleanCheckbox("confirm-saved-encryption-password-control")
-                uncheckBooleanCheckbox("move-old-encryption-password-to-fallback-control")
-                assert(resolveObject[XFormsControl]("danger-confirm-system-password-input").exists(_.isRelevant))
-                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+                if (isPe) {
+                  // F.2a: High-risk check — unchecking "Keep previous password as read-only fallback" requires typing ROTATE
+                  activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                  setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass2)
+                  checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                  uncheckBooleanCheckbox("move-old-encryption-password-to-fallback-control")
+                  assert(resolveObject[XFormsControl]("danger-confirm-system-password-input").exists(_.isRelevant))
+                  activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
 
-                // Re-enable fallback -> Tier 1 standard rotation (requires `confirm-reencrypt-encryption-password-control`)
-                checkBooleanCheckbox("move-old-encryption-password-to-fallback-control")
-                assert(! resolveObject[XFormsControl]("danger-confirm-system-password-input").exists(_.isRelevant))
-                checkBooleanCheckbox("confirm-reencrypt-encryption-password-control")
-                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "field-encryption-rotated-in-session").stringValue == "true")
+                  // Re-enable fallback -> Tier 1 standard rotation (requires `confirm-reencrypt-encryption-password-control`)
+                  checkBooleanCheckbox("move-old-encryption-password-to-fallback-control")
+                  assert(! resolveObject[XFormsControl]("danger-confirm-system-password-input").exists(_.isRelevant))
+                  checkBooleanCheckbox("confirm-reencrypt-encryption-password-control")
+                  activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "field-encryption-rotated-in-session").stringValue == "true")
 
-                // F.2b: Second rotation in the SAME unsaved edit session (`rotatedPass2 -> rotatedPass3`) MUST preserve `bootLegacyFep` in `read-fallback`!
-                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
-                assert(! resolveObject[XFormsControl]("move-old-encryption-password-to-fallback-control").exists(_.isRelevant))
-                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass3)
-                checkBooleanCheckbox("confirm-reencrypt-encryption-password-control")
-                checkBooleanCheckbox("confirm-saved-encryption-password-control")
-                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+                  // F.2b: Second rotation in the SAME unsaved edit session (`rotatedPass2 -> rotatedPass3`) MUST preserve `bootLegacyFep` in `read-fallback`!
+                  activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                  assert(! resolveObject[XFormsControl]("move-old-encryption-password-to-fallback-control").exists(_.isRelevant))
+                  setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass3)
+                  checkBooleanCheckbox("confirm-reencrypt-encryption-password-control")
+                  checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                  activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
 
-                val sysAfterDoubleRot = instance("fr-configuration-instance").get.rootElement / "system-secrets"
-                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", (sysAfterDoubleRot / "field-encryption-password" /@ "envelope").stringValue).get._1 == rotatedPass3)
-                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", (sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "envelope").stringValue).get._1 == bootLegacyFep)
+                  val sysAfterDoubleRot = instance("fr-configuration-instance").get.rootElement / "system-secrets"
+                  assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", (sysAfterDoubleRot / "field-encryption-password" /@ "envelope").stringValue).get._1 == rotatedPass3)
+                  assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", (sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "envelope").stringValue).get._1 == bootLegacyFep)
 
-                // Save -> resets `field-encryption-rotated-in-session` and snapshots `@saved-configured = 'true'` on `read-fallback`
-                SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
-                doc.afterExternalEvents(None)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "field-encryption-rotated-in-session").stringValue == "false")
-                assert((sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "saved-configured").stringValue == "true")
+                  // Save -> resets `field-encryption-rotated-in-session` and snapshots `@saved-configured = 'true'` on `read-fallback`
+                  SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+                  doc.afterExternalEvents(None)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "field-encryption-rotated-in-session").stringValue == "false")
+                  assert((sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "saved-configured").stringValue == "true")
 
-                // F.2c: Rotating AGAIN after save while a saved `read-fallback` already exists MUST require typing `ROTATE`
-                activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
-                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass4)
-                checkBooleanCheckbox("confirm-saved-encryption-password-control")
-                assert(resolveObject[XFormsControl]("danger-confirm-system-password-input").exists(_.isRelevant))
-                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+                  // F.2c: Rotating AGAIN after save while a saved `read-fallback` already exists MUST require typing `ROTATE`
+                  activateControlWithEvent(resolveObject[XFormsControl]("set-field-encryption-password-button").get.effectiveId)
+                  setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, rotatedPass4)
+                  checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                  assert(resolveObject[XFormsControl]("danger-confirm-system-password-input").exists(_.isRelevant))
+                  activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
 
-                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("danger-confirm-system-password-input").get.effectiveId, "ROTATE")
-                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
-                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", (sysAfterDoubleRot / "field-encryption-password" /@ "envelope").stringValue).get._1 == rotatedPass4)
-                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", (sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "envelope").stringValue).get._1 == rotatedPass3)
+                  setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("danger-confirm-system-password-input").get.effectiveId, "ROTATE")
+                  activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+                  assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password", (sysAfterDoubleRot / "field-encryption-password" /@ "envelope").stringValue).get._1 == rotatedPass4)
+                  assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", (sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "envelope").stringValue).get._1 == rotatedPass3)
 
-                // F.2d: Replacing an existing `read-fallback` directly MUST require typing `REPLACE` and must not offer Generate
-                activateControlWithEvent(resolveObject[XFormsControl]("replace-field-encryption-fallback-button").get.effectiveId)
-                assert(resolveObject[XFormsControl]("generate-system-password-button").forall(! _.isRelevant))
-                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, replacedFallback)
-                checkBooleanCheckbox("confirm-saved-encryption-password-control")
-                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
+                  // F.2d: Replacing an existing `read-fallback` directly MUST require typing `REPLACE` and must not offer Generate
+                  activateControlWithEvent(resolveObject[XFormsControl]("replace-field-encryption-fallback-button").get.effectiveId)
+                  assert(resolveObject[XFormsControl]("generate-system-password-button").forall(! _.isRelevant))
+                  setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("system-password-secret-control").get.effectiveId, replacedFallback)
+                  checkBooleanCheckbox("confirm-saved-encryption-password-control")
+                  activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "true")
 
-                setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("danger-confirm-system-password-input").get.effectiveId, "REPLACE")
-                activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
-                assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
-                assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", (sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "envelope").stringValue).get._1 == replacedFallback)
+                  setControlValueWithEventSearchNested(resolveObject[XFormsValueControl]("danger-confirm-system-password-input").get.effectiveId, "REPLACE")
+                  activateControlWithEvent(resolveObject[XFormsControl]("confirm-system-password-dialog-button").get.effectiveId)
+                  assert((instance("fr-configuration-ui-instance").get.rootElement / "system-password-dialog" / "open").stringValue == "false")
+                  assert(ConfigurationSecretCrypto.decrypt("oxf.fr.field-encryption.password.read-fallback", (sysAfterDoubleRot / "field-encryption-password-read-fallback" /@ "envelope").stringValue).get._1 == replacedFallback)
+                }
 
                 SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
                 doc.afterExternalEvents(None)
@@ -3162,7 +3211,7 @@ class ConfigurationUiE2eTest
 
             // F.3: End-to-end `/fr/service/persistence/verify-encryption` scan against SQLite `orbeon_form_data` + `orbeon_form_data_attach`
             // (resolving `rotatedPass4` and `replacedFallback` live from the encrypted `orbeon/configuration` row via `PersistencePropertyProvider`)
-            if (org.orbeon.oxf.common.Version.isPE) {
+            if (isPe) {
               PersistencePropertyProvider.invalidateCache()
 
             def insertFormDataRow(app: String, form: String, docId: String, xml: String, version: Int = 1): Unit =
@@ -3308,6 +3357,7 @@ class ConfigurationUiE2eTest
     }
 
     it("must cancel unsaved field-level encryption password rotations cleanly and handle import/remove and clear-fallback edge cases (#8262)") {
+      assume(org.orbeon.oxf.common.Version.isPE)
       val rootKey      = "Issue-8262-Root-Key-2026-Strong-Enough!"
       val bootFep      = "Boot-Field-Encryption-Pass-1-2026!"
       val rotatedPass2 = "Rotated-Field-Encryption-Pass-2-8262!"

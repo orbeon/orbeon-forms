@@ -583,9 +583,6 @@ trait FormRunnerPersistence {
     providerPropertyAsBoolean(findProvider(AppForm(app, form), FormOrData.Data).get, "sort", default = false)
   }
 
-  def isVersionHistoryDisabled(app: String, form: String)(implicit propertySet: PropertySet): Boolean =
-    propertySet.getBoolean(PersistenceProxyPropertyPrefix :: "disable-version-history" :: app :: form :: Nil mkString ".", default = false)
-
   def isActiveProvider(provider: String)(implicit propertySet: PropertySet): Boolean =
     providerPropertyAsBoolean(provider, "active", default = true)
 

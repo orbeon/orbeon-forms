@@ -606,6 +606,7 @@
             .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(20).xforms-hidden + li:nth-child(21):not(.xforms-hidden)::before,
             .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(20).xforms-hidden + li:nth-child(21).xforms-hidden + li:nth-child(22):not(.xforms-hidden)::before,
             .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(20).xforms-hidden + li:nth-child(21).xforms-hidden + li:nth-child(22).xforms-hidden + li:nth-child(23):not(.xforms-hidden)::before,
+            .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(20).xforms-hidden + li:nth-child(21).xforms-hidden + li:nth-child(22).xforms-hidden + li:nth-child(23).xforms-hidden + li:nth-child(24):not(.xforms-hidden)::before,
             .orbeon .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs &gt; li:nth-child(26):not(.xforms-hidden)::before {
                 content: "";
                 display: block;
@@ -1123,7 +1124,7 @@
             .orbeon .fr-config-filtering .fr-config-category-tabs &gt; .tabs-left &gt; .nav-tabs {
                 display: none;
             }
-            .orbeon .fr-config-filtering .fr-config-category-tabs &gt; .tabs-left &gt; .tab-content &gt; .tab-pane {
+            .orbeon .fr-config-filtering .fr-config-category-tabs &gt; .tabs-left &gt; .tab-content &gt; .tab-pane:not(.xforms-hidden) {
                 display: block;
                 margin-bottom: 24px;
             }
@@ -4429,11 +4430,11 @@
                             <!-- Detail Page -->
                             <fr:tab
                                 id="detail-tab"
-                                visible="$is-global-scope or exists($active-scope/curated/detail/*[xxf:is-blank($active-scope-profiles) or @has-profiles = 'true'])">
+                                visible="$is-global-scope or exists($active-scope/curated/detail/*[(fr:is-pe() or not(self::detail-ai-enable)) and (xxf:is-blank($active-scope-profiles) or @has-profiles = 'true')])">
                                 <xf:label
                                     mediatype="text/html"
                                     value="
-                                        let $c := count($active-scope/curated/detail/*[string(@override) = 'true' and ($is-global-scope or xxf:is-blank($active-scope-profiles) or @has-profiles = 'true')])
+                                        let $c := count($active-scope/curated/detail/*[(fr:is-pe() or not(self::detail-ai-enable)) and string(@override) = 'true' and ($is-global-scope or xxf:is-blank($active-scope-profiles) or @has-profiles = 'true')])
                                         return concat(
                                             $form-resources/detail-section/label,
                                             if ($c gt 0) then concat(' &lt;span class=&quot;badge fr-config-tab-badge&quot;&gt;', $c, '&lt;/span&gt;') else ''
@@ -5000,30 +5001,32 @@
                                         </fr:grid>
                                     </xh:div>
 
-                                    <xh:div class="fr-config-subgroup">
-                                        <xh:div class="fr-config-subgroup-header">
-                                            <xh:span class="fr-config-toggle-card-title">
-                                                <xf:output ref="$form-resources/ai-section/label"/>
-                                            </xh:span>
+                                    <xf:group ref=".[fr:is-pe()]">
+                                        <xh:div class="fr-config-subgroup">
+                                            <xh:div class="fr-config-subgroup-header">
+                                                <xh:span class="fr-config-toggle-card-title">
+                                                    <xf:output ref="$form-resources/ai-section/label"/>
+                                                </xh:span>
+                                            </xh:div>
+                                            <fr:grid id="detail-ai-grid" ref="$active-scope/curated/detail">
+                                                <fr:c x="1" y="1" w="12">
+                                                    <xf:select1 id="detail-ai-enable-value-control" appearance="segmented" ref="detail-ai-enable/@selection" class="fr-config-select1">
+                                                        <xf:label ref="$form-resources/detail-ai-enable/label"/>
+                                                        <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/detail-ai-enable/hint else replace($form-resources/detail-ai-enable/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                        <xf:alert ref="$form-resources/alerts/invalid-value"/>
+                                                        <xf:itemset ref="$form-resources/detail-ai-enable/item">
+                                                            <xf:label ref="label"/>
+                                                            <xf:value ref="value"/>
+                                                        </xf:itemset>
+                                                        <xf:action event="xforms-value-changed">
+                                                            <xf:setvalue ref="../@override" value="if (context() = '__default__') then 'false' else 'true'"/>
+                                                            <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
+                                                        </xf:action>
+                                                    </xf:select1>
+                                                </fr:c>
+                                            </fr:grid>
                                         </xh:div>
-                                        <fr:grid id="detail-ai-grid" ref="$active-scope/curated/detail">
-                                            <fr:c x="1" y="1" w="12">
-                                                <xf:select1 id="detail-ai-enable-value-control" appearance="segmented" ref="detail-ai-enable/@selection" class="fr-config-select1">
-                                                    <xf:label ref="$form-resources/detail-ai-enable/label"/>
-                                                    <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/detail-ai-enable/hint else replace($form-resources/detail-ai-enable/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
-                                                    <xf:alert ref="$form-resources/alerts/invalid-value"/>
-                                                    <xf:itemset ref="$form-resources/detail-ai-enable/item">
-                                                        <xf:label ref="label"/>
-                                                        <xf:value ref="value"/>
-                                                    </xf:itemset>
-                                                    <xf:action event="xforms-value-changed">
-                                                        <xf:setvalue ref="../@override" value="if (context() = '__default__') then 'false' else 'true'"/>
-                                                        <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
-                                                    </xf:action>
-                                                </xf:select1>
-                                            </fr:c>
-                                        </fr:grid>
-                                    </xh:div>
+                                    </xf:group>
                                 </xh:div>
                             </fr:tab>
 
@@ -8451,7 +8454,7 @@
                             <!-- AI Assistant -->
                             <fr:tab
                                 id="ai-tab"
-                                visible="$is-global-scope or exists($active-scope/curated/ai/*[xxf:is-blank($active-scope-profiles) or @has-profiles = 'true'])">
+                                visible="fr:is-pe() and ($is-global-scope or exists($active-scope/curated/ai/*[xxf:is-blank($active-scope-profiles) or @has-profiles = 'true']))">
                                 <xf:label
                                     mediatype="text/html"
                                     value="
@@ -8467,6 +8470,7 @@
                                         <xf:output ref="$form-resources/ai-section/label"/>
                                     </xh:h3>
                                 </xh:div>
+                                <xf:group ref=".[fr:is-pe()]">
                                 <xh:div class="fr-config-subgroups">
                                     <!-- Subgroup 1: Form Builder AI Assistant -->
                                     <xh:div class="fr-config-subgroup">
@@ -9166,12 +9170,13 @@
                                         </xf:repeat>
                                     </xh:div>
                                 </xh:div>
+                                </xf:group>
                             </fr:tab>
 
                             <!-- Model Context Protocol (MCP) -->
                             <fr:tab
                                 id="mcp-tab"
-                                visible="$is-global-scope or exists($active-scope/curated/mcp/*[xxf:is-blank($active-scope-profiles) or @has-profiles = 'true'])">
+                                visible="fr:is-pe() and ($is-global-scope or exists($active-scope/curated/mcp/*[xxf:is-blank($active-scope-profiles) or @has-profiles = 'true']))">
                                 <xf:label
                                     mediatype="text/html"
                                     value="
@@ -9187,6 +9192,7 @@
                                         <xf:output ref="$form-resources/mcp-section/label"/>
                                     </xh:h3>
                                 </xh:div>
+                                <xf:group ref=".[fr:is-pe()]">
                                 <xh:div class="fr-config-subgroups">
                                     <xh:div class="fr-config-subgroup">
                                         <xh:div class="fr-config-subgroup-header">
@@ -9431,6 +9437,7 @@
                                         </xf:group>
                                     </xh:div>
                                 </xh:div>
+                                </xf:group>
                             </fr:tab>
 
                             <!-- Authentication & Security -->
@@ -9792,7 +9799,7 @@
                                     mediatype="text/html"
                                     value="
                                         let $c :=
-                                            (if ($is-global-scope) then count(instance('fr-configuration-instance')/system-secrets/(field-encryption-password | field-encryption-password-read-fallback)[xxf:non-blank(@envelope)]) else 0) +
+                                            (if ($is-global-scope and fr:is-pe()) then count(instance('fr-configuration-instance')/system-secrets/(field-encryption-password | field-encryption-password-read-fallback)[xxf:non-blank(@envelope)]) else 0) +
                                             count($active-scope/secrets/secret[xxf:non-blank(@envelope)])
                                         return concat(
                                             $form-resources/encryption-section/label,
@@ -9904,7 +9911,7 @@
 
                                 <xh:div class="fr-config-subgroups">
                                     <!-- Subgroup 1: Field-Level Encryption (Global Settings only) -->
-                                    <xf:group ref="instance('fr-configuration-instance')/system-secrets[$is-global-scope]">
+                                    <xf:group ref="instance('fr-configuration-instance')/system-secrets[$is-global-scope and fr:is-pe()]">
                                         <xf:var
                                             name="fep-matches-filter"
                                             value="

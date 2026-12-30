@@ -16,6 +16,7 @@ package org.orbeon.oxf.xforms.analysis
 import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
 import org.orbeon.oxf.xforms.action.XFormsAPI
+import org.orbeon.oxf.xforms.control.XFormsSingleNodeControl
 import org.orbeon.oxf.xml.dom.Converter.*
 import org.orbeon.scaxon.SimplePath.*
 import org.scalatest.funspec.AnyFunSpecLike
@@ -378,6 +379,101 @@ class NonRelevantMipTest
           setControlValueWithEventSearchNested("show-input", "true")
           assert((root / "multi-att" / *).isEmpty)
           assert(! isValid("multi-att-control"))
+        }
+      }
+    }
+
+    it("must honor inner `nonrelevant-removes-children` and `xxf:nonrelevant='keep'` binds when an outer mirrored XBL section becomes non-relevant") {
+      val doc =
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:xbl="http://www.w3.org/ns/xbl"
+          xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+          xmlns:my="http://example.org/my"
+          xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xh:head>
+            <xbl:xbl>
+              <xbl:binding
+                id="my-multi-item"
+                element="my|multi-item"
+                xxbl:mode="binding nonrelevant-removes-children">
+                <xbl:template>
+                  <xf:output value="count(xxf:binding('my-multi-item')/*)"/>
+                </xbl:template>
+              </xbl:binding>
+              <xbl:binding
+                id="my-mirrored-section"
+                element="my|mirrored-section">
+                <xbl:implementation>
+                  <xf:model id="mirrored-model">
+                    <xf:instance id="mirrored-instance" xxbl:mirror="true"><_/></xf:instance>
+                    <xf:bind id="mirrored-root-bind" ref="instance('mirrored-instance')" xxf:nonrelevant="empty">
+                      <xf:bind id="inner-text-bind" ref="inner-text"/>
+                      <xf:bind id="inner-keep-bind" ref="inner-keep" xxf:nonrelevant="keep"/>
+                      <xf:bind id="inner-multi-bind" ref="inner-multi" required="true()"/>
+                    </xf:bind>
+                  </xf:model>
+                </xbl:implementation>
+                <xbl:template>
+                  <xf:group model="mirrored-model">
+                    <xf:input id="inner-text-control" bind="inner-text-bind"/>
+                    <xf:input id="inner-keep-control" bind="inner-keep-bind"/>
+                    <my:multi-item id="inner-multi-control" bind="inner-multi-bind"/>
+                  </xf:group>
+                </xbl:template>
+              </xbl:binding>
+            </xbl:xbl>
+            <xf:model id="my-model" xxf:expose-xpath-types="true" xxf:xpath-analysis="true">
+              <xf:instance id="my-instance">
+                <form xmlns="">
+                  <show>true</show>
+                  <sec>
+                    <inner-text>hello</inner-text>
+                    <inner-keep>keep-me</inner-keep>
+                    <inner-multi>
+                      <_ filename="a.pdf">file:/tmp/a</_>
+                    </inner-multi>
+                  </sec>
+                </form>
+              </xf:instance>
+              <xf:bind ref="instance('my-instance')" xxf:nonrelevant="empty">
+                <xf:bind id="show-bind" ref="show" name="show" type="xs:boolean"/>
+                <xf:bind id="sec-bind" ref="sec" name="sec" relevant="$show = true()"/>
+              </xf:bind>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <xf:input id="show-input" bind="show-bind"/>
+            <xf:group id="sec-group" bind="sec-bind">
+              <my:mirrored-section id="mirrored-sec"/>
+            </xf:group>
+          </xh:body>
+        </xh:html>.toDocument
+
+      withTestExternalContext { _ =>
+        withActionAndDoc(setupDocument(doc)) {
+          val root = document.findInstance("my-instance").get.rootElement
+
+          def innerMultiControl =
+            resolveObjectInsideComponent[XFormsSingleNodeControl](
+              "mirrored-sec",
+              targetStaticOrAbsoluteId = "inner-multi-control"
+            ).get
+
+          assert(innerMultiControl.isValid)
+
+          // Hide outer `sec`: `inner-text` cleared, `inner-keep` preserved, `inner-multi` `<_>` child deleted
+          setControlValueWithEventSearchNested("show-input", "false")
+          assert((root / "sec" / "inner-text").stringValue == "")
+          assert((root / "sec" / "inner-keep").stringValue == "keep-me")
+          assert((root / "sec" / "inner-multi" / *).isEmpty)
+
+          // Show outer `sec` again: `inner-multi-control` must now fail `required="true()"` validation
+          setControlValueWithEventSearchNested("show-input", "true")
+          assert(! innerMultiControl.isValid)
+          assert((root / "sec" / "inner-keep").stringValue == "keep-me")
         }
       }
     }

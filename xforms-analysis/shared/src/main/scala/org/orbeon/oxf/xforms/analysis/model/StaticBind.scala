@@ -6,6 +6,7 @@ import org.orbeon.oxf.util.Whitespace.*
 import org.orbeon.oxf.util.{IndentedLogger, StaticXPath}
 import org.orbeon.oxf.xforms.analysis.*
 import org.orbeon.oxf.xforms.analysis.model.StaticBind.*
+import org.orbeon.oxf.xml.SaxonUtils
 import org.orbeon.oxf.xml.dom.Extensions.*
 import org.orbeon.saxon.functions.FunctionLibrary
 import org.orbeon.xforms.NonRelevantPolicy
@@ -53,6 +54,18 @@ class StaticBind(
   // Set during static analysis when a `ComponentControl` referencing this bind has
   // `xxbl:mode="... nonrelevant-removes-children"`
   var nonRelevantRemovesUnboundChildren: Boolean = false
+
+  val simpleElementNameOpt: Option[String] =
+    ref.map(_.trim).filter(SaxonUtils.isValidNCName)
+
+  // Set during static analysis when an XBL component with an `xxbl:mirror="true"` instance mirrors
+  // elements bound by this bind (e.g. a Form Runner section template)
+  var mirroredChildBinds: List[StaticBind] = Nil
+
+  def hasEmptyNonRelevantInSubtree: Boolean =
+    nonRelevantMIPOpt.exists(_.policy == NonRelevantPolicy.Empty) ||
+    childrenBindsIt.exists(_.hasEmptyNonRelevantInSubtree)        ||
+    mirroredChildBinds.exists(_.hasEmptyNonRelevantInSubtree)
 
   // All XPath MIPs
   val allMipNamesToXPathMIP: Map[MipName.XPath, List[XPathMIP]] = Map.empty[MipName.XPath, List[XPathMIP]] ++ customMipNameToXPathMIP ++ mipNameToXPathMIP

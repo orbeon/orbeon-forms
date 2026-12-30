@@ -578,6 +578,8 @@ object XFormsStaticStateSerializer {
             b += "nonRelevantMipOpt"           -> c.nonRelevantMIPOpt.asJson
           if (c.nonRelevantRemovesUnboundChildren)
             b += "nonRelevantRemovesUnboundChildren" -> Json.fromBoolean(true)
+          if (c.mirroredChildBinds.nonEmpty)
+            b += "mirroredChildBindRefs"      -> c.mirroredChildBinds.map(_.prefixedId).asJson
           if (c.mipNameToXPathMIP.nonEmpty)
             b += "mipNameToXPathMIP"           -> c.mipNameToXPathMIP.asJson
           if (c.customMipNameToXPathMIP.nonEmpty)

@@ -381,11 +381,14 @@ class PathMapXPathDependencies(
 
     // Remove all references to concrete models and instances
     val modelKey = ModelOrInstanceKey(model)
-    modelStates -= modelKey
+    modelStates               -= modelKey
     structuralChangeModelKeys -= modelKey
 
-    for (instance <- model.instancesIterator)
-      instancesByKey -= ModelOrInstanceKey(instance)
+    for (instance <- model.instancesIterator) {
+      val instanceKey = ModelOrInstanceKey(instance)
+      instancesByKey       -= instanceKey
+      refreshChangeset.map -= instanceKey
+    }
   }
 
   def refreshStart(): Unit =

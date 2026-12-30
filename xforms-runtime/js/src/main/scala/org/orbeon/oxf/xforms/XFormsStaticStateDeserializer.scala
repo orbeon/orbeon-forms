@@ -67,8 +67,9 @@ object XFormsStaticStateDeserializer {
     var collectedQNames         = IndexedSeq[dom.QName]()
     var collectedCommonBindings = IndexedSeq[CommonBinding]()
     var collectedScopes         = IndexedSeq[Scope]()
-    var collectedModelRefs      = Map[String, List[ElementAnalysis]]()
-    var collectedModelOrderings = Map[String, (Option[Iterable[String]], Option[Iterable[String]])]()
+    var collectedModelRefs        = Map[String, List[ElementAnalysis]]()
+    var collectedModelOrderings   = Map[String, (Option[Iterable[String]], Option[Iterable[String]])]()
+    val collectedMirroredBindRefs = mutable.ListBuffer[(StaticBind, List[String])]()
 
     var controlStack: List[ElementAnalysis] = Nil
 
@@ -704,6 +705,7 @@ object XFormsStaticStateDeserializer {
                   whitespaceMipOpt            <- c.getOrElse[Option[StaticBind.WhitespaceMIP]]("whitespaceMipOpt")(None)
                   nonRelevantMipOpt                 <- c.getOrElse[Option[StaticBind.NonRelevantMIP]]("nonRelevantMipOpt")(None)
                   nonRelevantRemovesUnboundChildren <- c.getOrElse[Boolean]("nonRelevantRemovesUnboundChildren")(false)
+                  mirroredChildBindRefs             <- c.getOrElse[List[String]]("mirroredChildBindRefs")(Nil)
                   customMIPNameToXPathMIP           <- c.getOrElse[Map[MipName.Custom, List[StaticBind.XPathMIP]]]("customMIPNameToXPathMIP")(Map.empty)
                   mipNameToXPathMIP                 <- c.getOrElse[Iterable[(MipName.XPath, List[StaticBind.XPathMIP])]]("mipNameToXPathMIP")(Nil)
                 } yield
@@ -725,7 +727,11 @@ object XFormsStaticStateDeserializer {
                     mipNameToXPathMIP,
                     customMIPNameToXPathMIP,
                     StaticBind.getBindTree(controlStack.headOption)
-                  ) |!> (_.nonRelevantRemovesUnboundChildren = nonRelevantRemovesUnboundChildren)
+                  ) |!> { sb =>
+                    sb.nonRelevantRemovesUnboundChildren = nonRelevantRemovesUnboundChildren
+                    if (mirroredChildBindRefs.nonEmpty)
+                      collectedMirroredBindRefs += sb -> mirroredChildBindRefs
+                  }
 
             //              var figuredAllBindRefAnalysis: Boolean = false
 
@@ -1130,6 +1136,18 @@ object XFormsStaticStateDeserializer {
         } locally {
           model.recalculateOrder  = recalculateOrder  map (_ map model.bindsById toList)
           model.defaultValueOrder = defaultValueOrder map (_ map model.bindsById toList)
+        }
+
+        // Resolve mirrored child bind references
+        for {
+          (staticBind, childBindRefs) <- collectedMirroredBindRefs
+        } locally {
+          staticBind.mirroredChildBinds =
+            childBindRefs.flatMap(Index.controlAnalysisMap.get(_).flatMap(_.narrowTo[StaticBind]))
+          if (staticBind.mirroredChildBinds.exists(_.hasEmptyNonRelevantInSubtree)) {
+            staticBind.bindTree.hasEmptyNonRelevantBind = true
+            staticBind.bindTree.mustRecalculate         = true
+          }
         }
 
         // Connect dependent models

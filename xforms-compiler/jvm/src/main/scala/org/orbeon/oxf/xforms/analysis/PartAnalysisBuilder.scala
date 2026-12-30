@@ -376,6 +376,8 @@ object PartAnalysisBuilder {
       staticBind.nonRelevantRemovesUnboundChildren = true
     }
 
+    linkMirroredModels(partAnalysisCtx, models)
+
     for (lhha <- lhhas)
       PartAnalysisSupport.attachToControl(partAnalysisCtx.findControlAnalysis, lhha)
 
@@ -438,7 +440,96 @@ object PartAnalysisBuilder {
       } locally {
         staticBind.nonRelevantRemovesUnboundChildren = true
       }
+
+      linkMirroredModels(partAnalysisCtx, partAnalysisCtx.iterateModels.toList)
     }
+
+  private def linkMirroredModels(
+    partAnalysisCtx: PartAnalysisContextAfterTree,
+    models         : Iterable[Model]
+  ): Unit = {
+
+    def extractMirroredChildBinds(innerModel: Model, mirrorInstance: Instance): List[StaticBind] = {
+      val isDefaultInstance = innerModel.instances.headOption.exists(_._2 eq mirrorInstance)
+      innerModel.topLevelBinds.flatMap { topBind =>
+        val trimmedRefOpt     = topBind.ref.map(_.trim)
+        val targetsMirrorRoot =
+          trimmedRefOpt.contains(s"instance('${mirrorInstance.staticId}')")   ||
+          trimmedRefOpt.contains(s"""instance("${mirrorInstance.staticId}")""") ||
+          (isDefaultInstance && (trimmedRefOpt.isEmpty || trimmedRefOpt.contains(".") || trimmedRefOpt.contains("instance()")))
+
+        if (targetsMirrorRoot)
+          topBind.childrenBinds
+        else if (isDefaultInstance && topBind.simpleElementNameOpt.isDefined)
+          List(topBind)
+        else
+          Nil
+      }
+    }
+
+    def findEnclosingOuterBind(cc: ComponentControl): Option[StaticBind] = {
+      val intermediateSteps = mutable.ListBuffer[ElementAnalysis]()
+      var anchorOpt         = Option.empty[ElementAnalysis]
+      val ancestorsIt       =
+        ElementAnalysis
+          .ancestorsIterator(cc, includeSelf = cc.commonBinding.modeBinding)
+          .filter(e => e.scope == cc.scope && e.hasBinding)
+
+      while (ancestorsIt.hasNext && anchorOpt.isEmpty) {
+        val next = ancestorsIt.next()
+        if (next.bind.isDefined)
+          anchorOpt = Some(next)
+        else
+          intermediateSteps += next
+      }
+
+      for {
+        anchor       <- anchorOpt
+        bindStaticId <- anchor.bind
+        outerModel   <- partAnalysisCtx.findModelByScopeAndBind(anchor.scope, bindStaticId)
+        anchorBind   <- outerModel.bindsById.get(bindStaticId)
+        resolvedBind <-
+          intermediateSteps.reverseIterator.foldLeft(Option(anchorBind)) {
+            case (Some(currBind), step) =>
+              step.ref.map(_.trim) match {
+                case Some(".") =>
+                  Some(currBind)
+                case Some(trimmedRef) =>
+                  currBind.childrenBinds.find(_.simpleElementNameOpt.contains(trimmedRef)).orElse {
+                    step match {
+                      case _: RepeatControl if currBind.childrenBinds.size == 1 => currBind.childrenBinds.headOption
+                      case _                                                    => None
+                    }
+                  }
+                case None =>
+                  None
+              }
+            case (None, _) =>
+              None
+          }
+      } yield
+        resolvedBind
+    }
+
+    // Reverse order so nested section templates propagate `hasEmptyNonRelevantBind` bottom-up
+    for {
+      innerModel     <- models.toList.reverseIterator
+      cc             <- innerModel.parent.collect { case c: ComponentControl => c }
+      mirrorInstance <- innerModel.instances.values.find(_.mirror)
+      childBinds     = extractMirroredChildBinds(innerModel, mirrorInstance)
+      if childBinds.nonEmpty
+      outerBind      <- findEnclosingOuterBind(cc)
+    } locally {
+      val newBinds = childBinds.filterNot(cb => outerBind.mirroredChildBinds.exists(_ eq cb))
+      if (newBinds.nonEmpty)
+        outerBind.mirroredChildBinds = outerBind.mirroredChildBinds ::: newBinds
+
+      if (innerModel.hasEmptyNonRelevantBind || childBinds.exists(_.hasEmptyNonRelevantInSubtree)) {
+        outerBind.bindTree.hasEmptyNonRelevantBind = true
+        outerBind.bindTree.mustRecalculate         = true
+      }
+    }
+  }
 
   // Analyze the entire tree of controls
   private def analyze(

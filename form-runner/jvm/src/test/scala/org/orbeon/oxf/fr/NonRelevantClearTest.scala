@@ -176,5 +176,77 @@ class NonRelevantClearTest
         }
       }
     }
+
+    it("must delete `<_>` elements and honor inner `keep` overrides inside section templates for both inner and outer non-relevance") {
+      val (processorService, Some(doc), _) =
+        runFormRunner("issue", "2760-section-template", "new")
+
+      withTestExternalContext { _ =>
+        withFormRunnerDocument(processorService, doc) {
+          val root = doc.findInstance("fr-form-instance").get.rootElement
+
+          val showSt       = resolveObject[XFormsValueControl]("show-st-control").get
+          val showKeepSt   = resolveObject[XFormsValueControl]("show-keep-st-control").get
+          val showRepRow2  = resolveObject[XFormsValueControl]("show-rep-row2-control").get
+          val outerSummary = resolveObject[XFormsValueControl]("outer-summary-control").get
+
+          def stContentControl = resolveObject[XFormsComponentControl]("st-section-content-control").get
+          def findInnerControl[T <: org.orbeon.oxf.xforms.control.XFormsControl : scala.reflect.ClassTag](staticId: String): T =
+            ControlsIterator(stContentControl, includeSelf = false)
+              .collectFirst { case c: T if c.staticControl.staticId == staticId => c }
+              .get
+
+          // 1. Initial load:
+          //    - `st-section` is relevant; `st-calc` initialized to `"keep-me|2"`, `outer-summary` to `"keep-me:2:keep-me|2"`
+          //    - `st-init-hidden` is initially non-relevant (`onCreate` never ran): `<_>` deleted, `st-text` & `st-calc` cleared, `st-keep` preserved!
+          assert(getControlValue(outerSummary.effectiveId) == "keep-me:2:keep-me|2")
+          assert(findInnerControl[XFormsComponentControl]("st-inner-att-control").isValid)
+          assert(findInnerControl[XFormsComponentControl]("st-outer-att-control").isValid)
+
+          assert((root / "st-init-hidden" / "grid-1" / "st-outer-att" / *).isEmpty)
+          assert((root / "st-init-hidden" / "grid-1" / "st-text").stringValue == "")
+          assert((root / "st-init-hidden" / "grid-1" / "st-calc").stringValue == "")
+          assert((root / "st-init-hidden" / "grid-1" / "st-keep").stringValue == "init-keep")
+
+          // 2. Inner non-relevance inside section template: hide `st-inner-att` -> `<_>` deleted & mirrored out to `fr-form-instance`
+          val showInner = findInnerControl[XFormsValueControl]("show-inner-control")
+          setControlValueWithEventSearchNested(showInner.effectiveId, "false")
+          assert((root / "st-section" / "grid-1" / "st-inner-att" / *).isEmpty)
+
+          setControlValueWithEventSearchNested(showInner.effectiveId, "true")
+          assert(! findInnerControl[XFormsComponentControl]("st-inner-att-control").isValid)
+
+          // 3. Outer `<fr:section>` non-relevance: hide `st-section`
+          //    -> `st-outer-att` `<_>` children deleted, `st-text` & `st-calc` cleared, `st-keep` preserved, `outer-summary` cascades in same RRR
+          setControlValueWithEventSearchNested(showSt.effectiveId, "false")
+          assert((root / "st-section" / "grid-1" / "st-outer-att" / *).isEmpty)
+          assert((root / "st-section" / "grid-1" / "st-text").stringValue == "")
+          assert((root / "st-section" / "grid-1" / "st-calc").stringValue == "")
+          assert((root / "st-section" / "grid-1" / "st-keep").stringValue == "keep-me")
+          assert(getControlValue(outerSummary.effectiveId) == "keep-me:0:")
+
+          // Show `st-section` again -> `st-outer-att` must fail `required`, `st-keep` stays `"keep-me"`, `st-calc` recomputes `"keep-me|0"`
+          setControlValueWithEventSearchNested(showSt.effectiveId, "true")
+          assert(! findInnerControl[XFormsComponentControl]("st-outer-att-control").isValid)
+          assert((root / "st-section" / "grid-1" / "st-keep").stringValue == "keep-me")
+          assert(getControlValue(findInnerControl[XFormsValueControl]("st-calc-control").effectiveId) == "keep-me|0")
+          assert(getControlValue(outerSummary.effectiveId) == "keep-me:0:keep-me|0")
+
+          // 4. Outer `<fr:section>` with `xxf:nonrelevant="keep"` override: hiding `st-keep-section` preserves `<_>` and text
+          setControlValueWithEventSearchNested(showKeepSt.effectiveId, "false")
+          assert((root / "st-keep-section" / "grid-1" / "st-outer-att" / "_").size == 1)
+          assert((root / "st-keep-section" / "grid-1" / "st-text").stringValue == "keep-outer-text")
+
+          // 5. Repeated `<fr:section>` hosting section template: hiding iteration 2 clears row 2 `<_>` & text, keeps row 2 `st-keep` and row 1
+          setControlValueWithEventSearchNested(showRepRow2.effectiveId, "false")
+          val repRows = (root / "rep-st" / "rep-st-iteration").toList
+          assert((repRows(0) / "grid-1" / "st-outer-att" / "_").size == 1)
+          assert((repRows(0) / "grid-1" / "st-text").stringValue == "row1-text")
+          assert((repRows(1) / "grid-1" / "st-outer-att" / *).isEmpty)
+          assert((repRows(1) / "grid-1" / "st-text").stringValue == "")
+          assert((repRows(1) / "grid-1" / "st-keep").stringValue == "row2-keep")
+        }
+      }
+    }
   }
 }

@@ -25,7 +25,7 @@ import org.orbeon.oxf.xforms.event.Dispatch.EventListener
 import org.orbeon.oxf.xforms.event.XFormsEvents.*
 import org.orbeon.oxf.xforms.event.events.{XFormsDeleteEvent, XFormsInsertEvent, XXFormsReplaceEvent, XXFormsValueChangedEvent}
 import org.orbeon.oxf.xforms.event.{Dispatch, EventCollector, ListenersTrait, XFormsEvent}
-import org.orbeon.oxf.xforms.model.{DataModel, XFormsInstance}
+import org.orbeon.oxf.xforms.model.{DataModel, InstanceData, XFormsInstance}
 import org.orbeon.oxf.xforms.xbl.XBLContainer
 import org.orbeon.oxf.xml.SaxonUtils
 import org.orbeon.oxf.xml.dom.Extensions.*
@@ -163,7 +163,9 @@ object InstanceMirror {
       else
         outerNode ancestorOrSelf *
 
-    val inScope = ancestors intersect List(referenceNode) nonEmpty
+    val inScope =
+      InstanceData.getInheritedRelevant(referenceNode) &&
+      (ancestors intersect List(referenceNode) nonEmpty)
 
     def namespaces =
       NamespaceMapping(
@@ -281,19 +283,23 @@ object InstanceMirror {
 
     (_, innerNode, siblingIndexOpt) =>
 
-      // The path to the inner node looks like `a :: b[i1] :: c[i2] :: Nil`, where `a` is the root element.
-      // The outer element is allowed to have another name. So we create a relative path starting at `/a`,
-      // which can be applied to the outer element.
-      val relativePath = getNodePath(innerNode, siblingIndexOpt).tail mkString "/"
+      if (! InstanceData.getInheritedRelevant(outerNode)) {
+        NonRelevant
+      } else {
+        // The path to the inner node looks like `a :: b[i1] :: c[i2] :: Nil`, where `a` is the root element.
+        // The outer element is allowed to have another name. So we create a relative path starting at `/a`,
+        // which can be applied to the outer element.
+        val relativePath = getNodePath(innerNode, siblingIndexOpt).tail mkString "/"
 
-      if (relativePath.isEmpty)
-        // The root element
-        Match(outerInstance, outerNode)
-      else {
-        // Apply path to find node in outer instance
-        Option(evalOne(outerNode, relativePath)) match {
-          case Some(newNode: om.NodeInfo) => Match(outerInstance, newNode)
-          case _                       => Continue
+        if (relativePath.isEmpty)
+          // The root element
+          Match(outerInstance, outerNode)
+        else {
+          // Apply path to find node in outer instance
+          Option(evalOne(outerNode, relativePath)) match {
+            case Some(newNode: om.NodeInfo) => Match(outerInstance, newNode)
+            case _                          => Continue
+          }
         }
       }
   }

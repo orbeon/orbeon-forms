@@ -200,23 +200,25 @@ trait CalculateBindOps {
           collector    = collector
         )
 
+      def clearUnboundUnnamespacedAttributes(elem: om.NodeInfo, locationData: LocationData): Boolean = {
+        var attChanged = false
+        val attIt      = elem.iterateAxis(SaxonUtils.AttributeAxisInfo)
+        var next       = attIt.next()
+        while (next ne null) {
+          val att = next.asInstanceOf[om.NodeInfo]
+          if (att.getURI.isEmpty && ! InstanceData.hasBindNodes(att))
+            attChanged = setEmptyIfChanged(att, locationData) || attChanged
+          next = attIt.next()
+        }
+        attChanged
+      }
+
       def clearElementAndUnboundDescendants(
         elem                  : om.NodeInfo,
         locationData          : LocationData,
         removeUnboundChildren : Boolean
       ): Boolean = {
-        var elemChanged = false
-
-        locally {
-          val attIt = elem.iterateAxis(SaxonUtils.AttributeAxisInfo)
-          var next  = attIt.next()
-          while (next ne null) {
-            val att = next.asInstanceOf[om.NodeInfo]
-            if (att.getURI.isEmpty && ! InstanceData.hasBindNodes(att))
-              elemChanged = setEmptyIfChanged(att, locationData) || elemChanged
-            next = attIt.next()
-          }
-        }
+        var elemChanged = clearUnboundUnnamespacedAttributes(elem, locationData)
 
         if (removeUnboundChildren) {
           val unboundChildElems = mutable.ListBuffer[om.NodeInfo]()
@@ -273,20 +275,93 @@ trait CalculateBindOps {
         elemChanged
       }
 
+      def clearMirroredElement(
+        elem            : om.NodeInfo,
+        mirroredBinds   : List[StaticBind],
+        inheritedPolicy : NonRelevantPolicy,
+        locationData    : LocationData
+      ): Boolean = {
+        var elemChanged = false
+
+        if (inheritedPolicy == NonRelevantPolicy.Empty)
+          elemChanged = clearUnboundUnnamespacedAttributes(elem, locationData) || elemChanged
+
+        var hasChildElement = false
+        val childIt         = elem.iterateAxis(SaxonUtils.ChildAxisInfo)
+        var next            = childIt.next()
+        while (next ne null) {
+          next match {
+            case child: om.NodeInfo if child.getNodeKind == ELEMENT_NODE =>
+              hasChildElement = true
+              if (! InstanceData.hasBindNodes(child)) {
+                val childBindOpt =
+                  if (child.getURI.isEmpty)
+                    mirroredBinds.find(_.simpleElementNameOpt.contains(child.getLocalPart))
+                  else
+                    None
+
+                val childPolicy =
+                  childBindOpt
+                    .flatMap(_.nonRelevantMIPOpt.map(_.policy))
+                    .getOrElse(inheritedPolicy)
+
+                val nestedMirroredBinds =
+                  childBindOpt.toList.flatMap { b =>
+                    if (b.childrenBinds.nonEmpty) b.childrenBinds else b.mirroredChildBinds
+                  }
+
+                if (nestedMirroredBinds.nonEmpty) {
+                  elemChanged = clearMirroredElement(
+                    elem            = child,
+                    mirroredBinds   = nestedMirroredBinds,
+                    inheritedPolicy = childPolicy,
+                    locationData    = locationData
+                  ) || elemChanged
+                } else if (childPolicy == NonRelevantPolicy.Empty) {
+                  elemChanged = clearElementAndUnboundDescendants(
+                    elem                  = child,
+                    locationData          = locationData,
+                    removeUnboundChildren = childBindOpt.exists(_.nonRelevantRemovesUnboundChildren)
+                  ) || elemChanged
+                }
+              }
+            case _ =>
+          }
+          next = childIt.next()
+        }
+
+        if (! hasChildElement && inheritedPolicy == NonRelevantPolicy.Empty)
+          elemChanged = setEmptyIfChanged(elem, locationData) || elemChanged
+
+        elemChanged
+      }
+
       iterateBinds(
         topLevelBinds,
         bindNode =>
-          if (isNonRelevantAndEmpty(bindNode)) {
-            val node = bindNode.node
+          if ((bindNode.node ne null) && ! InstanceData.getInheritedRelevant(bindNode.node)) {
+            val node   = bindNode.node
+            val policy = InstanceData.getInheritedNonRelevantPolicy(node)
             node.getNodeKind match {
               case ATTRIBUTE_NODE =>
-                changed = setEmptyIfChanged(node, bindNode.locationData) || changed
+                if (policy == NonRelevantPolicy.Empty)
+                  changed = setEmptyIfChanged(node, bindNode.locationData) || changed
               case ELEMENT_NODE =>
-                changed = clearElementAndUnboundDescendants(
-                  elem                  = node,
-                  locationData          = bindNode.locationData,
-                  removeUnboundChildren = bindNode.staticBind.nonRelevantRemovesUnboundChildren
-                ) || changed
+                val mirroredBinds = bindNode.staticBind.mirroredChildBinds
+                if (mirroredBinds.nonEmpty) {
+                  changed = clearMirroredElement(
+                    elem            = node,
+                    mirroredBinds   = mirroredBinds,
+                    inheritedPolicy = policy,
+                    locationData    = bindNode.locationData
+                  ) || changed
+                } else if (policy == NonRelevantPolicy.Empty) {
+                  changed = clearElementAndUnboundDescendants(
+                    elem                  = node,
+                    locationData          = bindNode.locationData,
+                    removeUnboundChildren = bindNode.staticBind.nonRelevantRemovesUnboundChildren
+                  ) || changed
+                }
               case _ =>
             }
           }

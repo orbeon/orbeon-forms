@@ -996,12 +996,19 @@
 
     <xsl:template match="fr:control-setvisited" mode="within-action-2018.2">
 
-        <xsl:param tunnel="yes" name="view-elem"    as="element()"/>
+        <xsl:param tunnel="yes" name="view-elem" as="element()"/>
 
-        <xsl:variable name="to-control-name" select="@control/string()" as="xs:string"/>
-<!--        Q: How to handle `at`? -->
-<!--        <xsl:variable name="at"              select="@at/string()"      as="xs:string?"/>-->
-        <xsl:variable name="visited"         select="@visited/string()" as="xs:string?"/>
+        <xsl:variable name="to-control-name"   select="@control/string()" as="xs:string"/>
+        <xsl:variable name="target-control-id" select="frf:findControlByNameUnderXPath($to-control-name, $view-elem)/@id/string()" as="xs:string?"/>
+        <xsl:variable name="at"                select="@at/string()"      as="xs:string?"/>
+        <xsl:variable name="visited"           select="@visited/string()" as="xs:string?"/>
+
+        <xsl:variable name="at-tokens" select="p:split($at)" as="xs:string*"/>
+        <xsl:for-each select="$at-tokens">
+            <xsl:if test="not(. = ('start', 'end', 'all') or (. castable as xs:integer and xs:integer(.) gt 0))">
+                <xsl:sequence select="error()"/>
+            </xsl:if>
+        </xsl:for-each>
 
         <xxf:log
             class="fr-action-impl"
@@ -1012,19 +1019,31 @@
             <xf:property name="action-type"  value="'{name(.)}'"/>
         </xxf:log>
 
-        <xxf:setvisited
+        <xf:action
             class="fr-action-impl"
-            control="{frf:findControlByNameUnderXPath($to-control-name, $view-elem)/@id}"
-            recurse="true"
-            visited="{($visited, 'true')[1]}"/>
+            iterate="frf:resolveTargetControlIdsRelativeToActionSource(xxf:get-document-attribute($current-action-id, 'action-source'), '{$target-control-id}', '{string-join($at-tokens, ' ')}')">
+            <xxf:setvisited
+                control="{{.}}"
+                recurse="true"
+                visited="{($visited, 'true')[1]}"/>
+        </xf:action>
 
     </xsl:template>
 
     <xsl:template match="fr:control-setfocus" mode="within-action-2018.2">
 
-        <xsl:param tunnel="yes" name="view-elem"    as="element()"/>
+        <xsl:param tunnel="yes" name="view-elem" as="element()"/>
 
-        <xsl:variable name="to-control-name" select="@control/string()" as="xs:string"/>
+        <xsl:variable name="to-control-name"   select="@control/string()" as="xs:string"/>
+        <xsl:variable name="target-control-id" select="frf:findControlByNameUnderXPath($to-control-name, $view-elem)/@id/string()" as="xs:string?"/>
+        <xsl:variable name="at"                select="@at/string()"      as="xs:string?"/>
+
+        <xsl:variable name="at-tokens" select="p:split($at)" as="xs:string*"/>
+        <xsl:for-each select="$at-tokens">
+            <xsl:if test="not(. = ('start', 'end') or (. castable as xs:integer and xs:integer(.) gt 0))">
+                <xsl:sequence select="error()"/>
+            </xsl:if>
+        </xsl:for-each>
 
         <xxf:log
             class="fr-action-impl"
@@ -1035,9 +1054,12 @@
             <xf:property name="action-type"  value="'{name(.)}'"/>
         </xxf:log>
 
-        <xf:setfocus
+        <xf:action
             class="fr-action-impl"
-            control="{frf:findControlByNameUnderXPath($to-control-name, $view-elem)/@id}"/>
+            iterate="frf:resolveTargetControlIdsRelativeToActionSource(xxf:get-document-attribute($current-action-id, 'action-source'), '{$target-control-id}', '{string-join($at-tokens, ' ')}')[1]">
+            <xf:setfocus
+                control="{{.}}"/>
+        </xf:action>
 
     </xsl:template>
 

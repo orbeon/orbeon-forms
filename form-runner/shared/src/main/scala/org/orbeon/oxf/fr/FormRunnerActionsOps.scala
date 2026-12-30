@@ -38,7 +38,7 @@ import org.orbeon.oxf.xforms.itemset.ItemsetSupport
 import org.orbeon.oxf.xforms.model.{BindIteration, BindNode, BindVariableResolver, InstanceData, RuntimeBind, XFormsModel}
 import org.orbeon.oxf.xforms.submission.SubmissionUtils
 import org.orbeon.oxf.xforms.xbl.XBLContainer
-import org.orbeon.oxf.xforms.{NodeInfoFactory, XFormsContainingDocument}
+import org.orbeon.oxf.xforms.{ControlTree, NodeInfoFactory, StaticStateGlobalOps, XFormsContainingDocument}
 import org.orbeon.saxon.om.{Item, NodeInfo, SequenceIterator}
 import org.orbeon.saxon.value.SequenceExtent
 import org.orbeon.scaxon.Implicits.*
@@ -157,6 +157,87 @@ trait FormRunnerActionsOps extends FormRunnerBaseOps {
       targetControlName,
       at
     ).map(_.toList)
+  }
+
+  //@XPathFunction
+  def resolveTargetControlIdsRelativeToActionSource(
+    actionSourceAbsoluteId : String,
+    targetControlStaticId  : String,
+    at                     : String
+  ): SequenceIterator = {
+
+    val xfc = XFormsFunction.context
+    val doc = xfc.containingDocument
+
+    doc.synchronizeAndRefresh()
+
+    val ops  = doc.staticOps
+    val tree = doc.controls.getCurrentControlTree
+
+    val resolvedAbsoluteIds: List[String] =
+      if (tree.children.isEmpty) {
+        Nil
+      } else {
+        Option(targetControlStaticId).flatMap(_.trimAllToOpt).toList.flatMap { staticId =>
+          val rawSourceEffectiveId =
+            Option(actionSourceAbsoluteId)
+              .flatMap(_.trimAllToOpt)
+              .filter(XFormsId.isAbsoluteId)
+              .map(XFormsId.absoluteIdToEffectiveId)
+              .getOrElse(xfc.sourceEffectiveId)
+
+          val targetPrefixedIdOpt =
+            Option(xfc.container.innerScope.prefixedIdForStaticId(staticId))
+              .orElse {
+                Try(ops.scopeForPrefixedId(XFormsId.getPrefixedId(rawSourceEffectiveId)))
+                  .toOption
+                  .flatMap(s => Option(s.prefixedIdForStaticId(staticId)))
+              }
+
+          targetPrefixedIdOpt.toList.flatMap { targetPrefixedId =>
+            val targetScope = ops.scopeForPrefixedId(targetPrefixedId)
+            val sourceEffectiveId =
+              Try(ops.scopeForPrefixedId(XFormsId.getPrefixedId(rawSourceEffectiveId)))
+                .toOption
+                .filter(_ == targetScope)
+                .map(_ => rawSourceEffectiveId)
+                .orElse(xfc.container.associatedControlOpt.map(_.effectiveId))
+                .getOrElse(rawSourceEffectiveId)
+
+            val tokens =
+              Option(at)
+                .map(_.trimAllToEmpty.splitTo[List]().map(TargetPosition.fromString))
+                .getOrElse(Nil)
+
+            val effectiveIds =
+              if (tokens.isEmpty) {
+                Controls.resolveControlsEffectiveIds(
+                  ops               = ops,
+                  tree              = tree,
+                  sourceEffectiveId = sourceEffectiveId,
+                  targetPrefixedId  = targetPrefixedId,
+                  followIndexes     = true
+                )
+              } else {
+                resolveControlEffectiveIdsWithAt(
+                  ops                    = ops,
+                  tree                   = tree,
+                  container              = xfc.container,
+                  actionSourceAbsoluteId = actionSourceAbsoluteId,
+                  sourceEffectiveId      = sourceEffectiveId,
+                  targetPrefixedId       = targetPrefixedId,
+                  targetStaticId         = staticId,
+                  tokens                 = tokens,
+                  at                     = at
+                )
+              }
+
+            effectiveIds.map(XFormsId.effectiveIdToAbsoluteId)
+          }
+        }
+      }
+
+    resolvedAbsoluteIds
   }
 
   //@XPathFunction
@@ -1265,6 +1346,133 @@ trait FormRunnerActionsOps extends FormRunnerBaseOps {
         case TargetPosition.All         => items.iterator
         case TargetPosition.Specific(p) => items.lift(p - 1).iterator
       }
+
+    def selectRepeatIndexes(size: Int, position: TargetPosition): List[Int] =
+      if (size <= 0)
+        Nil
+      else
+        position match {
+          case TargetPosition.Start       => List(1)
+          case TargetPosition.End         => List(size)
+          case TargetPosition.All         => (1 to size).toList
+          case TargetPosition.Specific(p) => if (p <= size) List(p) else Nil
+        }
+
+    def resolveOuterRepeatIndexes(
+      tree                   : ControlTree,
+      container              : XBLContainer,
+      sourceEffectiveId      : String,
+      outerRepeatsRootToLeaf : List[RepeatControl]
+    ): List[Int] =
+      if (outerRepeatsRootToLeaf.isEmpty) {
+        Nil
+      } else {
+        val candidateEffIds =
+          container.associatedControlOpt.map(_.effectiveId).toList :+ sourceEffectiveId
+
+        val fromCandidateOpt =
+          candidateEffIds
+            .iterator
+            .flatMap { effId =>
+              val repeats =
+                container.containingDocument.staticOps
+                  .findControlAnalysis(XFormsId.getPrefixedId(effId))
+                  .toList
+                  .flatMap(_.ancestorRepeatsAcrossParts)
+                  .reverse
+              val pairs = repeats.zip(XFormsId.getEffectiveIdSuffixParts(effId))
+              if (outerRepeatsRootToLeaf.forall(or => pairs.exists(_._1.prefixedId == or.prefixedId)))
+                Some(outerRepeatsRootToLeaf.flatMap(or => pairs.find(_._1.prefixedId == or.prefixedId).map(_._2)))
+              else
+                None
+            }
+            .nextOption()
+
+        fromCandidateOpt match {
+          case Some(indexesRootToLeaf) =>
+            indexesRootToLeaf.reverse
+          case None =>
+            outerRepeatsRootToLeaf.foldLeft(List.empty[Int]) { (indexesLeafToRoot, repeat) =>
+              tree.findRepeatControl(repeat.prefixedId + Controls.buildSuffix(indexesLeafToRoot)) match {
+                case Some(repeatControl) if repeatControl.getSize > 0 =>
+                  repeatControl.getIndex :: indexesLeafToRoot
+                case _ =>
+                  indexesLeafToRoot
+              }
+            }
+        }
+      }
+
+    def resolveControlEffectiveIdsWithAt(
+      ops                    : StaticStateGlobalOps,
+      tree                   : ControlTree,
+      container              : XBLContainer,
+      actionSourceAbsoluteId : String,
+      sourceEffectiveId      : String,
+      targetPrefixedId       : String,
+      targetStaticId         : String,
+      tokens                 : List[TargetPosition],
+      at                     : String
+    ): List[String] = {
+      val targetScope          = ops.scopeForPrefixedId(targetPrefixedId)
+      val allRepeatsRootToLeaf = ops.findControlAnalysis(targetPrefixedId).toList.flatMap(_.ancestorRepeatsAcrossParts).reverse
+      val (outerRepeatsRootToLeaf, sameScopeRepeatsRootToLeaf) =
+        allRepeatsRootToLeaf.span(_.scope != targetScope)
+
+      val outerIndexesLeafToRoot =
+        resolveOuterRepeatIndexes(tree, container, sourceEffectiveId, outerRepeatsRootToLeaf)
+
+      if (sameScopeRepeatsRootToLeaf.isEmpty) {
+        if (tokens.size == 1) {
+          val candidate = targetPrefixedId + Controls.buildSuffix(outerIndexesLeafToRoot)
+          tokens.head match {
+            case TargetPosition.Start | TargetPosition.End | TargetPosition.All | TargetPosition.Specific(1) =>
+              List(candidate)
+            case TargetPosition.Specific(_) =>
+              Nil
+          }
+        } else {
+          throw new IllegalArgumentException(s"too many `at` tokens (`$at`) specified for control `$targetStaticId`")
+        }
+      } else {
+        val totalDepth = sameScopeRepeatsRootToLeaf.size
+        if (tokens.size > totalDepth)
+          throw new IllegalArgumentException(s"too many `at` tokens (`$at`) specified for control `$targetStaticId`")
+
+        val commonIndexesRootToLeaf =
+          findCommonRepeatIndexes(container, actionSourceAbsoluteId, sameScopeRepeatsRootToLeaf, targetScope)
+
+        val remainingDepth = totalDepth - commonIndexesRootToLeaf.size
+
+        val positions =
+          if (tokens.size <= remainingDepth)
+            commonIndexesRootToLeaf.map(TargetPosition.Specific.apply) ::: padTargetPositions(tokens, remainingDepth)
+          else
+            padTargetPositions(tokens, totalDepth)
+
+        def searchNextRepeatLevel(
+          indexes      : List[Int],
+          repeatLevels : List[(String, TargetPosition)]
+        ): List[List[Int]] =
+          repeatLevels match {
+            case Nil =>
+              List(indexes)
+            case (repeatPrefixedId, position) :: tail =>
+              tree.findRepeatControl(repeatPrefixedId + Controls.buildSuffix(indexes)) match {
+                case None =>
+                  Nil
+                case Some(repeatControl) =>
+                  selectRepeatIndexes(repeatControl.getSize, position)
+                    .flatMap(i => searchNextRepeatLevel(i :: indexes, tail))
+              }
+          }
+
+        searchNextRepeatLevel(
+          indexes      = outerIndexesLeafToRoot,
+          repeatLevels = sameScopeRepeatsRootToLeaf.map(_.prefixedId).zip(positions)
+        ).map(indexes => targetPrefixedId + Controls.buildSuffix(indexes))
+      }
+    }
 
     def searchDescendantRuntimeBindsWithAt(
       targetAncestorOrSelf: List[StaticBind],

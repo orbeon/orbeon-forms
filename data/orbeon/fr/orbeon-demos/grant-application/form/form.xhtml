@@ -1,0 +1,751 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Research &amp; Innovation Grant Proposal</xh:title>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <proposal-overview>
+                        <proposal-overview-grid>
+                            <funding-track/>
+                            <project-title/>
+                            <host-institution/>
+                            <duration-months/>
+                            <research-keywords/>
+                            <public-abstract/>
+                            <technical-narrative/>
+                        </proposal-overview-grid>
+                    </proposal-overview>
+                    <research-team>
+                        <investigators>
+                            <investigators-iteration>
+                                <investigator-name/>
+                                <investigator-institution/>
+                                <investigator-role/>
+                                <investigator-fte/>
+                            </investigators-iteration>
+                        </investigators>
+                        <lead-selection-grid>
+                            <principal-investigator/>
+                        </lead-selection-grid>
+                    </research-team>
+                    <project-budget>
+                        <budget-items>
+                            <budget-items-iteration>
+                                <budget-category/>
+                                <item-description/>
+                                <direct-cost/>
+                            </budget-items-iteration>
+                        </budget-items>
+                        <budget-totals-grid>
+                            <total-direct-costs/>
+                            <indirect-rate/>
+                            <total-requested/>
+                        </budget-totals-grid>
+                    </project-budget>
+                    <ethics-submission>
+                        <ethics-submission-grid>
+                            <human-subjects>false</human-subjects>
+                            <irb-protocol-number/>
+                            <letters-of-support filename="" mediatype="" size=""/>
+                            <institutional-certification>false</institutional-certification>
+                            <sro-signature>false</sro-signature>
+                        </ethics-submission-grid>
+                    </ethics-submission>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="proposal-overview-bind" name="proposal-overview" ref="proposal-overview">
+                    <xf:bind id="proposal-overview-grid-bind" name="proposal-overview-grid" ref="proposal-overview-grid">
+                        <xf:bind id="funding-track-bind" name="funding-track" ref="funding-track" required="true()"/>
+                        <xf:bind id="project-title-bind" name="project-title" ref="project-title" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="host-institution-bind" name="host-institution" ref="host-institution" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="duration-months-bind" name="duration-months" ref="duration-months" type="xf:decimal" required="true()" xxf:default="24">
+                            <xf:constraint id="duration-months-val-1-validation" value="not(. castable as xs:decimal) or (xs:decimal(.) &gt;= 6 and xs:decimal(.) &lt;= 60)"/>
+                        </xf:bind>
+                        <xf:bind id="research-keywords-bind" name="research-keywords" ref="research-keywords" type="fr:tags-input"/>
+                        <xf:bind id="public-abstract-bind" name="public-abstract" ref="public-abstract" xxf:whitespace="trim" required="true()">
+                            <xf:constraint id="public-abstract-val-1-validation" value="xxf:max-length(500)"/>
+                        </xf:bind>
+                        <xf:bind id="technical-narrative-bind" name="technical-narrative" ref="technical-narrative" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="research-team-bind" name="research-team" ref="research-team">
+                    <xf:bind id="investigators-bind" name="investigators" ref="investigators">
+                        <xf:bind id="investigators-iteration-bind" name="investigators-iteration" ref="investigators-iteration">
+                            <xf:bind id="investigator-name-bind" name="investigator-name" ref="investigator-name" xxf:whitespace="trim" required="true()"/>
+                            <xf:bind id="investigator-institution-bind" name="investigator-institution" ref="investigator-institution" xxf:whitespace="trim" required="true()"/>
+                            <xf:bind id="investigator-role-bind" name="investigator-role" ref="investigator-role"/>
+                            <xf:bind id="investigator-fte-bind" name="investigator-fte" ref="investigator-fte" type="xf:decimal" constraint="not(. castable as xs:decimal) or (xs:decimal(.) &gt; 0 and xs:decimal(.) &lt;= 1.0)"/>
+                        </xf:bind>
+                    </xf:bind>
+                    <xf:bind id="lead-selection-grid-bind" name="lead-selection-grid" ref="lead-selection-grid">
+                        <xf:bind id="principal-investigator-bind" name="principal-investigator" ref="principal-investigator" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="project-budget-bind" name="project-budget" ref="project-budget">
+                    <xf:bind id="budget-items-bind" name="budget-items" ref="budget-items">
+                        <xf:bind id="budget-items-iteration-bind" name="budget-items-iteration" ref="budget-items-iteration">
+                            <xf:bind id="budget-category-bind" name="budget-category" ref="budget-category" required="true()"/>
+                            <xf:bind id="item-description-bind" name="item-description" ref="item-description" xxf:whitespace="trim" required="true()"/>
+                            <xf:bind id="direct-cost-bind" name="direct-cost" ref="direct-cost" type="xf:decimal" required="true()" constraint="xxf:non-negative() and xxf:fraction-digits(2)"/>
+                        </xf:bind>
+                    </xf:bind>
+                    <xf:bind id="budget-totals-grid-bind" name="budget-totals-grid" ref="budget-totals-grid">
+                        <xf:bind id="total-direct-costs-bind" name="total-direct-costs" ref="total-direct-costs" type="xf:decimal" readonly="true()" calculate="sum($direct-cost[. castable as xs:decimal]/xs:decimal(.), 0.0)"/>
+                        <xf:bind id="indirect-rate-bind" name="indirect-rate" ref="indirect-rate" type="xf:decimal" xxf:default="0.15" constraint="not(. castable as xs:decimal) or (xs:decimal(.) &gt;= 0 and xs:decimal(.) &lt;= 0.60)"/>
+                        <xf:bind id="total-requested-bind" name="total-requested" ref="total-requested" type="xf:decimal" readonly="true()" calculate="let $d := if ($total-direct-costs castable as xs:decimal) then xs:decimal($total-direct-costs) else 0.0, $r := if ($indirect-rate castable as xs:decimal) then xs:decimal($indirect-rate) else 0.0 return round-half-to-even($d * (1.0 + $r), 2)">
+                            <xf:constraint id="total-requested-val-1-validation" value="not(. castable as xs:decimal) or (let $cap := if ($funding-track = 'seed-100k') then 100000 else if ($funding-track = 'standard-500k') then 500000 else if ($funding-track = 'flagship-1m') then 1000000 else () return empty($cap) or xs:decimal(.) &lt;= $cap)"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="ethics-submission-bind" name="ethics-submission" ref="ethics-submission">
+                    <xf:bind id="ethics-submission-grid-bind" name="ethics-submission-grid" ref="ethics-submission-grid">
+                        <xf:bind id="human-subjects-bind" name="human-subjects" ref="human-subjects" type="xf:boolean" required="true()"/>
+                        <xf:bind id="irb-protocol-number-bind" name="irb-protocol-number" ref="irb-protocol-number" xxf:whitespace="trim" required="string($human-subjects) = 'true'" relevant="string($human-subjects) = 'true'"/>
+                        <xf:bind id="letters-of-support-bind" name="letters-of-support" ref="letters-of-support" type="xf:anyURI"/>
+                        <xf:bind id="institutional-certification-bind" name="institutional-certification" ref="institutional-certification" type="fr:agreement-checkbox" required="true()"/>
+                        <xf:bind id="sro-signature-bind" name="sro-signature" ref="sro-signature" type="fr:agreement-checkbox" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-demos</application-name>
+                    <form-name>grant-application</form-name>
+                    <title xml:lang="en">Research &amp; Innovation Grant Proposal</title>
+                    <description xml:lang="en">Free-navigation grant proposal wizard featuring numeric steppers, tags, character-counted abstracts, rich-text scientific narratives, live investigator dropdowns from repeated grids, and track-capped budget validation.</description>
+                    <title xml:lang="fr">Demande de subvention de recherche et d'innovation</title>
+                    <description xml:lang="fr">Assistant libre de dépôt de projet de recherche avec sélecteur numérique, mots-clés, résumé à compteur de caractères, éditeur riche, choix dynamique du chercheur principal et contrôle du plafond budgétaire.</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="grant-application.webp" mediatype="image/webp" size="13760">/fr/service/persistence/crud/orbeon-demos/grant-application/form/69b9afc8a156d70bedc8d6b2b3df79612210d5f5.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <wizard>true</wizard>
+                    <wizard-mode>free</wizard-mode>
+                    <wizard-section-status>true</wizard-section-status>
+                    <data-migration>enabled</data-migration>
+                    <density>comfortable</density>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                    <migration version="4.8.0">[{"path":"research-team/investigators","iteration-name":"investigators-iteration"},{"path":"project-budget/budget-items","iteration-name":"budget-items-iteration"}]</migration>
+                    <migration version="2019.1.0">{"migrations":[{"containerPath":[{"value":"proposal-overview"}],"newGridElem":{"value":"proposal-overview-grid"},"afterElem":null,"content":[{"value":"funding-track"},{"value":"project-title"},{"value":"host-institution"},{"value":"duration-months"},{"value":"research-keywords"},{"value":"public-abstract"},{"value":"technical-narrative"}],"topLevel":true},{"containerPath":[{"value":"research-team"}],"newGridElem":{"value":"lead-selection-grid"},"afterElem":{"value":"investigators"},"content":[{"value":"principal-investigator"}],"topLevel":true},{"containerPath":[{"value":"project-budget"}],"newGridElem":{"value":"budget-totals-grid"},"afterElem":{"value":"budget-items"},"content":[{"value":"total-direct-costs"},{"value":"indirect-rate"},{"value":"total-requested"}],"topLevel":true},{"containerPath":[{"value":"ethics-submission"}],"newGridElem":{"value":"ethics-submission-grid"},"afterElem":null,"content":[{"value":"human-subjects"},{"value":"irb-protocol-number"},{"value":"letters-of-support"},{"value":"institutional-certification"},{"value":"sro-signature"}],"topLevel":true}]}</migration>
+                    <source-document-id>dc9d488ebfc848bfc49eee3d10a991fe7819e640</source-document-id>
+                    <content-hash>b1701b905d6dd840ded0a98946068780</content-hash>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <proposal-overview>
+                            <label>Proposal Overview &amp; Abstract</label>
+                            <short-label>Overview</short-label>
+                            <help>Choose your funding track, project duration (6–60 months), keywords, 500-character public abstract, and rich-text narrative.</help>
+                        </proposal-overview>
+                        <research-team>
+                            <label>Investigators &amp; Lead Selection</label>
+                            <short-label>Research Team</short-label>
+                            <help>List key investigators in the repeated table; the Principal Investigator dropdown updates live from those rows.</help>
+                        </research-team>
+                        <project-budget>
+                            <label>Itemized Project Budget</label>
+                            <short-label>Budget</short-label>
+                            <help>Enter direct cost lines and your institutional indirect overhead rate; the total award is checked against your funding track ceiling.</help>
+                        </project-budget>
+                        <ethics-submission>
+                            <label>Ethics Compliance &amp; Institutional Sign-Off</label>
+                            <short-label>Ethics &amp; Sign-Off</short-label>
+                            <help>Disclose human-subjects oversight, attach letters of institutional support, and obtain Sponsored Research Office endorsement.</help>
+                        </ethics-submission>
+                        <funding-track>
+                            <label>Funding Track &amp; Award Ceiling</label>
+                            <hint>Total requested budget is validated against the selected track cap</hint>
+                            <item>
+                                <label>Exploratory Seed Grant (Up to 100,000)</label>
+                                <hint>6–18 month proof-of-concept and feasibility studies</hint>
+                                <value>seed-100k</value>
+                            </item>
+                            <item>
+                                <label>Standard Research Award (Up to 500,000)</label>
+                                <hint>18–36 month single- or dual-institution research program</hint>
+                                <value>standard-500k</value>
+                            </item>
+                            <item>
+                                <label>Multi-Center Flagship Consortium (Up to 1,000,000)</label>
+                                <hint>24–60 month interdisciplinary translational consortium</hint>
+                                <value>flagship-1m</value>
+                            </item>
+                        </funding-track>
+                        <project-title>
+                            <label>Proposal Title</label>
+                            <hint>Concise descriptive project title</hint>
+                        </project-title>
+                        <host-institution>
+                            <label>Lead Host Institution</label>
+                            <hint>University, institute, or hospital</hint>
+                        </host-institution>
+                        <duration-months>
+                            <label>Months</label>
+                            <hint>6 to 60</hint>
+                            <alert>Project duration must be between 6 and 60 months.</alert>
+                        </duration-months>
+                        <research-keywords>
+                            <label>Scientific Keywords &amp; Disciplines</label>
+                            <hint>Press Enter after each keyword</hint>
+                        </research-keywords>
+                        <public-abstract>
+                            <label>Public Summary Abstract (Max 500 Characters)</label>
+                            <hint>Published in the open award registry if funded</hint>
+                            <alert>Public abstract must not exceed 500 characters.</alert>
+                        </public-abstract>
+                        <technical-narrative>
+                            <label>Specific Aims, Methodology &amp; Expected Impact</label>
+                            <hint>Formatted scientific narrative with headings and bullet points</hint>
+                        </technical-narrative>
+                        <investigator-name>
+                            <label>Investigator Name &amp; Title</label>
+                            <hint>e.g. Prof. Elena Rostova</hint>
+                        </investigator-name>
+                        <investigator-institution>
+                            <label>Affiliated Institution</label>
+                            <hint>Shown as dropdown hint below</hint>
+                        </investigator-institution>
+                        <investigator-role>
+                            <label>Project Role</label>
+                            <hint/>
+                            <item>
+                                <label>Lead PI</label>
+                                <value>pi</value>
+                            </item>
+                            <item>
+                                <label>Co-Investigator</label>
+                                <value>co-pi</value>
+                            </item>
+                            <item>
+                                <label>Senior Postdoc</label>
+                                <value>postdoc</value>
+                            </item>
+                            <item>
+                                <label>Industry / Clinical Partner</label>
+                                <value>partner</value>
+                            </item>
+                        </investigator-role>
+                        <investigator-fte>
+                            <label>Effort %</label>
+                            <hint>% FTE committed</hint>
+                        </investigator-fte>
+                        <principal-investigator>
+                            <label>Designated Contact Principal Investigator (PI)</label>
+                            <hint>Choices pulled live from the Investigators grid above</hint>
+                        </principal-investigator>
+                        <budget-category>
+                            <label>Budget Category</label>
+                            <hint/>
+                            <item>
+                                <label>Personnel &amp; Fellowships</label>
+                                <value>personnel</value>
+                            </item>
+                            <item>
+                                <label>Scientific Instrumentation</label>
+                                <value>equipment</value>
+                            </item>
+                            <item>
+                                <label>Cloud / GPU Compute &amp; Data</label>
+                                <value>compute</value>
+                            </item>
+                            <item>
+                                <label>Lab Reagents &amp; Materials</label>
+                                <value>consumables</value>
+                            </item>
+                            <item>
+                                <label>Fieldwork &amp; Open-Access Publishing</label>
+                                <value>dissemination</value>
+                            </item>
+                            <item>
+                                <label>Partner Subawards</label>
+                                <value>subawards</value>
+                            </item>
+                        </budget-category>
+                        <item-description>
+                            <label>Line-Item Justification</label>
+                            <hint>Basis of cost calculation</hint>
+                        </item-description>
+                        <direct-cost>
+                            <label>Direct Cost</label>
+                            <hint/>
+                        </direct-cost>
+                        <total-direct-costs>
+                            <label>Total Direct Costs</label>
+                            <hint/>
+                        </total-direct-costs>
+                        <indirect-rate>
+                            <label>Indirect / Overhead Rate (F&amp;A)</label>
+                            <hint>Institutional overhead %</hint>
+                        </indirect-rate>
+                        <total-requested>
+                            <label>Total Requested Grant Award</label>
+                            <hint>Direct costs + indirect overhead</hint>
+                            <alert>Total requested award exceeds the ceiling for the selected funding track (100k / 500k / 1M).</alert>
+                        </total-requested>
+                        <human-subjects>
+                            <label>Involves Human Subjects or Patient Data?</label>
+                            <hint>Requires IRB / Ethics Committee protocol</hint>
+                        </human-subjects>
+                        <irb-protocol-number>
+                            <label>IRB / Ethics Protocol Reference</label>
+                            <hint>Approved or pending protocol ID</hint>
+                        </irb-protocol-number>
+                        <letters-of-support>
+                            <label>Letters of Institutional Support (PDF)</label>
+                            <hint>Compiled support letters</hint>
+                        </letters-of-support>
+                        <institutional-certification>
+                            <label>The Host Institution certifies that space, facilities, and financial stewardship systems are available to administer this award in accordance with open-science and research-integrity policies.</label>
+                            <hint/>
+                        </institutional-certification>
+                        <sro-signature>
+                            <label>Sponsored Research Office Endorsement — I confirm that this proposal has been reviewed and approved for submission by an authorized institutional official.</label>
+                            <hint/>
+                        </sro-signature>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <proposal-overview>
+                            <label>Présentation du projet et résumé</label>
+                            <short-label>Présentation</short-label>
+                            <help>Sélectionnez le volet de financement, la durée (6 à 60 mois), les mots-clés, le résumé public (500 caractères) et l'exposé scientifique.</help>
+                        </proposal-overview>
+                        <research-team>
+                            <label>Équipe de recherche et chercheur principal</label>
+                            <short-label>Équipe</short-label>
+                            <help>Saisissez les chercheurs dans la grille répétée ; la liste du chercheur principal (PI) se met à jour dynamiquement.</help>
+                        </research-team>
+                        <project-budget>
+                            <label>Budget prévisionnel détaillé</label>
+                            <short-label>Budget</short-label>
+                            <help>Détaillez les coûts directs et le taux de frais généraux ; le montant total est contrôlé par rapport au plafond du volet choisi.</help>
+                        </project-budget>
+                        <ethics-submission>
+                            <label>Conformité éthique et aval de l'établissement</label>
+                            <short-label>Éthique et validation</short-label>
+                            <help>Précisez l'encadrement éthique éventuel, joignez les lettres de soutien et validez l'aval du service de la recherche.</help>
+                        </ethics-submission>
+                        <funding-track>
+                            <label>Volet de financement et plafond</label>
+                            <hint>Le budget total demandé est vérifié par rapport au plafond choisi</hint>
+                            <item>
+                                <label>Bourse d'amorçage exploratoire (jusqu'à 100 000)</label>
+                                <hint>Études de faisabilité et preuves de concept sur 6 à 18 mois</hint>
+                                <value>seed-100k</value>
+                            </item>
+                            <item>
+                                <label>Subvention de recherche standard (jusqu'à 500 000)</label>
+                                <hint>Programme de recherche sur 18 à 36 mois (1 ou 2 laboratoires)</hint>
+                                <value>standard-500k</value>
+                            </item>
+                            <item>
+                                <label>Consortium phare multicentrique (jusqu'à 1 000 000)</label>
+                                <hint>Consortium interdisciplinaire sur 24 à 60 mois</hint>
+                                <value>flagship-1m</value>
+                            </item>
+                        </funding-track>
+                        <project-title>
+                            <label>Titre du projet de recherche</label>
+                            <hint>Intitulé complet du programme</hint>
+                        </project-title>
+                        <host-institution>
+                            <label>Établissement coordinateur</label>
+                            <hint>Université, institut ou CHU porteur</hint>
+                        </host-institution>
+                        <duration-months>
+                            <label>Durée (mois)</label>
+                            <hint>6 à 60</hint>
+                            <alert>La durée du projet doit être comprise entre 6 et 60 mois.</alert>
+                        </duration-months>
+                        <research-keywords>
+                            <label>Mots-clés scientifiques et disciplines</label>
+                            <hint>Appuyez sur Entrée après chaque mot-clé</hint>
+                        </research-keywords>
+                        <public-abstract>
+                            <label>Résumé public vulgarisé (500 caractères max.)</label>
+                            <hint>Publié au répertoire ouvert des projets financés</hint>
+                            <alert>Le résumé public ne doit pas dépasser 500 caractères.</alert>
+                        </public-abstract>
+                        <technical-narrative>
+                            <label>Objectifs scientifiques, méthodologie et retombées</label>
+                            <hint>Exposé scientifique mis en forme avec titres et listes</hint>
+                        </technical-narrative>
+                        <investigator-name>
+                            <label>Nom et titre du chercheur</label>
+                            <hint>ex. Pr Claire Lefèvre</hint>
+                        </investigator-name>
+                        <investigator-institution>
+                            <label>Établissement de rattachement</label>
+                            <hint>Affiché en sous-titre dans le sélecteur PI</hint>
+                        </investigator-institution>
+                        <investigator-role>
+                            <label>Rôle</label>
+                            <hint/>
+                            <item>
+                                <label>Porteur (PI)</label>
+                                <value>pi</value>
+                            </item>
+                            <item>
+                                <label>Co-responsable</label>
+                                <value>co-pi</value>
+                            </item>
+                            <item>
+                                <label>Post-doctorant</label>
+                                <value>postdoc</value>
+                            </item>
+                            <item>
+                                <label>Partenaire clinique / industriel</label>
+                                <value>partner</value>
+                            </item>
+                        </investigator-role>
+                        <investigator-fte>
+                            <label>Quotité %</label>
+                            <hint>% ETP dédié</hint>
+                        </investigator-fte>
+                        <principal-investigator>
+                            <label>Chercheur principal référent (PI)</label>
+                            <hint>Liste alimentée en direct depuis le tableau des chercheurs ci-dessus</hint>
+                        </principal-investigator>
+                        <budget-category>
+                            <label>Poste budgétaire</label>
+                            <hint/>
+                            <item>
+                                <label>Personnel et bourses doctorales</label>
+                                <value>personnel</value>
+                            </item>
+                            <item>
+                                <label>Équipements scientifiques</label>
+                                <value>equipment</value>
+                            </item>
+                            <item>
+                                <label>Calcul intensif GPU / Cloud</label>
+                                <value>compute</value>
+                            </item>
+                            <item>
+                                <label>Consommables et réactifs</label>
+                                <value>consumables</value>
+                            </item>
+                            <item>
+                                <label>Missions terrain et publications ouvertes</label>
+                                <value>dissemination</value>
+                            </item>
+                            <item>
+                                <label>Reversements partenaires</label>
+                                <value>subawards</value>
+                            </item>
+                        </budget-category>
+                        <item-description>
+                            <label>Description et justification du poste</label>
+                            <hint>Détail du chiffrage</hint>
+                        </item-description>
+                        <direct-cost>
+                            <label>Coût direct</label>
+                            <hint/>
+                        </direct-cost>
+                        <total-direct-costs>
+                            <label>Total des coûts directs</label>
+                            <hint/>
+                        </total-direct-costs>
+                        <indirect-rate>
+                            <label>Taux de frais indirects (préciput)</label>
+                            <hint>Frais de gestion établissement %</hint>
+                        </indirect-rate>
+                        <total-requested>
+                            <label>Subvention totale demandée</label>
+                            <hint>Coûts directs + frais indirects</hint>
+                            <alert>Le montant total demandé dépasse le plafond autorisé pour le volet sélectionné (100 k / 500 k / 1 M).</alert>
+                        </total-requested>
+                        <human-subjects>
+                            <label>Implique des sujets humains ou données patients ?</label>
+                            <hint>Requiert un avis du comité d'éthique / CPP</hint>
+                        </human-subjects>
+                        <irb-protocol-number>
+                            <label>Référence du protocole éthique / IRB</label>
+                            <hint>N° d'approbation ou de dossier déposé</hint>
+                        </irb-protocol-number>
+                        <letters-of-support>
+                            <label>Lettres d'engagement des partenaires (PDF)</label>
+                            <hint>Dossier consolidé des lettres de soutien</hint>
+                        </letters-of-support>
+                        <institutional-certification>
+                            <label>L'établissement coordinateur certifie disposer des infrastructures et procédures de gestion financière requises et s'engage à respecter la charte d'intégrité scientifique et de science ouverte.</label>
+                            <hint/>
+                        </institutional-certification>
+                        <sro-signature>
+                            <label>Aval de la Direction de la Recherche — Je confirme que ce projet a été examiné et approuvé pour soumission par un représentant habilité de l'établissement.</label>
+                            <hint/>
+                        </sro-signature>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="investigators-template">
+                <investigators-iteration>
+                    <investigator-name/>
+                    <investigator-institution/>
+                    <investigator-role/>
+                    <investigator-fte/>
+                </investigators-iteration>
+            </xf:instance>
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="budget-items-template">
+                <budget-items-iteration>
+                    <budget-category/>
+                    <item-description/>
+                    <direct-cost/>
+                </budget-items-iteration>
+            </xf:instance>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="proposal-overview-section" bind="proposal-overview-bind">
+                    <xf:label ref="$form-resources/proposal-overview/label"/>
+                    <fr:short-label ref="$form-resources/proposal-overview/short-label"/>
+                    <xf:help ref="$form-resources/proposal-overview/help"/>
+                    <fr:grid id="proposal-overview-grid-grid" bind="proposal-overview-grid-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <xf:select1 id="funding-track-control" bind="funding-track-bind" appearance="cards xxf:horizontal" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/funding-track/label"/>
+                                <xf:hint ref="$form-resources/funding-track/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/funding-track/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="6">
+                            <xf:input id="project-title-control" bind="project-title-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/project-title/label"/>
+                                <xf:hint ref="$form-resources/project-title/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="7" y="2" w="4">
+                            <xf:input id="host-institution-control" bind="host-institution-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/host-institution/label"/>
+                                <xf:hint ref="$form-resources/host-institution/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="11" y="2" w="2">
+                            <fr:number-stepper id="duration-months-control" bind="duration-months-bind" digits-after-decimal="0">
+                                <xf:label ref="$form-resources/duration-months/label"/>
+                                <xf:hint ref="$form-resources/duration-months/hint"/>
+                                <xf:alert ref="$form-resources/duration-months/alert" validation="duration-months-val-1-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number-stepper>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="12">
+                            <fr:tags-input id="research-keywords-control" bind="research-keywords-bind">
+                                <xf:label ref="$form-resources/research-keywords/label"/>
+                                <xf:hint ref="$form-resources/research-keywords/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:tags-input>
+                        </fr:c>
+                        <fr:c x="1" y="4" w="12">
+                            <xf:textarea id="public-abstract-control" bind="public-abstract-bind" appearance="character-counter">
+                                <xf:label ref="$form-resources/public-abstract/label"/>
+                                <xf:hint ref="$form-resources/public-abstract/hint"/>
+                                <xf:alert ref="$form-resources/public-abstract/alert" validation="public-abstract-val-1-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:textarea>
+                        </fr:c>
+                        <fr:c x="1" y="5" w="12">
+                            <fr:tinymce id="technical-narrative-control" bind="technical-narrative-bind">
+                                <xf:label ref="$form-resources/technical-narrative/label"/>
+                                <xf:hint ref="$form-resources/technical-narrative/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:tinymce>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="research-team-section" bind="research-team-bind">
+                    <xf:label ref="$form-resources/research-team/label"/>
+                    <fr:short-label ref="$form-resources/research-team/short-label"/>
+                    <xf:help ref="$form-resources/research-team/help"/>
+                    <fr:grid id="investigators-grid" bind="investigators-bind" repeat="content" min="1" dnd="true" template="instance('investigators-template')" apply-defaults="true">
+                        <fr:c x="1" y="1" w="4">
+                            <xf:input id="investigator-name-control" bind="investigator-name-bind">
+                                <xf:label ref="$form-resources/investigator-name/label"/>
+                                <xf:hint ref="$form-resources/investigator-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="4">
+                            <xf:input id="investigator-institution-control" bind="investigator-institution-bind">
+                                <xf:label ref="$form-resources/investigator-institution/label"/>
+                                <xf:hint ref="$form-resources/investigator-institution/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="2">
+                            <fr:dropdown-select1 id="investigator-role-control" bind="investigator-role-bind">
+                                <xf:label ref="$form-resources/investigator-role/label"/>
+                                <xf:hint ref="$form-resources/investigator-role/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/investigator-role/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </fr:dropdown-select1>
+                        </fr:c>
+                        <fr:c x="11" y="1" w="2">
+                            <fr:percentage id="investigator-fte-control" bind="investigator-fte-bind">
+                                <xf:label ref="$form-resources/investigator-fte/label"/>
+                                <xf:hint ref="$form-resources/investigator-fte/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:percentage>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="lead-selection-grid-grid" bind="lead-selection-grid-bind">
+                        <fr:c x="1" y="1" w="6">
+                            <xf:select1 id="principal-investigator-control" bind="principal-investigator-bind" appearance="search" class="fr-summary">
+                                <xf:label ref="$form-resources/principal-investigator/label"/>
+                                <xf:hint ref="$form-resources/principal-investigator/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset fr:repeat="investigators" fr:label-control="investigator-name" fr:value-control="investigator-name" fr:hint-control="investigator-institution"/>
+                            </xf:select1>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="project-budget-section" bind="project-budget-bind">
+                    <xf:label ref="$form-resources/project-budget/label"/>
+                    <fr:short-label ref="$form-resources/project-budget/short-label"/>
+                    <xf:help ref="$form-resources/project-budget/help"/>
+                    <fr:grid id="budget-items-grid" bind="budget-items-bind" repeat="content" min="1" dnd="true" template="instance('budget-items-template')" apply-defaults="true">
+                        <fr:c x="1" y="1" w="3">
+                            <fr:dropdown-select1 id="budget-category-control" bind="budget-category-bind">
+                                <xf:label ref="$form-resources/budget-category/label"/>
+                                <xf:hint ref="$form-resources/budget-category/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/budget-category/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </fr:dropdown-select1>
+                        </fr:c>
+                        <fr:c x="4" y="1" w="6">
+                            <xf:input id="item-description-control" bind="item-description-bind">
+                                <xf:label ref="$form-resources/item-description/label"/>
+                                <xf:hint ref="$form-resources/item-description/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="10" y="1" w="3">
+                            <fr:currency id="direct-cost-control" bind="direct-cost-bind">
+                                <xf:label ref="$form-resources/direct-cost/label"/>
+                                <xf:hint ref="$form-resources/direct-cost/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="budget-totals-grid-grid" bind="budget-totals-grid-bind">
+                        <fr:c x="1" y="1" w="4">
+                            <fr:currency id="total-direct-costs-control" bind="total-direct-costs-bind">
+                                <xf:label ref="$form-resources/total-direct-costs/label"/>
+                                <xf:hint ref="$form-resources/total-direct-costs/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="4">
+                            <fr:percentage id="indirect-rate-control" bind="indirect-rate-bind">
+                                <xf:label ref="$form-resources/indirect-rate/label"/>
+                                <xf:hint ref="$form-resources/indirect-rate/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:percentage>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <fr:currency id="total-requested-control" bind="total-requested-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/total-requested/label"/>
+                                <xf:hint ref="$form-resources/total-requested/hint"/>
+                                <xf:alert ref="$form-resources/total-requested/alert" validation="total-requested-val-1-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="ethics-submission-section" bind="ethics-submission-bind">
+                    <xf:label ref="$form-resources/ethics-submission/label"/>
+                    <fr:short-label ref="$form-resources/ethics-submission/short-label"/>
+                    <xf:help ref="$form-resources/ethics-submission/help"/>
+                    <fr:grid id="ethics-submission-grid-grid" bind="ethics-submission-grid-bind">
+                        <fr:c x="1" y="1" w="4">
+                            <fr:yesno-input id="human-subjects-control" bind="human-subjects-bind">
+                                <xf:label ref="$form-resources/human-subjects/label"/>
+                                <xf:hint ref="$form-resources/human-subjects/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:yesno-input>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="4">
+                            <xf:input id="irb-protocol-number-control" bind="irb-protocol-number-bind">
+                                <xf:label ref="$form-resources/irb-protocol-number/label"/>
+                                <xf:hint ref="$form-resources/irb-protocol-number/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <fr:attachment id="letters-of-support-control" bind="letters-of-support-bind" class="fr-attachment">
+                                <xf:label ref="$form-resources/letters-of-support/label"/>
+                                <xf:hint ref="$form-resources/letters-of-support/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:attachment>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="12">
+                            <fr:agreement-checkbox id="institutional-certification-control" bind="institutional-certification-bind">
+                                <xf:label ref="$form-resources/institutional-certification/label"/>
+                                <xf:hint ref="$form-resources/institutional-certification/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:agreement-checkbox>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="12">
+                            <fr:agreement-checkbox id="sro-signature-control" bind="sro-signature-bind">
+                                <xf:label ref="$form-resources/sro-signature/label"/>
+                                <xf:hint ref="$form-resources/sro-signature/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:agreement-checkbox>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

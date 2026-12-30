@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <inspection-header>
+        <facility-name>boston-rd-cleanroom</facility-name>
+        <inspection-type>follow-up</inspection-type>
+        <inspection-date>2026-12-01</inspection-date>
+        <inspector-name>Megan Callahan</inspector-name>
+        <inspection-duration>PT1H15M</inspection-duration>
+    </inspection-header>
+    <environmental-readings>
+        <ambient-temp unit="F">69.8</ambient-temp>
+        <line-pressure unit="psi">105.0</line-pressure>
+        <aisle-clearance unit="ft">4.25</aisle-clearance>
+    </environmental-readings>
+    <compliance-matrix>
+        <fire-suppression>pass</fire-suppression>
+        <electrical-panels>pass</electrical-panels>
+        <emergency-exits>attention</emergency-exits>
+        <ppe-stations>pass</ppe-stations>
+        <compliance-score>0.875</compliance-score>
+    </compliance-matrix>
+    <floorplan-hazards>
+        <floorplan-markup>
+            <image filename="facility-floorplan.jpg" mediatype="image/jpeg" size="41940">/fr/service/persistence/crud/orbeon-demos/safety-inspection/form/cd4961655efc95c90d8ccc7bbcdb6c1afff12c17.bin</image>
+            <annotation/>
+        </floorplan-markup>
+        <corrective-actions>
+            <corrective-actions-iteration>
+                <finding-title>Update laser interlock inspection tag on Corridor West exit door</finding-title>
+                <finding-severity>medium</finding-severity>
+                <target-due-date>2026-12-08</target-due-date>
+                <hazard-photo filename="" mediatype="" size=""/>
+                <voice-note filename="" mediatype="" size=""/>
+            </corrective-actions-iteration>
+        </corrective-actions>
+    </floorplan-hazards>
+    <inspector-signoff>
+        <followup-required>false</followup-required>
+        <inspector-notes>Prior eyewash plumbed pressure issue verified resolved. Imperial unit readings logged per US lab SOP.</inspector-notes>
+        <inspector-signature>true</inspector-signature>
+    </inspector-signoff>
+</form>

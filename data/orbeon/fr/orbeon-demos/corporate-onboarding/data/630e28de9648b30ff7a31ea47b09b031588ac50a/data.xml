@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <entity-profile>
+        <legal-name>Helvetia Quantum Instruments AG</legal-name>
+        <trading-name>Helvetia Quantum</trading-name>
+        <lei-code>506700HQINSTZURICH32</lei-code>
+        <incorporation-country>CH</incorporation-country>
+        <incorporation-date>2019-04-12</incorporation-date>
+        <industry-code>72.19</industry-code>
+        <corporate-website>https://helvetiaquantum.example.com</corporate-website>
+        <tax-identification>CHE-418.920.315</tax-identification>
+    </entity-profile>
+    <treasury-settlement>
+        <account-tier>multi-currency</account-tier>
+        <primary-currency>CHF</primary-currency>
+        <expected-monthly-volume>1850000.00</expected-monthly-volume>
+        <settlement-iban>CH9300762011623852957</settlement-iban>
+        <treasury-contact-name>Dr. Lukas Meier</treasury-contact-name>
+        <treasury-phone>+41445802190</treasury-phone>
+        <treasury-email>treasury@helvetiaquantum.example.com</treasury-email>
+    </treasury-settlement>
+    <beneficial-owners>
+        <ubo-list>
+            <ubo-name>Dr. Lukas Meier</ubo-name>
+            <ubo-citizenship>CH</ubo-citizenship>
+            <ubo-ownership-pct>0.24</ubo-ownership-pct>
+            <ubo-pep>false</ubo-pep>
+            <ubo-id-document filename="" mediatype="" size=""/>
+        </ubo-list>
+        <ubo-list>
+            <ubo-name>Prof. Astrid Keller</ubo-name>
+            <ubo-citizenship>CH</ubo-citizenship>
+            <ubo-ownership-pct>0.22</ubo-ownership-pct>
+            <ubo-pep>false</ubo-pep>
+            <ubo-id-document filename="" mediatype="" size=""/>
+        </ubo-list>
+        <ubo-list>
+            <ubo-name>Henrik Lindholm</ubo-name>
+            <ubo-citizenship>SE</ubo-citizenship>
+            <ubo-ownership-pct>0.18</ubo-ownership-pct>
+            <ubo-pep>false</ubo-pep>
+            <ubo-id-document filename="" mediatype="" size=""/>
+        </ubo-list>
+        <total-ownership-pct>0.64</total-ownership-pct>
+    </beneficial-owners>
+    <compliance-signoff>
+        <source-of-funds>operating-revenue venture-equity</source-of-funds>
+        <sanctions-declaration>true</sanctions-declaration>
+        <authorized-signatory>true</authorized-signatory>
+        <signatory-title>Chief Executive Officer</signatory-title>
+        <signing-date>2026-11-18</signing-date>
+    </compliance-signoff>
+</form>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <patient-arrival>
+        <patient-full-name>Evelyn Chen</patient-full-name>
+        <medical-record-number>651832</medical-record-number>
+        <birth-date>1949-08-22</birth-date>
+        <arrival-mode>walk-in</arrival-mode>
+        <chief-complaint>Episodic positional dizziness and mild epigastric reflux since November</chief-complaint>
+        <symptom-onset>2026-11</symptom-onset>
+        <acuity-level>routine</acuity-level>
+        <pain-scale>2</pain-scale>
+    </patient-arrival>
+    <vital-signs>
+        <patient-weight unit="kg">58.2</patient-weight>
+        <patient-height unit="cm">157.0</patient-height>
+        <calculated-bmi>23.6</calculated-bmi>
+        <body-temperature unit="C">36.5</body-temperature>
+        <heart-rate>62</heart-rate>
+        <oxygen-saturation>0.97</oxygen-saturation>
+    </vital-signs>
+    <active-medications>
+        <medications-list>
+            <medication>amlodipine</medication>
+            <dosage>5 mg</dosage>
+            <schedule>Once daily PO</schedule>
+        </medications-list>
+        <medications-list>
+            <medication>omeprazole</medication>
+            <dosage>20 mg</dosage>
+            <schedule>30 min before breakfast</schedule>
+        </medications-list>
+        <medications-list>
+            <medication>Meclizine</medication>
+            <dosage>12.5 mg</dosage>
+            <schedule>As needed for vertigo</schedule>
+        </medications-list>
+        <known-allergies>Codeine</known-allergies>
+    </active-medications>
+    <triage-disposition>
+        <disposition>exam-room</disposition>
+        <clinical-notes>Orthostatic blood pressures negative; Dix-Hallpike maneuver planned in exam room.</clinical-notes>
+        <clinician-signature>true</clinician-signature>
+    </triage-disposition>
+</form>

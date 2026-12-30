@@ -1,0 +1,1225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Travel &amp; Expense Report</xh:title>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <trip-header>
+                        <trip-header-grid>
+                            <employee-name/>
+                            <department/>
+                            <trip-purpose/>
+                            <destination-country/>
+                            <trip-dates/>
+                            <reimbursement-currency/>
+                        </trip-header-grid>
+                    </trip-header>
+                    <expense-lines>
+                        <expenses>
+                            <expenses-iteration>
+                                <expense-date/>
+                                <expense-category/>
+                                <merchant/>
+                                <payment-method/>
+                                <expense-amount/>
+                                <receipt-photo filename="" mediatype="" size=""/>
+                                <business-justification/>
+                            </expenses-iteration>
+                        </expenses>
+                    </expense-lines>
+                    <reimbursement-summary>
+                        <reimbursement-summary-grid>
+                            <total-expenses/>
+                            <corporate-card-total/>
+                            <cash-advance/>
+                            <net-reimbursable/>
+                            <policy-certification>false</policy-certification>
+                            <employee-signature>false</employee-signature>
+                        </reimbursement-summary-grid>
+                    </reimbursement-summary>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="trip-header-bind" name="trip-header" ref="trip-header">
+                    <xf:bind id="trip-header-grid-bind" name="trip-header-grid" ref="trip-header-grid">
+                        <xf:bind id="employee-name-bind" name="employee-name" ref="employee-name" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="department-bind" name="department" ref="department" required="true()"/>
+                        <xf:bind id="trip-purpose-bind" name="trip-purpose" ref="trip-purpose" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="destination-country-bind" name="destination-country" ref="destination-country" required="true()"/>
+                        <xf:bind id="trip-dates-bind" name="trip-dates" ref="trip-dates" type="fr:date-range" required="true()"/>
+                        <xf:bind id="reimbursement-currency-bind" name="reimbursement-currency" ref="reimbursement-currency" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="expense-lines-bind" name="expense-lines" ref="expense-lines">
+                    <xf:bind id="expenses-bind" name="expenses" ref="expenses">
+                        <xf:bind id="expenses-iteration-bind" name="expenses-iteration" ref="expenses-iteration">
+                            <xf:bind id="expense-date-bind" name="expense-date" ref="expense-date" type="xf:date" required="true()"/>
+                            <xf:bind id="expense-category-bind" name="expense-category" ref="expense-category" required="true()"/>
+                            <xf:bind id="merchant-bind" name="merchant" ref="merchant" xxf:whitespace="trim" required="true()"/>
+                            <xf:bind id="payment-method-bind" name="payment-method" ref="payment-method" required="true()"/>
+                            <xf:bind id="expense-amount-bind" name="expense-amount" ref="expense-amount" type="xf:decimal" required="true()" constraint="xxf:non-negative() and xxf:fraction-digits(2)">
+                                <xf:constraint id="expense-amount-val-1-validation" level="warning" value="not($expense-category = '6230' and . castable as xs:decimal and xs:decimal(.) &gt; 100)"/>
+                            </xf:bind>
+                            <xf:bind id="receipt-photo-bind" name="receipt-photo" ref="receipt-photo" type="xf:anyURI" constraint="xxf:upload-mediatypes('image/*')"/>
+                            <xf:bind id="business-justification-bind" name="business-justification" ref="business-justification" xxf:whitespace="trim" required="$expense-amount castable as xs:decimal and xs:decimal($expense-amount) &gt; 250"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="reimbursement-summary-bind" name="reimbursement-summary" ref="reimbursement-summary">
+                    <xf:bind id="reimbursement-summary-grid-bind" name="reimbursement-summary-grid" ref="reimbursement-summary-grid">
+                        <xf:bind id="total-expenses-bind" name="total-expenses" ref="total-expenses" type="xf:decimal" readonly="true()" calculate="sum($expense-amount[. castable as xs:decimal]/xs:decimal(.), 0.0)"/>
+                        <xf:bind id="corporate-card-total-bind" name="corporate-card-total" ref="corporate-card-total" type="xf:decimal" readonly="true()" calculate="sum(for $i in 1 to count($expense-amount) return if ($payment-method[$i] = 'corp-card' and $expense-amount[$i] castable as xs:decimal) then xs:decimal($expense-amount[$i]) else 0.0, 0.0)"/>
+                        <xf:bind id="cash-advance-bind" name="cash-advance" ref="cash-advance" type="xf:decimal" xxf:default="0" constraint="xxf:non-negative() and xxf:fraction-digits(2)"/>
+                        <xf:bind id="net-reimbursable-bind" name="net-reimbursable" ref="net-reimbursable" type="xf:decimal" readonly="true()" calculate="(if ($total-expenses castable as xs:decimal) then xs:decimal($total-expenses) else 0.0) - (if ($corporate-card-total castable as xs:decimal) then xs:decimal($corporate-card-total) else 0.0) - (if ($cash-advance castable as xs:decimal) then xs:decimal($cash-advance) else 0.0)"/>
+                        <xf:bind id="policy-certification-bind" name="policy-certification" ref="policy-certification" type="fr:agreement-checkbox" required="true()"/>
+                        <xf:bind id="employee-signature-bind" name="employee-signature" ref="employee-signature" type="fr:agreement-checkbox" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-demos</application-name>
+                    <form-name>expense-report</form-name>
+                    <title xml:lang="en">Travel &amp; Expense Report</title>
+                    <description xml:lang="en">Multilingual travel expense report (English, French, Spanish, German, and RTL Arabic) with date ranges, grouped GL codes, receipt uploads, policy warnings, and automatic corporate-card deduction.</description>
+                    <title xml:lang="fr">Note de frais et déplacements</title>
+                    <description xml:lang="fr">Note de frais multilingue (anglais, français, espagnol, allemand et arabe RTL) avec plages de dates, codes comptables groupés, justificatifs photo et déduction automatique de la carte société.</description>
+                    <title xml:lang="es">Informe de viajes y gastos</title>
+                    <description xml:lang="es">Informe de gastos multilingüe (inglés, francés, español, alemán y árabe RTL) con rangos de fechas, códigos contables agrupados, recibos fotográficos y cálculo automático de reembolso neto.</description>
+                    <title xml:lang="de">Reise- und Spesenabrechnung</title>
+                    <description xml:lang="de">Mehrsprachige Reisekostenabrechnung (Englisch, Französisch, Spanisch, Deutsch und Arabisch RTL) mit Datumsbereich, Sachkontengruppen, Belegupload und automatischer Erstattungsberechnung.</description>
+                    <title xml:lang="ar">تقرير السفر والمصروفات</title>
+                    <description xml:lang="ar">نموذج متعدد اللغات لتقارير السفر والمصروفات (الإنجليزية والفرنسية والإسبانية والألمانية والعربية من اليمين إلى اليسار) مع نطاق التواريخ ورموز الحسابات وصور الإيصالات وحساب صافي الاسترداد تلقائياً.</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="expense-report.webp" mediatype="image/webp" size="16184">/fr/service/persistence/crud/orbeon/builder/data/9de81c414b44318ef24b08acc6554a75c8282013/a9573d7c4726f72658617e84d0375cecd999cbcf.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <data-migration>enabled</data-migration>
+                    <density>comfortable</density>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                    <content-hash>9f74c8b53a026d2404c7af9fddfc8eeb</content-hash>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <trip-header>
+                            <label>Employee &amp; Trip Details</label>
+                            <help>Enter traveler details, destination country, travel date range, and reimbursement currency.</help>
+                        </trip-header>
+                        <expense-lines>
+                            <label>Itemized Expenses</label>
+                            <help>Add and reorder expense items. Meals above 100 show a policy warning, and items above 250 require a business justification.</help>
+                        </expense-lines>
+                        <reimbursement-summary>
+                            <label>Totals, Advances &amp; Submission</label>
+                            <help>Corporate card charges and cash advances are deducted automatically to compute your net employee reimbursement.</help>
+                        </reimbursement-summary>
+                        <employee-name>
+                            <label>Employee Full Name</label>
+                            <hint>Traveler submitting this report</hint>
+                        </employee-name>
+                        <department>
+                            <label>Department / Cost Center</label>
+                            <hint>Select home department</hint>
+                            <item>
+                                <label>Platform Engineering</label>
+                                <value>engineering</value>
+                            </item>
+                            <item>
+                                <label>Product Management &amp; Design</label>
+                                <value>product-design</value>
+                            </item>
+                            <item>
+                                <label>Enterprise Sales &amp; Partnerships</label>
+                                <value>enterprise-sales</value>
+                            </item>
+                            <item>
+                                <label>Solutions Architecture &amp; Consulting</label>
+                                <value>customer-solutions</value>
+                            </item>
+                            <item>
+                                <label>Finance, Legal &amp; Operations</label>
+                                <value>finance-legal</value>
+                            </item>
+                        </department>
+                        <trip-purpose>
+                            <label>Business Purpose / Event</label>
+                            <hint>e.g. Q4 Client Workshop in Zurich</hint>
+                        </trip-purpose>
+                        <destination-country>
+                            <label>Primary Destination Country</label>
+                            <hint/>
+                        </destination-country>
+                        <trip-dates>
+                            <label>Trip Start &amp; End Dates</label>
+                            <hint>Departure through return date</hint>
+                        </trip-dates>
+                        <reimbursement-currency>
+                            <label>Report Currency</label>
+                            <hint/>
+                            <item>
+                                <label>USD</label>
+                                <value>USD</value>
+                            </item>
+                            <item>
+                                <label>EUR</label>
+                                <value>EUR</value>
+                            </item>
+                            <item>
+                                <label>CHF</label>
+                                <value>CHF</value>
+                            </item>
+                            <item>
+                                <label>GBP</label>
+                                <value>GBP</value>
+                            </item>
+                        </reimbursement-currency>
+                        <expense-date>
+                            <label>Receipt Date</label>
+                            <hint/>
+                        </expense-date>
+                        <expense-category>
+                            <label>Expense Category (GL Code)</label>
+                            <hint>Filter by group or GL account</hint>
+                            <item>
+                                <label>Travel &amp; Transit</label>
+                                <item>
+                                    <label>Airfare &amp; High-Speed Rail</label>
+                                    <hint>Commercial flights and intercity rail</hint>
+                                    <value>6210</value>
+                                </item>
+                                <item>
+                                    <label>Local Transit, Taxi &amp; Rideshare</label>
+                                    <hint>Airport transfers, metro, and taxi</hint>
+                                    <value>6215</value>
+                                </item>
+                                <item>
+                                    <label>Rental Car, Fuel &amp; Tolls</label>
+                                    <hint>Vehicle rental, parking, and road tolls</hint>
+                                    <value>6218</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Lodging &amp; Meals</label>
+                                <item>
+                                    <label>Hotel &amp; Lodging</label>
+                                    <hint>Room rate and mandatory occupancy taxes</hint>
+                                    <value>6220</value>
+                                </item>
+                                <item>
+                                    <label>Individual Business Meals</label>
+                                    <hint>Standard cap 100 per meal</hint>
+                                    <value>6230</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Client &amp; Conference</label>
+                                <item>
+                                    <label>Client Hospitality &amp; Team Dining</label>
+                                    <hint>List attendees in justification field</hint>
+                                    <value>6240</value>
+                                </item>
+                                <item>
+                                    <label>Conference Pass, Wi-Fi &amp; Supplies</label>
+                                    <hint>Event badges, roaming Wi-Fi, and printing</hint>
+                                    <value>6250</value>
+                                </item>
+                            </item>
+                        </expense-category>
+                        <merchant>
+                            <label>Merchant / Vendor</label>
+                            <hint>e.g. Swiss International Air Lines</hint>
+                        </merchant>
+                        <payment-method>
+                            <label>Paid Via</label>
+                            <hint/>
+                            <item>
+                                <label>Personal (Reimburse)</label>
+                                <value>personal</value>
+                            </item>
+                            <item>
+                                <label>Corporate Card</label>
+                                <value>corp-card</value>
+                            </item>
+                        </payment-method>
+                        <expense-amount>
+                            <label>Amount</label>
+                            <hint>In report currency</hint>
+                            <alert>Individual business meal exceeds 100; finance policy review may apply.</alert>
+                        </expense-amount>
+                        <receipt-photo>
+                            <label>Receipt Image</label>
+                            <hint>Attach itemized receipt scan or photo</hint>
+                        </receipt-photo>
+                        <business-justification>
+                            <label>Business Justification / Attendees</label>
+                            <hint>Required whenever amount exceeds 250</hint>
+                        </business-justification>
+                        <total-expenses>
+                            <label>Total Trip Expenses</label>
+                            <hint/>
+                        </total-expenses>
+                        <corporate-card-total>
+                            <label>Less: Corporate Card</label>
+                            <hint/>
+                        </corporate-card-total>
+                        <cash-advance>
+                            <label>Less: Cash Advance</label>
+                            <hint/>
+                        </cash-advance>
+                        <net-reimbursable>
+                            <label>Net Payable to Employee</label>
+                            <hint/>
+                        </net-reimbursable>
+                        <policy-certification>
+                            <label>I certify that these expenses were incurred strictly for authorized company business, comply with corporate travel policy, and have not been reimbursed from any other source.</label>
+                            <hint/>
+                        </policy-certification>
+                        <employee-signature>
+                            <label>I approve and submit this expense report for manager review and reimbursement processing.</label>
+                            <hint/>
+                        </employee-signature>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <trip-header>
+                            <label>Collaborateur et détails de la mission</label>
+                            <help>Indiquez les informations du collaborateur, le pays de destination, la période et la devise de remboursement.</help>
+                        </trip-header>
+                        <expense-lines>
+                            <label>Lignes de dépenses détaillées</label>
+                            <help>Ajoutez et réordonnez vos dépenses. Les repas supérieurs à 100 affichent un avertissement et tout montant &gt; 250 requiert un justificatif.</help>
+                        </expense-lines>
+                        <reimbursement-summary>
+                            <label>Totaux, avances et validation</label>
+                            <help>Les dépenses payées par carte société et les avances reçues sont déduites automatiquement du net à rembourser.</help>
+                        </reimbursement-summary>
+                        <employee-name>
+                            <label>Nom complet du collaborateur</label>
+                            <hint>Collaborateur déclarant les frais</hint>
+                        </employee-name>
+                        <department>
+                            <label>Département / centre de coûts</label>
+                            <hint>Sélectionnez votre direction</hint>
+                            <item>
+                                <label>Ingénierie plateforme</label>
+                                <value>engineering</value>
+                            </item>
+                            <item>
+                                <label>Produit et design UX</label>
+                                <value>product-design</value>
+                            </item>
+                            <item>
+                                <label>Ventes grands comptes et partenariats</label>
+                                <value>enterprise-sales</value>
+                            </item>
+                            <item>
+                                <label>Architecture solutions et conseil</label>
+                                <value>customer-solutions</value>
+                            </item>
+                            <item>
+                                <label>Finance, juridique et opérations</label>
+                                <value>finance-legal</value>
+                            </item>
+                        </department>
+                        <trip-purpose>
+                            <label>Objet de la mission / événement</label>
+                            <hint>ex. Atelier client T4 à Zurich</hint>
+                        </trip-purpose>
+                        <destination-country>
+                            <label>Pays de destination principal</label>
+                            <hint/>
+                        </destination-country>
+                        <trip-dates>
+                            <label>Dates de départ et de retour</label>
+                            <hint>Du premier au dernier jour de déplacement</hint>
+                        </trip-dates>
+                        <reimbursement-currency>
+                            <label>Devise de remboursement</label>
+                            <hint/>
+                            <item>
+                                <label>USD</label>
+                                <value>USD</value>
+                            </item>
+                            <item>
+                                <label>EUR</label>
+                                <value>EUR</value>
+                            </item>
+                            <item>
+                                <label>CHF</label>
+                                <value>CHF</value>
+                            </item>
+                            <item>
+                                <label>GBP</label>
+                                <value>GBP</value>
+                            </item>
+                        </reimbursement-currency>
+                        <expense-date>
+                            <label>Date du reçu</label>
+                            <hint/>
+                        </expense-date>
+                        <expense-category>
+                            <label>Catégorie comptable (code GL)</label>
+                            <hint>Filtrer par famille ou compte GL</hint>
+                            <item>
+                                <label>Transport et déplacements</label>
+                                <item>
+                                    <label>Billets d'avion et train</label>
+                                    <hint>Vols réguliers et TGV / Eurostar</hint>
+                                    <value>6210</value>
+                                </item>
+                                <item>
+                                    <label>Transports urbains, taxi et VTC</label>
+                                    <hint>Navettes aéroport, métro et taxi</hint>
+                                    <value>6215</value>
+                                </item>
+                                <item>
+                                    <label>Location de véhicule, carburant et péages</label>
+                                    <hint>Location, stationnement et péages</hint>
+                                    <value>6218</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Hébergement et restauration</label>
+                                <item>
+                                    <label>Hôtel et hébergement</label>
+                                    <hint>Nuitées d'hôtel et taxes de séjour</hint>
+                                    <value>6220</value>
+                                </item>
+                                <item>
+                                    <label>Repas individuels en déplacement</label>
+                                    <hint>Plafond indicatif de 100 par repas</hint>
+                                    <value>6230</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Clients et conférences</label>
+                                <item>
+                                    <label>Invitation clients et repas d'équipe</label>
+                                    <hint>Précisez les convives dans la justification</hint>
+                                    <value>6240</value>
+                                </item>
+                                <item>
+                                    <label>Inscription conférence, Wi-Fi et fournitures</label>
+                                    <hint>Badges salon, connexion en vol et impressions</hint>
+                                    <value>6250</value>
+                                </item>
+                            </item>
+                        </expense-category>
+                        <merchant>
+                            <label>Commerçant / prestataire</label>
+                            <hint>ex. SNCF / Hôtel Bristol</hint>
+                        </merchant>
+                        <payment-method>
+                            <label>Payé par</label>
+                            <hint/>
+                            <item>
+                                <label>Personnel (à rembourser)</label>
+                                <value>personal</value>
+                            </item>
+                            <item>
+                                <label>Carte société</label>
+                                <value>corp-card</value>
+                            </item>
+                        </payment-method>
+                        <expense-amount>
+                            <label>Montant</label>
+                            <hint>Dans la devise du rapport</hint>
+                            <alert>Ce repas individuel dépasse 100 ; une revue de conformité financière peut s'appliquer.</alert>
+                        </expense-amount>
+                        <receipt-photo>
+                            <label>Photo du justificatif</label>
+                            <hint>Joindre une photo lisible du reçu</hint>
+                        </receipt-photo>
+                        <business-justification>
+                            <label>Justification professionnelle / convives</label>
+                            <hint>Obligatoire dès que le montant dépasse 250</hint>
+                        </business-justification>
+                        <total-expenses>
+                            <label>Total des dépenses</label>
+                            <hint/>
+                        </total-expenses>
+                        <corporate-card-total>
+                            <label>Moins : carte société</label>
+                            <hint/>
+                        </corporate-card-total>
+                        <cash-advance>
+                            <label>Moins : avance sur frais</label>
+                            <hint/>
+                        </cash-advance>
+                        <net-reimbursable>
+                            <label>Net à rembourser au salarié</label>
+                            <hint/>
+                        </net-reimbursable>
+                        <policy-certification>
+                            <label>Je certifie que ces dépenses ont été engagées exclusivement dans le cadre professionnel conformément à la politique voyages et n'ont fait l'objet d'aucun autre remboursement.</label>
+                            <hint/>
+                        </policy-certification>
+                        <employee-signature>
+                            <label>Je valide et soumets la présente note de frais pour approbation hiérarchique et mise en remboursement.</label>
+                            <hint/>
+                        </employee-signature>
+                    </resource>
+                    <resource xml:lang="es">
+                        <trip-header>
+                            <label>Empleado y detalles del viaje</label>
+                            <help>Indique los datos del empleado, el país de destino, el periodo del viaje y la moneda de reembolso.</help>
+                        </trip-header>
+                        <expense-lines>
+                            <label>Desglose de gastos</label>
+                            <help>Añada y ordene cada gasto. Las comidas superiores a 100 muestran un aviso y los importes &gt; 250 requieren justificación.</help>
+                        </expense-lines>
+                        <reimbursement-summary>
+                            <label>Totales, anticipos y envío</label>
+                            <help>Los cargos con tarjeta corporativa y los anticipos se descuentan automáticamente del neto reembolsable.</help>
+                        </reimbursement-summary>
+                        <employee-name>
+                            <label>Nombre completo del empleado</label>
+                            <hint>Persona que solicita el reembolso</hint>
+                        </employee-name>
+                        <department>
+                            <label>Departamento / centro de coste</label>
+                            <hint>Seleccione su departamento</hint>
+                            <item>
+                                <label>Ingeniería de plataforma</label>
+                                <value>engineering</value>
+                            </item>
+                            <item>
+                                <label>Producto y diseño</label>
+                                <value>product-design</value>
+                            </item>
+                            <item>
+                                <label>Ventas corporativas y alianzas</label>
+                                <value>enterprise-sales</value>
+                            </item>
+                            <item>
+                                <label>Arquitectura de soluciones y consultoría</label>
+                                <value>customer-solutions</value>
+                            </item>
+                            <item>
+                                <label>Finanzas, legal y operaciones</label>
+                                <value>finance-legal</value>
+                            </item>
+                        </department>
+                        <trip-purpose>
+                            <label>Motivo del viaje / evento</label>
+                            <hint>p. ej., Taller con cliente en Zúrich</hint>
+                        </trip-purpose>
+                        <destination-country>
+                            <label>País de destino principal</label>
+                            <hint/>
+                        </destination-country>
+                        <trip-dates>
+                            <label>Fechas de inicio y fin</label>
+                            <hint>Desde la salida hasta el regreso</hint>
+                        </trip-dates>
+                        <reimbursement-currency>
+                            <label>Moneda del informe</label>
+                            <hint/>
+                            <item>
+                                <label>USD</label>
+                                <value>USD</value>
+                            </item>
+                            <item>
+                                <label>EUR</label>
+                                <value>EUR</value>
+                            </item>
+                            <item>
+                                <label>CHF</label>
+                                <value>CHF</value>
+                            </item>
+                            <item>
+                                <label>GBP</label>
+                                <value>GBP</value>
+                            </item>
+                        </reimbursement-currency>
+                        <expense-date>
+                            <label>Fecha del recibo</label>
+                            <hint/>
+                        </expense-date>
+                        <expense-category>
+                            <label>Categoría contable (código GL)</label>
+                            <hint>Filtrar por grupo o cuenta</hint>
+                            <item>
+                                <label>Transporte y desplazamientos</label>
+                                <item>
+                                    <label>Vuelos y tren de alta velocidad</label>
+                                    <hint>Billetes aéreos y ferroviarios</hint>
+                                    <value>6210</value>
+                                </item>
+                                <item>
+                                    <label>Transporte local, taxi y VTC</label>
+                                    <hint>Traslados al aeropuerto y metro</hint>
+                                    <value>6215</value>
+                                </item>
+                                <item>
+                                    <label>Alquiler de coche, combustible y peajes</label>
+                                    <hint>Alquiler, estacionamiento y peajes</hint>
+                                    <value>6218</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Alojamiento y manutención</label>
+                                <item>
+                                    <label>Hotel y alojamiento</label>
+                                    <hint>Habitación e impuestos hoteleros</hint>
+                                    <value>6220</value>
+                                </item>
+                                <item>
+                                    <label>Comidas individuales de viaje</label>
+                                    <hint>Límite orientativo de 100 por comida</hint>
+                                    <value>6230</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Clientes y congresos</label>
+                                <item>
+                                    <label>Atención a clientes y comidas de equipo</label>
+                                    <hint>Indique los asistentes en la justificación</hint>
+                                    <value>6240</value>
+                                </item>
+                                <item>
+                                    <label>Inscripción a congresos, Wi-Fi y material</label>
+                                    <hint>Acreditaciones, conectividad e impresión</hint>
+                                    <value>6250</value>
+                                </item>
+                            </item>
+                        </expense-category>
+                        <merchant>
+                            <label>Establecimiento / proveedor</label>
+                            <hint>p. ej., Iberia / Renfe</hint>
+                        </merchant>
+                        <payment-method>
+                            <label>Método de pago</label>
+                            <hint/>
+                            <item>
+                                <label>Personal (reembolsable)</label>
+                                <value>personal</value>
+                            </item>
+                            <item>
+                                <label>Tarjeta corporativa</label>
+                                <value>corp-card</value>
+                            </item>
+                        </payment-method>
+                        <expense-amount>
+                            <label>Importe</label>
+                            <hint>En la moneda del informe</hint>
+                            <alert>La comida individual supera 100; puede requerir revisión según la política de gastos.</alert>
+                        </expense-amount>
+                        <receipt-photo>
+                            <label>Imagen del recibo</label>
+                            <hint>Adjunte foto legible del comprobante</hint>
+                        </receipt-photo>
+                        <business-justification>
+                            <label>Justificación comercial / asistentes</label>
+                            <hint>Obligatorio cuando el importe supera 250</hint>
+                        </business-justification>
+                        <total-expenses>
+                            <label>Total de gastos</label>
+                            <hint/>
+                        </total-expenses>
+                        <corporate-card-total>
+                            <label>Menos: tarjeta corporativa</label>
+                            <hint/>
+                        </corporate-card-total>
+                        <cash-advance>
+                            <label>Menos: anticipo recibido</label>
+                            <hint/>
+                        </cash-advance>
+                        <net-reimbursable>
+                            <label>Neto a reembolsar</label>
+                            <hint/>
+                        </net-reimbursable>
+                        <policy-certification>
+                            <label>Certifico que estos gastos se realizaron exclusivamente con fines laborales autorizados conforme a la política corporativa y no han sido reembolsados por otra vía.</label>
+                            <hint/>
+                        </policy-certification>
+                        <employee-signature>
+                            <label>Apruebo y envío este informe de gastos para su revisión y tramitación de reembolso.</label>
+                            <hint/>
+                        </employee-signature>
+                    </resource>
+                    <resource xml:lang="de">
+                        <trip-header>
+                            <label>Mitarbeiter- und Reisedaten</label>
+                            <help>Erfassen Sie Angaben zur reisenden Person, Zielland, Reisezeitraum und Erstattungswährung.</help>
+                        </trip-header>
+                        <expense-lines>
+                            <label>Einzelaufstellung der Ausgaben</label>
+                            <help>Erfassen Sie alle Belege. Mahlzeiten über 100 lösen einen Hinweis aus; ab 250 ist eine geschäftliche Begründung erforderlich.</help>
+                        </expense-lines>
+                        <reimbursement-summary>
+                            <label>Summen, Vorschüsse &amp; Einreichung</label>
+                            <help>Firmenkartenumsätze und Barvorschüsse werden automatisch vom Auszahlungsbetrag abgezogen.</help>
+                        </reimbursement-summary>
+                        <employee-name>
+                            <label>Vollständiger Name</label>
+                            <hint>Name laut Personalakte</hint>
+                        </employee-name>
+                        <department>
+                            <label>Abteilung / Kostenstelle</label>
+                            <hint>Zuständige Kostenstelle wählen</hint>
+                            <item>
+                                <label>Plattform-Entwicklung</label>
+                                <value>engineering</value>
+                            </item>
+                            <item>
+                                <label>Produktmanagement &amp; Design</label>
+                                <value>product-design</value>
+                            </item>
+                            <item>
+                                <label>Unternehmensvertrieb &amp; Partner</label>
+                                <value>enterprise-sales</value>
+                            </item>
+                            <item>
+                                <label>Lösungsarchitektur &amp; Beratung</label>
+                                <value>customer-solutions</value>
+                            </item>
+                            <item>
+                                <label>Finanzen, Recht &amp; Betrieb</label>
+                                <value>finance-legal</value>
+                            </item>
+                        </department>
+                        <trip-purpose>
+                            <label>Reisezweck / Anlass</label>
+                            <hint>z. B. Kundenworkshop Q4 in Zürich</hint>
+                        </trip-purpose>
+                        <destination-country>
+                            <label>Hauptzielland</label>
+                            <hint/>
+                        </destination-country>
+                        <trip-dates>
+                            <label>Reisebeginn und Reiseende</label>
+                            <hint>Abreisetag bis Rückreisetag</hint>
+                        </trip-dates>
+                        <reimbursement-currency>
+                            <label>Abrechnungswährung</label>
+                            <hint/>
+                            <item>
+                                <label>USD</label>
+                                <value>USD</value>
+                            </item>
+                            <item>
+                                <label>EUR</label>
+                                <value>EUR</value>
+                            </item>
+                            <item>
+                                <label>CHF</label>
+                                <value>CHF</value>
+                            </item>
+                            <item>
+                                <label>GBP</label>
+                                <value>GBP</value>
+                            </item>
+                        </reimbursement-currency>
+                        <expense-date>
+                            <label>Belegdatum</label>
+                            <hint/>
+                        </expense-date>
+                        <expense-category>
+                            <label>Kostenart (Sachkonto)</label>
+                            <hint>Nach Kategorie oder Konto suchen</hint>
+                            <item>
+                                <label>Beförderung &amp; Fahrtkosten</label>
+                                <item>
+                                    <label>Flug- und Bahntickets</label>
+                                    <hint>Linienflüge und Fernverkehr</hint>
+                                    <value>6210</value>
+                                </item>
+                                <item>
+                                    <label>ÖPNV, Taxi &amp; Fahrdienste</label>
+                                    <hint>Flughafentransfer und Nahverkehr</hint>
+                                    <value>6215</value>
+                                </item>
+                                <item>
+                                    <label>Mietwagen, Kraftstoff &amp; Maut</label>
+                                    <hint>Mietwagen, Parkgebühren und Maut</hint>
+                                    <value>6218</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Übernachtung &amp; Verpflegung</label>
+                                <item>
+                                    <label>Hotel &amp; Übernachtung</label>
+                                    <hint>Zimmerpreis inkl. Übernachtungssteuer</hint>
+                                    <value>6220</value>
+                                </item>
+                                <item>
+                                    <label>Eigene Reiseverpflegung</label>
+                                    <hint>Richtwert bis 100 pro Mahlzeit</hint>
+                                    <value>6230</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Kundenbewirtung &amp; Konferenzen</label>
+                                <item>
+                                    <label>Geschäftliche Bewirtung</label>
+                                    <hint>Teilnehmer in der Begründung angeben</hint>
+                                    <value>6240</value>
+                                </item>
+                                <item>
+                                    <label>Konferenzgebühren, WLAN &amp; Fachbedarf</label>
+                                    <hint>Tagungstickets, Bord-WLAN und Druckkosten</hint>
+                                    <value>6250</value>
+                                </item>
+                            </item>
+                        </expense-category>
+                        <merchant>
+                            <label>Händler / Dienstleister</label>
+                            <hint>z. B. Lufthansa / Deutsche Bahn</hint>
+                        </merchant>
+                        <payment-method>
+                            <label>Zahlungsart</label>
+                            <hint/>
+                            <item>
+                                <label>Privat ausgelegt</label>
+                                <value>personal</value>
+                            </item>
+                            <item>
+                                <label>Firmenkreditkarte</label>
+                                <value>corp-card</value>
+                            </item>
+                        </payment-method>
+                        <expense-amount>
+                            <label>Betrag</label>
+                            <hint>In Abrechnungswährung</hint>
+                            <alert>Einzelmahlzeit über 100; Prüfung gemäß Reiserichtlinie möglich.</alert>
+                        </expense-amount>
+                        <receipt-photo>
+                            <label>Belegfoto</label>
+                            <hint>Lesbares Foto des Originalbelegs</hint>
+                        </receipt-photo>
+                        <business-justification>
+                            <label>Geschäftliche Begründung / Teilnehmer</label>
+                            <hint>Pflichtfeld bei Beträgen über 250</hint>
+                        </business-justification>
+                        <total-expenses>
+                            <label>Gesamtausgaben</label>
+                            <hint/>
+                        </total-expenses>
+                        <corporate-card-total>
+                            <label>Abzgl. Firmenkarte</label>
+                            <hint/>
+                        </corporate-card-total>
+                        <cash-advance>
+                            <label>Abzgl. Reisekostenvorschuss</label>
+                            <hint/>
+                        </cash-advance>
+                        <net-reimbursable>
+                            <label>Auszahlungsbetrag</label>
+                            <hint/>
+                        </net-reimbursable>
+                        <policy-certification>
+                            <label>Ich bestätige, dass alle aufgeführten Ausgaben dienstlich veranlasst sind, der Reiserichtlinie entsprechen und nicht anderweitig erstattet wurden.</label>
+                            <hint/>
+                        </policy-certification>
+                        <employee-signature>
+                            <label>Ich gebe diese Reisekostenabrechnung zur Prüfung und Erstattung frei.</label>
+                            <hint/>
+                        </employee-signature>
+                    </resource>
+                    <resource xml:lang="ar">
+                        <trip-header>
+                            <label>بيانات الموظف وتفاصيل الرحلة</label>
+                            <help>أدخل بيانات الموظف وبلد الوجهة وفترة السفر وعملة الاسترداد.</help>
+                        </trip-header>
+                        <expense-lines>
+                            <label>تفاصيل المصروفات البنودية</label>
+                            <help>أضف بنود المصروفات ورتّبها. تظهر ملاحظة تنبيهية للوجبات التي تتجاوز 100، ويُشترط ذكر المبرر التجاري للمبالغ التي تتجاوز 250.</help>
+                        </expense-lines>
+                        <reimbursement-summary>
+                            <label>الإجماليات والسُلف والاعتماد</label>
+                            <help>تُخصم مدفوعات بطاقة الشركة والسُلف النقدية تلقائياً لحساب صافي المبلغ المستحق للموظف.</help>
+                        </reimbursement-summary>
+                        <employee-name>
+                            <label>اسم الموظف الكامل</label>
+                            <hint>الاسم الكامل لمقدّم التقرير</hint>
+                        </employee-name>
+                        <department>
+                            <label>القسم / مركز التكلفة</label>
+                            <hint>اختر القسم التابع له</hint>
+                            <item>
+                                <label>هندسة المنصات والبرمجيات</label>
+                                <value>engineering</value>
+                            </item>
+                            <item>
+                                <label>إدارة المنتجات والتصميم</label>
+                                <value>product-design</value>
+                            </item>
+                            <item>
+                                <label>مبيعات المؤسسات والشراكات</label>
+                                <value>enterprise-sales</value>
+                            </item>
+                            <item>
+                                <label>هندسة الحلول والاستشارات</label>
+                                <value>customer-solutions</value>
+                            </item>
+                            <item>
+                                <label>الشؤون المالية والقانونية والعمليات</label>
+                                <value>finance-legal</value>
+                            </item>
+                        </department>
+                        <trip-purpose>
+                            <label>الغرض من الرحلة / الفعالية</label>
+                            <hint>مثال: ورشة عمل العملاء في زيورخ</hint>
+                        </trip-purpose>
+                        <destination-country>
+                            <label>بلد الوجهة الرئيسي</label>
+                            <hint/>
+                        </destination-country>
+                        <trip-dates>
+                            <label>تاريخ بداية ونهاية الرحلة</label>
+                            <hint>من تاريخ المغادرة حتى العودة</hint>
+                        </trip-dates>
+                        <reimbursement-currency>
+                            <label>عملة الاسترداد</label>
+                            <hint/>
+                            <item>
+                                <label>USD</label>
+                                <value>USD</value>
+                            </item>
+                            <item>
+                                <label>EUR</label>
+                                <value>EUR</value>
+                            </item>
+                            <item>
+                                <label>CHF</label>
+                                <value>CHF</value>
+                            </item>
+                            <item>
+                                <label>GBP</label>
+                                <value>GBP</value>
+                            </item>
+                        </reimbursement-currency>
+                        <expense-date>
+                            <label>تاريخ الإيصال</label>
+                            <hint/>
+                        </expense-date>
+                        <expense-category>
+                            <label>فئة المصروف (رمز الحساب)</label>
+                            <hint>ابحث حسب الفئة أو رمز الحساب</hint>
+                            <item>
+                                <label>السفر والتنقل</label>
+                                <item>
+                                    <label>تذاكر الطيران والقطارات السريعة</label>
+                                    <hint>رحلات الطيران والقطارات بين المدن</hint>
+                                    <value>6210</value>
+                                </item>
+                                <item>
+                                    <label>المواصلات المحلية وسيارات الأجرة</label>
+                                    <hint>التنقل من المطار والمترو وسيارات الأجرة</hint>
+                                    <value>6215</value>
+                                </item>
+                                <item>
+                                    <label>تأجير السيارات والوقود والرسوم</label>
+                                    <hint>إيجار السيارة ومواقف السيارات والرسوم</hint>
+                                    <value>6218</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>الإقامة والوجبات</label>
+                                <item>
+                                    <label>الفنادق والإقامة</label>
+                                    <hint>تكلفة الغرفة والضرائب الفندقية</hint>
+                                    <value>6220</value>
+                                </item>
+                                <item>
+                                    <label>وجبات العمل الفردية</label>
+                                    <hint>الحد الاسترشادي 100 لكل وجبة</hint>
+                                    <value>6230</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>ضيافة العملاء والمؤتمرات</label>
+                                <item>
+                                    <label>ضيافة العملاء وغداء العمل</label>
+                                    <hint>يرجى ذكر أسماء الحضور في خانة المبرر</hint>
+                                    <value>6240</value>
+                                </item>
+                                <item>
+                                    <label>رسوم المؤتمرات والإنترنت والمستلزمات</label>
+                                    <hint>تذاكر الفعاليات والاتصال والطباعة</hint>
+                                    <value>6250</value>
+                                </item>
+                            </item>
+                        </expense-category>
+                        <merchant>
+                            <label>المورّد / المتجر</label>
+                            <hint>مثال: الخطوط الجوية السويسرية</hint>
+                        </merchant>
+                        <payment-method>
+                            <label>وسيلة الدفع</label>
+                            <hint/>
+                            <item>
+                                <label>شخصي (يُسترد)</label>
+                                <value>personal</value>
+                            </item>
+                            <item>
+                                <label>بطاقة الشركة</label>
+                                <value>corp-card</value>
+                            </item>
+                        </payment-method>
+                        <expense-amount>
+                            <label>المبلغ</label>
+                            <hint>بعملة التقرير</hint>
+                            <alert>تتجاوز تكلفة الوجبة الفردية 100؛ قد تخضع للمراجعة وفق سياسة المصروفات.</alert>
+                        </expense-amount>
+                        <receipt-photo>
+                            <label>صورة الإيصال</label>
+                            <hint>أرفق صورة واضحة للإيصال التفصيلي</hint>
+                        </receipt-photo>
+                        <business-justification>
+                            <label>المبرر التجاري / المشاركون</label>
+                            <hint>إلزامي عندما يتجاوز المبلغ 250</hint>
+                        </business-justification>
+                        <total-expenses>
+                            <label>إجمالي المصروفات</label>
+                            <hint/>
+                        </total-expenses>
+                        <corporate-card-total>
+                            <label>ناقص: بطاقة الشركة</label>
+                            <hint/>
+                        </corporate-card-total>
+                        <cash-advance>
+                            <label>ناقص: السلفة النقدية</label>
+                            <hint/>
+                        </cash-advance>
+                        <net-reimbursable>
+                            <label>صافي المبلغ المستحق للموظف</label>
+                            <hint/>
+                        </net-reimbursable>
+                        <policy-certification>
+                            <label>أقر بأن هذه المصروفات قد تُكبِّدت حصرياً لأغراض العمل المعتمدة وفق سياسة السفر المؤسسية، ولم يتم استردادها من أي جهة أخرى.</label>
+                            <hint/>
+                        </policy-certification>
+                        <employee-signature>
+                            <label>أوافق على تقديم تقرير المصروفات هذا للمراجعة وصرف المستحقات.</label>
+                            <hint/>
+                        </employee-signature>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="expenses-template">
+                <expenses-iteration>
+                    <expense-date/>
+                    <expense-category/>
+                    <merchant/>
+                    <payment-method/>
+                    <expense-amount/>
+                    <receipt-photo filename="" mediatype="" size=""/>
+                    <business-justification/>
+                </expenses-iteration>
+            </xf:instance>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="trip-header-section" bind="trip-header-bind">
+                    <xf:label ref="$form-resources/trip-header/label"/>
+                    <xf:help ref="$form-resources/trip-header/help"/>
+                    <fr:grid id="trip-header-grid-grid" bind="trip-header-grid-bind">
+                        <fr:c x="1" y="1" w="4">
+                            <xf:input id="employee-name-control" bind="employee-name-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/employee-name/label"/>
+                                <xf:hint ref="$form-resources/employee-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="4">
+                            <xf:select1 id="department-control" bind="department-bind" appearance="search" class="fr-summary">
+                                <xf:label ref="$form-resources/department/label"/>
+                                <xf:hint ref="$form-resources/department/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/department/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <xf:input id="trip-purpose-control" bind="trip-purpose-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/trip-purpose/label"/>
+                                <xf:hint ref="$form-resources/trip-purpose/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <fr:country id="destination-country-control" bind="destination-country-bind" show-code="true" show-flag="true">
+                                <xf:label ref="$form-resources/destination-country/label"/>
+                                <xf:hint ref="$form-resources/destination-country/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:country>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="4">
+                            <fr:date-range id="trip-dates-control" bind="trip-dates-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/trip-dates/label"/>
+                                <xf:hint ref="$form-resources/trip-dates/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date-range>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <xf:select1 id="reimbursement-currency-control" bind="reimbursement-currency-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/reimbursement-currency/label"/>
+                                <xf:hint ref="$form-resources/reimbursement-currency/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/reimbursement-currency/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="expense-lines-section" bind="expense-lines-bind">
+                    <xf:label ref="$form-resources/expense-lines/label"/>
+                    <xf:help ref="$form-resources/expense-lines/help"/>
+                    <fr:grid id="expenses-grid" bind="expenses-bind" repeat="content" min="1" dnd="true" template="instance('expenses-template')" apply-defaults="true">
+                        <fr:c x="1" y="1" w="3">
+                            <fr:date id="expense-date-control" bind="expense-date-bind">
+                                <xf:label ref="$form-resources/expense-date/label"/>
+                                <xf:hint ref="$form-resources/expense-date/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date>
+                        </fr:c>
+                        <fr:c x="4" y="1" w="4">
+                            <xf:select1 id="expense-category-control" bind="expense-category-bind" appearance="search" show-value="true">
+                                <xf:label ref="$form-resources/expense-category/label"/>
+                                <xf:hint ref="$form-resources/expense-category/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/expense-category//item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="8" y="1" w="3">
+                            <xf:input id="merchant-control" bind="merchant-bind">
+                                <xf:label ref="$form-resources/merchant/label"/>
+                                <xf:hint ref="$form-resources/merchant/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="11" y="1" w="2">
+                            <xf:select1 id="payment-method-control" bind="payment-method-bind" appearance="minimal">
+                                <xf:label ref="$form-resources/payment-method/label"/>
+                                <xf:hint ref="$form-resources/payment-method/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/payment-method/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="3">
+                            <fr:currency id="expense-amount-control" bind="expense-amount-bind">
+                                <xf:label ref="$form-resources/expense-amount/label"/>
+                                <xf:hint ref="$form-resources/expense-amount/hint"/>
+                                <xf:alert ref="$form-resources/expense-amount/alert" validation="expense-amount-val-1-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="4" y="2" w="4">
+                            <fr:image-attachment id="receipt-photo-control" bind="receipt-photo-bind" class="fr-attachment">
+                                <xf:label ref="$form-resources/receipt-photo/label"/>
+                                <xf:hint ref="$form-resources/receipt-photo/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:image-attachment>
+                        </fr:c>
+                        <fr:c x="8" y="2" w="5">
+                            <xf:input id="business-justification-control" bind="business-justification-bind">
+                                <xf:label ref="$form-resources/business-justification/label"/>
+                                <xf:hint ref="$form-resources/business-justification/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="reimbursement-summary-section" bind="reimbursement-summary-bind">
+                    <xf:label ref="$form-resources/reimbursement-summary/label"/>
+                    <xf:help ref="$form-resources/reimbursement-summary/help"/>
+                    <fr:grid id="reimbursement-summary-grid-grid" bind="reimbursement-summary-grid-bind">
+                        <fr:c x="1" y="1" w="3">
+                            <fr:currency id="total-expenses-control" bind="total-expenses-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/total-expenses/label"/>
+                                <xf:hint ref="$form-resources/total-expenses/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="4" y="1" w="3">
+                            <fr:currency id="corporate-card-total-control" bind="corporate-card-total-bind">
+                                <xf:label ref="$form-resources/corporate-card-total/label"/>
+                                <xf:hint ref="$form-resources/corporate-card-total/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="3">
+                            <fr:currency id="cash-advance-control" bind="cash-advance-bind">
+                                <xf:label ref="$form-resources/cash-advance/label"/>
+                                <xf:hint ref="$form-resources/cash-advance/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="10" y="1" w="3">
+                            <fr:currency id="net-reimbursable-control" bind="net-reimbursable-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/net-reimbursable/label"/>
+                                <xf:hint ref="$form-resources/net-reimbursable/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="12">
+                            <fr:agreement-checkbox id="policy-certification-control" bind="policy-certification-bind">
+                                <xf:label ref="$form-resources/policy-certification/label"/>
+                                <xf:hint ref="$form-resources/policy-certification/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:agreement-checkbox>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="12">
+                            <fr:agreement-checkbox id="employee-signature-control" bind="employee-signature-bind">
+                                <xf:label ref="$form-resources/employee-signature/label"/>
+                                <xf:hint ref="$form-resources/employee-signature/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:agreement-checkbox>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <trip-header>
+        <employee-name>Nadia Al-Mansoor</employee-name>
+        <department>customer-solutions</department>
+        <trip-purpose>GCC Digital Government Summit &amp; Architecture Review</trip-purpose>
+        <destination-country>AE</destination-country>
+        <trip-dates>2026-11-16/2026-11-19</trip-dates>
+        <reimbursement-currency>USD</reimbursement-currency>
+    </trip-header>
+    <expense-lines>
+        <expenses>
+            <expense-date>2026-11-16</expense-date>
+            <expense-category>6210</expense-category>
+            <merchant>Emirates Airline</merchant>
+            <payment-method>corp-card</payment-method>
+            <expense-amount>940.00</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification>Round-trip economy flex airfare to Dubai World Trade Centre</business-justification>
+        </expenses>
+        <expenses>
+            <expense-date>2026-11-19</expense-date>
+            <expense-category>6220</expense-category>
+            <merchant>Jumeirah Emirates Towers</merchant>
+            <payment-method>personal</payment-method>
+            <expense-amount>780.00</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification>3 nights conference hotel rate adjacent to client venue</business-justification>
+        </expenses>
+        <expenses>
+            <expense-date>2026-11-17</expense-date>
+            <expense-category>6215</expense-category>
+            <merchant>Careem Executive</merchant>
+            <payment-method>personal</payment-method>
+            <expense-amount>64.50</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification/>
+        </expenses>
+    </expense-lines>
+    <reimbursement-summary>
+        <total-expenses>1784.50</total-expenses>
+        <corporate-card-total>940.00</corporate-card-total>
+        <cash-advance>0.00</cash-advance>
+        <net-reimbursable>844.50</net-reimbursable>
+        <policy-certification>true</policy-certification>
+        <employee-signature>true</employee-signature>
+    </reimbursement-summary>
+</form>

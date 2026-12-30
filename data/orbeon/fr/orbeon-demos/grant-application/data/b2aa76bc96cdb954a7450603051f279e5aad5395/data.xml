@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <proposal-overview>
+        <funding-track>flagship-1m</funding-track>
+        <project-title>Solid-State Sodium-Sulfur Grid Batteries from Upcycled Industrial Byproducts</project-title>
+        <host-institution>Fraunhofer ISE &amp; Karlsruher Institut für Technologie</host-institution>
+        <duration-months>48</duration-months>
+        <research-keywords>sodium-sulfur solid-electrolyte grid-storage circular-materials</research-keywords>
+        <public-abstract>Stationary renewable storage requires abundant, cobalt- and lithium-free chemistries. Our four-year consortium engineers non-flammable ceramic-polymer electrolytes enabling room-temperature sodium-sulfur pouch cells exceeding 2,500 charge cycles using abundant European industrial sulfur streams.</public-abstract>
+        <technical-narrative>&lt;p&gt;&lt;strong&gt;Work Packages:&lt;/strong&gt; WP1 Ceramic electrolyte sintering; WP2 Dendrite-free anode interlayers; WP3 10 kWh pilot rack assembly and UL 9540A thermal-runaway testing.&lt;/p&gt;</technical-narrative>
+    </proposal-overview>
+    <research-team>
+        <investigators>
+            <investigator-name>Prof. Henrik Lindström</investigator-name>
+            <investigator-institution>Karlsruher Institut für Technologie</investigator-institution>
+            <investigator-role>pi</investigator-role>
+            <investigator-fte>0.30</investigator-fte>
+        </investigators>
+        <investigators>
+            <investigator-name>Dr. Amélie Laurent</investigator-name>
+            <investigator-institution>CNRS — Institut Charles Gerhardt Montpellier</investigator-institution>
+            <investigator-role>co-pi</investigator-role>
+            <investigator-fte>0.25</investigator-fte>
+        </investigators>
+        <investigators>
+            <investigator-name>Dr. Tobias Richter</investigator-name>
+            <investigator-institution>Fraunhofer ISE</investigator-institution>
+            <investigator-role>partner</investigator-role>
+            <investigator-fte>0.25</investigator-fte>
+        </investigators>
+        <principal-investigator>Prof. Henrik Lindström</principal-investigator>
+    </research-team>
+    <project-budget>
+        <budget-items>
+            <budget-category>personnel</budget-category>
+            <item-description>Multi-site postdoctoral &amp; doctoral electrochemistry team</item-description>
+            <direct-cost>460000.00</direct-cost>
+        </budget-items>
+        <budget-items>
+            <budget-category>equipment</budget-category>
+            <item-description>Argon dry-room roll-to-roll slot-die coater module</item-description>
+            <direct-cost>210000.00</direct-cost>
+        </budget-items>
+        <budget-items>
+            <budget-category>subawards</budget-category>
+            <item-description>CNRS operando synchrotron X-ray tomography beamtime &amp; staff</item-description>
+            <direct-cost>150000.00</direct-cost>
+        </budget-items>
+        <total-direct-costs>820000.00</total-direct-costs>
+        <indirect-rate>0.15</indirect-rate>
+        <total-requested>943000.00</total-requested>
+    </project-budget>
+    <ethics-submission>
+        <human-subjects>false</human-subjects>
+        <irb-protocol-number/>
+        <letters-of-support filename="" mediatype="" size=""/>
+        <institutional-certification>true</institutional-certification>
+        <sro-signature>true</sro-signature>
+    </ethics-submission>
+</form>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <trip-header>
+        <employee-name>Camille Laurent</employee-name>
+        <department>enterprise-sales</department>
+        <trip-purpose>Public Sector Framework Renewal — Paris &amp; Lille</trip-purpose>
+        <destination-country>FR</destination-country>
+        <trip-dates>2026-11-23/2026-11-25</trip-dates>
+        <reimbursement-currency>EUR</reimbursement-currency>
+    </trip-header>
+    <expense-lines>
+        <expenses>
+            <expense-date>2026-11-23</expense-date>
+            <expense-category>6210</expense-category>
+            <merchant>SNCF Voyageurs TGV Inoui</merchant>
+            <payment-method>corp-card</payment-method>
+            <expense-amount>164.00</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification/>
+        </expenses>
+        <expenses>
+            <expense-date>2026-11-24</expense-date>
+            <expense-category>6240</expense-category>
+            <merchant>Brasserie Bofinger</merchant>
+            <payment-method>personal</payment-method>
+            <expense-amount>285.00</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification>Working dinner with 4 ministry digital transformation stakeholders</business-justification>
+        </expenses>
+        <expenses>
+            <expense-date>2026-11-25</expense-date>
+            <expense-category>6220</expense-category>
+            <merchant>Hôtel L'Échiquier Opéra</merchant>
+            <payment-method>personal</payment-method>
+            <expense-amount>420.00</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification>2 nights corporate negotiated rate in Paris 10e</business-justification>
+        </expenses>
+    </expense-lines>
+    <reimbursement-summary>
+        <total-expenses>869.00</total-expenses>
+        <corporate-card-total>164.00</corporate-card-total>
+        <cash-advance>100.00</cash-advance>
+        <net-reimbursable>605.00</net-reimbursable>
+        <policy-certification>true</policy-certification>
+        <employee-signature>true</employee-signature>
+    </reimbursement-summary>
+</form>

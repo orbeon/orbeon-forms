@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <entity-profile>
+        <legal-name>RheinGrid Clean Energy GmbH</legal-name>
+        <trading-name>RheinGrid Storage</trading-name>
+        <lei-code>529900RHEINGRIDDEU06</lei-code>
+        <incorporation-country>DE</incorporation-country>
+        <incorporation-date>2017-09-25</incorporation-date>
+        <industry-code>27.11</industry-code>
+        <corporate-website>https://rheingrid.example.com</corporate-website>
+        <tax-identification>DE314892075</tax-identification>
+    </entity-profile>
+    <treasury-settlement>
+        <account-tier>multi-currency</account-tier>
+        <primary-currency>EUR</primary-currency>
+        <expected-monthly-volume>4250000.00</expected-monthly-volume>
+        <settlement-iban>DE89370400440532013000</settlement-iban>
+        <treasury-contact-name>Katrin Hoffmann</treasury-contact-name>
+        <treasury-phone>+492115408920</treasury-phone>
+        <treasury-email>k.hoffmann@rheingrid.example.com</treasury-email>
+    </treasury-settlement>
+    <beneficial-owners>
+        <ubo-list>
+            <ubo-name>Katrin Hoffmann</ubo-name>
+            <ubo-citizenship>DE</ubo-citizenship>
+            <ubo-ownership-pct>0.20</ubo-ownership-pct>
+            <ubo-pep>false</ubo-pep>
+            <ubo-id-document filename="" mediatype="" size=""/>
+        </ubo-list>
+        <ubo-list>
+            <ubo-name>Markus Weber</ubo-name>
+            <ubo-citizenship>DE</ubo-citizenship>
+            <ubo-ownership-pct>0.20</ubo-ownership-pct>
+            <ubo-pep>false</ubo-pep>
+            <ubo-id-document filename="" mediatype="" size=""/>
+        </ubo-list>
+        <ubo-list>
+            <ubo-name>Pieter van Dijk</ubo-name>
+            <ubo-citizenship>NL</ubo-citizenship>
+            <ubo-ownership-pct>0.15</ubo-ownership-pct>
+            <ubo-pep>false</ubo-pep>
+            <ubo-id-document filename="" mediatype="" size=""/>
+        </ubo-list>
+        <total-ownership-pct>0.55</total-ownership-pct>
+    </beneficial-owners>
+    <compliance-signoff>
+        <source-of-funds>operating-revenue bank-credit</source-of-funds>
+        <sanctions-declaration>true</sanctions-declaration>
+        <authorized-signatory>true</authorized-signatory>
+        <signatory-title>Geschäftsführerin Finanzen</signatory-title>
+        <signing-date>2026-11-25</signing-date>
+    </compliance-signoff>
+</form>

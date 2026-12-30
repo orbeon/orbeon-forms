@@ -1,0 +1,977 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Auto Insurance Claim</xh:title>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <policy-incident>
+                        <policy-incident-grid>
+                            <policy-number/>
+                            <claimant-name/>
+                            <claimant-phone/>
+                            <claimant-email/>
+                            <incident-date/>
+                            <incident-time/>
+                            <police-report-filed>false</police-report-filed>
+                            <police-report-number/>
+                            <incident-type/>
+                            <any-injuries>false</any-injuries>
+                            <incident-description/>
+                        </policy-incident-grid>
+                    </policy-incident>
+                    <vehicle-damage>
+                        <vehicle-damage-grid>
+                            <vehicle-year-make-model/>
+                            <vehicle-drivable/>
+                            <damage-diagram>
+                                <image filename="vehicle-schematic.jpg" mediatype="image/jpeg" size="80180">/fr/service/persistence/crud/orbeon-demos/auto-insurance-claim/form/0423b0350036ac81b2b12161ea6215085e4d6b83.bin</image>
+                                <annotation/>
+                            </damage-diagram>
+                            <damage-photos filename="" mediatype="" size=""/>
+                            <estimated-repair-cost/>
+                            <deductible-amount/>
+                            <estimated-payout/>
+                        </vehicle-damage-grid>
+                    </vehicle-damage>
+                    <other-parties>
+                        <involved-parties>
+                            <involved-parties-iteration>
+                                <party-role/>
+                                <party-name/>
+                                <party-phone/>
+                                <party-insurer/>
+                                <party-plate/>
+                            </involved-parties-iteration>
+                        </involved-parties>
+                    </other-parties>
+                    <injuries-response>
+                        <injured-persons>
+                            <injured-persons-iteration>
+                                <person-name/>
+                                <injury-role/>
+                                <severity/>
+                                <ambulance-transport>false</ambulance-transport>
+                            </injured-persons-iteration>
+                        </injured-persons>
+                    </injuries-response>
+                    <settlement-signoff>
+                        <settlement-signoff-grid>
+                            <payout-method/>
+                            <payout-iban-or-account/>
+                            <fraud-acknowledgment>false</fraud-acknowledgment>
+                            <claimant-signature>false</claimant-signature>
+                            <claim-qr/>
+                        </settlement-signoff-grid>
+                    </settlement-signoff>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="policy-incident-bind" name="policy-incident" ref="policy-incident">
+                    <xf:bind id="policy-incident-grid-bind" name="policy-incident-grid" ref="policy-incident-grid">
+                        <xf:bind id="policy-number-bind" name="policy-number" ref="policy-number" type="fr:masked-input" required="true()"/>
+                        <xf:bind id="claimant-name-bind" name="claimant-name" ref="claimant-name" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="claimant-phone-bind" name="claimant-phone" ref="claimant-phone" type="fr:phone" required="true()"/>
+                        <xf:bind id="claimant-email-bind" name="claimant-email" ref="claimant-email" type="xf:email" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="incident-date-bind" name="incident-date" ref="incident-date" type="xf:date" required="true()">
+                            <xf:constraint id="incident-date-val-1-validation" value="not(. castable as xs:date) or xs:date(.) &lt;= current-date()"/>
+                            <xf:constraint id="incident-date-val-2-validation" level="warning" value="not(. castable as xs:date) or xs:date(.) &gt;= (current-date() - xs:dayTimeDuration('P30D'))"/>
+                        </xf:bind>
+                        <xf:bind id="incident-time-bind" name="incident-time" ref="incident-time" type="xf:time"/>
+                        <xf:bind id="police-report-filed-bind" name="police-report-filed" ref="police-report-filed" type="xf:boolean"/>
+                        <xf:bind id="police-report-number-bind" name="police-report-number" ref="police-report-number" xxf:whitespace="trim" relevant="$police-report-filed = true()"/>
+                        <xf:bind id="incident-type-bind" name="incident-type" ref="incident-type" required="true()"/>
+                        <xf:bind id="any-injuries-bind" name="any-injuries" ref="any-injuries" type="xf:boolean" required="true()"/>
+                        <xf:bind id="incident-description-bind" name="incident-description" ref="incident-description" xxf:whitespace="trim" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="vehicle-damage-bind" name="vehicle-damage" ref="vehicle-damage">
+                    <xf:bind id="vehicle-damage-grid-bind" name="vehicle-damage-grid" ref="vehicle-damage-grid">
+                        <xf:bind id="vehicle-year-make-model-bind" name="vehicle-year-make-model" ref="vehicle-year-make-model" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="vehicle-drivable-bind" name="vehicle-drivable" ref="vehicle-drivable" required="true()"/>
+                        <xf:bind id="damage-diagram-bind" name="damage-diagram" ref="damage-diagram"/>
+                        <xf:bind id="damage-photos-bind" name="damage-photos" ref="damage-photos" type="xf:anyURI" constraint="xxf:upload-mediatypes('image/*')"/>
+                        <xf:bind id="estimated-repair-cost-bind" name="estimated-repair-cost" ref="estimated-repair-cost" type="xf:decimal" constraint="xxf:non-negative() and xxf:fraction-digits(2)"/>
+                        <xf:bind id="deductible-amount-bind" name="deductible-amount" ref="deductible-amount" type="xf:decimal" xxf:default="500" constraint="xxf:non-negative() and xxf:fraction-digits(2)"/>
+                        <xf:bind id="estimated-payout-bind" name="estimated-payout" ref="estimated-payout" type="xf:decimal" readonly="true()" calculate="max((0.0, (if ($estimated-repair-cost castable as xs:decimal) then xs:decimal($estimated-repair-cost) else 0.0) - (if ($deductible-amount castable as xs:decimal) then xs:decimal($deductible-amount) else 0.0)))"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="other-parties-bind" name="other-parties" ref="other-parties" relevant="$incident-type = 'collision'">
+                    <xf:bind id="involved-parties-bind" name="involved-parties" ref="involved-parties">
+                        <xf:bind id="involved-parties-iteration-bind" name="involved-parties-iteration" ref="involved-parties-iteration">
+                            <xf:bind id="party-role-bind" name="party-role" ref="party-role"/>
+                            <xf:bind id="party-name-bind" name="party-name" ref="party-name" xxf:whitespace="trim"/>
+                            <xf:bind id="party-phone-bind" name="party-phone" ref="party-phone" type="fr:phone"/>
+                            <xf:bind id="party-insurer-bind" name="party-insurer" ref="party-insurer" xxf:whitespace="trim"/>
+                            <xf:bind id="party-plate-bind" name="party-plate" ref="party-plate" xxf:whitespace="trim"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="injuries-response-bind" name="injuries-response" ref="injuries-response" relevant="string($any-injuries) = 'true'">
+                    <xf:bind id="injured-persons-bind" name="injured-persons" ref="injured-persons">
+                        <xf:bind id="injured-persons-iteration-bind" name="injured-persons-iteration" ref="injured-persons-iteration">
+                            <xf:bind id="person-name-bind" name="person-name" ref="person-name" xxf:whitespace="trim"/>
+                            <xf:bind id="injury-role-bind" name="injury-role" ref="injury-role"/>
+                            <xf:bind id="severity-bind" name="severity" ref="severity"/>
+                            <xf:bind id="ambulance-transport-bind" name="ambulance-transport" ref="ambulance-transport" type="xf:boolean"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="settlement-signoff-bind" name="settlement-signoff" ref="settlement-signoff">
+                    <xf:bind id="settlement-signoff-grid-bind" name="settlement-signoff-grid" ref="settlement-signoff-grid">
+                        <xf:bind id="payout-method-bind" name="payout-method" ref="payout-method" required="true()"/>
+                        <xf:bind id="payout-iban-or-account-bind" name="payout-iban-or-account" ref="payout-iban-or-account" xxf:whitespace="trim" required="$payout-method = 'ach'" relevant="$payout-method = 'ach'"/>
+                        <xf:bind id="fraud-acknowledgment-bind" name="fraud-acknowledgment" ref="fraud-acknowledgment" type="fr:agreement-checkbox" required="true()"/>
+                        <xf:bind id="claimant-signature-bind" name="claimant-signature" ref="claimant-signature" type="fr:agreement-checkbox" required="true()"/>
+                        <xf:bind id="claim-qr-bind" name="claim-qr" ref="claim-qr" fr:persist="false()" calculate="concat('CLAIM|', $policy-number, '|', $incident-date, '|', $incident-type)"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-demos</application-name>
+                    <form-name>auto-insurance-claim</form-name>
+                    <title xml:lang="en">Auto Insurance Claim</title>
+                    <description xml:lang="en">Guided wizard for motor insurance claims with interactive vehicle impact markup, conditional collision and injury steps, live net payout calculation, and QR claim pass.</description>
+                    <title xml:lang="fr">Déclaration de sinistre automobile</title>
+                    <description xml:lang="fr">Assistant de déclaration de sinistre auto avec croquis d'impact interactif, étapes conditionnelles tiers et blessés, calcul d'indemnisation nette et code QR atelier.</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="auto-insurance-claim.webp" mediatype="image/webp" size="18870">/fr/service/persistence/crud/orbeon-demos/auto-insurance-claim/form/9005762b6d720426dc37e8ae2e1e2f149d128214.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <wizard>true</wizard>
+                    <wizard-mode>lax</wizard-mode>
+                    <wizard-section-status>true</wizard-section-status>
+                    <data-migration>enabled</data-migration>
+                    <density>comfortable</density>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                    <migration version="4.8.0">[{"path":"other-parties/involved-parties","iteration-name":"involved-parties-iteration"},{"path":"injuries-response/injured-persons","iteration-name":"injured-persons-iteration"}]</migration>
+                    <migration version="2019.1.0">{"migrations":[{"containerPath":[{"value":"policy-incident"}],"newGridElem":{"value":"policy-incident-grid"},"afterElem":null,"content":[{"value":"policy-number"},{"value":"claimant-name"},{"value":"claimant-phone"},{"value":"claimant-email"},{"value":"incident-date"},{"value":"incident-time"},{"value":"police-report-filed"},{"value":"police-report-number"},{"value":"incident-type"},{"value":"any-injuries"},{"value":"incident-description"}],"topLevel":true},{"containerPath":[{"value":"vehicle-damage"}],"newGridElem":{"value":"vehicle-damage-grid"},"afterElem":null,"content":[{"value":"vehicle-year-make-model"},{"value":"vehicle-drivable"},{"value":"damage-diagram"},{"value":"damage-photos"},{"value":"estimated-repair-cost"},{"value":"deductible-amount"},{"value":"estimated-payout"}],"topLevel":true},{"containerPath":[{"value":"settlement-signoff"}],"newGridElem":{"value":"settlement-signoff-grid"},"afterElem":null,"content":[{"value":"payout-method"},{"value":"payout-iban-or-account"},{"value":"fraud-acknowledgment"},{"value":"claimant-signature"},{"value":"claim-qr"}],"topLevel":true}]}</migration>
+                    <source-document-id>856bca42feb52f85caa1c0fed5f85a70596eaa2f</source-document-id>
+                    <content-hash>61b81847d33d5c795948ab3dc0405a12</content-hash>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <policy-incident>
+                            <label>Policy &amp; Incident Overview</label>
+                            <short-label>Policy &amp; Incident</short-label>
+                            <help>Provide your policy number, contact details, and a summary of what happened.</help>
+                        </policy-incident>
+                        <vehicle-damage>
+                            <label>Vehicle Damage &amp; Impact Diagram</label>
+                            <short-label>Vehicle Damage</short-label>
+                            <help>Mark impact zones directly on the vehicle schematic and review your estimated net payout.</help>
+                        </vehicle-damage>
+                        <other-parties>
+                            <label>Other Vehicles &amp; Witnesses</label>
+                            <short-label>Other Parties</short-label>
+                            <help>List other drivers, vehicle owners, or eyewitnesses involved in the collision.</help>
+                        </other-parties>
+                        <injuries-response>
+                            <label>Injuries &amp; Emergency Response</label>
+                            <short-label>Injuries &amp; Response</short-label>
+                            <help>Record injured occupants, pedestrians, or other parties and whether ambulance transport was required.</help>
+                        </injuries-response>
+                        <settlement-signoff>
+                            <label>Payout, Fraud Declaration &amp; Claim Pass</label>
+                            <short-label>Payout &amp; Sign-Off</short-label>
+                            <help>Choose your preferred settlement method, confirm the declaration, and save your QR claim pass.</help>
+                        </settlement-signoff>
+                        <policy-number>
+                            <label>Policy Number</label>
+                            <hint>POL-999999</hint>
+                        </policy-number>
+                        <claimant-name>
+                            <label>Policyholder Full Name</label>
+                            <hint>Full legal name</hint>
+                        </claimant-name>
+                        <claimant-phone>
+                            <label>Mobile Phone</label>
+                            <hint>For adjuster updates</hint>
+                        </claimant-phone>
+                        <claimant-email>
+                            <label>Email Address</label>
+                            <hint>Claim confirmation email</hint>
+                        </claimant-email>
+                        <incident-date>
+                            <label>Date of Incident</label>
+                            <hint>Date the loss occurred</hint>
+                            <alert>Incident date cannot be in the future.</alert>
+                            <alert>Incident occurred more than 30 days ago; late-reporting review may apply.</alert>
+                        </incident-date>
+                        <incident-time>
+                            <label>Approximate Time</label>
+                            <hint>Local time</hint>
+                        </incident-time>
+                        <police-report-filed>
+                            <label>Police Report Filed</label>
+                            <hint>Enable if law enforcement responded</hint>
+                        </police-report-filed>
+                        <police-report-number>
+                            <label>Police Report #</label>
+                            <hint>Agency &amp; report reference</hint>
+                        </police-report-number>
+                        <incident-type>
+                            <label>Incident Category</label>
+                            <hint>Select the primary cause of loss (Collision unlocks Other Vehicles &amp; Witnesses)</hint>
+                            <item>
+                                <label>Collision</label>
+                                <hint>Impact with another vehicle, cyclist, or fixed object</hint>
+                                <value>collision</value>
+                            </item>
+                            <item>
+                                <label>Weather &amp; Natural Event</label>
+                                <hint>Hail, flood, fallen tree branch, or windstorm</hint>
+                                <value>weather</value>
+                            </item>
+                            <item>
+                                <label>Theft or Vandalism</label>
+                                <hint>Break-in, stolen vehicle, or malicious damage while parked</hint>
+                                <value>theft-vandalism</value>
+                            </item>
+                            <item>
+                                <label>Windshield &amp; Glass Only</label>
+                                <hint>Rock chip or cracked windshield with no body panel damage</hint>
+                                <value>glass</value>
+                            </item>
+                        </incident-type>
+                        <any-injuries>
+                            <label>Were Any Persons Injured?</label>
+                            <hint>Yes adds the Injuries &amp; Emergency Response step</hint>
+                        </any-injuries>
+                        <incident-description>
+                            <label>Incident Narrative</label>
+                            <hint>Location, road conditions, direction of travel, and sequence of events</hint>
+                        </incident-description>
+                        <vehicle-year-make-model>
+                            <label>Insured Vehicle (Year, Make &amp; Model)</label>
+                            <hint>e.g. 2024 Volvo XC60 Recharge</hint>
+                        </vehicle-year-make-model>
+                        <vehicle-drivable>
+                            <label>Vehicle Condition</label>
+                            <hint>Current mobility status</hint>
+                            <item>
+                                <label>Safely Drivable</label>
+                                <value>drivable</value>
+                            </item>
+                            <item>
+                                <label>Tow Required</label>
+                                <value>tow-needed</value>
+                            </item>
+                            <item>
+                                <label>Suspected Total Loss</label>
+                                <value>total-loss</value>
+                            </item>
+                        </vehicle-drivable>
+                        <damage-diagram>
+                            <label>Impact &amp; Damage Diagram</label>
+                            <hint>Draw arrows or circle damaged panels on the schematic</hint>
+                        </damage-diagram>
+                        <damage-photos>
+                            <label>Primary Damage Photo</label>
+                            <hint>Upload a clear photo of the damaged area</hint>
+                        </damage-photos>
+                        <estimated-repair-cost>
+                            <label>Estimated Repair Cost</label>
+                            <hint>Body shop quote or initial estimate</hint>
+                        </estimated-repair-cost>
+                        <deductible-amount>
+                            <label>Policy Deductible</label>
+                            <hint>Standard collision/comprehensive deductible</hint>
+                        </deductible-amount>
+                        <estimated-payout>
+                            <label>Estimated Net Payout</label>
+                            <hint>Repair cost minus deductible</hint>
+                        </estimated-payout>
+                        <party-role>
+                            <label>Role</label>
+                            <hint/>
+                            <item>
+                                <label>Other Driver</label>
+                                <value>other-driver</value>
+                            </item>
+                            <item>
+                                <label>Property Owner</label>
+                                <value>property-owner</value>
+                            </item>
+                            <item>
+                                <label>Eyewitness</label>
+                                <value>witness</value>
+                            </item>
+                        </party-role>
+                        <party-name>
+                            <label>Full Name</label>
+                            <hint>Driver or witness name</hint>
+                        </party-name>
+                        <party-phone>
+                            <label>Phone</label>
+                            <hint/>
+                        </party-phone>
+                        <party-insurer>
+                            <label>Insurer</label>
+                            <hint>Carrier name</hint>
+                        </party-insurer>
+                        <party-plate>
+                            <label>License Plate</label>
+                            <hint>Plate #</hint>
+                        </party-plate>
+                        <person-name>
+                            <label>Injured Person Name</label>
+                            <hint/>
+                        </person-name>
+                        <injury-role>
+                            <label>Involvement</label>
+                            <hint/>
+                            <item>
+                                <label>Insured Driver</label>
+                                <value>policyholder</value>
+                            </item>
+                            <item>
+                                <label>Passenger</label>
+                                <value>passenger</value>
+                            </item>
+                            <item>
+                                <label>Other Vehicle Occupant</label>
+                                <value>other-party</value>
+                            </item>
+                            <item>
+                                <label>Pedestrian / Cyclist</label>
+                                <value>pedestrian</value>
+                            </item>
+                        </injury-role>
+                        <severity>
+                            <label>Reported Severity</label>
+                            <hint/>
+                            <item>
+                                <label>Minor</label>
+                                <value>minor</value>
+                            </item>
+                            <item>
+                                <label>Moderate</label>
+                                <value>moderate</value>
+                            </item>
+                            <item>
+                                <label>Severe</label>
+                                <value>severe</value>
+                            </item>
+                        </severity>
+                        <ambulance-transport>
+                            <label>Ambulance</label>
+                            <hint>Transported to ER</hint>
+                        </ambulance-transport>
+                        <payout-method>
+                            <label>Preferred Payout Method</label>
+                            <hint>How approved funds should be disbursed</hint>
+                            <item>
+                                <label>Direct Deposit (ACH / IBAN)</label>
+                                <value>ach</value>
+                            </item>
+                            <item>
+                                <label>Mailed Check</label>
+                                <value>check</value>
+                            </item>
+                        </payout-method>
+                        <payout-iban-or-account>
+                            <label>Bank IBAN or Routing / Account #</label>
+                            <hint>Account in the policyholder's name</hint>
+                        </payout-iban-or-account>
+                        <fraud-acknowledgment>
+                            <label>I declare that all statements and estimates in this claim are true and complete, and I understand that knowingly submitting false claim information may constitute insurance fraud.</label>
+                            <hint/>
+                        </fraud-acknowledgment>
+                        <claimant-signature>
+                            <label>I confirm that I am the policyholder (or an authorized driver) and authorize submission of this claim.</label>
+                            <hint/>
+                        </claimant-signature>
+                        <claim-qr>
+                            <label>Body Shop &amp; Tow Claim Pass</label>
+                            <hint>Present at partner repair centers for instant intake</hint>
+                        </claim-qr>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <policy-incident>
+                            <label>Police et circonstances du sinistre</label>
+                            <short-label>Police et sinistre</short-label>
+                            <help>Indiquez votre numéro de police, vos coordonnées et les circonstances du sinistre.</help>
+                        </policy-incident>
+                        <vehicle-damage>
+                            <label>Dommages au véhicule et croquis d'impact</label>
+                            <short-label>Dommages véhicule</short-label>
+                            <help>Indiquez les zones d'impact sur le schéma du véhicule et vérifiez l'indemnisation estimée.</help>
+                        </vehicle-damage>
+                        <other-parties>
+                            <label>Autres véhicules impliqués et témoins</label>
+                            <short-label>Tiers et témoins</short-label>
+                            <help>Renseignez les autres conducteurs, propriétaires ou témoins de la collision.</help>
+                        </other-parties>
+                        <injuries-response>
+                            <label>Blessés et intervention des secours</label>
+                            <short-label>Blessés et secours</short-label>
+                            <help>Indiquez les personnes blessées et précisez si un transport en ambulance a eu lieu.</help>
+                        </injuries-response>
+                        <settlement-signoff>
+                            <label>Règlement, déclaration sur l'honneur et passe sinistre</label>
+                            <short-label>Règlement et validation</short-label>
+                            <help>Choisissez le mode d'indemnisation, validez la déclaration et conservez le code QR du dossier.</help>
+                        </settlement-signoff>
+                        <policy-number>
+                            <label>Numéro de police</label>
+                            <hint>POL-999999</hint>
+                        </policy-number>
+                        <claimant-name>
+                            <label>Nom complet de l'assuré</label>
+                            <hint>Nom et prénom figurant au contrat</hint>
+                        </claimant-name>
+                        <claimant-phone>
+                            <label>Téléphone mobile</label>
+                            <hint>Pour le suivi par l'expert</hint>
+                        </claimant-phone>
+                        <claimant-email>
+                            <label>Adresse courriel</label>
+                            <hint>Envoi de l'accusé de déclaration</hint>
+                        </claimant-email>
+                        <incident-date>
+                            <label>Date du sinistre</label>
+                            <hint>Date de survenance du sinistre</hint>
+                            <alert>La date du sinistre ne peut pas être dans le futur.</alert>
+                            <alert>Sinistre survenu il y a plus de 30 jours ; un examen de déclaration tardive peut s'appliquer.</alert>
+                        </incident-date>
+                        <incident-time>
+                            <label>Heure approximative</label>
+                            <hint>Heure locale</hint>
+                        </incident-time>
+                        <police-report-filed>
+                            <label>Rapport de police établi</label>
+                            <hint>Activez en cas d'intervention des forces de l'ordre</hint>
+                        </police-report-filed>
+                        <police-report-number>
+                            <label>N° de procès-verbal</label>
+                            <hint>Commissariat / brigade et référence</hint>
+                        </police-report-number>
+                        <incident-type>
+                            <label>Nature du sinistre</label>
+                            <hint>Sélectionnez la cause principale (Collision active la saisie des tiers et témoins)</hint>
+                            <item>
+                                <label>Collision</label>
+                                <hint>Choc avec un autre véhicule, cycliste ou obstacle fixe</hint>
+                                <value>collision</value>
+                            </item>
+                            <item>
+                                <label>Intempéries et événements naturels</label>
+                                <hint>Grêle, inondation, chute de branche ou tempête</hint>
+                                <value>weather</value>
+                            </item>
+                            <item>
+                                <label>Vol ou vandalisme</label>
+                                <hint>Effraction, vol du véhicule ou dégradation en stationnement</hint>
+                                <value>theft-vandalism</value>
+                            </item>
+                            <item>
+                                <label>Bris de glace uniquement</label>
+                                <hint>Impact ou fissure sur pare-brise sans dommage carrosserie</hint>
+                                <value>glass</value>
+                            </item>
+                        </incident-type>
+                        <any-injuries>
+                            <label>Y a-t-il des blessés ?</label>
+                            <hint>« Oui » affiche l'étape Blessés et secours</hint>
+                        </any-injuries>
+                        <incident-description>
+                            <label>Description détaillée des faits</label>
+                            <hint>Lieu précis, état de la chaussée, sens de circulation et déroulement</hint>
+                        </incident-description>
+                        <vehicle-year-make-model>
+                            <label>Véhicule assuré (Année, marque et modèle)</label>
+                            <hint>ex. Peugeot 3008 Hybride 2024</hint>
+                        </vehicle-year-make-model>
+                        <vehicle-drivable>
+                            <label>État de roulage</label>
+                            <hint>Capacité actuelle à circuler</hint>
+                            <item>
+                                <label>Roulant</label>
+                                <value>drivable</value>
+                            </item>
+                            <item>
+                                <label>Remorquage requis</label>
+                                <value>tow-needed</value>
+                            </item>
+                            <item>
+                                <label>Perte totale présumée</label>
+                                <value>total-loss</value>
+                            </item>
+                        </vehicle-drivable>
+                        <damage-diagram>
+                            <label>Schéma des points d'impact</label>
+                            <hint>Entourez les éléments endommagés ou tracez le sens du choc</hint>
+                        </damage-diagram>
+                        <damage-photos>
+                            <label>Photo principale des dommages</label>
+                            <hint>Téléversez une photo nette de la zone endommagée</hint>
+                        </damage-photos>
+                        <estimated-repair-cost>
+                            <label>Coût estimé des réparations</label>
+                            <hint>Devis carrossier ou estimation initiale</hint>
+                        </estimated-repair-cost>
+                        <deductible-amount>
+                            <label>Franchise contractuelle</label>
+                            <hint>Franchise applicable au contrat</hint>
+                        </deductible-amount>
+                        <estimated-payout>
+                            <label>Indemnisation nette estimée</label>
+                            <hint>Réparations moins franchise</hint>
+                        </estimated-payout>
+                        <party-role>
+                            <label>Rôle</label>
+                            <hint/>
+                            <item>
+                                <label>Autre conducteur</label>
+                                <value>other-driver</value>
+                            </item>
+                            <item>
+                                <label>Propriétaire d'un bien</label>
+                                <value>property-owner</value>
+                            </item>
+                            <item>
+                                <label>Témoin</label>
+                                <value>witness</value>
+                            </item>
+                        </party-role>
+                        <party-name>
+                            <label>Nom complet</label>
+                            <hint>Nom du tiers ou témoin</hint>
+                        </party-name>
+                        <party-phone>
+                            <label>Téléphone</label>
+                            <hint/>
+                        </party-phone>
+                        <party-insurer>
+                            <label>Assureur</label>
+                            <hint>Compagnie</hint>
+                        </party-insurer>
+                        <party-plate>
+                            <label>Immatriculation</label>
+                            <hint>N° plaque</hint>
+                        </party-plate>
+                        <person-name>
+                            <label>Nom de la personne blessée</label>
+                            <hint/>
+                        </person-name>
+                        <injury-role>
+                            <label>Qualité</label>
+                            <hint/>
+                            <item>
+                                <label>Conducteur assuré</label>
+                                <value>policyholder</value>
+                            </item>
+                            <item>
+                                <label>Passager</label>
+                                <value>passenger</value>
+                            </item>
+                            <item>
+                                <label>Occupant tiers</label>
+                                <value>other-party</value>
+                            </item>
+                            <item>
+                                <label>Piéton / Cycliste</label>
+                                <value>pedestrian</value>
+                            </item>
+                        </injury-role>
+                        <severity>
+                            <label>Gravité constatée</label>
+                            <hint/>
+                            <item>
+                                <label>Légère</label>
+                                <value>minor</value>
+                            </item>
+                            <item>
+                                <label>Modérée</label>
+                                <value>moderate</value>
+                            </item>
+                            <item>
+                                <label>Grave</label>
+                                <value>severe</value>
+                            </item>
+                        </severity>
+                        <ambulance-transport>
+                            <label>Ambulance</label>
+                            <hint>Évacuation hôpital</hint>
+                        </ambulance-transport>
+                        <payout-method>
+                            <label>Mode de règlement souhaité</label>
+                            <hint>Versement de l'indemnité approuvée</hint>
+                            <item>
+                                <label>Virement bancaire (IBAN / ACH)</label>
+                                <value>ach</value>
+                            </item>
+                            <item>
+                                <label>Chèque postal</label>
+                                <value>check</value>
+                            </item>
+                        </payout-method>
+                        <payout-iban-or-account>
+                            <label>IBAN ou coordonnées bancaires</label>
+                            <hint>Compte ouvert au nom du titulaire de la police</hint>
+                        </payout-iban-or-account>
+                        <fraud-acknowledgment>
+                            <label>Je certifie sur l'honneur que les informations déclarées sont exactes et sincères, et reconnais que toute fausse déclaration intentionnelle expose aux sanctions prévues pour fraude à l'assurance.</label>
+                            <hint/>
+                        </fraud-acknowledgment>
+                        <claimant-signature>
+                            <label>Je confirme être le titulaire de la police (ou un conducteur autorisé) et valide l'envoi de cette déclaration de sinistre.</label>
+                            <hint/>
+                        </claimant-signature>
+                        <claim-qr>
+                            <label>Passe QR atelier agréé et dépannage</label>
+                            <hint>À présenter au garage partenaire lors de la prise en charge</hint>
+                        </claim-qr>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="involved-parties-template">
+                <involved-parties-iteration>
+                    <party-role/>
+                    <party-name/>
+                    <party-phone/>
+                    <party-insurer/>
+                    <party-plate/>
+                </involved-parties-iteration>
+            </xf:instance>
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="injured-persons-template">
+                <injured-persons-iteration>
+                    <person-name/>
+                    <injury-role/>
+                    <severity/>
+                    <ambulance-transport>false</ambulance-transport>
+                </injured-persons-iteration>
+            </xf:instance>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="policy-incident-section" bind="policy-incident-bind">
+                    <xf:label ref="$form-resources/policy-incident/label"/>
+                    <fr:short-label ref="$form-resources/policy-incident/short-label"/>
+                    <xf:help ref="$form-resources/policy-incident/help"/>
+                    <fr:grid id="policy-incident-grid-grid" bind="policy-incident-grid-bind">
+                        <fr:c x="1" y="1" w="4">
+                            <fr:masked-input id="policy-number-control" bind="policy-number-bind" mask="POL-999999" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/policy-number/label"/>
+                                <xf:hint ref="$form-resources/policy-number/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:masked-input>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="8">
+                            <xf:input id="claimant-name-control" bind="claimant-name-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/claimant-name/label"/>
+                                <xf:hint ref="$form-resources/claimant-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <fr:phone id="claimant-phone-control" bind="claimant-phone-bind">
+                                <xf:label ref="$form-resources/claimant-phone/label"/>
+                                <xf:hint ref="$form-resources/claimant-phone/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:phone>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="8">
+                            <xf:input id="claimant-email-control" bind="claimant-email-bind">
+                                <xf:label ref="$form-resources/claimant-email/label"/>
+                                <xf:hint ref="$form-resources/claimant-email/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="3">
+                            <fr:date id="incident-date-control" bind="incident-date-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/incident-date/label"/>
+                                <xf:hint ref="$form-resources/incident-date/hint"/>
+                                <xf:alert ref="$form-resources/incident-date/alert[1]" validation="incident-date-val-1-validation"/>
+                                <xf:alert ref="$form-resources/incident-date/alert[2]" validation="incident-date-val-2-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date>
+                        </fr:c>
+                        <fr:c x="4" y="3" w="3">
+                            <fr:time id="incident-time-control" bind="incident-time-bind">
+                                <xf:label ref="$form-resources/incident-time/label"/>
+                                <xf:hint ref="$form-resources/incident-time/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:time>
+                        </fr:c>
+                        <fr:c x="7" y="3" w="3">
+                            <fr:switch-input id="police-report-filed-control" bind="police-report-filed-bind">
+                                <xf:label ref="$form-resources/police-report-filed/label"/>
+                                <xf:hint ref="$form-resources/police-report-filed/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:switch-input>
+                        </fr:c>
+                        <fr:c x="10" y="3" w="3">
+                            <xf:input id="police-report-number-control" bind="police-report-number-bind">
+                                <xf:label ref="$form-resources/police-report-number/label"/>
+                                <xf:hint ref="$form-resources/police-report-number/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="1" y="4" w="12">
+                            <xf:select1 id="incident-type-control" bind="incident-type-bind" appearance="cards xxf:horizontal" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/incident-type/label"/>
+                                <xf:hint ref="$form-resources/incident-type/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/incident-type/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="5" w="4">
+                            <fr:yesno-input id="any-injuries-control" bind="any-injuries-bind">
+                                <xf:label ref="$form-resources/any-injuries/label"/>
+                                <xf:hint ref="$form-resources/any-injuries/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:yesno-input>
+                        </fr:c>
+                        <fr:c x="5" y="5" w="8">
+                            <xf:textarea id="incident-description-control" bind="incident-description-bind" appearance="xxf:autosize">
+                                <xf:label ref="$form-resources/incident-description/label"/>
+                                <xf:hint ref="$form-resources/incident-description/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:textarea>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="vehicle-damage-section" bind="vehicle-damage-bind">
+                    <xf:label ref="$form-resources/vehicle-damage/label"/>
+                    <fr:short-label ref="$form-resources/vehicle-damage/short-label"/>
+                    <xf:help ref="$form-resources/vehicle-damage/help"/>
+                    <fr:grid id="vehicle-damage-grid-grid" bind="vehicle-damage-grid-bind">
+                        <fr:c x="1" y="1" w="6">
+                            <xf:input id="vehicle-year-make-model-control" bind="vehicle-year-make-model-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/vehicle-year-make-model/label"/>
+                                <xf:hint ref="$form-resources/vehicle-year-make-model/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="6">
+                            <xf:select1 id="vehicle-drivable-control" bind="vehicle-drivable-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/vehicle-drivable/label"/>
+                                <xf:hint ref="$form-resources/vehicle-drivable/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/vehicle-drivable/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="7">
+                            <fr:wpaint id="damage-diagram-control" bind="damage-diagram-bind">
+                                <xf:label ref="$form-resources/damage-diagram/label"/>
+                                <xf:hint ref="$form-resources/damage-diagram/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:wpaint>
+                        </fr:c>
+                        <fr:c x="8" y="2" w="5">
+                            <fr:image-attachment id="damage-photos-control" bind="damage-photos-bind" class="fr-attachment">
+                                <xf:label ref="$form-resources/damage-photos/label"/>
+                                <xf:hint ref="$form-resources/damage-photos/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:image-attachment>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="4">
+                            <fr:currency id="estimated-repair-cost-control" bind="estimated-repair-cost-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/estimated-repair-cost/label"/>
+                                <xf:hint ref="$form-resources/estimated-repair-cost/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="5" y="3" w="4">
+                            <fr:currency id="deductible-amount-control" bind="deductible-amount-bind">
+                                <xf:label ref="$form-resources/deductible-amount/label"/>
+                                <xf:hint ref="$form-resources/deductible-amount/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="9" y="3" w="4">
+                            <fr:currency id="estimated-payout-control" bind="estimated-payout-bind">
+                                <xf:label ref="$form-resources/estimated-payout/label"/>
+                                <xf:hint ref="$form-resources/estimated-payout/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="other-parties-section" bind="other-parties-bind">
+                    <xf:label ref="$form-resources/other-parties/label"/>
+                    <fr:short-label ref="$form-resources/other-parties/short-label"/>
+                    <xf:help ref="$form-resources/other-parties/help"/>
+                    <fr:grid id="involved-parties-grid" bind="involved-parties-bind" repeat="content" min="1" dnd="true" template="instance('involved-parties-template')" apply-defaults="true">
+                        <fr:c x="1" y="1" w="3">
+                            <fr:dropdown-select1 id="party-role-control" bind="party-role-bind">
+                                <xf:label ref="$form-resources/party-role/label"/>
+                                <xf:hint ref="$form-resources/party-role/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/party-role/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </fr:dropdown-select1>
+                        </fr:c>
+                        <fr:c x="4" y="1" w="5">
+                            <xf:input id="party-name-control" bind="party-name-bind">
+                                <xf:label ref="$form-resources/party-name/label"/>
+                                <xf:hint ref="$form-resources/party-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <fr:phone id="party-phone-control" bind="party-phone-bind">
+                                <xf:label ref="$form-resources/party-phone/label"/>
+                                <xf:hint ref="$form-resources/party-phone/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:phone>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="6">
+                            <xf:input id="party-insurer-control" bind="party-insurer-bind">
+                                <xf:label ref="$form-resources/party-insurer/label"/>
+                                <xf:hint ref="$form-resources/party-insurer/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="7" y="2" w="6">
+                            <xf:input id="party-plate-control" bind="party-plate-bind">
+                                <xf:label ref="$form-resources/party-plate/label"/>
+                                <xf:hint ref="$form-resources/party-plate/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="injuries-response-section" bind="injuries-response-bind">
+                    <xf:label ref="$form-resources/injuries-response/label"/>
+                    <fr:short-label ref="$form-resources/injuries-response/short-label"/>
+                    <xf:help ref="$form-resources/injuries-response/help"/>
+                    <fr:grid id="injured-persons-grid" bind="injured-persons-bind" repeat="content" min="1" dnd="true" template="instance('injured-persons-template')" apply-defaults="true">
+                        <fr:c x="1" y="1" w="4">
+                            <xf:input id="person-name-control" bind="person-name-bind">
+                                <xf:label ref="$form-resources/person-name/label"/>
+                                <xf:hint ref="$form-resources/person-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="3">
+                            <fr:dropdown-select1 id="injury-role-control" bind="injury-role-bind">
+                                <xf:label ref="$form-resources/injury-role/label"/>
+                                <xf:hint ref="$form-resources/injury-role/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/injury-role/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </fr:dropdown-select1>
+                        </fr:c>
+                        <fr:c x="8" y="1" w="3">
+                            <xf:select1 id="severity-control" bind="severity-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/severity/label"/>
+                                <xf:hint ref="$form-resources/severity/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/severity/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="11" y="1" w="2">
+                            <fr:checkbox-input id="ambulance-transport-control" bind="ambulance-transport-bind">
+                                <xf:label ref="$form-resources/ambulance-transport/label"/>
+                                <xf:hint ref="$form-resources/ambulance-transport/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:checkbox-input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="settlement-signoff-section" bind="settlement-signoff-bind">
+                    <xf:label ref="$form-resources/settlement-signoff/label"/>
+                    <fr:short-label ref="$form-resources/settlement-signoff/short-label"/>
+                    <xf:help ref="$form-resources/settlement-signoff/help"/>
+                    <fr:grid id="settlement-signoff-grid-grid" bind="settlement-signoff-grid-bind">
+                        <fr:c x="1" y="1" w="5">
+                            <xf:select1 id="payout-method-control" bind="payout-method-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/payout-method/label"/>
+                                <xf:hint ref="$form-resources/payout-method/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/payout-method/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="6" y="1" w="7">
+                            <xf:input id="payout-iban-or-account-control" bind="payout-iban-or-account-bind">
+                                <xf:label ref="$form-resources/payout-iban-or-account/label"/>
+                                <xf:hint ref="$form-resources/payout-iban-or-account/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="12">
+                            <fr:agreement-checkbox id="fraud-acknowledgment-control" bind="fraud-acknowledgment-bind">
+                                <xf:label ref="$form-resources/fraud-acknowledgment/label"/>
+                                <xf:hint ref="$form-resources/fraud-acknowledgment/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:agreement-checkbox>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="7">
+                            <fr:agreement-checkbox id="claimant-signature-control" bind="claimant-signature-bind">
+                                <xf:label ref="$form-resources/claimant-signature/label"/>
+                                <xf:hint ref="$form-resources/claimant-signature/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:agreement-checkbox>
+                        </fr:c>
+                        <fr:c x="8" y="3" w="5">
+                            <fr:qr-code id="claim-qr-control" bind="claim-qr-bind">
+                                <xf:label ref="$form-resources/claim-qr/label"/>
+                                <xf:hint ref="$form-resources/claim-qr/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:qr-code>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

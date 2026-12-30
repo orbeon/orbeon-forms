@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <proposal-overview>
+        <funding-track>standard-500k</funding-track>
+        <project-title>Formal Verification of Privacy-Preserving Clinical Registry Queries</project-title>
+        <host-institution>University of Edinburgh — School of Informatics</host-institution>
+        <duration-months>24</duration-months>
+        <research-keywords>differential-privacy formal-methods health-informatics type-systems</research-keywords>
+        <public-abstract>Hospitals increasingly share federated statistics across rare-disease registries, yet manual differential-privacy proofs remain error-prone. We build a compiler and interactive proof assistant plugin that statically verifies privacy budgets before any SQL or XPath clinical query executes.</public-abstract>
+        <technical-narrative>&lt;p&gt;&lt;strong&gt;Deliverables:&lt;/strong&gt; Open-source mechanized sensitivity checker in Lean 4, benchmarked on three synthetic oncology and cardiology cohort schemas.&lt;/p&gt;</technical-narrative>
+    </proposal-overview>
+    <research-team>
+        <investigators>
+            <investigator-name>Dr. Fiona MacLeod</investigator-name>
+            <investigator-institution>University of Edinburgh</investigator-institution>
+            <investigator-role>pi</investigator-role>
+            <investigator-fte>0.35</investigator-fte>
+        </investigators>
+        <investigators>
+            <investigator-name>Dr. Arjun Nair</investigator-name>
+            <investigator-institution>Alan Turing Institute</investigator-institution>
+            <investigator-role>co-pi</investigator-role>
+            <investigator-fte>0.20</investigator-fte>
+        </investigators>
+        <principal-investigator>Dr. Fiona MacLeod</principal-investigator>
+    </research-team>
+    <project-budget>
+        <budget-items>
+            <budget-category>personnel</budget-category>
+            <item-description>Two postdoctoral research associates in programming languages (24 months)</item-description>
+            <direct-cost>310000.00</direct-cost>
+        </budget-items>
+        <budget-items>
+            <budget-category>dissemination</budget-category>
+            <item-description>Clinician-developer workshops and open-access artifact evaluation</item-description>
+            <direct-cost>38000.00</direct-cost>
+        </budget-items>
+        <total-direct-costs>348000.00</total-direct-costs>
+        <indirect-rate>0.20</indirect-rate>
+        <total-requested>417600.00</total-requested>
+    </project-budget>
+    <ethics-submission>
+        <human-subjects>false</human-subjects>
+        <irb-protocol-number/>
+        <letters-of-support filename="" mediatype="" size=""/>
+        <institutional-certification>true</institutional-certification>
+        <sro-signature>true</sro-signature>
+    </ethics-submission>
+</form>

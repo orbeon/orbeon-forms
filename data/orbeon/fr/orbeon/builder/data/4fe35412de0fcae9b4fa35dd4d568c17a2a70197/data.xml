@@ -1,0 +1,874 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Corporate KYC &amp; Account Onboarding</xh:title>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <entity-profile>
+                        <entity-profile-grid>
+                            <legal-name/>
+                            <trading-name/>
+                            <lei-code/>
+                            <incorporation-country/>
+                            <incorporation-date/>
+                            <industry-code/>
+                            <corporate-website/>
+                            <tax-identification/>
+                        </entity-profile-grid>
+                    </entity-profile>
+                    <treasury-settlement>
+                        <treasury-settlement-grid>
+                            <account-tier/>
+                            <primary-currency/>
+                            <expected-monthly-volume/>
+                            <settlement-iban/>
+                            <treasury-contact-name/>
+                            <treasury-phone/>
+                            <treasury-email/>
+                        </treasury-settlement-grid>
+                    </treasury-settlement>
+                    <beneficial-owners>
+                        <ubo-list>
+                            <ubo-list-iteration>
+                                <ubo-name/>
+                                <ubo-citizenship/>
+                                <ubo-ownership-pct/>
+                                <ubo-pep>false</ubo-pep>
+                                <ubo-id-document filename="" mediatype="" size=""/>
+                            </ubo-list-iteration>
+                        </ubo-list>
+                        <ubo-summary-grid>
+                            <total-ownership-pct/>
+                        </ubo-summary-grid>
+                    </beneficial-owners>
+                    <compliance-signoff>
+                        <compliance-signoff-grid>
+                            <source-of-funds/>
+                            <sanctions-declaration>false</sanctions-declaration>
+                            <authorized-signatory>false</authorized-signatory>
+                            <signatory-title/>
+                            <signing-date/>
+                        </compliance-signoff-grid>
+                    </compliance-signoff>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="entity-profile-bind" name="entity-profile" ref="entity-profile">
+                    <xf:bind id="entity-profile-grid-bind" name="entity-profile-grid" ref="entity-profile-grid">
+                        <xf:bind id="legal-name-bind" name="legal-name" ref="legal-name" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="trading-name-bind" name="trading-name" ref="trading-name" xxf:whitespace="trim"/>
+                        <xf:bind id="lei-code-bind" name="lei-code" ref="lei-code" type="fr:lei" required="true()"/>
+                        <xf:bind id="incorporation-country-bind" name="incorporation-country" ref="incorporation-country" required="true()"/>
+                        <xf:bind id="incorporation-date-bind" name="incorporation-date" ref="incorporation-date" type="xf:date" required="true()" constraint="not(. castable as xs:date) or xs:date(.) &lt;= current-date()"/>
+                        <xf:bind id="industry-code-bind" name="industry-code" ref="industry-code" required="true()"/>
+                        <xf:bind id="corporate-website-bind" name="corporate-website" ref="corporate-website" type="fr:url" xxf:whitespace="trim"/>
+                        <xf:bind id="tax-identification-bind" name="tax-identification" ref="tax-identification" xxf:whitespace="trim" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="treasury-settlement-bind" name="treasury-settlement" ref="treasury-settlement">
+                    <xf:bind id="treasury-settlement-grid-bind" name="treasury-settlement-grid" ref="treasury-settlement-grid">
+                        <xf:bind id="account-tier-bind" name="account-tier" ref="account-tier" required="true()"/>
+                        <xf:bind id="primary-currency-bind" name="primary-currency" ref="primary-currency" required="true()"/>
+                        <xf:bind id="expected-monthly-volume-bind" name="expected-monthly-volume" ref="expected-monthly-volume" type="xf:decimal" required="true()" constraint="xxf:non-negative() and xxf:fraction-digits(2)"/>
+                        <xf:bind id="settlement-iban-bind" name="settlement-iban" ref="settlement-iban" type="fr:iban" required="true()"/>
+                        <xf:bind id="treasury-contact-name-bind" name="treasury-contact-name" ref="treasury-contact-name" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="treasury-phone-bind" name="treasury-phone" ref="treasury-phone" type="fr:phone" required="true()"/>
+                        <xf:bind id="treasury-email-bind" name="treasury-email" ref="treasury-email" type="xf:email" xxf:whitespace="trim" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="beneficial-owners-bind" name="beneficial-owners" ref="beneficial-owners">
+                    <xf:bind id="ubo-list-bind" name="ubo-list" ref="ubo-list">
+                        <xf:bind id="ubo-list-iteration-bind" name="ubo-list-iteration" ref="ubo-list-iteration">
+                            <xf:bind id="ubo-name-bind" name="ubo-name" ref="ubo-name" xxf:whitespace="trim" required="true()"/>
+                            <xf:bind id="ubo-citizenship-bind" name="ubo-citizenship" ref="ubo-citizenship" required="true()"/>
+                            <xf:bind id="ubo-ownership-pct-bind" name="ubo-ownership-pct" ref="ubo-ownership-pct" type="xf:decimal" required="true()" constraint="not(. castable as xs:decimal) or (xs:decimal(.) &gt; 0 and xs:decimal(.) &lt;= 1.0)"/>
+                            <xf:bind id="ubo-pep-bind" name="ubo-pep" ref="ubo-pep" type="xf:boolean"/>
+                            <xf:bind id="ubo-id-document-bind" name="ubo-id-document" ref="ubo-id-document" type="xf:anyURI" required="if ($ubo-ownership-pct castable as xs:decimal) then xs:decimal($ubo-ownership-pct) &gt;= 0.25 else false()"/>
+                        </xf:bind>
+                    </xf:bind>
+                    <xf:bind id="ubo-summary-grid-bind" name="ubo-summary-grid" ref="ubo-summary-grid">
+                        <xf:bind id="total-ownership-pct-bind" name="total-ownership-pct" ref="total-ownership-pct" type="xf:decimal" readonly="true()" calculate="sum($ubo-ownership-pct[. castable as xs:decimal]/xs:decimal(.), 0.0)">
+                            <xf:constraint id="total-ownership-pct-val-1-validation" value="not(. castable as xs:decimal) or xs:decimal(.) &lt;= 1.0"/>
+                            <xf:constraint id="total-ownership-pct-val-2-validation" level="info" value="not(. castable as xs:decimal) or xs:decimal(.) &gt;= 0.25"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="compliance-signoff-bind" name="compliance-signoff" ref="compliance-signoff">
+                    <xf:bind id="compliance-signoff-grid-bind" name="compliance-signoff-grid" ref="compliance-signoff-grid">
+                        <xf:bind id="source-of-funds-bind" name="source-of-funds" ref="source-of-funds" required="true()"/>
+                        <xf:bind id="sanctions-declaration-bind" name="sanctions-declaration" ref="sanctions-declaration" type="fr:agreement-checkbox" required="true()"/>
+                        <xf:bind id="authorized-signatory-bind" name="authorized-signatory" ref="authorized-signatory" type="fr:agreement-checkbox" required="true()"/>
+                        <xf:bind id="signatory-title-bind" name="signatory-title" ref="signatory-title" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="signing-date-bind" name="signing-date" ref="signing-date" type="xf:date" required="true()" xxf:default="current-date()"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-demos</application-name>
+                    <form-name>corporate-onboarding</form-name>
+                    <title xml:lang="en">Corporate KYC &amp; Account Onboarding</title>
+                    <description xml:lang="en">Institutional account onboarding with ISO 17442 LEI &amp; IBAN validation, grouped NACE sector codes, drag-and-drop beneficial ownership (UBO) tracking, and AML compliance sign-off.</description>
+                    <title xml:lang="fr">Entrée en relation et conformité KYC entreprise</title>
+                    <description xml:lang="fr">Entrée en relation bancaire entreprise avec validation LEI et IBAN, codes sectoriels NACE groupés, suivi des bénéficiaires effectifs (UBO) et attestation LCB-FT.</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="corporate-onboarding.webp" mediatype="image/webp" size="14844">/fr/service/persistence/crud/orbeon/builder/data/4fe35412de0fcae9b4fa35dd4d568c17a2a70197/e67b0e82d2967f4059015e297bd4f5d0084f740b.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <data-migration>enabled</data-migration>
+                    <density>comfortable</density>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                    <content-hash>95efce46952a7db497b7244993d0a56f</content-hash>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <entity-profile>
+                            <label>Legal Entity Profile</label>
+                            <help>Official registration details, Legal Entity Identifier (LEI), and primary industry classification.</help>
+                        </entity-profile>
+                        <treasury-settlement>
+                            <label>Treasury &amp; Settlement Instructions</label>
+                            <help>Select the target account tier, operating currency, expected monthly volume, and primary settlement IBAN.</help>
+                        </treasury-settlement>
+                        <beneficial-owners>
+                            <label>Ultimate Beneficial Owners (UBOs)</label>
+                            <help>Disclose natural persons holding voting or equity stakes. Government ID upload becomes mandatory at 25% or more.</help>
+                        </beneficial-owners>
+                        <compliance-signoff>
+                            <label>Compliance Declarations &amp; Sign-Off</label>
+                            <help>Document the origin of corporate funds and execute the AML/KYC attestation.</help>
+                        </compliance-signoff>
+                        <legal-name>
+                            <label>Registered Legal Name</label>
+                            <hint>Exact name in corporate registry</hint>
+                        </legal-name>
+                        <trading-name>
+                            <label>Trading / DBA Name</label>
+                            <hint>If different from legal name</hint>
+                        </trading-name>
+                        <lei-code>
+                            <label>Legal Entity Identifier (LEI)</label>
+                            <hint>20-character ISO 17442 code</hint>
+                        </lei-code>
+                        <incorporation-country>
+                            <label>Country of Incorporation</label>
+                            <hint>Jurisdiction of formation</hint>
+                        </incorporation-country>
+                        <incorporation-date>
+                            <label>Date of Incorporation</label>
+                            <hint/>
+                        </incorporation-date>
+                        <industry-code>
+                            <label>NACE Industry Classification</label>
+                            <hint>Search by sector or NACE code</hint>
+                            <item>
+                                <label>Technology &amp; Digital</label>
+                                <item>
+                                    <label>Enterprise Software Development</label>
+                                    <hint>SaaS platforms and developer tools</hint>
+                                    <value>62.01</value>
+                                </item>
+                                <item>
+                                    <label>Cloud &amp; Data Infrastructure</label>
+                                    <hint>Managed hosting and analytics</hint>
+                                    <value>63.11</value>
+                                </item>
+                                <item>
+                                    <label>Applied Engineering &amp; R&amp;D</label>
+                                    <hint>Robotics, AI, and materials R&amp;D</hint>
+                                    <value>72.19</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Financial &amp; Corporate Services</label>
+                                <item>
+                                    <label>Corporate Holding &amp; Treasury</label>
+                                    <hint>Group cash pooling and subsidiaries</hint>
+                                    <value>64.20</value>
+                                </item>
+                                <item>
+                                    <label>Payment &amp; FinTech Infrastructure</label>
+                                    <hint>Regulated clearing and B2B payments</hint>
+                                    <value>66.19</value>
+                                </item>
+                                <item>
+                                    <label>Strategic &amp; Risk Advisory</label>
+                                    <hint>Corporate governance and consulting</hint>
+                                    <value>70.22</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Life Sciences, CleanTech &amp; Trade</label>
+                                <item>
+                                    <label>Pharmaceuticals &amp; Diagnostics</label>
+                                    <hint>Biologics and medical devices</hint>
+                                    <value>21.20</value>
+                                </item>
+                                <item>
+                                    <label>Clean Energy &amp; Grid Equipment</label>
+                                    <hint>Storage inverters and smart grid</hint>
+                                    <value>27.11</value>
+                                </item>
+                                <item>
+                                    <label>International B2B Distribution</label>
+                                    <hint>Precision equipment distribution</hint>
+                                    <value>46.51</value>
+                                </item>
+                            </item>
+                        </industry-code>
+                        <corporate-website>
+                            <label>Corporate Website</label>
+                            <hint>https://...</hint>
+                        </corporate-website>
+                        <tax-identification>
+                            <label>Tax ID / VAT / EIN</label>
+                            <hint>National tax identifier</hint>
+                        </tax-identification>
+                        <account-tier>
+                            <label>Institutional Account Tier</label>
+                            <hint/>
+                            <item>
+                                <label>Domestic Operating Account</label>
+                                <hint>SEPA/ACH payables, payroll batching, and virtual IBANs</hint>
+                                <value>operating</value>
+                            </item>
+                            <item>
+                                <label>Global Multi-Currency Treasury</label>
+                                <hint>Spot &amp; forward FX desk, SWIFT gpi, and cash sweeping</hint>
+                                <value>multi-currency</value>
+                            </item>
+                            <item>
+                                <label>Institutional Liquidity &amp; Custody</label>
+                                <hint>Sovereign T-bills, money-market custody, and segregated safekeeping</hint>
+                                <value>custody</value>
+                            </item>
+                        </account-tier>
+                        <primary-currency>
+                            <label>Primary Base Currency</label>
+                            <hint/>
+                            <item>
+                                <label>USD</label>
+                                <value>USD</value>
+                            </item>
+                            <item>
+                                <label>EUR</label>
+                                <value>EUR</value>
+                            </item>
+                            <item>
+                                <label>CHF</label>
+                                <value>CHF</value>
+                            </item>
+                            <item>
+                                <label>GBP</label>
+                                <value>GBP</value>
+                            </item>
+                        </primary-currency>
+                        <expected-monthly-volume>
+                            <label>Expected Monthly Volume</label>
+                            <hint>Aggregate incoming &amp; outgoing flows</hint>
+                        </expected-monthly-volume>
+                        <settlement-iban>
+                            <label>Reference Settlement IBAN</label>
+                            <hint>Verified ISO 13616 IBAN</hint>
+                        </settlement-iban>
+                        <treasury-contact-name>
+                            <label>Treasury Contact Name</label>
+                            <hint>CFO, Treasurer, or Controller</hint>
+                        </treasury-contact-name>
+                        <treasury-phone>
+                            <label>Direct Phone</label>
+                            <hint>For callback verification</hint>
+                        </treasury-phone>
+                        <treasury-email>
+                            <label>Treasury Email</label>
+                            <hint/>
+                        </treasury-email>
+                        <ubo-name>
+                            <label>Full Legal Name</label>
+                            <hint>Natural person</hint>
+                        </ubo-name>
+                        <ubo-citizenship>
+                            <label>Citizenship</label>
+                            <hint/>
+                        </ubo-citizenship>
+                        <ubo-ownership-pct>
+                            <label>Ownership %</label>
+                            <hint>Direct + indirect</hint>
+                        </ubo-ownership-pct>
+                        <ubo-pep>
+                            <label>PEP Status</label>
+                            <hint>Politically exposed</hint>
+                        </ubo-pep>
+                        <ubo-id-document>
+                            <label>Passport / ID</label>
+                            <hint>Required at &gt;= 25%</hint>
+                        </ubo-id-document>
+                        <total-ownership-pct>
+                            <label>Total Disclosed Ownership</label>
+                            <hint>Remaining balance below 100% indicates dispersed minority shareholders (&lt; 25% each)</hint>
+                            <alert>Total disclosed beneficial ownership cannot exceed 100%.</alert>
+                            <alert>Dispersed shareholding (&lt; 25% disclosed): remaining equity is held in stakes below 25%; include the senior managing official.</alert>
+                        </total-ownership-pct>
+                        <source-of-funds>
+                            <label>Primary Source of Funds</label>
+                            <hint>Select all applicable funding sources</hint>
+                            <item>
+                                <label>Commercial Operating Revenue</label>
+                                <value>operating-revenue</value>
+                            </item>
+                            <item>
+                                <label>Venture / Institutional Equity Capital</label>
+                                <value>venture-equity</value>
+                            </item>
+                            <item>
+                                <label>Syndicated Credit &amp; Bank Facilities</label>
+                                <value>bank-credit</value>
+                            </item>
+                            <item>
+                                <label>Intercompany Group Cash Pooling</label>
+                                <value>intercompany-treasury</value>
+                            </item>
+                            <item>
+                                <label>Sale of Corporate Assets / Divestiture</label>
+                                <value>asset-disposal</value>
+                            </item>
+                            <item>
+                                <label>Dividend &amp; Treasury Yield</label>
+                                <value>investment-income</value>
+                            </item>
+                        </source-of-funds>
+                        <sanctions-declaration>
+                            <label>On behalf of the applicant entity, I certify that neither the company, its subsidiaries, nor any disclosed beneficial owner is subject to OFAC, EU, UK, UN, or SECO sanctions, and I agree to notify the bank within 15 days of any material ownership change.</label>
+                            <hint/>
+                        </sanctions-declaration>
+                        <authorized-signatory>
+                            <label>I confirm that I am duly authorized to submit and bind the applicant entity to this onboarding application.</label>
+                            <hint/>
+                        </authorized-signatory>
+                        <signatory-title>
+                            <label>Corporate Title</label>
+                            <hint>e.g. Chief Financial Officer</hint>
+                        </signatory-title>
+                        <signing-date>
+                            <label>Signing Date</label>
+                            <hint/>
+                        </signing-date>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <entity-profile>
+                            <label>Profil de l'entité juridique</label>
+                            <help>Données d'immatriculation officielles, identifiant LEI et classification sectorielle NACE.</help>
+                        </entity-profile>
+                        <treasury-settlement>
+                            <label>Trésorerie et instructions de règlement</label>
+                            <help>Choisissez l'offre de compte, la devise principale, les flux mensuels prévus et l'IBAN de référence.</help>
+                        </treasury-settlement>
+                        <beneficial-owners>
+                            <label>Bénéficiaires effectifs (UBO)</label>
+                            <help>Déclarez les personnes physiques détenant le capital ou les droits de vote. Une pièce d'identité est requise dès 25 %.</help>
+                        </beneficial-owners>
+                        <compliance-signoff>
+                            <label>Déclarations réglementaires et signature</label>
+                            <help>Précisez l'origine des fonds et signez l'attestation LCB-FT / KYC.</help>
+                        </compliance-signoff>
+                        <legal-name>
+                            <label>Raison sociale officielle</label>
+                            <hint>Dénomination exacte au registre du commerce</hint>
+                        </legal-name>
+                        <trading-name>
+                            <label>Nom commercial / enseigne</label>
+                            <hint>Si différent de la raison sociale</hint>
+                        </trading-name>
+                        <lei-code>
+                            <label>Identifiant d'entité juridique (LEI)</label>
+                            <hint>Code ISO 17442 à 20 caractères</hint>
+                        </lei-code>
+                        <incorporation-country>
+                            <label>Pays de constitution</label>
+                            <hint>Juridiction du siège statutaire</hint>
+                        </incorporation-country>
+                        <incorporation-date>
+                            <label>Date d'immatriculation</label>
+                            <hint/>
+                        </incorporation-date>
+                        <industry-code>
+                            <label>Secteur d'activité (code NACE)</label>
+                            <hint>Recherchez par secteur ou code NACE</hint>
+                            <item>
+                                <label>Technologie et numérique</label>
+                                <item>
+                                    <label>Édition de logiciels professionnels</label>
+                                    <hint>Plateformes SaaS et outils logiciels</hint>
+                                    <value>62.01</value>
+                                </item>
+                                <item>
+                                    <label>Traitement de données et hébergement cloud</label>
+                                    <hint>Infogérance et infrastructures cloud</hint>
+                                    <value>63.11</value>
+                                </item>
+                                <item>
+                                    <label>Recherche-développement en ingénierie</label>
+                                    <hint>Robotique, IA et matériaux avancés</hint>
+                                    <value>72.19</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Services financiers et conseil</label>
+                                <item>
+                                    <label>Activités des sociétés holding et trésorerie</label>
+                                    <hint>Centrale de trésorerie et filiales</hint>
+                                    <value>64.20</value>
+                                </item>
+                                <item>
+                                    <label>Services auxiliaires financiers et FinTech</label>
+                                    <hint>Compensation et paiements B2B</hint>
+                                    <value>66.19</value>
+                                </item>
+                                <item>
+                                    <label>Conseil pour les affaires et la gestion</label>
+                                    <hint>Conseil en stratégie et gouvernance</hint>
+                                    <value>70.22</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Sciences de la vie, industrie et commerce</label>
+                                <item>
+                                    <label>Industrie pharmaceutique et diagnostic</label>
+                                    <hint>Biotechnologies et dispositifs médicaux</hint>
+                                    <value>21.20</value>
+                                </item>
+                                <item>
+                                    <label>Équipements électriques et énergies propres</label>
+                                    <hint>Stockage d'énergie et réseaux intelligents</hint>
+                                    <value>27.11</value>
+                                </item>
+                                <item>
+                                    <label>Commerce de gros interentreprises</label>
+                                    <hint>Distribution d'équipements professionnels</hint>
+                                    <value>46.51</value>
+                                </item>
+                            </item>
+                        </industry-code>
+                        <corporate-website>
+                            <label>Site web institutionnel</label>
+                            <hint>https://...</hint>
+                        </corporate-website>
+                        <tax-identification>
+                            <label>N° TVA / IDE / SIREN</label>
+                            <hint>Identifiant fiscal national</hint>
+                        </tax-identification>
+                        <account-tier>
+                            <label>Gamme de compte entreprise</label>
+                            <hint/>
+                            <item>
+                                <label>Compte courant opérationnel</label>
+                                <hint>Virements SEPA/ACH, paie et sous-comptes dédiés</hint>
+                                <value>operating</value>
+                            </item>
+                            <item>
+                                <label>Trésorerie multidevise internationale</label>
+                                <hint>Change au comptant et à terme, SWIFT gpi et centralisation</hint>
+                                <value>multi-currency</value>
+                            </item>
+                            <item>
+                                <label>Liquidité institutionnelle et conservation</label>
+                                <hint>Bons du Trésor, fonds monétaires et garde ségréguée</hint>
+                                <value>custody</value>
+                            </item>
+                        </account-tier>
+                        <primary-currency>
+                            <label>Devise de référence</label>
+                            <hint/>
+                            <item>
+                                <label>USD</label>
+                                <value>USD</value>
+                            </item>
+                            <item>
+                                <label>EUR</label>
+                                <value>EUR</value>
+                            </item>
+                            <item>
+                                <label>CHF</label>
+                                <value>CHF</value>
+                            </item>
+                            <item>
+                                <label>GBP</label>
+                                <value>GBP</value>
+                            </item>
+                        </primary-currency>
+                        <expected-monthly-volume>
+                            <label>Volume mensuel estimé</label>
+                            <hint>Cumul mensuel des flux entrants et sortants</hint>
+                        </expected-monthly-volume>
+                        <settlement-iban>
+                            <label>IBAN de règlement de référence</label>
+                            <hint>IBAN au nom de l'entité</hint>
+                        </settlement-iban>
+                        <treasury-contact-name>
+                            <label>Contact trésorerie</label>
+                            <hint>DAF, trésorier ou responsable financier</hint>
+                        </treasury-contact-name>
+                        <treasury-phone>
+                            <label>Téléphone direct</label>
+                            <hint>Pour contre-appel de sécurité</hint>
+                        </treasury-phone>
+                        <treasury-email>
+                            <label>Courriel trésorerie</label>
+                            <hint/>
+                        </treasury-email>
+                        <ubo-name>
+                            <label>Nom et prénom</label>
+                            <hint>Personne physique</hint>
+                        </ubo-name>
+                        <ubo-citizenship>
+                            <label>Nationalité</label>
+                            <hint/>
+                        </ubo-citizenship>
+                        <ubo-ownership-pct>
+                            <label>Détention %</label>
+                            <hint>Directe + indirecte</hint>
+                        </ubo-ownership-pct>
+                        <ubo-pep>
+                            <label>Statut PPE</label>
+                            <hint>Personne politiquement exposée</hint>
+                        </ubo-pep>
+                        <ubo-id-document>
+                            <label>Passeport / CNI</label>
+                            <hint>Requis dès 25 %</hint>
+                        </ubo-id-document>
+                        <total-ownership-pct>
+                            <label>Total du capital déclaré</label>
+                            <hint>Un total inférieur à 100 % reflète des actionnaires minoritaires dispersés (&lt; 25 % chacun)</hint>
+                            <alert>Le total des parts déclarées ne peut pas dépasser 100 %.</alert>
+                            <alert>Actionnariat dispersé (&lt; 25 % déclaré) : le solde est réparti sous le seuil de 25 % ; indiquez le dirigeant principal.</alert>
+                        </total-ownership-pct>
+                        <source-of-funds>
+                            <label>Origine principale des fonds</label>
+                            <hint>Sélectionnez toutes les sources applicables</hint>
+                            <item>
+                                <label>Chiffre d'affaires commercial</label>
+                                <value>operating-revenue</value>
+                            </item>
+                            <item>
+                                <label>Levée de fonds / capital-investissement</label>
+                                <value>venture-equity</value>
+                            </item>
+                            <item>
+                                <label>Lignes de crédit bancaires</label>
+                                <value>bank-credit</value>
+                            </item>
+                            <item>
+                                <label>Trésorerie intragroupe</label>
+                                <value>intercompany-treasury</value>
+                            </item>
+                            <item>
+                                <label>Cession d'actifs ou de branche</label>
+                                <value>asset-disposal</value>
+                            </item>
+                            <item>
+                                <label>Revenus financiers et dividendes</label>
+                                <value>investment-income</value>
+                            </item>
+                        </source-of-funds>
+                        <sanctions-declaration>
+                            <label>Au nom de l'entité cliente, je certifie que ni la société, ni ses filiales, ni ses bénéficiaires effectifs ne figurent sur les listes de sanctions OFAC, UE, ONU, Royaume-Uni ou SECO, et m'engage à signaler toute modification substantielle sous 15 jours.</label>
+                            <hint/>
+                        </sanctions-declaration>
+                        <authorized-signatory>
+                            <label>Je confirme être dûment habilité(e) à engager l'entité cliente au titre de la présente demande d'entrée en relation.</label>
+                            <hint/>
+                        </authorized-signatory>
+                        <signatory-title>
+                            <label>Fonction officielle</label>
+                            <hint>ex. Directrice administrative et financière</hint>
+                        </signatory-title>
+                        <signing-date>
+                            <label>Date de signature</label>
+                            <hint/>
+                        </signing-date>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="ubo-list-template">
+                <ubo-list-iteration>
+                    <ubo-name/>
+                    <ubo-citizenship/>
+                    <ubo-ownership-pct/>
+                    <ubo-pep>false</ubo-pep>
+                    <ubo-id-document filename="" mediatype="" size=""/>
+                </ubo-list-iteration>
+            </xf:instance>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="entity-profile-section" bind="entity-profile-bind">
+                    <xf:label ref="$form-resources/entity-profile/label"/>
+                    <xf:help ref="$form-resources/entity-profile/help"/>
+                    <fr:grid id="entity-profile-grid-grid" bind="entity-profile-grid-bind">
+                        <fr:c x="1" y="1" w="6">
+                            <xf:input id="legal-name-control" bind="legal-name-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/legal-name/label"/>
+                                <xf:hint ref="$form-resources/legal-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="6">
+                            <xf:input id="trading-name-control" bind="trading-name-bind">
+                                <xf:label ref="$form-resources/trading-name/label"/>
+                                <xf:hint ref="$form-resources/trading-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <fr:lei id="lei-code-control" bind="lei-code-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/lei-code/label"/>
+                                <xf:hint ref="$form-resources/lei-code/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:lei>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="4">
+                            <fr:country id="incorporation-country-control" bind="incorporation-country-bind" show-code="true" show-flag="true" class="fr-summary">
+                                <xf:label ref="$form-resources/incorporation-country/label"/>
+                                <xf:hint ref="$form-resources/incorporation-country/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:country>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <fr:date id="incorporation-date-control" bind="incorporation-date-bind">
+                                <xf:label ref="$form-resources/incorporation-date/label"/>
+                                <xf:hint ref="$form-resources/incorporation-date/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="5">
+                            <xf:select1 id="industry-code-control" bind="industry-code-bind" appearance="search" show-value="true">
+                                <xf:label ref="$form-resources/industry-code/label"/>
+                                <xf:hint ref="$form-resources/industry-code/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/industry-code//item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="6" y="3" w="4">
+                            <fr:url id="corporate-website-control" bind="corporate-website-bind">
+                                <xf:label ref="$form-resources/corporate-website/label"/>
+                                <xf:hint ref="$form-resources/corporate-website/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:url>
+                        </fr:c>
+                        <fr:c x="10" y="3" w="3">
+                            <xf:input id="tax-identification-control" bind="tax-identification-bind">
+                                <xf:label ref="$form-resources/tax-identification/label"/>
+                                <xf:hint ref="$form-resources/tax-identification/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="treasury-settlement-section" bind="treasury-settlement-bind">
+                    <xf:label ref="$form-resources/treasury-settlement/label"/>
+                    <xf:help ref="$form-resources/treasury-settlement/help"/>
+                    <fr:grid id="treasury-settlement-grid-grid" bind="treasury-settlement-grid-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <xf:select1 id="account-tier-control" bind="account-tier-bind" appearance="cards xxf:horizontal">
+                                <xf:label ref="$form-resources/account-tier/label"/>
+                                <xf:hint ref="$form-resources/account-tier/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/account-tier/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <xf:select1 id="primary-currency-control" bind="primary-currency-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/primary-currency/label"/>
+                                <xf:hint ref="$form-resources/primary-currency/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/primary-currency/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="4">
+                            <fr:currency id="expected-monthly-volume-control" bind="expected-monthly-volume-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/expected-monthly-volume/label"/>
+                                <xf:hint ref="$form-resources/expected-monthly-volume/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:currency>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <fr:iban id="settlement-iban-control" bind="settlement-iban-bind">
+                                <xf:label ref="$form-resources/settlement-iban/label"/>
+                                <xf:hint ref="$form-resources/settlement-iban/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:iban>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="4">
+                            <xf:input id="treasury-contact-name-control" bind="treasury-contact-name-bind">
+                                <xf:label ref="$form-resources/treasury-contact-name/label"/>
+                                <xf:hint ref="$form-resources/treasury-contact-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="5" y="3" w="4">
+                            <fr:phone id="treasury-phone-control" bind="treasury-phone-bind">
+                                <xf:label ref="$form-resources/treasury-phone/label"/>
+                                <xf:hint ref="$form-resources/treasury-phone/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:phone>
+                        </fr:c>
+                        <fr:c x="9" y="3" w="4">
+                            <xf:input id="treasury-email-control" bind="treasury-email-bind">
+                                <xf:label ref="$form-resources/treasury-email/label"/>
+                                <xf:hint ref="$form-resources/treasury-email/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="beneficial-owners-section" bind="beneficial-owners-bind">
+                    <xf:label ref="$form-resources/beneficial-owners/label"/>
+                    <xf:help ref="$form-resources/beneficial-owners/help"/>
+                    <fr:grid id="ubo-list-grid" bind="ubo-list-bind" repeat="content" min="1" dnd="true" template="instance('ubo-list-template')" apply-defaults="true">
+                        <fr:c x="1" y="1" w="3">
+                            <xf:input id="ubo-name-control" bind="ubo-name-bind">
+                                <xf:label ref="$form-resources/ubo-name/label"/>
+                                <xf:hint ref="$form-resources/ubo-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="4" y="1" w="3">
+                            <fr:country id="ubo-citizenship-control" bind="ubo-citizenship-bind" show-flag="true">
+                                <xf:label ref="$form-resources/ubo-citizenship/label"/>
+                                <xf:hint ref="$form-resources/ubo-citizenship/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:country>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="2">
+                            <fr:percentage id="ubo-ownership-pct-control" bind="ubo-ownership-pct-bind">
+                                <xf:label ref="$form-resources/ubo-ownership-pct/label"/>
+                                <xf:hint ref="$form-resources/ubo-ownership-pct/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:percentage>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="2">
+                            <fr:yesno-input id="ubo-pep-control" bind="ubo-pep-bind">
+                                <xf:label ref="$form-resources/ubo-pep/label"/>
+                                <xf:hint ref="$form-resources/ubo-pep/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:yesno-input>
+                        </fr:c>
+                        <fr:c x="11" y="1" w="2">
+                            <fr:attachment id="ubo-id-document-control" bind="ubo-id-document-bind" class="fr-attachment">
+                                <xf:label ref="$form-resources/ubo-id-document/label"/>
+                                <xf:hint ref="$form-resources/ubo-id-document/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:attachment>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="ubo-summary-grid-grid" bind="ubo-summary-grid-bind">
+                        <fr:c x="1" y="1" w="6">
+                            <fr:percentage id="total-ownership-pct-control" bind="total-ownership-pct-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/total-ownership-pct/label"/>
+                                <xf:hint ref="$form-resources/total-ownership-pct/hint"/>
+                                <xf:alert ref="$form-resources/total-ownership-pct/alert[1]" validation="total-ownership-pct-val-1-validation"/>
+                                <xf:alert ref="$form-resources/total-ownership-pct/alert[2]" validation="total-ownership-pct-val-2-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:percentage>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="compliance-signoff-section" bind="compliance-signoff-bind">
+                    <xf:label ref="$form-resources/compliance-signoff/label"/>
+                    <xf:help ref="$form-resources/compliance-signoff/help"/>
+                    <fr:grid id="compliance-signoff-grid-grid" bind="compliance-signoff-grid-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <xf:select id="source-of-funds-control" bind="source-of-funds-bind" appearance="search">
+                                <xf:label ref="$form-resources/source-of-funds/label"/>
+                                <xf:hint ref="$form-resources/source-of-funds/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/source-of-funds/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="12">
+                            <fr:agreement-checkbox id="sanctions-declaration-control" bind="sanctions-declaration-bind">
+                                <xf:label ref="$form-resources/sanctions-declaration/label"/>
+                                <xf:hint ref="$form-resources/sanctions-declaration/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:agreement-checkbox>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="5">
+                            <fr:agreement-checkbox id="authorized-signatory-control" bind="authorized-signatory-bind">
+                                <xf:label ref="$form-resources/authorized-signatory/label"/>
+                                <xf:hint ref="$form-resources/authorized-signatory/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:agreement-checkbox>
+                        </fr:c>
+                        <fr:c x="6" y="3" w="4">
+                            <xf:input id="signatory-title-control" bind="signatory-title-bind">
+                                <xf:label ref="$form-resources/signatory-title/label"/>
+                                <xf:hint ref="$form-resources/signatory-title/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="10" y="3" w="3">
+                            <fr:date id="signing-date-control" bind="signing-date-bind">
+                                <xf:label ref="$form-resources/signing-date/label"/>
+                                <xf:hint ref="$form-resources/signing-date/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

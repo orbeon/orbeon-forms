@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <policy-incident>
+        <policy-number>719304</policy-number>
+        <claimant-name>Daniel Reyes</claimant-name>
+        <claimant-phone>+14155550184</claimant-phone>
+        <claimant-email>daniel.reyes@example.org</claimant-email>
+        <incident-date>2026-12-01</incident-date>
+        <incident-time>17:45:00</incident-time>
+        <police-report-filed>true</police-report-filed>
+        <police-report-number>SFPD-26-089412</police-report-number>
+        <incident-type>collision</incident-type>
+        <any-injuries>true</any-injuries>
+        <incident-description>Side-impact collision at 19th Ave &amp; Holloway intersection when oncoming vehicle made an unprotected left turn across our lane.</incident-description>
+    </policy-incident>
+    <vehicle-damage>
+        <vehicle-year-make-model>2023 Subaru Outback Limited</vehicle-year-make-model>
+        <vehicle-drivable>tow-needed</vehicle-drivable>
+        <damage-diagram>
+            <image filename="vehicle-schematic.jpg" mediatype="image/jpeg" size="80180">/fr/service/persistence/crud/orbeon-demos/auto-insurance-claim/form/0423b0350036ac81b2b12161ea6215085e4d6b83.bin</image>
+            <annotation/>
+        </damage-diagram>
+        <damage-photos filename="" mediatype="" size=""/>
+        <estimated-repair-cost>9850.00</estimated-repair-cost>
+        <deductible-amount>500.00</deductible-amount>
+        <estimated-payout>9350.00</estimated-payout>
+    </vehicle-damage>
+    <other-parties>
+        <involved-parties>
+            <party-role>other-driver</party-role>
+            <party-name>Trevor Holloway</party-name>
+            <party-phone>+14155550139</party-phone>
+            <party-insurer>State Farm</party-insurer>
+            <party-plate>8XKP921</party-plate>
+        </involved-parties>
+    </other-parties>
+    <injuries-response>
+        <injured-persons>
+            <person-name>Daniel Reyes</person-name>
+            <injury-role>policyholder</injury-role>
+            <severity>minor</severity>
+            <ambulance-transport>false</ambulance-transport>
+        </injured-persons>
+        <injured-persons>
+            <person-name>Sofia Reyes</person-name>
+            <injury-role>passenger</injury-role>
+            <severity>moderate</severity>
+            <ambulance-transport>true</ambulance-transport>
+        </injured-persons>
+    </injuries-response>
+    <settlement-signoff>
+        <payout-method>ach</payout-method>
+        <payout-iban-or-account>Routing 121000358 / Acct ****4819</payout-iban-or-account>
+        <fraud-acknowledgment>true</fraud-acknowledgment>
+        <claimant-signature>true</claimant-signature>
+    </settlement-signoff>
+</form>

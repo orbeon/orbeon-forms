@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <proposal-overview>
+        <funding-track>flagship-1m</funding-track>
+        <project-title>Autonomous Saildrone Carbonate Sensors for North Atlantic Carbon Sink Mapping</project-title>
+        <host-institution>Woods Hole Oceanographic Institution (WHOI)</host-institution>
+        <duration-months>36</duration-months>
+        <research-keywords>ocean-carbon autonomous-vessels biogeochemistry climate-observing</research-keywords>
+        <public-abstract>Wintertime subpolar North Atlantic storms prevent research vessels from measuring peak air-sea CO2 uptake. Our consortium equips four wind- and solar-propelled surface drones with solid-state pH and alkalinity sensors to map seasonal carbon drawdown continuously across three winter campaigns.</public-abstract>
+        <technical-narrative>&lt;p&gt;&lt;strong&gt;Deployment Schedule:&lt;/strong&gt; Lab calibration in Year 1, Iceland-Irminger Sea winter transects in Years 2–3, real-time WMO GTS public telemetry.&lt;/p&gt;</technical-narrative>
+    </proposal-overview>
+    <research-team>
+        <investigators>
+            <investigator-name>Dr. Ingrid Solberg</investigator-name>
+            <investigator-institution>Woods Hole Oceanographic Institution</investigator-institution>
+            <investigator-role>pi</investigator-role>
+            <investigator-fte>0.40</investigator-fte>
+        </investigators>
+        <investigators>
+            <investigator-name>Prof. Halldór Sigurdsson</investigator-name>
+            <investigator-institution>University of Iceland</investigator-institution>
+            <investigator-role>co-pi</investigator-role>
+            <investigator-fte>0.25</investigator-fte>
+        </investigators>
+        <principal-investigator>Dr. Ingrid Solberg</principal-investigator>
+    </research-team>
+    <project-budget>
+        <budget-items>
+            <budget-category>equipment</budget-category>
+            <item-description>Four microfluidic spectrophotometric DIC/pH sensor payloads &amp; iridium telemetry</item-description>
+            <direct-cost>380000.00</direct-cost>
+        </budget-items>
+        <budget-items>
+            <budget-category>personnel</budget-category>
+            <item-description>Marine sensor engineers and chemical oceanography postdoc (36 months)</item-description>
+            <direct-cost>340000.00</direct-cost>
+        </budget-items>
+        <budget-items>
+            <budget-category>subawards</budget-category>
+            <item-description>Reykjavik vessel staging, recovery charter, and bottle validation</item-description>
+            <direct-cost>120000.00</direct-cost>
+        </budget-items>
+        <total-direct-costs>840000.00</total-direct-costs>
+        <indirect-rate>0.15</indirect-rate>
+        <total-requested>966000.00</total-requested>
+    </project-budget>
+    <ethics-submission>
+        <human-subjects>false</human-subjects>
+        <irb-protocol-number/>
+        <letters-of-support filename="" mediatype="" size=""/>
+        <institutional-certification>true</institutional-certification>
+        <sro-signature>true</sro-signature>
+    </ethics-submission>
+</form>

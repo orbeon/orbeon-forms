@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <patient-arrival>
+        <patient-full-name>Arthur Pendleton</patient-full-name>
+        <medical-record-number>739204</medical-record-number>
+        <birth-date>1956-04-19</birth-date>
+        <arrival-mode>ambulance</arrival-mode>
+        <chief-complaint>Substernal chest pressure radiating to left jaw and shortness of breath</chief-complaint>
+        <symptom-onset>2026-12-05</symptom-onset>
+        <acuity-level>emergent</acuity-level>
+        <pain-scale>7</pain-scale>
+    </patient-arrival>
+    <vital-signs>
+        <patient-weight unit="kg">86.0</patient-weight>
+        <patient-height unit="cm">176.0</patient-height>
+        <calculated-bmi>27.8</calculated-bmi>
+        <body-temperature unit="C">36.9</body-temperature>
+        <heart-rate>112</heart-rate>
+        <oxygen-saturation>0.93</oxygen-saturation>
+    </vital-signs>
+    <active-medications>
+        <medications-list>
+            <medication>lisinopril</medication>
+            <dosage>20 mg</dosage>
+            <schedule>Once daily PO (morning)</schedule>
+        </medications-list>
+        <medications-list>
+            <medication>atorvastatin</medication>
+            <dosage>40 mg</dosage>
+            <schedule>Once daily PO (bedtime)</schedule>
+        </medications-list>
+        <medications-list>
+            <medication>Apixaban</medication>
+            <dosage>5 mg</dosage>
+            <schedule>Twice daily PO</schedule>
+        </medications-list>
+        <known-allergies>penicillin contrast-dye</known-allergies>
+    </active-medications>
+    <triage-disposition>
+        <disposition>observation</disposition>
+        <clinical-notes>12-lead ECG obtained within 4 minutes of arrival; 2 L/min nasal cannula O2 started, SpO2 improved to 97%. Cardiology paged.</clinical-notes>
+        <clinician-signature>true</clinician-signature>
+    </triage-disposition>
+</form>

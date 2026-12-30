@@ -1,0 +1,850 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Clinical Triage &amp; Vitals Assessment</xh:title>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <patient-arrival>
+                        <patient-arrival-grid>
+                            <patient-full-name/>
+                            <medical-record-number/>
+                            <birth-date/>
+                            <arrival-mode/>
+                            <chief-complaint/>
+                            <symptom-onset/>
+                            <acuity-level/>
+                            <pain-scale/>
+                        </patient-arrival-grid>
+                    </patient-arrival>
+                    <vital-signs>
+                        <vital-signs-grid>
+                            <patient-weight unit=""/>
+                            <patient-height unit=""/>
+                            <calculated-bmi/>
+                            <body-temperature unit=""/>
+                            <heart-rate/>
+                            <oxygen-saturation/>
+                        </vital-signs-grid>
+                    </vital-signs>
+                    <active-medications>
+                        <medications-list>
+                            <medications-list-iteration>
+                                <medication/>
+                                <dosage/>
+                                <schedule/>
+                            </medications-list-iteration>
+                        </medications-list>
+                        <allergies-grid>
+                            <known-allergies/>
+                        </allergies-grid>
+                    </active-medications>
+                    <triage-disposition>
+                        <triage-disposition-grid>
+                            <disposition/>
+                            <clinical-notes/>
+                            <clinician-signature>false</clinician-signature>
+                        </triage-disposition-grid>
+                    </triage-disposition>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="patient-arrival-bind" name="patient-arrival" ref="patient-arrival">
+                    <xf:bind id="patient-arrival-grid-bind" name="patient-arrival-grid" ref="patient-arrival-grid">
+                        <xf:bind id="patient-full-name-bind" name="patient-full-name" ref="patient-full-name" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="medical-record-number-bind" name="medical-record-number" ref="medical-record-number" type="fr:masked-input" required="true()"/>
+                        <xf:bind id="birth-date-bind" name="birth-date" ref="birth-date" type="xf:date" required="true()" constraint="not(. castable as xs:date) or xs:date(.) &lt;= current-date()"/>
+                        <xf:bind id="arrival-mode-bind" name="arrival-mode" ref="arrival-mode" required="true()"/>
+                        <xf:bind id="chief-complaint-bind" name="chief-complaint" ref="chief-complaint" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="symptom-onset-bind" name="symptom-onset" ref="symptom-onset" type="fr:partial-date"/>
+                        <xf:bind id="acuity-level-bind" name="acuity-level" ref="acuity-level" required="true()"/>
+                        <xf:bind id="pain-scale-bind" name="pain-scale" ref="pain-scale" type="fr:scale"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="vital-signs-bind" name="vital-signs" ref="vital-signs">
+                    <xf:bind id="vital-signs-grid-bind" name="vital-signs-grid" ref="vital-signs-grid">
+                        <xf:bind id="patient-weight-bind" name="patient-weight" ref="patient-weight" type="xf:decimal"/>
+                        <xf:bind id="patient-height-bind" name="patient-height" ref="patient-height" type="xf:decimal"/>
+                        <xf:bind id="calculated-bmi-bind" name="calculated-bmi" ref="calculated-bmi" type="xf:decimal" readonly="true()" calculate="let $w := if ($patient-weight castable as xs:decimal) then (if ($patient-weight/@unit = 'lb') then xs:decimal($patient-weight) * 0.45359237 else xs:decimal($patient-weight)) else 0, $h := if ($patient-height castable as xs:decimal) then (if ($patient-height/@unit = 'in') then xs:decimal($patient-height) * 0.0254 else xs:decimal($patient-height) div 100.0) else 0 return if ($w &gt; 0 and $h &gt; 0) then round-half-to-even($w div ($h * $h), 1) else ()"/>
+                        <xf:bind id="body-temperature-bind" name="body-temperature" ref="body-temperature" type="xf:decimal">
+                            <xf:constraint id="body-temperature-val-1-validation" level="warning" value="not(. castable as xs:decimal) or (let $c := if (@unit = 'F') then (xs:decimal(.) - 32.0) * 5.0 div 9.0 else xs:decimal(.) return $c &gt;= 35.5 and $c &lt; 38.0)"/>
+                        </xf:bind>
+                        <xf:bind id="heart-rate-bind" name="heart-rate" ref="heart-rate" type="xf:decimal">
+                            <xf:constraint id="heart-rate-val-1-validation" value="not(. castable as xs:decimal) or (xs:decimal(.) &gt;= 20 and xs:decimal(.) &lt;= 240)"/>
+                            <xf:constraint id="heart-rate-val-2-validation" level="warning" value="not(. castable as xs:decimal) or (xs:decimal(.) &gt;= 50 and xs:decimal(.) &lt;= 100)"/>
+                        </xf:bind>
+                        <xf:bind id="oxygen-saturation-bind" name="oxygen-saturation" ref="oxygen-saturation" type="xf:decimal">
+                            <xf:constraint id="oxygen-saturation-val-1-validation" value="not(. castable as xs:decimal) or (xs:decimal(.) &gt;= 0.50 and xs:decimal(.) &lt;= 1.0)"/>
+                            <xf:constraint id="oxygen-saturation-val-2-validation" level="warning" value="not(. castable as xs:decimal) or xs:decimal(.) &gt;= 0.95"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="active-medications-bind" name="active-medications" ref="active-medications">
+                    <xf:bind id="medications-list-bind" name="medications-list" ref="medications-list">
+                        <xf:bind id="medications-list-iteration-bind" name="medications-list-iteration" ref="medications-list-iteration">
+                            <xf:bind id="medication-bind" name="medication" ref="medication"/>
+                            <xf:bind id="dosage-bind" name="dosage" ref="dosage" xxf:whitespace="trim"/>
+                            <xf:bind id="schedule-bind" name="schedule" ref="schedule" xxf:whitespace="trim"/>
+                        </xf:bind>
+                    </xf:bind>
+                    <xf:bind id="allergies-grid-bind" name="allergies-grid" ref="allergies-grid">
+                        <xf:bind id="known-allergies-bind" name="known-allergies" ref="known-allergies"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="triage-disposition-bind" name="triage-disposition" ref="triage-disposition">
+                    <xf:bind id="triage-disposition-grid-bind" name="triage-disposition-grid" ref="triage-disposition-grid">
+                        <xf:bind id="disposition-bind" name="disposition" ref="disposition" required="true()"/>
+                        <xf:bind id="clinical-notes-bind" name="clinical-notes" ref="clinical-notes" xxf:whitespace="trim"/>
+                        <xf:bind id="clinician-signature-bind" name="clinician-signature" ref="clinician-signature" type="fr:agreement-checkbox" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-demos</application-name>
+                    <form-name>clinical-intake</form-name>
+                    <title xml:lang="en">Clinical Triage &amp; Vitals Assessment</title>
+                    <description xml:lang="en">Outpatient and emergency triage intake showcasing masked MRNs, EDTF partial onset dates, 0–10 pain scales, unit-converting height/weight/temperature controls with live BMI calculation, clinical warning thresholds, and open-selection medication formularies.</description>
+                    <title xml:lang="fr">Évaluation clinique et signes vitaux</title>
+                    <description xml:lang="fr">Admission et triage clinique avec masque IPP, dates partielles EDTF, échelle de douleur 0–10, constantes convertibles avec calcul d'IMC en direct, seuils d'alerte clinique et livret thérapeutique à saisie ouverte.</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="clinical-intake.webp" mediatype="image/webp" size="14642">/fr/service/persistence/crud/orbeon-demos/clinical-intake/form/c936d0739fa0d35c148b0c6f7f559eadb5ee89b3.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <data-migration>enabled</data-migration>
+                    <density>comfortable</density>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                    <migration version="4.8.0">[{"path":"active-medications/medications-list","iteration-name":"medications-list-iteration"}]</migration>
+                    <migration version="2019.1.0">{"migrations":[{"containerPath":[{"value":"patient-arrival"}],"newGridElem":{"value":"patient-arrival-grid"},"afterElem":null,"content":[{"value":"patient-full-name"},{"value":"medical-record-number"},{"value":"birth-date"},{"value":"arrival-mode"},{"value":"chief-complaint"},{"value":"symptom-onset"},{"value":"acuity-level"},{"value":"pain-scale"}],"topLevel":true},{"containerPath":[{"value":"vital-signs"}],"newGridElem":{"value":"vital-signs-grid"},"afterElem":null,"content":[{"value":"patient-weight"},{"value":"patient-height"},{"value":"calculated-bmi"},{"value":"body-temperature"},{"value":"heart-rate"},{"value":"oxygen-saturation"}],"topLevel":true},{"containerPath":[{"value":"active-medications"}],"newGridElem":{"value":"allergies-grid"},"afterElem":{"value":"medications-list"},"content":[{"value":"known-allergies"}],"topLevel":true},{"containerPath":[{"value":"triage-disposition"}],"newGridElem":{"value":"triage-disposition-grid"},"afterElem":null,"content":[{"value":"disposition"},{"value":"clinical-notes"},{"value":"clinician-signature"}],"topLevel":true}]}</migration>
+                    <source-document-id>96563cbf8c5d2ae70eb865740a809f6a559ce2a1</source-document-id>
+                    <content-hash>fdac05fb99846a9faea551ad0843b87d</content-hash>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <patient-arrival>
+                            <label>Patient &amp; Triage Priority</label>
+                            <help>Capture patient identity, arrival mode, triage acuity tier, symptom onset (exact or approximate date), and 0–10 pain score.</help>
+                        </patient-arrival>
+                        <vital-signs>
+                            <label>Vital Signs &amp; Calculated BMI</label>
+                            <help>Enter vitals in metric or imperial units. BMI updates automatically across unit changes, and out-of-range vitals raise clinical warnings.</help>
+                        </vital-signs>
+                        <active-medications>
+                            <label>Current Medications &amp; Drug Allergies</label>
+                            <help>Search common formulary drugs by therapeutic class or type unlisted medications and allergies via Open Selection.</help>
+                        </active-medications>
+                        <triage-disposition>
+                            <label>Clinical Assessment &amp; Clinician Sign-Off</label>
+                            <help>Assign the care area disposition, document triage assessment notes, and sign off.</help>
+                        </triage-disposition>
+                        <patient-full-name>
+                            <label>Patient Full Name</label>
+                            <hint>Last, First or Full Name</hint>
+                        </patient-full-name>
+                        <medical-record-number>
+                            <label>Medical Record # (MRN)</label>
+                            <hint>MRN-999999</hint>
+                        </medical-record-number>
+                        <birth-date>
+                            <label>Date of Birth</label>
+                            <hint/>
+                        </birth-date>
+                        <arrival-mode>
+                            <label>Arrival Mode</label>
+                            <hint/>
+                            <item>
+                                <label>Walk-In</label>
+                                <value>walk-in</value>
+                            </item>
+                            <item>
+                                <label>Physician Referral</label>
+                                <value>referral</value>
+                            </item>
+                            <item>
+                                <label>EMS Ambulance</label>
+                                <value>ambulance</value>
+                            </item>
+                        </arrival-mode>
+                        <chief-complaint>
+                            <label>Chief Complaint</label>
+                            <hint>Primary presenting symptom</hint>
+                        </chief-complaint>
+                        <symptom-onset>
+                            <label>Symptom Onset</label>
+                            <hint>Exact date, month, or ~approx</hint>
+                        </symptom-onset>
+                        <acuity-level>
+                            <label>Triage Acuity Classification</label>
+                            <hint/>
+                            <item>
+                                <label>Level 4–5: Routine / Non-Urgent</label>
+                                <hint>Stable vitals, minor injury, or subacute follow-up</hint>
+                                <value>routine</value>
+                            </item>
+                            <item>
+                                <label>Level 3: Urgent Evaluation</label>
+                                <hint>Moderate pain, persistent fever, or diagnostic workup needed within 30 min</hint>
+                                <value>urgent</value>
+                            </item>
+                            <item>
+                                <label>Level 1–2: Emergent / High Acuity</label>
+                                <hint>Chest pain, dyspnea, focal neuro deficit, or abnormal vitals — immediate bay</hint>
+                                <value>emergent</value>
+                            </item>
+                        </acuity-level>
+                        <pain-scale>
+                            <label>Patient-Reported Pain Scale (0–10)</label>
+                            <hint>0 = pain-free, 10 = severe worst imaginable pain</hint>
+                        </pain-scale>
+                        <patient-weight>
+                            <label>Body Weight</label>
+                            <hint>kg or lb</hint>
+                        </patient-weight>
+                        <patient-height>
+                            <label>Standing Height</label>
+                            <hint>cm or in</hint>
+                        </patient-height>
+                        <calculated-bmi>
+                            <label>Calculated BMI</label>
+                            <hint>Auto-normalized from kg/lb &amp; cm/in</hint>
+                        </calculated-bmi>
+                        <body-temperature>
+                            <label>Body Temperature</label>
+                            <hint>Normal: 35.5–37.9 °C</hint>
+                            <alert>Febrile or hypothermic temperature (&lt; 35.5 °C or &gt;= 38.0 °C / 100.4 °F): evaluate sepsis/infection protocol.</alert>
+                        </body-temperature>
+                        <heart-rate>
+                            <label>Heart Rate (Pulse)</label>
+                            <hint>Resting adult: 50–100 bpm</hint>
+                            <alert>Heart rate must be a physiological value between 20 and 240 bpm.</alert>
+                            <alert>Bradycardia (&lt; 50 bpm) or tachycardia (&gt; 100 bpm) detected; consider 12-lead ECG.</alert>
+                        </heart-rate>
+                        <oxygen-saturation>
+                            <label>Pulse Oximetry (SpO2)</label>
+                            <hint>Room air normal &gt;= 95%</hint>
+                            <alert>SpO2 saturation must be between 50% and 100%.</alert>
+                            <alert>Low pulse oximetry (SpO2 &lt; 95%): assess airway and supplemental oxygen need.</alert>
+                        </oxygen-saturation>
+                        <medication>
+                            <label>Medication (Formulary or Custom)</label>
+                            <hint>Pick from formulary or type custom name</hint>
+                            <item>
+                                <label>Cardiovascular</label>
+                                <item>
+                                    <label>Lisinopril</label>
+                                    <hint>ACE inhibitor — hypertension</hint>
+                                    <value>lisinopril</value>
+                                </item>
+                                <item>
+                                    <label>Amlodipine</label>
+                                    <hint>Calcium-channel blocker</hint>
+                                    <value>amlodipine</value>
+                                </item>
+                                <item>
+                                    <label>Atorvastatin</label>
+                                    <hint>HMG-CoA reductase statin</hint>
+                                    <value>atorvastatin</value>
+                                </item>
+                                <item>
+                                    <label>Metoprolol Succinate</label>
+                                    <hint>Cardioselective beta-blocker</hint>
+                                    <value>metoprolol</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Endocrine &amp; Metabolic</label>
+                                <item>
+                                    <label>Metformin ER</label>
+                                    <hint>First-line type 2 diabetes</hint>
+                                    <value>metformin</value>
+                                </item>
+                                <item>
+                                    <label>Levothyroxine</label>
+                                    <hint>Thyroid hormone replacement</hint>
+                                    <value>levothyroxine</value>
+                                </item>
+                                <item>
+                                    <label>Empagliflozin</label>
+                                    <hint>SGLT2 inhibitor</hint>
+                                    <value>empagliflozin</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Respiratory, GI &amp; Analgesic</label>
+                                <item>
+                                    <label>Albuterol / Salbutamol Inhaler</label>
+                                    <hint>Short-acting bronchodilator</hint>
+                                    <value>salbutamol</value>
+                                </item>
+                                <item>
+                                    <label>Omeprazole</label>
+                                    <hint>Proton-pump inhibitor</hint>
+                                    <value>omeprazole</value>
+                                </item>
+                                <item>
+                                    <label>Acetaminophen / Paracetamol</label>
+                                    <hint>Non-opioid analgesic &amp; antipyretic</hint>
+                                    <value>acetaminophen</value>
+                                </item>
+                            </item>
+                        </medication>
+                        <dosage>
+                            <label>Strength / Dose</label>
+                            <hint>e.g. 10 mg, 2 puffs</hint>
+                        </dosage>
+                        <schedule>
+                            <label>Frequency &amp; Route</label>
+                            <hint>e.g. Once daily PO (morning)</hint>
+                        </schedule>
+                        <known-allergies>
+                            <label>Documented Drug &amp; Latex Allergies</label>
+                            <hint>Select known allergens or type an unlisted agent (or select No Known Drug Allergies)</hint>
+                            <item>
+                                <label>No Known Drug Allergies (NKDA)</label>
+                                <value>nkda</value>
+                            </item>
+                            <item>
+                                <label>Penicillin / Amoxicillin</label>
+                                <value>penicillin</value>
+                            </item>
+                            <item>
+                                <label>Cephalosporins</label>
+                                <value>cephalosporins</value>
+                            </item>
+                            <item>
+                                <label>Sulfonamide Antibiotics</label>
+                                <value>sulfa</value>
+                            </item>
+                            <item>
+                                <label>NSAIDs (Ibuprofen / Ketorolac)</label>
+                                <value>nsaids</value>
+                            </item>
+                            <item>
+                                <label>Iodinated IV Contrast Media</label>
+                                <value>contrast-dye</value>
+                            </item>
+                            <item>
+                                <label>Natural Rubber Latex</label>
+                                <value>latex</value>
+                            </item>
+                        </known-allergies>
+                        <disposition>
+                            <label>Triage Care Pathway / Disposition</label>
+                            <hint/>
+                            <item>
+                                <label>Acute Exam Room</label>
+                                <value>exam-room</value>
+                            </item>
+                            <item>
+                                <label>Minor Care / Fast-Track</label>
+                                <value>fast-track</value>
+                            </item>
+                            <item>
+                                <label>Monitored Observation Bay</label>
+                                <value>observation</value>
+                            </item>
+                            <item>
+                                <label>Nurse Advice &amp; Discharge</label>
+                                <value>discharge</value>
+                            </item>
+                        </disposition>
+                        <clinical-notes>
+                            <label>Triage Assessment &amp; Nursing Hand-Off Notes</label>
+                            <hint>Pertinent positives/negatives, ECG/lab orders initiated at triage</hint>
+                        </clinical-notes>
+                        <clinician-signature>
+                            <label>I confirm that I have completed this triage assessment, verified the recorded vital signs, and communicated the care disposition.</label>
+                            <hint/>
+                        </clinician-signature>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <patient-arrival>
+                            <label>Patient et priorité de triage</label>
+                            <help>Identifiez le patient, le mode d'admission, le niveau d'urgence, le début des symptômes (date exacte ou partielle) et l'échelle de douleur.</help>
+                        </patient-arrival>
+                        <vital-signs>
+                            <label>Signes vitaux et IMC calculé</label>
+                            <help>Saisissez les constantes en unités métriques ou impériales. L'IMC est calculé automatiquement et les valeurs anormales déclenchent des alertes cliniques.</help>
+                        </vital-signs>
+                        <active-medications>
+                            <label>Traitements en cours et allergies médicamenteuses</label>
+                            <help>Recherchez un médicament par classe thérapeutique ou saisissez librement un produit hors livret et les allergies connues.</help>
+                        </active-medications>
+                        <triage-disposition>
+                            <label>Orientation clinique et validation soignant</label>
+                            <help>Définissez l'orientation du patient, consignez l'évaluation infirmière/médicale et signez.</help>
+                        </triage-disposition>
+                        <patient-full-name>
+                            <label>Nom complet du patient</label>
+                            <hint>Nom et prénom d'état civil</hint>
+                        </patient-full-name>
+                        <medical-record-number>
+                            <label>Identifiant dossier patient (IPP)</label>
+                            <hint>MRN-999999</hint>
+                        </medical-record-number>
+                        <birth-date>
+                            <label>Date de naissance</label>
+                            <hint/>
+                        </birth-date>
+                        <arrival-mode>
+                            <label>Mode d'arrivée</label>
+                            <hint/>
+                            <item>
+                                <label>Ambulatoire</label>
+                                <value>walk-in</value>
+                            </item>
+                            <item>
+                                <label>Adressé médecin</label>
+                                <value>referral</value>
+                            </item>
+                            <item>
+                                <label>Ambulance / SAMU</label>
+                                <value>ambulance</value>
+                            </item>
+                        </arrival-mode>
+                        <chief-complaint>
+                            <label>Motif principal de consultation</label>
+                            <hint>Symptôme principal à l'admission</hint>
+                        </chief-complaint>
+                        <symptom-onset>
+                            <label>Début des symptômes</label>
+                            <hint>Date exacte, mois ou ~approx.</hint>
+                        </symptom-onset>
+                        <acuity-level>
+                            <label>Niveau de priorité au triage</label>
+                            <hint/>
+                            <item>
+                                <label>Niveau 4–5 : Consultation standard</label>
+                                <hint>Constantes stables, motif bénin ou suivi subaigu</hint>
+                                <value>routine</value>
+                            </item>
+                            <item>
+                                <label>Niveau 3 : Prise en charge urgente</label>
+                                <hint>Douleur modérée, fièvre persistante ou bilan requis sous 30 min</hint>
+                                <value>urgent</value>
+                            </item>
+                            <item>
+                                <label>Niveau 1–2 : Urgence vitale / immédiate</label>
+                                <hint>Douleur thoracique, dyspnée ou constantes critiques — déchocage immédiat</hint>
+                                <value>emergent</value>
+                            </item>
+                        </acuity-level>
+                        <pain-scale>
+                            <label>Échelle numérique de la douleur (0 à 10)</label>
+                            <hint>0 = aucune douleur, 10 = douleur maximale imaginable</hint>
+                        </pain-scale>
+                        <patient-weight>
+                            <label>Poids corporel</label>
+                            <hint>kg ou lb</hint>
+                        </patient-weight>
+                        <patient-height>
+                            <label>Taille debout</label>
+                            <hint>cm ou in</hint>
+                        </patient-height>
+                        <calculated-bmi>
+                            <label>Indice de masse corporelle (IMC)</label>
+                            <hint>Normalisé automatiquement selon l'unité</hint>
+                        </calculated-bmi>
+                        <body-temperature>
+                            <label>Température corporelle</label>
+                            <hint>Normale : 35,5 à 37,9 °C</hint>
+                            <alert>Température hors plage normothermique (&lt; 35,5 °C ou &gt;= 38,0 °C) : vérifier le protocole infectieux.</alert>
+                        </body-temperature>
+                        <heart-rate>
+                            <label>Fréquence cardiaque (pouls)</label>
+                            <hint>Adulte au repos : 50 à 100 bpm</hint>
+                            <alert>La fréquence cardiaque doit être comprise entre 20 et 240 bpm.</alert>
+                            <alert>Bradycardie (&lt; 50 bpm) ou tachycardie (&gt; 100 bpm) détectée ; envisager un ECG 12 dérivations.</alert>
+                        </heart-rate>
+                        <oxygen-saturation>
+                            <label>Saturation pulsée en oxygène (SpO2)</label>
+                            <hint>Normale air ambiant &gt;= 95 %</hint>
+                            <alert>La saturation SpO2 doit être comprise entre 50 % et 100 %.</alert>
+                            <alert>Hypoxémie détectée (SpO2 &lt; 95 %) : évaluer l'oxygénothérapie.</alert>
+                        </oxygen-saturation>
+                        <medication>
+                            <label>Médicament (livret ou saisie libre)</label>
+                            <hint>Choisissez ou tapez un nom libre</hint>
+                            <item>
+                                <label>Cardiovasculaire</label>
+                                <item>
+                                    <label>Lisinopril</label>
+                                    <hint>Inhibiteur de l'ECA — hypertension</hint>
+                                    <value>lisinopril</value>
+                                </item>
+                                <item>
+                                    <label>Amlodipine</label>
+                                    <hint>Inhibiteur calcique</hint>
+                                    <value>amlodipine</value>
+                                </item>
+                                <item>
+                                    <label>Atorvastatine</label>
+                                    <hint>Statine hypolipémiante</hint>
+                                    <value>atorvastatin</value>
+                                </item>
+                                <item>
+                                    <label>Métoprolol LP</label>
+                                    <hint>Bêtabloquant cardiosélectif</hint>
+                                    <value>metoprolol</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Endocrinologie et métabolisme</label>
+                                <item>
+                                    <label>Metformine LP</label>
+                                    <hint>Antidiabétique oral de première intention</hint>
+                                    <value>metformin</value>
+                                </item>
+                                <item>
+                                    <label>Lévothyroxine</label>
+                                    <hint>Hormonothérapie thyroïdienne</hint>
+                                    <value>levothyroxine</value>
+                                </item>
+                                <item>
+                                    <label>Empagliflozine</label>
+                                    <hint>Inhibiteur du SGLT2</hint>
+                                    <value>empagliflozin</value>
+                                </item>
+                            </item>
+                            <item>
+                                <label>Respiratoire, gastro et antalgique</label>
+                                <item>
+                                    <label>Salbutamol inhalateur (Ventoline)</label>
+                                    <hint>Bronchodilatateur d'action rapide</hint>
+                                    <value>salbutamol</value>
+                                </item>
+                                <item>
+                                    <label>Oméprazole</label>
+                                    <hint>Inhibiteur de la pompe à protons</hint>
+                                    <value>omeprazole</value>
+                                </item>
+                                <item>
+                                    <label>Paracétamol</label>
+                                    <hint>Antalgique et antipyrétique</hint>
+                                    <value>acetaminophen</value>
+                                </item>
+                            </item>
+                        </medication>
+                        <dosage>
+                            <label>Dosage</label>
+                            <hint>ex. 10 mg, 2 bouffées</hint>
+                        </dosage>
+                        <schedule>
+                            <label>Posologie et voie</label>
+                            <hint>ex. 1 fois/jour le matin per os</hint>
+                        </schedule>
+                        <known-allergies>
+                            <label>Allergies médicamenteuses et au latex documentées</label>
+                            <hint>Sélectionnez les allergènes connus ou saisissez librement une substance</hint>
+                            <item>
+                                <label>Aucune allergie médicamenteuse connue</label>
+                                <value>nkda</value>
+                            </item>
+                            <item>
+                                <label>Pénicillines / Amoxicilline</label>
+                                <value>penicillin</value>
+                            </item>
+                            <item>
+                                <label>Céphalosporines</label>
+                                <value>cephalosporins</value>
+                            </item>
+                            <item>
+                                <label>Sulfamides antibactériens</label>
+                                <value>sulfa</value>
+                            </item>
+                            <item>
+                                <label>AINS (Ibuprofène / Kétoprofène)</label>
+                                <value>nsaids</value>
+                            </item>
+                            <item>
+                                <label>Produits de contraste iodés</label>
+                                <value>contrast-dye</value>
+                            </item>
+                            <item>
+                                <label>Latex naturel</label>
+                                <value>latex</value>
+                            </item>
+                        </known-allergies>
+                        <disposition>
+                            <label>Orientation à l'issue du triage</label>
+                            <hint/>
+                            <item>
+                                <label>Box d'examen médical</label>
+                                <value>exam-room</value>
+                            </item>
+                            <item>
+                                <label>Circuit court ambulatoire</label>
+                                <value>fast-track</value>
+                            </item>
+                            <item>
+                                <label>Unité de surveillance continue</label>
+                                <value>observation</value>
+                            </item>
+                            <item>
+                                <label>Conseils et sortie directe</label>
+                                <value>discharge</value>
+                            </item>
+                        </disposition>
+                        <clinical-notes>
+                            <label>Notes d'évaluation clinique et transmissions</label>
+                            <hint>Signes cliniques pertinents et examens initiés dès l'accueil</hint>
+                        </clinical-notes>
+                        <clinician-signature>
+                            <label>Je confirme avoir réalisé cette évaluation de triage, vérifié les constantes saisies et transmis l'orientation clinique.</label>
+                            <hint/>
+                        </clinician-signature>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="medications-list-template">
+                <medications-list-iteration>
+                    <medication/>
+                    <dosage/>
+                    <schedule/>
+                </medications-list-iteration>
+            </xf:instance>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="patient-arrival-section" bind="patient-arrival-bind">
+                    <xf:label ref="$form-resources/patient-arrival/label"/>
+                    <xf:help ref="$form-resources/patient-arrival/help"/>
+                    <fr:grid id="patient-arrival-grid-grid" bind="patient-arrival-grid-bind">
+                        <fr:c x="1" y="1" w="4">
+                            <xf:input id="patient-full-name-control" bind="patient-full-name-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/patient-full-name/label"/>
+                                <xf:hint ref="$form-resources/patient-full-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="4">
+                            <fr:masked-input id="medical-record-number-control" bind="medical-record-number-bind" mask="MRN-999999" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/medical-record-number/label"/>
+                                <xf:hint ref="$form-resources/medical-record-number/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:masked-input>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <fr:dropdown-date id="birth-date-control" bind="birth-date-bind">
+                                <xf:label ref="$form-resources/birth-date/label"/>
+                                <xf:hint ref="$form-resources/birth-date/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:dropdown-date>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="5">
+                            <xf:select1 id="arrival-mode-control" bind="arrival-mode-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/arrival-mode/label"/>
+                                <xf:hint ref="$form-resources/arrival-mode/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/arrival-mode/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="6" y="2" w="4">
+                            <xf:input id="chief-complaint-control" bind="chief-complaint-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/chief-complaint/label"/>
+                                <xf:hint ref="$form-resources/chief-complaint/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="10" y="2" w="3">
+                            <fr:partial-date id="symptom-onset-control" bind="symptom-onset-bind" precisions="day month year" allow-qualifiers="true" allow-intervals="false">
+                                <xf:label ref="$form-resources/symptom-onset/label"/>
+                                <xf:hint ref="$form-resources/symptom-onset/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:partial-date>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="12">
+                            <xf:select1 id="acuity-level-control" bind="acuity-level-bind" appearance="cards xxf:horizontal" class="fr-summary">
+                                <xf:label ref="$form-resources/acuity-level/label"/>
+                                <xf:hint ref="$form-resources/acuity-level/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/acuity-level/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="4" w="12">
+                            <fr:scale id="pain-scale-control" bind="pain-scale-bind" start="0" end="10" start-label="0 — No Pain" end-label="10 — Worst Possible">
+                                <xf:label ref="$form-resources/pain-scale/label"/>
+                                <xf:hint ref="$form-resources/pain-scale/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:scale>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="vital-signs-section" bind="vital-signs-bind">
+                    <xf:label ref="$form-resources/vital-signs/label"/>
+                    <xf:help ref="$form-resources/vital-signs/help"/>
+                    <fr:grid id="vital-signs-grid-grid" bind="vital-signs-grid-bind">
+                        <fr:c x="1" y="1" w="4">
+                            <fr:quantity id="patient-weight-control" bind="patient-weight-bind" unit-preset="mass" units="kg lb" default-unit="kg" convert-on-unit-change="true" digits-after-decimal="1">
+                                <xf:label ref="$form-resources/patient-weight/label"/>
+                                <xf:hint ref="$form-resources/patient-weight/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:quantity>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="4">
+                            <fr:quantity id="patient-height-control" bind="patient-height-bind" unit-preset="length" units="cm in" default-unit="cm" convert-on-unit-change="true" digits-after-decimal="1">
+                                <xf:label ref="$form-resources/patient-height/label"/>
+                                <xf:hint ref="$form-resources/patient-height/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:quantity>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <fr:number id="calculated-bmi-control" bind="calculated-bmi-bind" digits-after-decimal="1" suffix="kg/m²" class="fr-summary">
+                                <xf:label ref="$form-resources/calculated-bmi/label"/>
+                                <xf:hint ref="$form-resources/calculated-bmi/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <fr:quantity id="body-temperature-control" bind="body-temperature-bind" unit-preset="temperature" units="C F" default-unit="C" convert-on-unit-change="true" digits-after-decimal="1">
+                                <xf:label ref="$form-resources/body-temperature/label"/>
+                                <xf:hint ref="$form-resources/body-temperature/hint"/>
+                                <xf:alert ref="$form-resources/body-temperature/alert" validation="body-temperature-val-1-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:quantity>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="4">
+                            <fr:number id="heart-rate-control" bind="heart-rate-bind" digits-after-decimal="0" suffix="bpm">
+                                <xf:label ref="$form-resources/heart-rate/label"/>
+                                <xf:hint ref="$form-resources/heart-rate/hint"/>
+                                <xf:alert ref="$form-resources/heart-rate/alert[1]" validation="heart-rate-val-1-validation"/>
+                                <xf:alert ref="$form-resources/heart-rate/alert[2]" validation="heart-rate-val-2-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:number>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <fr:percentage id="oxygen-saturation-control" bind="oxygen-saturation-bind" digits-after-decimal="0">
+                                <xf:label ref="$form-resources/oxygen-saturation/label"/>
+                                <xf:hint ref="$form-resources/oxygen-saturation/hint"/>
+                                <xf:alert ref="$form-resources/oxygen-saturation/alert[1]" validation="oxygen-saturation-val-1-validation"/>
+                                <xf:alert ref="$form-resources/oxygen-saturation/alert[2]" validation="oxygen-saturation-val-2-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:percentage>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="active-medications-section" bind="active-medications-bind">
+                    <xf:label ref="$form-resources/active-medications/label"/>
+                    <xf:help ref="$form-resources/active-medications/help"/>
+                    <fr:grid id="medications-list-grid" bind="medications-list-bind" repeat="content" min="0" dnd="true" template="instance('medications-list-template')" apply-defaults="true">
+                        <fr:c x="1" y="1" w="5">
+                            <xf:select1 id="medication-control" bind="medication-bind" appearance="search" selection="open">
+                                <xf:label ref="$form-resources/medication/label"/>
+                                <xf:hint ref="$form-resources/medication/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/medication//item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                    <xf:hint ref="hint"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="6" y="1" w="3">
+                            <xf:input id="dosage-control" bind="dosage-bind">
+                                <xf:label ref="$form-resources/dosage/label"/>
+                                <xf:hint ref="$form-resources/dosage/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <xf:input id="schedule-control" bind="schedule-bind">
+                                <xf:label ref="$form-resources/schedule/label"/>
+                                <xf:hint ref="$form-resources/schedule/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:grid id="allergies-grid-grid" bind="allergies-grid-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <xf:select id="known-allergies-control" bind="known-allergies-bind" appearance="search" selection="open">
+                                <xf:label ref="$form-resources/known-allergies/label"/>
+                                <xf:hint ref="$form-resources/known-allergies/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/known-allergies/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="triage-disposition-section" bind="triage-disposition-bind">
+                    <xf:label ref="$form-resources/triage-disposition/label"/>
+                    <xf:help ref="$form-resources/triage-disposition/help"/>
+                    <fr:grid id="triage-disposition-grid-grid" bind="triage-disposition-grid-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <xf:select1 id="disposition-control" bind="disposition-bind" appearance="segmented">
+                                <xf:label ref="$form-resources/disposition/label"/>
+                                <xf:hint ref="$form-resources/disposition/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/disposition/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="12">
+                            <xf:textarea id="clinical-notes-control" bind="clinical-notes-bind" appearance="xxf:autosize">
+                                <xf:label ref="$form-resources/clinical-notes/label"/>
+                                <xf:hint ref="$form-resources/clinical-notes/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:textarea>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="12">
+                            <fr:agreement-checkbox id="clinician-signature-control" bind="clinician-signature-bind">
+                                <xf:label ref="$form-resources/clinician-signature/label"/>
+                                <xf:hint ref="$form-resources/clinician-signature/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:agreement-checkbox>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

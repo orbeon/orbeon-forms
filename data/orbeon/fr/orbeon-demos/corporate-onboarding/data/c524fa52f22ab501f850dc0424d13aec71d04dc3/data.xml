@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <entity-profile>
+        <legal-name>Thames Clearing &amp; Treasury PLC</legal-name>
+        <trading-name>Thames Clearing</trading-name>
+        <lei-code>213800THAMESCLEAR172</lei-code>
+        <incorporation-country>GB</incorporation-country>
+        <incorporation-date>2015-06-03</incorporation-date>
+        <industry-code>66.19</industry-code>
+        <corporate-website>https://thamesclearing.example.com</corporate-website>
+        <tax-identification>GB 249 8103 62</tax-identification>
+    </entity-profile>
+    <treasury-settlement>
+        <account-tier>custody</account-tier>
+        <primary-currency>GBP</primary-currency>
+        <expected-monthly-volume>12500000.00</expected-monthly-volume>
+        <settlement-iban>GB29NWBK60161331926819</settlement-iban>
+        <treasury-contact-name>Eleanor Ashworth</treasury-contact-name>
+        <treasury-phone>+442079460821</treasury-phone>
+        <treasury-email>e.ashworth@thamesclearing.example.com</treasury-email>
+    </treasury-settlement>
+    <beneficial-owners>
+        <ubo-list>
+            <ubo-name>Eleanor Ashworth</ubo-name>
+            <ubo-citizenship>GB</ubo-citizenship>
+            <ubo-ownership-pct>0.19</ubo-ownership-pct>
+            <ubo-pep>false</ubo-pep>
+            <ubo-id-document filename="" mediatype="" size=""/>
+        </ubo-list>
+        <total-ownership-pct>0.19</total-ownership-pct>
+    </beneficial-owners>
+    <compliance-signoff>
+        <source-of-funds>operating-revenue investment-income</source-of-funds>
+        <sanctions-declaration>true</sanctions-declaration>
+        <authorized-signatory>true</authorized-signatory>
+        <signatory-title>Group Treasurer</signatory-title>
+        <signing-date>2026-11-29</signing-date>
+    </compliance-signoff>
+</form>

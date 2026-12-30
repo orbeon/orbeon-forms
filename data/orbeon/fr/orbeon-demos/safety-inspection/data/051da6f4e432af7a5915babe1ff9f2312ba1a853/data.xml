@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <inspection-header>
+        <facility-name>montreal-packaging-center</facility-name>
+        <inspection-type>routine</inspection-type>
+        <inspection-date>2026-11-17</inspection-date>
+        <inspector-name>Jean-François Gagnon</inspector-name>
+        <inspection-duration>PT2H10M</inspection-duration>
+    </inspection-header>
+    <environmental-readings>
+        <ambient-temp unit="C">20.4</ambient-temp>
+        <line-pressure unit="bar">7.6</line-pressure>
+        <aisle-clearance unit="m">1.18</aisle-clearance>
+    </environmental-readings>
+    <compliance-matrix>
+        <fire-suppression>attention</fire-suppression>
+        <electrical-panels>pass</electrical-panels>
+        <emergency-exits>fail</emergency-exits>
+        <ppe-stations>attention</ppe-stations>
+        <compliance-score>0.5</compliance-score>
+    </compliance-matrix>
+    <floorplan-hazards>
+        <floorplan-markup>
+            <image filename="facility-floorplan.jpg" mediatype="image/jpeg" size="41940">/fr/service/persistence/crud/orbeon-demos/safety-inspection/form/cd4961655efc95c90d8ccc7bbcdb6c1afff12c17.bin</image>
+            <annotation/>
+        </floorplan-markup>
+        <corrective-actions>
+            <corrective-actions-iteration>
+                <finding-title>Clear shrink-wrap gaylord obstructing South Exit crash bar</finding-title>
+                <finding-severity>critical</finding-severity>
+                <target-due-date>2026-11-18</target-due-date>
+                <hazard-photo filename="" mediatype="" size=""/>
+                <voice-note filename="" mediatype="" size=""/>
+            </corrective-actions-iteration>
+            <corrective-actions-iteration>
+                <finding-title>Mount replacement annual inspection collar on extinguisher FE-19</finding-title>
+                <finding-severity>medium</finding-severity>
+                <target-due-date>2026-11-25</target-due-date>
+                <hazard-photo filename="" mediatype="" size=""/>
+                <voice-note filename="" mediatype="" size=""/>
+            </corrective-actions-iteration>
+        </corrective-actions>
+    </floorplan-hazards>
+    <inspector-signoff>
+        <followup-required>true</followup-required>
+        <inspector-notes>South Exit obstruction removed before leaving floor; 14-day follow-up audit scheduled to verify housekeeping sustainment.</inspector-notes>
+        <inspector-signature>true</inspector-signature>
+    </inspector-signoff>
+</form>

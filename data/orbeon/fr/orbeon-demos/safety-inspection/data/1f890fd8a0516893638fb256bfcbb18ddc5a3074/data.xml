@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <inspection-header>
+        <facility-name>zurich-logistics-hub</facility-name>
+        <inspection-type>routine</inspection-type>
+        <inspection-date>2026-12-02</inspection-date>
+        <inspector-name>Reto Baumann</inspector-name>
+        <inspection-duration>PT1H45M</inspection-duration>
+    </inspection-header>
+    <environmental-readings>
+        <ambient-temp unit="C">19.5</ambient-temp>
+        <line-pressure unit="bar">7.2</line-pressure>
+        <aisle-clearance unit="m">1.45</aisle-clearance>
+    </environmental-readings>
+    <compliance-matrix>
+        <fire-suppression>pass</fire-suppression>
+        <electrical-panels>pass</electrical-panels>
+        <emergency-exits>pass</emergency-exits>
+        <ppe-stations>attention</ppe-stations>
+        <compliance-score>0.875</compliance-score>
+    </compliance-matrix>
+    <floorplan-hazards>
+        <floorplan-markup>
+            <image filename="facility-floorplan.jpg" mediatype="image/jpeg" size="41940">/fr/service/persistence/crud/orbeon-demos/safety-inspection/form/cd4961655efc95c90d8ccc7bbcdb6c1afff12c17.bin</image>
+            <annotation/>
+        </floorplan-markup>
+        <corrective-actions>
+            <corrective-actions-iteration>
+                <finding-title>Restock nitrile gloves &amp; saline cartridges at Bay C2 PPE station</finding-title>
+                <finding-severity>low</finding-severity>
+                <target-due-date>2026-12-09</target-due-date>
+                <hazard-photo filename="" mediatype="" size=""/>
+                <voice-note filename="" mediatype="" size=""/>
+            </corrective-actions-iteration>
+        </corrective-actions>
+    </floorplan-hazards>
+    <inspector-signoff>
+        <followup-required>false</followup-required>
+        <inspector-notes>Automated AS/RS aisles clean and unobstructed. Minor PPE consumable restock scheduled with shift supervisor.</inspector-notes>
+        <inspector-signature>true</inspector-signature>
+    </inspector-signoff>
+</form>

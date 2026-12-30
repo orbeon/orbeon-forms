@@ -1,0 +1,679 @@
+<xh:html xmlns:xh="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xxi="http://orbeon.org/oxf/xml/xinclude" xmlns:xxf="http://orbeon.org/oxf/xml/xforms" xmlns:map="http://www.w3.org/2005/xpath-functions/map" xmlns:array="http://www.w3.org/2005/xpath-functions/array" xmlns:math="http://www.w3.org/2005/xpath-functions/math" xmlns:exf="http://www.exforms.org/exf/1-0" xmlns:fr="http://orbeon.org/oxf/xml/form-runner" xmlns:saxon="http://saxon.sf.net/" xmlns:sql="http://orbeon.org/oxf/xml/sql" xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xf:model xxf:custom-mips="fr:persist" id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
+
+            <!-- Main instance -->
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <section-camper><grid-1><camper-first-name></camper-first-name><camper-last-name></camper-last-name><camper-dob></camper-dob><camper-gender></camper-gender><camper-skill-level></camper-skill-level><camper-position></camper-position><camper-jersey-size></camper-jersey-size></grid-1></section-camper><section-camp-program><grid-2><camp-program-type></camp-program-type><camp-session-week></camp-session-week><camp-addons></camp-addons><shuttle-bus-required>false</shuttle-bus-required><friend-request>false</friend-request><shuttle-pickup-location></shuttle-pickup-location><friend-name></friend-name></grid-2></section-camp-program><section-parent-guardian><grid-3><parent-first-name></parent-first-name><parent-last-name></parent-last-name><parent-relationship></parent-relationship><parent-phone></parent-phone><parent-email></parent-email><parent-alt-phone></parent-alt-phone><emergency-contact-name></emergency-contact-name><emergency-contact-phone></emergency-contact-phone></grid-3></section-parent-guardian><section-medical-consent><grid-4><medical-conditions></medical-conditions><doctor-name></doctor-name><doctor-phone></doctor-phone><medical-insurance></medical-insurance><photo-consent>false</photo-consent><liability-waiver>false</liability-waiver><parent-signature>false</parent-signature><signature-date></signature-date></grid-4></section-medical-consent>
+                </form>
+            </xf:instance>
+
+            <!-- Bindings -->
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-camper-bind" ref="section-camper" name="section-camper"><xf:bind id="grid-1-bind" ref="grid-1" name="grid-1"><xf:bind id="camper-first-name-bind" ref="camper-first-name" name="camper-first-name" xxf:whitespace="trim" required="true()"></xf:bind><xf:bind id="camper-last-name-bind" ref="camper-last-name" name="camper-last-name" xxf:whitespace="trim" required="true()"></xf:bind><xf:bind id="camper-dob-bind" ref="camper-dob" name="camper-dob" type="xf:date" required="true()"></xf:bind><xf:bind id="camper-gender-bind" ref="camper-gender" name="camper-gender" required="true()"></xf:bind><xf:bind id="camper-skill-level-bind" ref="camper-skill-level" name="camper-skill-level" required="true()"></xf:bind><xf:bind id="camper-position-bind" ref="camper-position" name="camper-position" required="true()"></xf:bind><xf:bind id="camper-jersey-size-bind" ref="camper-jersey-size" name="camper-jersey-size" required="true()"></xf:bind></xf:bind></xf:bind><xf:bind id="section-camp-program-bind" ref="section-camp-program" name="section-camp-program"><xf:bind id="grid-2-bind" ref="grid-2" name="grid-2"><xf:bind id="camp-program-type-bind" ref="camp-program-type" name="camp-program-type" required="true()"></xf:bind><xf:bind id="camp-session-week-bind" ref="camp-session-week" name="camp-session-week" required="true()"></xf:bind><xf:bind id="camp-addons-bind" ref="camp-addons" name="camp-addons"></xf:bind><xf:bind id="shuttle-bus-required-bind" ref="shuttle-bus-required" name="shuttle-bus-required" type="xf:boolean"></xf:bind><xf:bind id="friend-request-bind" ref="friend-request" name="friend-request" type="xf:boolean"></xf:bind><xf:bind id="shuttle-pickup-location-bind" ref="shuttle-pickup-location" name="shuttle-pickup-location" relevant="$shuttle-bus-required = true()"></xf:bind><xf:bind id="friend-name-bind" ref="friend-name" name="friend-name" xxf:whitespace="trim" relevant="$friend-request = true()"></xf:bind></xf:bind></xf:bind><xf:bind id="section-parent-guardian-bind" ref="section-parent-guardian" name="section-parent-guardian"><xf:bind id="grid-3-bind" ref="grid-3" name="grid-3"><xf:bind id="parent-first-name-bind" ref="parent-first-name" name="parent-first-name" xxf:whitespace="trim" required="true()"></xf:bind><xf:bind id="parent-last-name-bind" ref="parent-last-name" name="parent-last-name" xxf:whitespace="trim" required="true()"></xf:bind><xf:bind id="parent-relationship-bind" ref="parent-relationship" name="parent-relationship" required="true()"></xf:bind><xf:bind id="parent-phone-bind" ref="parent-phone" name="parent-phone" type="fr:phone" required="true()"></xf:bind><xf:bind id="parent-email-bind" ref="parent-email" name="parent-email" type="xf:email" xxf:whitespace="trim" required="true()"></xf:bind><xf:bind id="parent-alt-phone-bind" ref="parent-alt-phone" name="parent-alt-phone" type="fr:phone"></xf:bind><xf:bind id="emergency-contact-name-bind" ref="emergency-contact-name" name="emergency-contact-name" xxf:whitespace="trim" required="true()"></xf:bind><xf:bind id="emergency-contact-phone-bind" ref="emergency-contact-phone" name="emergency-contact-phone" type="fr:phone" required="true()"></xf:bind></xf:bind></xf:bind><xf:bind id="section-medical-consent-bind" ref="section-medical-consent" name="section-medical-consent"><xf:bind id="grid-4-bind" ref="grid-4" name="grid-4"><xf:bind id="medical-conditions-bind" ref="medical-conditions" name="medical-conditions"></xf:bind><xf:bind id="doctor-name-bind" ref="doctor-name" name="doctor-name" xxf:whitespace="trim"></xf:bind><xf:bind id="doctor-phone-bind" ref="doctor-phone" name="doctor-phone" type="fr:phone"></xf:bind><xf:bind id="medical-insurance-bind" ref="medical-insurance" name="medical-insurance" xxf:whitespace="trim"></xf:bind><xf:bind id="photo-consent-bind" ref="photo-consent" name="photo-consent" type="xf:boolean"></xf:bind><xf:bind id="liability-waiver-bind" ref="liability-waiver" name="liability-waiver" type="fr:agreement-checkbox" required="true()"></xf:bind><xf:bind id="parent-signature-bind" ref="parent-signature" name="parent-signature" type="fr:agreement-checkbox" required="true()"></xf:bind><xf:bind id="signature-date-bind" ref="signature-date" name="signature-date" type="xf:date" required="true()" xxf:default="current-date()"></xf:bind></xf:bind></xf:bind>
+            </xf:bind>
+
+            <!-- Metadata -->
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-demos</application-name>
+                    <form-name>soccer-camp-registration</form-name>
+                    <title xml:lang="en">Soccer Camp Registration</title><title xml:lang="fr">Inscription au camp de football</title><title xml:lang="it">Iscrizione al campo di calcio</title>
+                    <description xml:lang="en">Registration form for youth summer soccer camp</description><description xml:lang="fr">Formulaire d'inscription pour le camp d'été de football pour jeunes</description><description xml:lang="it">Modulo di iscrizione per il campus estivo di calcio per ragazzi</description>
+                    
+                    <library-versions>
+                        
+                        <orbeon>2</orbeon>
+                        <app>2</app>
+                    </library-versions>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    
+                    
+                    
+                    
+                <allow-template-use>true</allow-template-use><thumbnail filename="soccer-camp-registration.webp" mediatype="image/webp" size="60462">/fr/service/persistence/crud/orbeon-demos/soccer-camp-registration/form/0ec2874b67e3b0d3f7401fda56d5c48741919a37.bin</thumbnail><email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><updated-with-version>2026.1-SNAPSHOT PE</updated-with-version><migration version="2019.1.0">{"migrations":[{"containerPath":[{"value":"section-camper"}],"newGridElem":{"value":"grid-1"},"afterElem":null,"content":[{"value":"camper-first-name"},{"value":"camper-last-name"},{"value":"camper-dob"},{"value":"camper-gender"},{"value":"camper-skill-level"},{"value":"camper-position"},{"value":"camper-jersey-size"}],"topLevel":true},{"containerPath":[{"value":"section-camp-program"}],"newGridElem":{"value":"grid-2"},"afterElem":null,"content":[{"value":"camp-program-type"},{"value":"camp-session-week"},{"value":"camp-addons"},{"value":"shuttle-bus-required"},{"value":"friend-request"},{"value":"shuttle-pickup-location"},{"value":"friend-name"}],"topLevel":true},{"containerPath":[{"value":"section-parent-guardian"}],"newGridElem":{"value":"grid-3"},"afterElem":null,"content":[{"value":"parent-first-name"},{"value":"parent-last-name"},{"value":"parent-relationship"},{"value":"parent-phone"},{"value":"parent-email"},{"value":"parent-alt-phone"},{"value":"emergency-contact-name"},{"value":"emergency-contact-phone"}],"topLevel":true},{"containerPath":[{"value":"section-medical-consent"}],"newGridElem":{"value":"grid-4"},"afterElem":null,"content":[{"value":"medical-conditions"},{"value":"doctor-name"},{"value":"doctor-phone"},{"value":"medical-insurance"},{"value":"photo-consent"},{"value":"liability-waiver"},{"value":"parent-signature"},{"value":"signature-date"}],"topLevel":true}]}</migration><source-document-id>105aecaa5eabde6439fa362e37811d5617ceb79a</source-document-id><content-hash>6134b1ec2722bdbdc1ca70136b242c0a</content-hash></metadata>
+            </xf:instance>
+
+            <!-- Attachments -->
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments></attachments>
+            </xf:instance>
+
+            <!-- All form resources -->
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en"><medical-conditions><label>Medical Conditions, Allergies &amp; Dietary Needs</label><hint>Please note any allergies (food/medication), asthma, physical limitations, or indicate 'None'.</hint></medical-conditions><doctor-name><label>Primary Care Physician Name</label><hint></hint></doctor-name><doctor-phone><label>Physician Phone Number</label><hint></hint></doctor-phone><medical-insurance><label>Health Insurance Provider &amp; Policy / Group Number</label><hint></hint></medical-insurance><photo-consent><label>Photo &amp; Media Release Consent</label><hint>I authorize the camp to use photos or video recordings of my child for promotional and website purposes.</hint></photo-consent><liability-waiver><label>Liability Waiver &amp; Emergency Medical Authorization</label><hint>I certify that my child is in good physical health and capable of participating in all soccer activities. In the event of an emergency, I authorize camp staff to secure necessary medical care and treatment.</hint></liability-waiver><parent-signature><label>Parent / Guardian Registration Confirmation</label><hint>I confirm that all registration and medical information provided above is accurate and complete.</hint></parent-signature><signature-date><label>Date of Signature</label><hint></hint></signature-date><parent-first-name><label>Parent / Guardian First Name</label><hint></hint></parent-first-name><parent-last-name><label>Parent / Guardian Last Name</label><hint></hint></parent-last-name><parent-relationship><label>Relationship to Camper</label><hint></hint><item>
+            <label>Mother</label>
+            <hint></hint>
+            <value>mother</value>
+          </item><item>
+            <label>Father</label>
+            <hint></hint>
+            <value>father</value>
+          </item><item>
+            <label>Legal Guardian</label>
+            <hint></hint>
+            <value>guardian</value>
+          </item><item>
+            <label>Other</label>
+            <hint></hint>
+            <value>other</value>
+          </item></parent-relationship><parent-phone><label>Primary Phone Number</label><hint></hint></parent-phone><parent-email><label>Email Address</label><hint></hint></parent-email><parent-alt-phone><label>Secondary Phone Number</label><hint></hint></parent-alt-phone><emergency-contact-name><label>Emergency Contact Name</label><hint>Designated person if parents cannot be reached.</hint></emergency-contact-name><emergency-contact-phone><label>Emergency Contact Phone</label><hint></hint></emergency-contact-phone><camp-program-type><label>Camp Program</label><hint>Choose the training program that best fits your camper's schedule and goals.</hint><item>
+            <label>Half-Day Camp (9:00 AM – 12:00 PM)</label>
+            <hint>Morning drills, ball mastery, small-sided games, and daily fun scrimmages.</hint>
+            <value>half-day</value>
+          </item><item>
+            <label>Full-Day Camp (9:00 AM – 3:30 PM)</label>
+            <hint>Comprehensive tactical &amp; technical sessions, video review, tournament play, and lunch break.</hint>
+            <value>full-day</value>
+          </item><item>
+            <label>Elite Striker &amp; Keeper Academy (Full Day)</label>
+            <hint>High-intensity specialized position clinics with certified UEFA/USSF coaches.</hint>
+            <value>elite-academy</value>
+          </item></camp-program-type><camp-session-week><label>Session Week</label><hint></hint><item>
+            <label>Week 1: Jul 7 – Jul 11</label>
+            <hint></hint>
+            <value>week-1</value>
+          </item><item>
+            <label>Week 2: Jul 14 – Jul 18</label>
+            <hint></hint>
+            <value>week-2</value>
+          </item><item>
+            <label>Week 3: Jul 21 – Jul 25</label>
+            <hint></hint>
+            <value>week-3</value>
+          </item><item>
+            <label>Week 4: Jul 28 – Aug 1</label>
+            <hint></hint>
+            <value>week-4</value>
+          </item></camp-session-week><camp-addons><label>Optional Add-Ons</label><hint></hint><item>
+            <label>Early Drop-off (8:00 AM)</label>
+            <hint>Supervised warm-ups and early ball work from 8:00 AM.</hint>
+            <value>early-dropoff</value>
+          </item><item>
+            <label>Extended After-Care (until 5:30 PM)</label>
+            <hint>Supervised activities, skill challenges, and snacks until 5:30 PM.</hint>
+            <value>extended-care</value>
+          </item><item>
+            <label>Daily Hot Lunch &amp; Snack Plan</label>
+            <hint>Nutritious hot meal, side, beverage, and fresh fruit served daily.</hint>
+            <value>lunch-plan</value>
+          </item><item>
+            <label>Official Camp Ball &amp; Water Bottle Pack</label>
+            <hint>Official FIFA-size training match ball and custom water bottle.</hint>
+            <value>ball-bottle-pack</value>
+          </item></camp-addons><shuttle-bus-required><label>Shuttle Bus Transportation</label><hint>Check if you need round-trip shuttle bus service from central hubs.</hint></shuttle-bus-required><friend-request><label>Teammate / Friend Pairing Request</label><hint>Enable to request placement on the same team as a friend.</hint></friend-request><shuttle-pickup-location><label>Preferred Shuttle Hub</label><hint></hint><item>
+            <label>North Transit Center</label>
+            <hint></hint>
+            <value>north-hub</value>
+          </item><item>
+            <label>South Mall Parking</label>
+            <hint></hint>
+            <value>south-mall</value>
+          </item><item>
+            <label>Downtown Central Station</label>
+            <hint></hint>
+            <value>downtown-station</value>
+          </item></shuttle-pickup-location><friend-name><label>Friend's Full Name</label><hint>Must be registered for the same week and age group.</hint></friend-name><camper-first-name><label>First Name</label><hint></hint></camper-first-name><camper-last-name><label>Last Name</label><hint></hint></camper-last-name><camper-dob><label>Date of Birth</label><hint></hint></camper-dob><camper-gender><label>Gender</label><hint></hint><item>
+            <label>Male</label>
+            <hint></hint>
+            <value>male</value>
+          </item><item>
+            <label>Female</label>
+            <hint></hint>
+            <value>female</value>
+          </item><item>
+            <label>Other / Prefer not to say</label>
+            <hint></hint>
+            <value>other</value>
+          </item></camper-gender><camper-skill-level><label>Soccer Experience Level</label><hint></hint><item>
+            <label>Beginner</label>
+            <hint></hint>
+            <value>beginner</value>
+          </item><item>
+            <label>Intermediate</label>
+            <hint></hint>
+            <value>intermediate</value>
+          </item><item>
+            <label>Advanced</label>
+            <hint></hint>
+            <value>advanced</value>
+          </item></camper-skill-level><camper-position><label>Preferred Playing Position</label><hint></hint><item>
+            <label>Forward</label>
+            <hint></hint>
+            <value>forward</value>
+          </item><item>
+            <label>Midfielder</label>
+            <hint></hint>
+            <value>midfielder</value>
+          </item><item>
+            <label>Defender</label>
+            <hint></hint>
+            <value>defender</value>
+          </item><item>
+            <label>Goalkeeper</label>
+            <hint></hint>
+            <value>goalkeeper</value>
+          </item></camper-position><camper-jersey-size><label>Camp Jersey Size</label><hint></hint><item>
+            <label>Youth S</label>
+            <hint></hint>
+            <value>ys</value>
+          </item><item>
+            <label>Youth M</label>
+            <hint></hint>
+            <value>ym</value>
+          </item><item>
+            <label>Youth L</label>
+            <hint></hint>
+            <value>yl</value>
+          </item><item>
+            <label>Adult S</label>
+            <hint></hint>
+            <value>as</value>
+          </item><item>
+            <label>Adult M</label>
+            <hint></hint>
+            <value>am</value>
+          </item><item>
+            <label>Adult L</label>
+            <hint></hint>
+            <value>al</value>
+          </item></camper-jersey-size>
+                        <section-camper><label>Camper Information</label><help></help></section-camper><section-camp-program><label>Camp Program &amp; Options</label><help></help></section-camp-program><section-parent-guardian><label>Parent &amp; Guardian Contact</label><help></help></section-parent-guardian><section-medical-consent><label>Medical &amp; Consent</label><help></help></section-medical-consent>
+
+                    </resource><resource xml:lang="fr"><medical-conditions><label>Conditions médicales, allergies et régimes alimentaires</label><hint>Précisez toute allergie (alimentaire/médicament), asthme, limitation physique ou indiquez « Aucun ».</hint></medical-conditions><doctor-name><label>Nom du médecin traitant</label><hint></hint></doctor-name><doctor-phone><label>Téléphone du médecin</label><hint></hint></doctor-phone><medical-insurance><label>Assureur maladie et numéro de contrat / police</label><hint></hint></medical-insurance><photo-consent><label>Consentement pour les prises de vue et médias</label><hint>J'autorise le camp à utiliser des photos ou vidéos de mon enfant à des fins promotionnelles et sur le site web.</hint></photo-consent><liability-waiver><label>Décharge de responsabilité et autorisation de soins médicaux d'urgence</label><hint>Je certifie que mon enfant est en bonne santé physique et apte à participer à toutes les activités du camp de football. En cas d'urgence, j'autorise le personnel à faire dispenser les soins médicaux nécessaires.</hint></liability-waiver><parent-signature><label>Confirmation d'inscription du parent / tuteur</label><hint>Je confirme que l'ensemble des informations d'inscription et médicales renseignées ci-dessus sont exactes et complètes.</hint></parent-signature><signature-date><label>Date de signature</label><hint></hint></signature-date><parent-first-name><label>Prénom du parent / tuteur</label><hint></hint></parent-first-name><parent-last-name><label>Nom du parent / tuteur</label><hint></hint></parent-last-name><parent-relationship><label>Lien de parenté</label><hint></hint><item>
+            <label>Mère</label>
+            <hint></hint>
+            <value>mother</value>
+          </item><item>
+            <label>Père</label>
+            <hint></hint>
+            <value>father</value>
+          </item><item>
+            <label>Tuteur légal</label>
+            <hint></hint>
+            <value>guardian</value>
+          </item><item>
+            <label>Autre</label>
+            <hint></hint>
+            <value>other</value>
+          </item></parent-relationship><parent-phone><label>Numéro de téléphone principal</label><hint></hint></parent-phone><parent-email><label>Adresse courriel</label><hint></hint></parent-email><parent-alt-phone><label>Numéro de téléphone secondaire</label><hint></hint></parent-alt-phone><emergency-contact-name><label>Nom du contact d'urgence</label><hint>Personne à joindre si les parents sont indisponibles.</hint></emergency-contact-name><emergency-contact-phone><label>Téléphone d'urgence</label><hint></hint></emergency-contact-phone><camp-program-type><label>Programme du camp</label><hint>Choisissez le format correspondant aux objectifs et à l'emploi du temps de votre enfant.</hint><item>
+            <label>Demi-journée (9h00 – 12h00)</label>
+            <hint>Maîtrise du ballon, ateliers techniques et petits matchs matinaux.</hint>
+            <value>half-day</value>
+          </item><item>
+            <label>Journée complète (9h00 – 15h30)</label>
+            <hint>Perfectionnement technique et tactique, matchs de tournoi et pause déjeuner.</hint>
+            <value>full-day</value>
+          </item><item>
+            <label>Académie élite attaquants et gardiens (Journée complète)</label>
+            <hint>Entraînement intensif par poste avec entraîneurs diplômés UEFA/USSF.</hint>
+            <value>elite-academy</value>
+          </item></camp-program-type><camp-session-week><label>Semaine de session</label><hint></hint><item>
+            <label>Semaine 1 : 7 – 11 juil</label>
+            <hint></hint>
+            <value>week-1</value>
+          </item><item>
+            <label>Semaine 2 : 14 – 18 juil</label>
+            <hint></hint>
+            <value>week-2</value>
+          </item><item>
+            <label>Semaine 3 : 21 – 25 juil</label>
+            <hint></hint>
+            <value>week-3</value>
+          </item><item>
+            <label>Semaine 4 : 28 juil – 1 août</label>
+            <hint></hint>
+            <value>week-4</value>
+          </item></camp-session-week><camp-addons><label>Options supplémentaires</label><hint></hint><item>
+            <label>Accueil matinal (8h00)</label>
+            <hint>Accueil dès 8h00 avec échauffement et ateliers libres surveillés.</hint>
+            <value>early-dropoff</value>
+          </item><item>
+            <label>Garde prolongée (jusqu'à 17h30)</label>
+            <hint>Activités récréatives encadrées et goûter jusqu'à 17h30.</hint>
+            <value>extended-care</value>
+          </item><item>
+            <label>Formule déjeuner chaud et goûter</label>
+            <hint>Menu chaud équilibré, accompagnement, boisson et fruits frais chaque jour.</hint>
+            <value>lunch-plan</value>
+          </item><item>
+            <label>Pack ballon officiel et gourde</label>
+            <hint>Ballon officiel d'entraînement aux normes FIFA et gourde personnalisée.</hint>
+            <value>ball-bottle-pack</value>
+          </item></camp-addons><shuttle-bus-required><label>Transport par navette</label><hint>Activez si vous souhaitez la navette aller-retour depuis les arrêts centraux.</hint></shuttle-bus-required><friend-request><label>Demande de regroupement avec un ami</label><hint>Activez pour demander à être dans la même équipe qu'un ami.</hint></friend-request><shuttle-pickup-location><label>Arrêt de navette souhaité</label><hint></hint><item>
+            <label>Pôle d'échanges Nord</label>
+            <hint></hint>
+            <value>north-hub</value>
+          </item><item>
+            <label>Parking Centre Commercial Sud</label>
+            <hint></hint>
+            <value>south-mall</value>
+          </item><item>
+            <label>Gare Centrale Centre-Ville</label>
+            <hint></hint>
+            <value>downtown-station</value>
+          </item></shuttle-pickup-location><friend-name><label>Nom complet de l'ami(e)</label><hint>Doit être inscrit(e) pour la même semaine et tranche d'âge.</hint></friend-name><camper-first-name><label>Prénom</label><hint></hint></camper-first-name><camper-last-name><label>Nom de famille</label><hint></hint></camper-last-name><camper-dob><label>Date de naissance</label><hint></hint></camper-dob><camper-gender><label>Genre</label><hint></hint><item>
+            <label>Masculin</label>
+            <hint></hint>
+            <value>male</value>
+          </item><item>
+            <label>Féminin</label>
+            <hint></hint>
+            <value>female</value>
+          </item><item>
+            <label>Autre / Préfère ne pas répondre</label>
+            <hint></hint>
+            <value>other</value>
+          </item></camper-gender><camper-skill-level><label>Niveau d'expérience de football</label><hint></hint><item>
+            <label>Débutant</label>
+            <hint></hint>
+            <value>beginner</value>
+          </item><item>
+            <label>Intermédiaire</label>
+            <hint></hint>
+            <value>intermediate</value>
+          </item><item>
+            <label>Avancé</label>
+            <hint></hint>
+            <value>advanced</value>
+          </item></camper-skill-level><camper-position><label>Poste de jeu préféré</label><hint></hint><item>
+            <label>Attaquant</label>
+            <hint></hint>
+            <value>forward</value>
+          </item><item>
+            <label>Milieu</label>
+            <hint></hint>
+            <value>midfielder</value>
+          </item><item>
+            <label>Défenseur</label>
+            <hint></hint>
+            <value>defender</value>
+          </item><item>
+            <label>Gardien de but</label>
+            <hint></hint>
+            <value>goalkeeper</value>
+          </item></camper-position><camper-jersey-size><label>Taille du maillot</label><hint></hint><item>
+            <label>Enfant S</label>
+            <hint></hint>
+            <value>ys</value>
+          </item><item>
+            <label>Enfant M</label>
+            <hint></hint>
+            <value>ym</value>
+          </item><item>
+            <label>Enfant L</label>
+            <hint></hint>
+            <value>yl</value>
+          </item><item>
+            <label>Adulte S</label>
+            <hint></hint>
+            <value>as</value>
+          </item><item>
+            <label>Adulte M</label>
+            <hint></hint>
+            <value>am</value>
+          </item><item>
+            <label>Adulte L</label>
+            <hint></hint>
+            <value>al</value>
+          </item></camper-jersey-size>
+                        <section-camper><label>Informations sur le participant</label><help></help></section-camper><section-camp-program><label>Programme et options du camp</label><help></help></section-camp-program><section-parent-guardian><label>Contact des parents / tuteurs</label><help></help></section-parent-guardian><section-medical-consent><label>Médical et consentement</label><help></help></section-medical-consent>
+
+                    </resource><resource xml:lang="it"><medical-conditions><label>Condizioni mediche, allergie ed esigenze dietetiche</label><hint>Indicare eventuali allergie (alimentari/farmaci), asma, limitazioni fisiche o indicare 'Nessuna'.</hint></medical-conditions><doctor-name><label>Nome del medico curante</label><hint></hint></doctor-name><doctor-phone><label>Telefono del medico</label><hint></hint></doctor-phone><medical-insurance><label>Compagnia di assicurazione sanitaria e numero di polizza</label><hint></hint></medical-insurance><photo-consent><label>Consenso per foto e riprese video</label><hint>Autorizzo il campo a utilizzare fotografie o riprese video di mio figlio/a per scopi promozionali e sul sito web.</hint></photo-consent><liability-waiver><label>Liberatoria di responsabilità e autorizzazione alle cure mediche di emergenza</label><hint>Certifico che mio figlio/a è in buone condizioni fisiche ed è idoneo a partecipare a tutte le attività del campo. In caso di emergenza, autorizzo lo staff a richiedere le cure mediche necessarie.</hint></liability-waiver><parent-signature><label>Conferma di iscrizione del genitore / tutore</label><hint>Confermo che tutte le informazioni di iscrizione e mediche sopra riportate sono esatte e complete.</hint></parent-signature><signature-date><label>Data della firma</label><hint></hint></signature-date><parent-first-name><label>Nome del genitore / tutore</label><hint></hint></parent-first-name><parent-last-name><label>Cognome del genitore / tutore</label><hint></hint></parent-last-name><parent-relationship><label>Grado di parentela</label><hint></hint><item>
+            <label>Madre</label>
+            <hint></hint>
+            <value>mother</value>
+          </item><item>
+            <label>Padre</label>
+            <hint></hint>
+            <value>father</value>
+          </item><item>
+            <label>Tutore legale</label>
+            <hint></hint>
+            <value>guardian</value>
+          </item><item>
+            <label>Altro</label>
+            <hint></hint>
+            <value>other</value>
+          </item></parent-relationship><parent-phone><label>Numero di telefono principale</label><hint></hint></parent-phone><parent-email><label>Indirizzo email</label><hint></hint></parent-email><parent-alt-phone><label>Numero di telefono secondario</label><hint></hint></parent-alt-phone><emergency-contact-name><label>Nome del contatto di emergenza</label><hint>Persona designata se i genitori non sono raggiungibili.</hint></emergency-contact-name><emergency-contact-phone><label>Telefono di emergenza</label><hint></hint></emergency-contact-phone><camp-program-type><label>Programma del campo</label><hint>Scegli il programma più adatto agli obiettivi e alla disponibilità del partecipante.</hint><item>
+            <label>Mezza giornata (9:00 – 12:00)</label>
+            <hint>Controllo palla, esercizi tecnici di base e partitelle mattutine.</hint>
+            <value>half-day</value>
+          </item><item>
+            <label>Giornata intera (9:00 – 15:30)</label>
+            <hint>Sessioni tattiche e tecniche complete, tornei pomeridiani e pausa pranzo.</hint>
+            <value>full-day</value>
+          </item><item>
+            <label>Accademia élite attaccanti e portieri (Giornata intera)</label>
+            <hint>Allenamenti intensivi specifici per ruolo con tecnici federali qualificati.</hint>
+            <value>elite-academy</value>
+          </item></camp-program-type><camp-session-week><label>Settimana della sessione</label><hint></hint><item>
+            <label>Settimana 1: 7 – 11 lug</label>
+            <hint></hint>
+            <value>week-1</value>
+          </item><item>
+            <label>Settimana 2: 14 – 18 lug</label>
+            <hint></hint>
+            <value>week-2</value>
+          </item><item>
+            <label>Settimana 3: 21 – 25 lug</label>
+            <hint></hint>
+            <value>week-3</value>
+          </item><item>
+            <label>Settimana 4: 28 lug – 1 ago</label>
+            <hint></hint>
+            <value>week-4</value>
+          </item></camp-session-week><camp-addons><label>Servizi aggiuntivi opzionali</label><hint></hint><item>
+            <label>Ingresso anticipato (8:00)</label>
+            <hint>Accoglienza anticipata dalle 8:00 con riscaldamento supervisionato.</hint>
+            <value>early-dropoff</value>
+          </item><item>
+            <label>Doposcuola prolungato (fino alle 17:30)</label>
+            <hint>Attività ludiche e merenda pomeridiana fino alle 17:30.</hint>
+            <value>extended-care</value>
+          </item><item>
+            <label>Pranzo caldo e merenda giornaliera</label>
+            <hint>Pasto caldo bilanciato, contorno, bevanda e frutta fresca tutti i giorni.</hint>
+            <value>lunch-plan</value>
+          </item><item>
+            <label>Pacchetto pallone ufficiale e borraccia</label>
+            <hint>Pallone da gara ufficiale FIFA e borraccia personalizzata.</hint>
+            <value>ball-bottle-pack</value>
+          </item></camp-addons><shuttle-bus-required><label>Servizio navetta</label><hint>Attiva se desideri il servizio navetta andata e ritorno dai punti principali.</hint></shuttle-bus-required><friend-request><label>Richiesta compagno di squadra</label><hint>Attiva per richiedere l'assegnazione alla stessa squadra di un amico.</hint></friend-request><shuttle-pickup-location><label>Fermata navetta preferita</label><hint></hint><item>
+            <label>Centro trasporti Nord</label>
+            <hint></hint>
+            <value>north-hub</value>
+          </item><item>
+            <label>Parcheggio Centro Commerciale Sud</label>
+            <hint></hint>
+            <value>south-mall</value>
+          </item><item>
+            <label>Stazione Centrale Centro</label>
+            <hint></hint>
+            <value>downtown-station</value>
+          </item></shuttle-pickup-location><friend-name><label>Nome e cognome dell'amico/a</label><hint>Deve essere iscritto/a per la stessa settimana e fascia d'età.</hint></friend-name><camper-first-name><label>Nome</label><hint></hint></camper-first-name><camper-last-name><label>Cognome</label><hint></hint></camper-last-name><camper-dob><label>Data di nascita</label><hint></hint></camper-dob><camper-gender><label>Genere</label><hint></hint><item>
+            <label>Maschile</label>
+            <hint></hint>
+            <value>male</value>
+          </item><item>
+            <label>Femminile</label>
+            <hint></hint>
+            <value>female</value>
+          </item><item>
+            <label>Altro / Non specificato</label>
+            <hint></hint>
+            <value>other</value>
+          </item></camper-gender><camper-skill-level><label>Livello di esperienza calcistica</label><hint></hint><item>
+            <label>Principiante</label>
+            <hint></hint>
+            <value>beginner</value>
+          </item><item>
+            <label>Intermedio</label>
+            <hint></hint>
+            <value>intermediate</value>
+          </item><item>
+            <label>Avanzato</label>
+            <hint></hint>
+            <value>advanced</value>
+          </item></camper-skill-level><camper-position><label>Ruolo preferito</label><hint></hint><item>
+            <label>Attaccante</label>
+            <hint></hint>
+            <value>forward</value>
+          </item><item>
+            <label>Centrocampista</label>
+            <hint></hint>
+            <value>midfielder</value>
+          </item><item>
+            <label>Difensore</label>
+            <hint></hint>
+            <value>defender</value>
+          </item><item>
+            <label>Portiere</label>
+            <hint></hint>
+            <value>goalkeeper</value>
+          </item></camper-position><camper-jersey-size><label>Taglia della maglia</label><hint></hint><item>
+            <label>Ragazzo S</label>
+            <hint></hint>
+            <value>ys</value>
+          </item><item>
+            <label>Ragazzo M</label>
+            <hint></hint>
+            <value>ym</value>
+          </item><item>
+            <label>Ragazzo L</label>
+            <hint></hint>
+            <value>yl</value>
+          </item><item>
+            <label>Adulto S</label>
+            <hint></hint>
+            <value>as</value>
+          </item><item>
+            <label>Adulto M</label>
+            <hint></hint>
+            <value>am</value>
+          </item><item>
+            <label>Adulto L</label>
+            <hint></hint>
+            <value>al</value>
+          </item></camper-jersey-size>
+                        <section-camper><label>Informazioni sul partecipante</label><help></help></section-camper><section-camp-program><label>Programma e opzioni del campo</label><help></help></section-camp-program><section-parent-guardian><label>Contatto genitore / tutore</label><help></help></section-parent-guardian><section-medical-consent><label>Informazioni mediche e consenso</label><help></help></section-medical-consent>
+
+                    </resource>
+                </resources>
+            </xf:instance>
+
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section id="section-camper-section" bind="section-camper-bind"><xf:label ref="$form-resources/section-camper/label"></xf:label><fr:grid id="grid-1-grid" bind="grid-1-bind">
+              <fr:c x="1" y="1" w="6"><xf:input id="camper-first-name-control" bind="camper-first-name-bind"><fr:index><fr:summary-show></fr:summary-show></fr:index>
+                        <xf:label ref="$form-resources/camper-first-name/label"></xf:label>
+                        <xf:hint ref="$form-resources/camper-first-name/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </xf:input></fr:c><fr:c x="7" y="1" w="6"><xf:input id="camper-last-name-control" bind="camper-last-name-bind"><fr:index><fr:summary-show></fr:summary-show></fr:index>
+                        <xf:label ref="$form-resources/camper-last-name/label"></xf:label>
+                        <xf:hint ref="$form-resources/camper-last-name/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </xf:input></fr:c><fr:c x="1" y="2" w="6"><fr:date id="camper-dob-control" bind="camper-dob-bind"><fr:index><fr:summary-show></fr:summary-show></fr:index>
+                        <xf:label ref="$form-resources/camper-dob/label"></xf:label>
+                        <xf:hint ref="$form-resources/camper-dob/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:date></fr:c><fr:c x="7" y="2" w="6"><xf:select1 id="camper-gender-control" appearance="segmented" bind="camper-gender-bind">
+                        <xf:label ref="$form-resources/camper-gender/label"></xf:label>
+                        <xf:hint ref="$form-resources/camper-gender/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                        <xf:itemset ref="$form-resources/camper-gender/item">
+                            <xf:label ref="label"></xf:label>
+                            <xf:value ref="value"></xf:value>
+                            <xf:hint ref="hint"></xf:hint>
+                        </xf:itemset>
+                    </xf:select1></fr:c><fr:c x="1" y="3" w="6"><xf:select1 id="camper-skill-level-control" appearance="segmented" bind="camper-skill-level-bind"><fr:index><fr:summary-show></fr:summary-show></fr:index>
+                        <xf:label ref="$form-resources/camper-skill-level/label"></xf:label>
+                        <xf:hint ref="$form-resources/camper-skill-level/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                        <xf:itemset ref="$form-resources/camper-skill-level/item">
+                            <xf:label ref="label"></xf:label>
+                            <xf:value ref="value"></xf:value>
+                            <xf:hint ref="hint"></xf:hint>
+                        </xf:itemset>
+                    </xf:select1></fr:c><fr:c x="7" y="3" w="6"><xf:select1 id="camper-position-control" appearance="segmented" bind="camper-position-bind"><fr:index><fr:summary-show></fr:summary-show></fr:index>
+                        <xf:label ref="$form-resources/camper-position/label"></xf:label>
+                        <xf:hint ref="$form-resources/camper-position/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                        <xf:itemset ref="$form-resources/camper-position/item">
+                            <xf:label ref="label"></xf:label>
+                            <xf:value ref="value"></xf:value>
+                            <xf:hint ref="hint"></xf:hint>
+                        </xf:itemset>
+                    </xf:select1></fr:c><fr:c x="1" y="4" w="12"><xf:select1 id="camper-jersey-size-control" appearance="segmented" bind="camper-jersey-size-bind">
+                        <xf:label ref="$form-resources/camper-jersey-size/label"></xf:label>
+                        <xf:hint ref="$form-resources/camper-jersey-size/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                        <xf:itemset ref="$form-resources/camper-jersey-size/item">
+                            <xf:label ref="label"></xf:label>
+                            <xf:value ref="value"></xf:value>
+                            <xf:hint ref="hint"></xf:hint>
+                        </xf:itemset>
+                    </xf:select1></fr:c>
+            </fr:grid></fr:section><fr:section id="section-camp-program-section" bind="section-camp-program-bind"><xf:label ref="$form-resources/section-camp-program/label"></xf:label><fr:grid id="grid-2-grid" bind="grid-2-bind">
+              <fr:c x="1" y="1" w="12"><xf:select1 id="camp-program-type-control" appearance="cards" bind="camp-program-type-bind"><fr:index><fr:summary-show></fr:summary-show></fr:index>
+                        <xf:label ref="$form-resources/camp-program-type/label"></xf:label>
+                        <xf:hint ref="$form-resources/camp-program-type/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                        <xf:itemset ref="$form-resources/camp-program-type/item">
+                            <xf:label ref="label"></xf:label>
+                            <xf:value ref="value"></xf:value>
+                            <xf:hint ref="hint"></xf:hint>
+                        </xf:itemset>
+                    </xf:select1></fr:c><fr:c x="1" y="2" w="12"><xf:select1 id="camp-session-week-control" appearance="segmented" bind="camp-session-week-bind"><fr:index><fr:summary-show></fr:summary-show></fr:index>
+                        <xf:label ref="$form-resources/camp-session-week/label"></xf:label>
+                        <xf:hint ref="$form-resources/camp-session-week/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                        <xf:itemset ref="$form-resources/camp-session-week/item">
+                            <xf:label ref="label"></xf:label>
+                            <xf:value ref="value"></xf:value>
+                            <xf:hint ref="hint"></xf:hint>
+                        </xf:itemset>
+                    </xf:select1></fr:c><fr:c x="1" y="3" w="12"><xf:select id="camp-addons-control" appearance="cards" bind="camp-addons-bind">
+                        <xf:label ref="$form-resources/camp-addons/label"></xf:label>
+                        <xf:hint ref="$form-resources/camp-addons/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                        <xf:itemset ref="$form-resources/camp-addons/item">
+                            <xf:label ref="label"></xf:label>
+                            <xf:value ref="value"></xf:value>
+                            <xf:hint ref="hint"></xf:hint>
+                        </xf:itemset>
+                    </xf:select></fr:c><fr:c x="1" y="4" w="6"><fr:switch-input id="shuttle-bus-required-control" bind="shuttle-bus-required-bind">
+                        <xf:label ref="$form-resources/shuttle-bus-required/label"></xf:label>
+                        <xf:hint ref="$form-resources/shuttle-bus-required/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:switch-input></fr:c><fr:c x="7" y="4" w="6" h="1"><fr:switch-input id="friend-request-control" bind="friend-request-bind">
+                        <xf:label ref="$form-resources/friend-request/label"></xf:label>
+                        <xf:hint ref="$form-resources/friend-request/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:switch-input></fr:c><fr:c x="1" y="5" w="6"><xf:select1 id="shuttle-pickup-location-control" appearance="segmented" bind="shuttle-pickup-location-bind">
+                        <xf:label ref="$form-resources/shuttle-pickup-location/label"></xf:label>
+                        <xf:hint ref="$form-resources/shuttle-pickup-location/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                        <xf:itemset ref="$form-resources/shuttle-pickup-location/item">
+                            <xf:label ref="label"></xf:label>
+                            <xf:value ref="value"></xf:value>
+                            <xf:hint ref="hint"></xf:hint>
+                        </xf:itemset>
+                    </xf:select1></fr:c><fr:c x="7" y="5" w="6"><xf:input id="friend-name-control" bind="friend-name-bind">
+                        <xf:label ref="$form-resources/friend-name/label"></xf:label>
+                        <xf:hint ref="$form-resources/friend-name/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </xf:input></fr:c>
+            </fr:grid></fr:section><fr:section id="section-parent-guardian-section" bind="section-parent-guardian-bind"><xf:label ref="$form-resources/section-parent-guardian/label"></xf:label><fr:grid id="grid-3-grid" bind="grid-3-bind">
+              <fr:c x="1" y="1" w="6"><xf:input id="parent-first-name-control" bind="parent-first-name-bind">
+                        <xf:label ref="$form-resources/parent-first-name/label"></xf:label>
+                        <xf:hint ref="$form-resources/parent-first-name/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </xf:input></fr:c><fr:c x="7" y="1" w="6"><xf:input id="parent-last-name-control" bind="parent-last-name-bind">
+                        <xf:label ref="$form-resources/parent-last-name/label"></xf:label>
+                        <xf:hint ref="$form-resources/parent-last-name/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </xf:input></fr:c><fr:c x="1" y="2" w="6"><xf:select1 id="parent-relationship-control" appearance="segmented" bind="parent-relationship-bind">
+                        <xf:label ref="$form-resources/parent-relationship/label"></xf:label>
+                        <xf:hint ref="$form-resources/parent-relationship/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                        <xf:itemset ref="$form-resources/parent-relationship/item">
+                            <xf:label ref="label"></xf:label>
+                            <xf:value ref="value"></xf:value>
+                            <xf:hint ref="hint"></xf:hint>
+                        </xf:itemset>
+                    </xf:select1></fr:c><fr:c x="7" y="2" w="6"><fr:phone id="parent-phone-control" bind="parent-phone-bind">
+                        <xf:label ref="$form-resources/parent-phone/label"></xf:label>
+                        <xf:hint ref="$form-resources/parent-phone/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:phone></fr:c><fr:c x="1" y="3" w="6"><xf:input id="parent-email-control" bind="parent-email-bind">
+                        <xf:label ref="$form-resources/parent-email/label"></xf:label>
+                        <xf:hint ref="$form-resources/parent-email/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </xf:input></fr:c><fr:c x="7" y="3" w="6"><fr:phone id="parent-alt-phone-control" bind="parent-alt-phone-bind">
+                        <xf:label ref="$form-resources/parent-alt-phone/label"></xf:label>
+                        <xf:hint ref="$form-resources/parent-alt-phone/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:phone></fr:c><fr:c x="1" y="4" w="6"><xf:input id="emergency-contact-name-control" bind="emergency-contact-name-bind">
+                        <xf:label ref="$form-resources/emergency-contact-name/label"></xf:label>
+                        <xf:hint ref="$form-resources/emergency-contact-name/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </xf:input></fr:c><fr:c x="7" y="4" w="6"><fr:phone id="emergency-contact-phone-control" bind="emergency-contact-phone-bind">
+                        <xf:label ref="$form-resources/emergency-contact-phone/label"></xf:label>
+                        <xf:hint ref="$form-resources/emergency-contact-phone/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:phone></fr:c>
+            </fr:grid></fr:section><fr:section id="section-medical-consent-section" bind="section-medical-consent-bind"><xf:label ref="$form-resources/section-medical-consent/label"></xf:label><fr:grid id="grid-4-grid" bind="grid-4-bind">
+              <fr:c x="1" y="1" w="12"><xf:textarea id="medical-conditions-control" bind="medical-conditions-bind">
+                        <xf:label ref="$form-resources/medical-conditions/label"></xf:label>
+                        <xf:hint ref="$form-resources/medical-conditions/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </xf:textarea></fr:c><fr:c x="1" y="2" w="6"><xf:input id="doctor-name-control" bind="doctor-name-bind">
+                        <xf:label ref="$form-resources/doctor-name/label"></xf:label>
+                        <xf:hint ref="$form-resources/doctor-name/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </xf:input></fr:c><fr:c x="7" y="2" w="6" h="1"><fr:phone id="doctor-phone-control" bind="doctor-phone-bind">
+                        <xf:label ref="$form-resources/doctor-phone/label"></xf:label>
+                        <xf:hint ref="$form-resources/doctor-phone/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:phone></fr:c><fr:c x="1" y="3" w="12"><xf:input id="medical-insurance-control" bind="medical-insurance-bind">
+                        <xf:label ref="$form-resources/medical-insurance/label"></xf:label>
+                        <xf:hint ref="$form-resources/medical-insurance/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </xf:input></fr:c><fr:c x="1" y="4" w="12"><fr:checkbox-input id="photo-consent-control" bind="photo-consent-bind">
+                        <xf:label ref="$form-resources/photo-consent/label"></xf:label>
+                        <xf:hint ref="$form-resources/photo-consent/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:checkbox-input></fr:c><fr:c x="1" y="5" w="12"><fr:agreement-checkbox id="liability-waiver-control" bind="liability-waiver-bind">
+                        <xf:label ref="$form-resources/liability-waiver/label"></xf:label>
+                        <xf:hint ref="$form-resources/liability-waiver/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:agreement-checkbox></fr:c><fr:c x="1" y="6" w="8"><fr:agreement-checkbox id="parent-signature-control" bind="parent-signature-bind">
+                        <xf:label ref="$form-resources/parent-signature/label"></xf:label>
+                        <xf:hint ref="$form-resources/parent-signature/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:agreement-checkbox></fr:c><fr:c x="9" y="6" w="4" h="1"><fr:date id="signature-date-control" bind="signature-date-bind">
+                        <xf:label ref="$form-resources/signature-date/label"></xf:label>
+                        <xf:hint ref="$form-resources/signature-date/hint"></xf:hint>
+                        
+                        <xf:alert ref="$fr-resources/detail/labels/alert"></xf:alert>
+                    </fr:date></fr:c>
+            </fr:grid></fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

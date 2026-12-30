@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <patient-arrival>
+        <patient-full-name>Miriam Al-Khaled</patient-full-name>
+        <medical-record-number>904316</medical-record-number>
+        <birth-date>1968-06-05</birth-date>
+        <arrival-mode>referral</arrival-mode>
+        <chief-complaint>Progressive exertional fatigue and intermittent palpitations over several weeks</chief-complaint>
+        <symptom-onset>2026-10~</symptom-onset>
+        <acuity-level>urgent</acuity-level>
+        <pain-scale>1</pain-scale>
+    </patient-arrival>
+    <vital-signs>
+        <patient-weight unit="kg">72.4</patient-weight>
+        <patient-height unit="cm">162.5</patient-height>
+        <calculated-bmi>27.4</calculated-bmi>
+        <body-temperature unit="C">36.6</body-temperature>
+        <heart-rate>88</heart-rate>
+        <oxygen-saturation>0.98</oxygen-saturation>
+    </vital-signs>
+    <active-medications>
+        <medications-list>
+            <medication>levothyroxine</medication>
+            <dosage>75 mcg</dosage>
+            <schedule>Once daily fasting</schedule>
+        </medications-list>
+        <medications-list>
+            <medication>metformin</medication>
+            <dosage>1000 mg</dosage>
+            <schedule>Twice daily with meals</schedule>
+        </medications-list>
+        <known-allergies>nsaids</known-allergies>
+    </active-medications>
+    <triage-disposition>
+        <disposition>exam-room</disposition>
+        <clinical-notes>Approximate October onset documented via EDTF partial date; TSH, free T4, BMP, and ambulatory rhythm strip ordered.</clinical-notes>
+        <clinician-signature>true</clinician-signature>
+    </triage-disposition>
+</form>

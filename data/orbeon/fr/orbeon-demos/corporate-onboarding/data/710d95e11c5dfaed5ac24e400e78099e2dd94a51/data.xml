@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <entity-profile>
+        <legal-name>Northstar Biologics Holding B.V.</legal-name>
+        <trading-name>Northstar Bio</trading-name>
+        <lei-code>724500NORTHSTARBIO67</lei-code>
+        <incorporation-country>NL</incorporation-country>
+        <incorporation-date>2020-11-16</incorporation-date>
+        <industry-code>21.20</industry-code>
+        <corporate-website>https://northstarbio.example.com</corporate-website>
+        <tax-identification>NL861940228B01</tax-identification>
+    </entity-profile>
+    <treasury-settlement>
+        <account-tier>multi-currency</account-tier>
+        <primary-currency>USD</primary-currency>
+        <expected-monthly-volume>2900000.00</expected-monthly-volume>
+        <settlement-iban>NL91ABNA0417164300</settlement-iban>
+        <treasury-contact-name>Bram Vermeulen</treasury-contact-name>
+        <treasury-phone>+31207941580</treasury-phone>
+        <treasury-email>treasury@northstarbio.example.com</treasury-email>
+    </treasury-settlement>
+    <beneficial-owners>
+        <ubo-list>
+            <ubo-name>Bram Vermeulen</ubo-name>
+            <ubo-citizenship>NL</ubo-citizenship>
+            <ubo-ownership-pct>0.22</ubo-ownership-pct>
+            <ubo-pep>false</ubo-pep>
+            <ubo-id-document filename="" mediatype="" size=""/>
+        </ubo-list>
+        <ubo-list>
+            <ubo-name>Dr. Ananya Rao</ubo-name>
+            <ubo-citizenship>US</ubo-citizenship>
+            <ubo-ownership-pct>0.21</ubo-ownership-pct>
+            <ubo-pep>false</ubo-pep>
+            <ubo-id-document filename="" mediatype="" size=""/>
+        </ubo-list>
+        <total-ownership-pct>0.43</total-ownership-pct>
+    </beneficial-owners>
+    <compliance-signoff>
+        <source-of-funds>venture-equity intercompany-treasury</source-of-funds>
+        <sanctions-declaration>true</sanctions-declaration>
+        <authorized-signatory>true</authorized-signatory>
+        <signatory-title>Managing Director</signatory-title>
+        <signing-date>2026-12-01</signing-date>
+    </compliance-signoff>
+</form>

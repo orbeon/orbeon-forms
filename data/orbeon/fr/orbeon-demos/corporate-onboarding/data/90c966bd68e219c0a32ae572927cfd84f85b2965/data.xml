@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <entity-profile>
+        <legal-name>Atelier Lumière Logiciels SAS</legal-name>
+        <trading-name>Lumière Cloud</trading-name>
+        <lei-code>969500LUMIERECLOUD37</lei-code>
+        <incorporation-country>FR</incorporation-country>
+        <incorporation-date>2021-02-08</incorporation-date>
+        <industry-code>62.01</industry-code>
+        <corporate-website>https://lumierecloud.example.com</corporate-website>
+        <tax-identification>FR48 892 410 556</tax-identification>
+    </entity-profile>
+    <treasury-settlement>
+        <account-tier>operating</account-tier>
+        <primary-currency>EUR</primary-currency>
+        <expected-monthly-volume>620000.00</expected-monthly-volume>
+        <settlement-iban>FR7630004000031234567890143</settlement-iban>
+        <treasury-contact-name>Camille Rochefort</treasury-contact-name>
+        <treasury-phone>+33184205190</treasury-phone>
+        <treasury-email>finance@lumierecloud.example.com</treasury-email>
+    </treasury-settlement>
+    <beneficial-owners>
+        <ubo-list>
+            <ubo-name>Camille Rochefort</ubo-name>
+            <ubo-citizenship>FR</ubo-citizenship>
+            <ubo-ownership-pct>0.235</ubo-ownership-pct>
+            <ubo-pep>false</ubo-pep>
+            <ubo-id-document filename="" mediatype="" size=""/>
+        </ubo-list>
+        <ubo-list>
+            <ubo-name>Sébastien Vasseur</ubo-name>
+            <ubo-citizenship>FR</ubo-citizenship>
+            <ubo-ownership-pct>0.235</ubo-ownership-pct>
+            <ubo-pep>false</ubo-pep>
+            <ubo-id-document filename="" mediatype="" size=""/>
+        </ubo-list>
+        <total-ownership-pct>0.47</total-ownership-pct>
+    </beneficial-owners>
+    <compliance-signoff>
+        <source-of-funds>operating-revenue</source-of-funds>
+        <sanctions-declaration>true</sanctions-declaration>
+        <authorized-signatory>true</authorized-signatory>
+        <signatory-title>Directrice financière</signatory-title>
+        <signing-date>2026-11-21</signing-date>
+    </compliance-signoff>
+</form>

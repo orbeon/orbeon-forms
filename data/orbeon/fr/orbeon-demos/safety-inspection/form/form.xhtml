@@ -1,0 +1,843 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ev="http://www.w3.org/2001/xml-events"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xh:title>Facility Safety &amp; Equipment Inspection</xh:title>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true" xxf:custom-mips="fr:persist">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <inspection-header>
+                        <inspection-header-grid>
+                            <facility-name/>
+                            <inspection-type/>
+                            <inspection-date/>
+                            <inspector-name/>
+                            <inspection-duration/>
+                        </inspection-header-grid>
+                    </inspection-header>
+                    <environmental-readings>
+                        <environmental-readings-grid>
+                            <ambient-temp unit=""/>
+                            <line-pressure unit=""/>
+                            <aisle-clearance unit=""/>
+                        </environmental-readings-grid>
+                    </environmental-readings>
+                    <compliance-matrix>
+                        <compliance-matrix-grid>
+                            <fire-suppression/>
+                            <electrical-panels/>
+                            <emergency-exits/>
+                            <ppe-stations/>
+                            <compliance-score/>
+                        </compliance-matrix-grid>
+                    </compliance-matrix>
+                    <floorplan-hazards>
+                        <floorplan-grid>
+                            <floorplan-markup>
+                                <image filename="facility-floorplan.jpg" mediatype="image/jpeg" size="41940">/fr/service/persistence/crud/orbeon-demos/safety-inspection/form/cd4961655efc95c90d8ccc7bbcdb6c1afff12c17.bin</image>
+                                <annotation/>
+                            </floorplan-markup>
+                        </floorplan-grid>
+                        <corrective-actions>
+                            <corrective-actions-iteration>
+                                <action-details>
+                                    <finding-title/>
+                                    <finding-severity/>
+                                    <target-due-date/>
+                                    <hazard-photo filename="" mediatype="" size=""/>
+                                    <voice-note filename="" mediatype="" size=""/>
+                                </action-details>
+                            </corrective-actions-iteration>
+                        </corrective-actions>
+                    </floorplan-hazards>
+                    <inspector-signoff>
+                        <inspector-signoff-grid>
+                            <followup-required>false</followup-required>
+                            <inspector-notes/>
+                            <inspector-signature>false</inspector-signature>
+                        </inspector-signoff-grid>
+                    </inspector-signoff>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="inspection-header-bind" name="inspection-header" ref="inspection-header">
+                    <xf:bind id="inspection-header-grid-bind" name="inspection-header-grid" ref="inspection-header-grid">
+                        <xf:bind id="facility-name-bind" name="facility-name" ref="facility-name" required="true()"/>
+                        <xf:bind id="inspection-type-bind" name="inspection-type" ref="inspection-type" required="true()"/>
+                        <xf:bind id="inspection-date-bind" name="inspection-date" ref="inspection-date" type="xf:date" required="true()" xxf:default="current-date()"/>
+                        <xf:bind id="inspector-name-bind" name="inspector-name" ref="inspector-name" xxf:whitespace="trim" required="true()"/>
+                        <xf:bind id="inspection-duration-bind" name="inspection-duration" ref="inspection-duration" type="xf:dayTimeDuration" xxf:default="'PT1H30M'"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="environmental-readings-bind" name="environmental-readings" ref="environmental-readings">
+                    <xf:bind id="environmental-readings-grid-bind" name="environmental-readings-grid" ref="environmental-readings-grid">
+                        <xf:bind id="ambient-temp-bind" name="ambient-temp" ref="ambient-temp" type="xf:decimal"/>
+                        <xf:bind id="line-pressure-bind" name="line-pressure" ref="line-pressure" type="xf:decimal">
+                            <xf:constraint id="line-pressure-val-1-validation" level="warning" value="not(. castable as xs:decimal) or (if (@unit = 'psi') then xs:decimal(.) &lt;= 123.3 else if (@unit = 'kPa') then xs:decimal(.) &lt;= 850 else xs:decimal(.) &lt;= 8.5)"/>
+                        </xf:bind>
+                        <xf:bind id="aisle-clearance-bind" name="aisle-clearance" ref="aisle-clearance" type="xf:decimal">
+                            <xf:constraint id="aisle-clearance-val-1-validation" value="not(. castable as xs:decimal) or (if (@unit = 'cm') then xs:decimal(.) &gt;= 110 else if (@unit = 'ft') then xs:decimal(.) &gt;= 3.61 else if (@unit = 'in') then xs:decimal(.) &gt;= 43.3 else xs:decimal(.) &gt;= 1.1)"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="compliance-matrix-bind" name="compliance-matrix" ref="compliance-matrix">
+                    <xf:bind id="compliance-matrix-grid-bind" name="compliance-matrix-grid" ref="compliance-matrix-grid">
+                        <xf:bind id="fire-suppression-bind" name="fire-suppression" ref="fire-suppression" required="true()"/>
+                        <xf:bind id="electrical-panels-bind" name="electrical-panels" ref="electrical-panels" required="true()"/>
+                        <xf:bind id="emergency-exits-bind" name="emergency-exits" ref="emergency-exits" required="true()"/>
+                        <xf:bind id="ppe-stations-bind" name="ppe-stations" ref="ppe-stations" required="true()"/>
+                        <xf:bind id="compliance-score-bind" name="compliance-score" ref="compliance-score" type="xf:decimal" readonly="true()" calculate="round-half-to-even(avg((for $v in ($fire-suppression, $electrical-panels, $emergency-exits, $ppe-stations) return if ($v = 'pass') then 1.0 else if ($v = 'attention') then 0.5 else if ($v = 'fail') then 0.0 else ())), 3)"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="floorplan-hazards-bind" name="floorplan-hazards" ref="floorplan-hazards">
+                    <xf:bind id="floorplan-grid-bind" name="floorplan-grid" ref="floorplan-grid">
+                        <xf:bind id="floorplan-markup-bind" name="floorplan-markup" ref="floorplan-markup"/>
+                    </xf:bind>
+                    <xf:bind id="corrective-actions-bind" name="corrective-actions" ref="corrective-actions">
+                        <xf:bind id="corrective-actions-iteration-bind" name="corrective-actions-iteration" ref="corrective-actions-iteration">
+                            <xf:bind id="action-details-bind" name="action-details" ref="action-details">
+                                <xf:bind id="finding-title-bind" name="finding-title" ref="finding-title" xxf:whitespace="trim"/>
+                                <xf:bind id="finding-severity-bind" name="finding-severity" ref="finding-severity"/>
+                                <xf:bind id="target-due-date-bind" name="target-due-date" ref="target-due-date" type="xf:date"/>
+                                <xf:bind id="hazard-photo-bind" name="hazard-photo" ref="hazard-photo" type="xf:anyURI" constraint="xxf:upload-mediatypes('image/*')"/>
+                                <xf:bind id="voice-note-bind" name="voice-note" ref="voice-note" type="xf:anyURI" constraint="xxf:upload-mediatypes('audio/*')"/>
+                            </xf:bind>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="inspector-signoff-bind" name="inspector-signoff" ref="inspector-signoff">
+                    <xf:bind id="inspector-signoff-grid-bind" name="inspector-signoff-grid" ref="inspector-signoff-grid">
+                        <xf:bind id="followup-required-bind" name="followup-required" ref="followup-required" type="xf:boolean" xxf:default="($fire-suppression, $electrical-panels, $emergency-exits, $ppe-stations) = 'fail'"/>
+                        <xf:bind id="inspector-notes-bind" name="inspector-notes" ref="inspector-notes" xxf:whitespace="trim"/>
+                        <xf:bind id="inspector-signature-bind" name="inspector-signature" ref="inspector-signature" type="fr:agreement-checkbox" required="true()"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>orbeon-demos</application-name>
+                    <form-name>safety-inspection</form-name>
+                    <title xml:lang="en">Facility Safety &amp; Equipment Inspection</title>
+                    <description xml:lang="en">Field EHS inspection checklist featuring unit-converting physical quantity controls, a side-by-side compliance matrix with live score, floor plan markup, repeated corrective actions, and typed signature.</description>
+                    <title xml:lang="fr">Inspection de sécurité des installations et équipements</title>
+                    <description xml:lang="fr">Liste d'inspection sécurité HSE avec grandeurs physiques convertibles, matrice de conformité notée en direct, annotation de plan, actions correctives répétées et signature saisie.</description>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2026.1-SNAPSHOT PE</updated-with-version>
+                    <thumbnail filename="safety-inspection.webp" mediatype="image/webp" size="14466">/fr/service/persistence/crud/orbeon-demos/safety-inspection/form/599b5db27182c8b1dea6941e284d7ff502d0e4b9.bin</thumbnail>
+                    <allow-template-use>true</allow-template-use>
+                    <data-migration>enabled</data-migration>
+                    <density>comfortable</density>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers/>
+                                <exclude-from-all-control-values/>
+                            </template>
+                        </templates>
+                        <parameters/>
+                    </email>
+                    <migration version="2019.1.0">{"migrations":[{"containerPath":[{"value":"inspection-header"}],"newGridElem":{"value":"inspection-header-grid"},"afterElem":null,"content":[{"value":"facility-name"},{"value":"inspection-type"},{"value":"inspection-date"},{"value":"inspector-name"},{"value":"inspection-duration"}],"topLevel":true},{"containerPath":[{"value":"environmental-readings"}],"newGridElem":{"value":"environmental-readings-grid"},"afterElem":null,"content":[{"value":"ambient-temp"},{"value":"line-pressure"},{"value":"aisle-clearance"}],"topLevel":true},{"containerPath":[{"value":"compliance-matrix"}],"newGridElem":{"value":"compliance-matrix-grid"},"afterElem":null,"content":[{"value":"fire-suppression"},{"value":"electrical-panels"},{"value":"emergency-exits"},{"value":"ppe-stations"},{"value":"compliance-score"}],"topLevel":true},{"containerPath":[{"value":"floorplan-hazards"}],"newGridElem":{"value":"floorplan-grid"},"afterElem":null,"content":[{"value":"floorplan-markup"}],"topLevel":true},{"containerPath":[{"value":"floorplan-hazards"},{"value":"corrective-actions"},{"value":"corrective-actions-iteration"}],"newGridElem":{"value":"action-details"},"afterElem":null,"content":[{"value":"finding-title"},{"value":"finding-severity"},{"value":"target-due-date"},{"value":"hazard-photo"},{"value":"voice-note"}],"topLevel":true},{"containerPath":[{"value":"inspector-signoff"}],"newGridElem":{"value":"inspector-signoff-grid"},"afterElem":null,"content":[{"value":"followup-required"},{"value":"inspector-notes"},{"value":"inspector-signature"}],"topLevel":true}]}</migration>
+                    <source-document-id>e803d4524903c8ce9ea8b8dae5ba3159423f3bfc</source-document-id>
+                    <content-hash>4a30ed893911e86c67853416ac6e49bc</content-hash>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <inspection-header>
+                            <label>Site &amp; Inspection Metadata</label>
+                            <help>Identify the facility, inspection scope, lead EHS inspector, and walk-through duration.</help>
+                        </inspection-header>
+                        <environmental-readings>
+                            <label>Environmental &amp; Equipment Readings</label>
+                            <help>Record calibrated readings with unit conversion. Alerts trigger if pneumatic pressure or egress aisle width falls out of spec.</help>
+                        </environmental-readings>
+                        <compliance-matrix>
+                            <label>Safety Checklist &amp; Live Score</label>
+                            <help>Side-by-side inspection matrix using dedicated left-aligned label cells and live compliance score calculation.</help>
+                        </compliance-matrix>
+                        <floorplan-hazards>
+                            <label>Floor Plan Markup &amp; Corrective Actions</label>
+                            <help>Pinpoint hazards on the facility floor plan and log reorderable corrective action items with photos or voice notes.</help>
+                        </floorplan-hazards>
+                        <corrective-actions>
+                            <label>Corrective Action Items</label>
+                            <iteration-label>Finding: {$finding-title}</iteration-label>
+                        </corrective-actions>
+                        <inspector-signoff>
+                            <label>Follow-Up &amp; Inspector Attestation</label>
+                            <help>Confirm whether a re-inspection is required and attest to the inspection findings.</help>
+                        </inspector-signoff>
+                        <facility-name>
+                            <label>Facility / Plant</label>
+                            <hint>Select operating facility</hint>
+                            <item>
+                                <label>Zurich Automated Logistics Hub (ZRH-01)</label>
+                                <value>zurich-logistics-hub</value>
+                            </item>
+                            <item>
+                                <label>Lyon Precision Assembly Plant (LYS-02)</label>
+                                <value>lyon-assembly-plant</value>
+                            </item>
+                            <item>
+                                <label>Frankfurt Pharma Cold-Chain Center (FRA-03)</label>
+                                <value>frankfurt-cold-storage</value>
+                            </item>
+                            <item>
+                                <label>Boston Photonics Cleanroom Lab (BOS-04)</label>
+                                <value>boston-rd-cleanroom</value>
+                            </item>
+                            <item>
+                                <label>Montréal Distribution &amp; Packaging Facility (YUL-05)</label>
+                                <value>montreal-packaging-center</value>
+                            </item>
+                        </facility-name>
+                        <inspection-type>
+                            <label>Inspection Scope</label>
+                            <hint/>
+                            <item>
+                                <label>Scheduled Audit</label>
+                                <value>routine</value>
+                            </item>
+                            <item>
+                                <label>Corrective Follow-Up</label>
+                                <value>follow-up</value>
+                            </item>
+                            <item>
+                                <label>Post-Incident Review</label>
+                                <value>incident</value>
+                            </item>
+                        </inspection-type>
+                        <inspection-date>
+                            <label>Inspection Date</label>
+                            <hint/>
+                        </inspection-date>
+                        <inspector-name>
+                            <label>Lead EHS Inspector</label>
+                            <hint>Certified safety officer</hint>
+                        </inspector-name>
+                        <inspection-duration>
+                            <label>Walk-Through Duration</label>
+                            <hint>Hours and minutes on floor</hint>
+                        </inspection-duration>
+                        <ambient-temp>
+                            <label>Floor Ambient Temperature</label>
+                            <hint>Switch °C / °F to convert live</hint>
+                        </ambient-temp>
+                        <line-pressure>
+                            <label>Main Pneumatic Line Pressure</label>
+                            <hint>Nominal operating range &lt;= 8.5 bar</hint>
+                            <alert>Pneumatic line pressure exceeds 8.5 bar nominal threshold; verify regulator relief valve.</alert>
+                        </line-pressure>
+                        <aisle-clearance>
+                            <label>Minimum Egress Aisle Width</label>
+                            <hint>Must be &gt;= 1.10 m unobstructed</hint>
+                            <alert>Minimum unobstructed emergency egress width is 1.10 m (OSHA / EN safety code).</alert>
+                        </aisle-clearance>
+                        <fire-suppression>
+                            <label>Fire Suppression, Sprinklers &amp; Extinguisher Tags</label>
+                            <hint/>
+                            <item>
+                                <label>Pass (100%)</label>
+                                <value>pass</value>
+                            </item>
+                            <item>
+                                <label>Needs Attention (50%)</label>
+                                <value>attention</value>
+                            </item>
+                            <item>
+                                <label>Fail (0%)</label>
+                                <value>fail</value>
+                            </item>
+                        </fire-suppression>
+                        <electrical-panels>
+                            <label>Electrical Switchgear, LOTO Locks &amp; 1 m Clearance</label>
+                            <hint/>
+                            <item>
+                                <label>Pass (100%)</label>
+                                <value>pass</value>
+                            </item>
+                            <item>
+                                <label>Needs Attention (50%)</label>
+                                <value>attention</value>
+                            </item>
+                            <item>
+                                <label>Fail (0%)</label>
+                                <value>fail</value>
+                            </item>
+                        </electrical-panels>
+                        <emergency-exits>
+                            <label>Illuminated Exit Signage, Crash Bars &amp; Spill Kits</label>
+                            <hint/>
+                            <item>
+                                <label>Pass (100%)</label>
+                                <value>pass</value>
+                            </item>
+                            <item>
+                                <label>Needs Attention (50%)</label>
+                                <value>attention</value>
+                            </item>
+                            <item>
+                                <label>Fail (0%)</label>
+                                <value>fail</value>
+                            </item>
+                        </emergency-exits>
+                        <ppe-stations>
+                            <label>PPE Dispensers, Eyewash Stations &amp; First-Aid Cabinets</label>
+                            <hint/>
+                            <item>
+                                <label>Pass (100%)</label>
+                                <value>pass</value>
+                            </item>
+                            <item>
+                                <label>Needs Attention (50%)</label>
+                                <value>attention</value>
+                            </item>
+                            <item>
+                                <label>Fail (0%)</label>
+                                <value>fail</value>
+                            </item>
+                        </ppe-stations>
+                        <compliance-score>
+                            <label>Overall Compliance Score</label>
+                            <hint>Weighted average across all four safety zones</hint>
+                        </compliance-score>
+                        <floorplan-markup>
+                            <label>Facility Floor Plan Hazard Markup</label>
+                            <hint>Circle hazard locations or obstructed aisles on the floor plan</hint>
+                        </floorplan-markup>
+                        <finding-title>
+                            <label>Observation / Corrective Action</label>
+                            <hint>e.g. Clear pallet stack in Bay B4</hint>
+                        </finding-title>
+                        <finding-severity>
+                            <label>Priority</label>
+                            <hint/>
+                            <item>
+                                <label>Low</label>
+                                <value>low</value>
+                            </item>
+                            <item>
+                                <label>Medium</label>
+                                <value>medium</value>
+                            </item>
+                            <item>
+                                <label>Critical</label>
+                                <value>critical</value>
+                            </item>
+                        </finding-severity>
+                        <target-due-date>
+                            <label>Target Due Date</label>
+                            <hint/>
+                        </target-due-date>
+                        <hazard-photo>
+                            <label>Field Photo Evidence</label>
+                            <hint>Optional photo of hazard or repair</hint>
+                        </hazard-photo>
+                        <voice-note>
+                            <label>Inspector Voice Memo</label>
+                            <hint>Record or attach an audio note on mobile</hint>
+                        </voice-note>
+                        <followup-required>
+                            <label>Mandatory Re-Inspection Required</label>
+                            <hint>Required whenever any area fails</hint>
+                        </followup-required>
+                        <inspector-notes>
+                            <label>Closing Summary &amp; Plant Manager Briefing</label>
+                            <hint>Key takeaways shared with site leadership</hint>
+                        </inspector-notes>
+                        <inspector-signature>
+                            <label>I certify that I personally conducted this safety inspection and that the findings and corrective actions recorded above are accurate.</label>
+                            <hint/>
+                        </inspector-signature>
+                    </resource>
+                    <resource xml:lang="fr">
+                        <inspection-header>
+                            <label>Site inspecté et métadonnées de visite</label>
+                            <help>Sélectionnez le site, le type de visite HSE, l'inspecteur responsable et la durée.</help>
+                        </inspection-header>
+                        <environmental-readings>
+                            <label>Relevés environnementaux et techniques</label>
+                            <help>Saisissez les mesures étalonnées avec conversion d'unités. Des alertes signalent toute surpression ou largeur d'allée insuffisante.</help>
+                        </environmental-readings>
+                        <compliance-matrix>
+                            <label>Grille de conformité et score en direct</label>
+                            <help>Grille de contrôle avec libellés latéraux dédiés et calcul instantané du taux de conformité.</help>
+                        </compliance-matrix>
+                        <floorplan-hazards>
+                            <label>Plan des locaux annoté et actions correctives</label>
+                            <help>Localisez les anomalies sur le plan des locaux et détaillez les actions correctives avec photos ou mémos vocaux.</help>
+                        </floorplan-hazards>
+                        <corrective-actions>
+                            <label>Plan d'actions correctives</label>
+                            <iteration-label>Constat : {$finding-title}</iteration-label>
+                        </corrective-actions>
+                        <inspector-signoff>
+                            <label>Suivi et attestation de l'inspecteur</label>
+                            <help>Indiquez si une contre-visite est requise et validez les constats de l'inspection.</help>
+                        </inspector-signoff>
+                        <facility-name>
+                            <label>Site / établissement</label>
+                            <hint>Choisissez le site industriel ou logistique</hint>
+                            <item>
+                                <label>Plateforme logistique automatisée de Zurich (ZRH-01)</label>
+                                <value>zurich-logistics-hub</value>
+                            </item>
+                            <item>
+                                <label>Usine d'assemblage de précision de Lyon (LYS-02)</label>
+                                <value>lyon-assembly-plant</value>
+                            </item>
+                            <item>
+                                <label>Centre chaîne du froid pharma de Francfort (FRA-03)</label>
+                                <value>frankfurt-cold-storage</value>
+                            </item>
+                            <item>
+                                <label>Laboratoire salle blanche photonique de Boston (BOS-04)</label>
+                                <value>boston-rd-cleanroom</value>
+                            </item>
+                            <item>
+                                <label>Centre de conditionnement et distribution de Montréal (YUL-05)</label>
+                                <value>montreal-packaging-center</value>
+                            </item>
+                        </facility-name>
+                        <inspection-type>
+                            <label>Type d'inspection</label>
+                            <hint/>
+                            <item>
+                                <label>Audit périodique</label>
+                                <value>routine</value>
+                            </item>
+                            <item>
+                                <label>Contre-visite</label>
+                                <value>follow-up</value>
+                            </item>
+                            <item>
+                                <label>Suite à incident</label>
+                                <value>incident</value>
+                            </item>
+                        </inspection-type>
+                        <inspection-date>
+                            <label>Date de l'inspection</label>
+                            <hint/>
+                        </inspection-date>
+                        <inspector-name>
+                            <label>Inspecteur HSE responsable</label>
+                            <hint>Responsable hygiène, sécurité et environnement</hint>
+                        </inspector-name>
+                        <inspection-duration>
+                            <label>Durée de la ronde</label>
+                            <hint>Temps passé sur le terrain</hint>
+                        </inspection-duration>
+                        <ambient-temp>
+                            <label>Température ambiante atelier</label>
+                            <hint>Basculez °C / °F pour convertir</hint>
+                        </ambient-temp>
+                        <line-pressure>
+                            <label>Pression du réseau pneumatique</label>
+                            <hint>Plage nominale &lt;= 8,5 bar</hint>
+                            <alert>La pression pneumatique dépasse le seuil nominal de 8,5 bar ; contrôlez la soupape de régulation.</alert>
+                        </line-pressure>
+                        <aisle-clearance>
+                            <label>Largeur libre minimale des allées</label>
+                            <hint>Minimum réglementaire &gt;= 1,10 m</hint>
+                            <alert>La largeur libre minimale d'évacuation réglementaire est de 1,10 m.</alert>
+                        </aisle-clearance>
+                        <fire-suppression>
+                            <label>Extincteurs, réseau sprinkler et vérifications périodiques</label>
+                            <hint/>
+                            <item>
+                                <label>Conforme (100 %)</label>
+                                <value>pass</value>
+                            </item>
+                            <item>
+                                <label>À surveiller (50 %)</label>
+                                <value>attention</value>
+                            </item>
+                            <item>
+                                <label>Non conforme (0 %)</label>
+                                <value>fail</value>
+                            </item>
+                        </fire-suppression>
+                        <electrical-panels>
+                            <label>Armoires électriques, consignation LOTO et dégagement 1 m</label>
+                            <hint/>
+                            <item>
+                                <label>Conforme (100 %)</label>
+                                <value>pass</value>
+                            </item>
+                            <item>
+                                <label>À surveiller (50 %)</label>
+                                <value>attention</value>
+                            </item>
+                            <item>
+                                <label>Non conforme (0 %)</label>
+                                <value>fail</value>
+                            </item>
+                        </electrical-panels>
+                        <emergency-exits>
+                            <label>Balisage des issues de secours, barres antipanique et kits absorbants</label>
+                            <hint/>
+                            <item>
+                                <label>Conforme (100 %)</label>
+                                <value>pass</value>
+                            </item>
+                            <item>
+                                <label>À surveiller (50 %)</label>
+                                <value>attention</value>
+                            </item>
+                            <item>
+                                <label>Non conforme (0 %)</label>
+                                <value>fail</value>
+                            </item>
+                        </emergency-exits>
+                        <ppe-stations>
+                            <label>Distributeurs EPI, douches oculaires et armoires de premiers secours</label>
+                            <hint/>
+                            <item>
+                                <label>Conforme (100 %)</label>
+                                <value>pass</value>
+                            </item>
+                            <item>
+                                <label>À surveiller (50 %)</label>
+                                <value>attention</value>
+                            </item>
+                            <item>
+                                <label>Non conforme (0 %)</label>
+                                <value>fail</value>
+                            </item>
+                        </ppe-stations>
+                        <compliance-score>
+                            <label>Score global de conformité</label>
+                            <hint>Moyenne calculée sur les quatre domaines contrôlés</hint>
+                        </compliance-score>
+                        <floorplan-markup>
+                            <label>Repérage des zones à risque sur le plan</label>
+                            <hint>Entourez sur le plan les équipements ou allées concernés</hint>
+                        </floorplan-markup>
+                        <finding-title>
+                            <label>Anomalie constatée / action corrective</label>
+                            <hint>ex. Dégager les palettes devant l'armoire TGBT</hint>
+                        </finding-title>
+                        <finding-severity>
+                            <label>Priorité</label>
+                            <hint/>
+                            <item>
+                                <label>Faible</label>
+                                <value>low</value>
+                            </item>
+                            <item>
+                                <label>Moyenne</label>
+                                <value>medium</value>
+                            </item>
+                            <item>
+                                <label>Critique</label>
+                                <value>critical</value>
+                            </item>
+                        </finding-severity>
+                        <target-due-date>
+                            <label>Échéance</label>
+                            <hint/>
+                        </target-due-date>
+                        <hazard-photo>
+                            <label>Photo du constat terrain</label>
+                            <hint>Photo de l'anomalie ou de la remise en état</hint>
+                        </hazard-photo>
+                        <voice-note>
+                            <label>Mémo vocal de l'inspecteur</label>
+                            <hint>Enregistrez ou joignez une note vocale</hint>
+                        </voice-note>
+                        <followup-required>
+                            <label>Contre-visite obligatoire</label>
+                            <hint>Activé en cas de non-conformité majeure</hint>
+                        </followup-required>
+                        <inspector-notes>
+                            <label>Synthèse de clôture et compte rendu direction</label>
+                            <hint>Points clés partagés avec le responsable de site</hint>
+                        </inspector-notes>
+                        <inspector-signature>
+                            <label>Je certifie avoir personnellement réalisé cette inspection de sécurité et atteste l'exactitude des constats et actions correctives consignés ci-dessus.</label>
+                            <hint/>
+                        </inspector-signature>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="corrective-actions-template">
+                <corrective-actions-iteration>
+                    <action-details>
+                        <finding-title/>
+                        <finding-severity/>
+                        <target-due-date/>
+                        <hazard-photo filename="" mediatype="" size=""/>
+                        <voice-note filename="" mediatype="" size=""/>
+                    </action-details>
+                </corrective-actions-iteration>
+            </xf:instance>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline" xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="inspection-header-section" bind="inspection-header-bind">
+                    <xf:label ref="$form-resources/inspection-header/label"/>
+                    <xf:help ref="$form-resources/inspection-header/help"/>
+                    <fr:grid id="inspection-header-grid-grid" bind="inspection-header-grid-bind">
+                        <fr:c x="1" y="1" w="6">
+                            <xf:select1 id="facility-name-control" bind="facility-name-bind" appearance="search" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/facility-name/label"/>
+                                <xf:hint ref="$form-resources/facility-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/facility-name/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="7" y="1" w="6">
+                            <xf:select1 id="inspection-type-control" bind="inspection-type-bind" appearance="segmented" class="fr-summary">
+                                <xf:label ref="$form-resources/inspection-type/label"/>
+                                <xf:hint ref="$form-resources/inspection-type/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/inspection-type/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="4">
+                            <fr:date id="inspection-date-control" bind="inspection-date-bind" class="fr-summary">
+                                <xf:label ref="$form-resources/inspection-date/label"/>
+                                <xf:hint ref="$form-resources/inspection-date/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:date>
+                        </fr:c>
+                        <fr:c x="5" y="2" w="4">
+                            <xf:input id="inspector-name-control" bind="inspector-name-bind" class="fr-summary fr-search">
+                                <xf:label ref="$form-resources/inspector-name/label"/>
+                                <xf:hint ref="$form-resources/inspector-name/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c x="9" y="2" w="4">
+                            <fr:duration id="inspection-duration-control" bind="inspection-duration-bind">
+                                <xf:label ref="$form-resources/inspection-duration/label"/>
+                                <xf:hint ref="$form-resources/inspection-duration/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:duration>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="environmental-readings-section" bind="environmental-readings-bind">
+                    <xf:label ref="$form-resources/environmental-readings/label"/>
+                    <xf:help ref="$form-resources/environmental-readings/help"/>
+                    <fr:grid id="environmental-readings-grid-grid" bind="environmental-readings-grid-bind">
+                        <fr:c x="1" y="1" w="4">
+                            <fr:quantity id="ambient-temp-control" bind="ambient-temp-bind" unit-preset="temperature" units="C F" default-unit="C" convert-on-unit-change="true" digits-after-decimal="1">
+                                <xf:label ref="$form-resources/ambient-temp/label"/>
+                                <xf:hint ref="$form-resources/ambient-temp/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:quantity>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="4">
+                            <fr:quantity id="line-pressure-control" bind="line-pressure-bind" unit-preset="custom" custom-units="bar=bar, psi=psi, kPa=kPa" default-unit="bar" digits-after-decimal="1">
+                                <xf:label ref="$form-resources/line-pressure/label"/>
+                                <xf:hint ref="$form-resources/line-pressure/hint"/>
+                                <xf:alert ref="$form-resources/line-pressure/alert" validation="line-pressure-val-1-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:quantity>
+                        </fr:c>
+                        <fr:c x="9" y="1" w="4">
+                            <fr:quantity id="aisle-clearance-control" bind="aisle-clearance-bind" unit-preset="length" units="m cm ft in" default-unit="m" convert-on-unit-change="true" digits-after-decimal="2">
+                                <xf:label ref="$form-resources/aisle-clearance/label"/>
+                                <xf:hint ref="$form-resources/aisle-clearance/hint"/>
+                                <xf:alert ref="$form-resources/aisle-clearance/alert" validation="aisle-clearance-val-1-validation"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:quantity>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="compliance-matrix-section" bind="compliance-matrix-bind">
+                    <xf:label ref="$form-resources/compliance-matrix/label"/>
+                    <xf:help ref="$form-resources/compliance-matrix/help"/>
+                    <fr:grid id="compliance-matrix-grid-grid" bind="compliance-matrix-grid-bind">
+                        <fr:c x="1" y="1" w="5">
+                            <xf:label id="fire-suppression-label" for="fire-suppression-control" ref="$form-resources/fire-suppression/label"/>
+                        </fr:c>
+                        <fr:c x="6" y="1" w="7">
+                            <xf:select1 id="fire-suppression-control" bind="fire-suppression-bind" appearance="segmented">
+                                <xf:hint ref="$form-resources/fire-suppression/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/fire-suppression/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="5">
+                            <xf:label id="electrical-panels-label" for="electrical-panels-control" ref="$form-resources/electrical-panels/label"/>
+                        </fr:c>
+                        <fr:c x="6" y="2" w="7">
+                            <xf:select1 id="electrical-panels-control" bind="electrical-panels-bind" appearance="segmented">
+                                <xf:hint ref="$form-resources/electrical-panels/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/electrical-panels/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="3" w="5">
+                            <xf:label id="emergency-exits-label" for="emergency-exits-control" ref="$form-resources/emergency-exits/label"/>
+                        </fr:c>
+                        <fr:c x="6" y="3" w="7">
+                            <xf:select1 id="emergency-exits-control" bind="emergency-exits-bind" appearance="segmented">
+                                <xf:hint ref="$form-resources/emergency-exits/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/emergency-exits/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="4" w="5">
+                            <xf:label id="ppe-stations-label" for="ppe-stations-control" ref="$form-resources/ppe-stations/label"/>
+                        </fr:c>
+                        <fr:c x="6" y="4" w="7">
+                            <xf:select1 id="ppe-stations-control" bind="ppe-stations-bind" appearance="segmented">
+                                <xf:hint ref="$form-resources/ppe-stations/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="$form-resources/ppe-stations/item">
+                                    <xf:label ref="label"/>
+                                    <xf:value ref="value"/>
+                                </xf:itemset>
+                            </xf:select1>
+                        </fr:c>
+                        <fr:c x="1" y="5" w="5">
+                            <xf:label id="compliance-score-label" for="compliance-score-control" ref="$form-resources/compliance-score/label"/>
+                        </fr:c>
+                        <fr:c x="6" y="5" w="7">
+                            <fr:percentage id="compliance-score-control" bind="compliance-score-bind" class="fr-summary">
+                                <xf:hint ref="$form-resources/compliance-score/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:percentage>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="floorplan-hazards-section" bind="floorplan-hazards-bind">
+                    <xf:label ref="$form-resources/floorplan-hazards/label"/>
+                    <xf:help ref="$form-resources/floorplan-hazards/help"/>
+                    <fr:grid id="floorplan-grid-grid" bind="floorplan-grid-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <fr:wpaint id="floorplan-markup-control" bind="floorplan-markup-bind">
+                                <xf:label ref="$form-resources/floorplan-markup/label"/>
+                                <xf:hint ref="$form-resources/floorplan-markup/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:wpaint>
+                        </fr:c>
+                    </fr:grid>
+                    <fr:section id="corrective-actions-section" bind="corrective-actions-bind" repeat="content" min="1" dnd="true" template="instance('corrective-actions-template')" apply-defaults="true">
+                        <xf:label ref="$form-resources/corrective-actions/label"/>
+                        <fr:iteration-label ref="$form-resources/corrective-actions/iteration-label">
+                            <fr:param type="ControlValueParam">
+                                <fr:name>finding-title</fr:name>
+                                <fr:controlName>finding-title</fr:controlName>
+                            </fr:param>
+                        </fr:iteration-label>
+                        <fr:grid id="action-details-grid" bind="action-details-bind">
+                            <fr:c x="1" y="1" w="5">
+                                <xf:input id="finding-title-control" bind="finding-title-bind">
+                                    <xf:label ref="$form-resources/finding-title/label"/>
+                                    <xf:hint ref="$form-resources/finding-title/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                            <fr:c x="6" y="1" w="4">
+                                <xf:select1 id="finding-severity-control" bind="finding-severity-bind" appearance="segmented">
+                                    <xf:label ref="$form-resources/finding-severity/label"/>
+                                    <xf:hint ref="$form-resources/finding-severity/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                    <xf:itemset ref="$form-resources/finding-severity/item">
+                                        <xf:label ref="label"/>
+                                        <xf:value ref="value"/>
+                                    </xf:itemset>
+                                </xf:select1>
+                            </fr:c>
+                            <fr:c x="10" y="1" w="3">
+                                <fr:date id="target-due-date-control" bind="target-due-date-bind">
+                                    <xf:label ref="$form-resources/target-due-date/label"/>
+                                    <xf:hint ref="$form-resources/target-due-date/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </fr:date>
+                            </fr:c>
+                            <fr:c x="1" y="2" w="6">
+                                <fr:image-attachment id="hazard-photo-control" bind="hazard-photo-bind" class="fr-attachment">
+                                    <xf:label ref="$form-resources/hazard-photo/label"/>
+                                    <xf:hint ref="$form-resources/hazard-photo/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </fr:image-attachment>
+                            </fr:c>
+                            <fr:c x="7" y="2" w="6">
+                                <fr:audio-attachment id="voice-note-control" bind="voice-note-bind" class="fr-attachment">
+                                    <xf:label ref="$form-resources/voice-note/label"/>
+                                    <xf:hint ref="$form-resources/voice-note/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </fr:audio-attachment>
+                            </fr:c>
+                        </fr:grid>
+                    </fr:section>
+                </fr:section>
+                <fr:section id="inspector-signoff-section" bind="inspector-signoff-bind">
+                    <xf:label ref="$form-resources/inspector-signoff/label"/>
+                    <xf:help ref="$form-resources/inspector-signoff/help"/>
+                    <fr:grid id="inspector-signoff-grid-grid" bind="inspector-signoff-grid-bind">
+                        <fr:c x="1" y="1" w="4">
+                            <fr:switch-input id="followup-required-control" bind="followup-required-bind">
+                                <xf:label ref="$form-resources/followup-required/label"/>
+                                <xf:hint ref="$form-resources/followup-required/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:switch-input>
+                        </fr:c>
+                        <fr:c x="5" y="1" w="8">
+                            <xf:textarea id="inspector-notes-control" bind="inspector-notes-bind" appearance="xxf:autosize">
+                                <xf:label ref="$form-resources/inspector-notes/label"/>
+                                <xf:hint ref="$form-resources/inspector-notes/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:textarea>
+                        </fr:c>
+                        <fr:c x="1" y="2" w="12">
+                            <fr:agreement-checkbox id="inspector-signature-control" bind="inspector-signature-bind">
+                                <xf:label ref="$form-resources/inspector-signature/label"/>
+                                <xf:hint ref="$form-resources/inspector-signature/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </fr:agreement-checkbox>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

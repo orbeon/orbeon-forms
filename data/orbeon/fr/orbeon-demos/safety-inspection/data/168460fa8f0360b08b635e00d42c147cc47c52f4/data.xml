@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <inspection-header>
+        <facility-name>lyon-assembly-plant</facility-name>
+        <inspection-type>follow-up</inspection-type>
+        <inspection-date>2026-12-04</inspection-date>
+        <inspector-name>Sophie Delmas</inspector-name>
+        <inspection-duration>PT1H00M</inspection-duration>
+    </inspection-header>
+    <environmental-readings>
+        <ambient-temp unit="C">21.1</ambient-temp>
+        <line-pressure unit="bar">7.9</line-pressure>
+        <aisle-clearance unit="m">1.35</aisle-clearance>
+    </environmental-readings>
+    <compliance-matrix>
+        <fire-suppression>pass</fire-suppression>
+        <electrical-panels>pass</electrical-panels>
+        <emergency-exits>pass</emergency-exits>
+        <ppe-stations>pass</ppe-stations>
+        <compliance-score>1</compliance-score>
+    </compliance-matrix>
+    <floorplan-hazards>
+        <floorplan-markup>
+            <image filename="facility-floorplan.jpg" mediatype="image/jpeg" size="41940">/fr/service/persistence/crud/orbeon-demos/safety-inspection/form/cd4961655efc95c90d8ccc7bbcdb6c1afff12c17.bin</image>
+            <annotation/>
+        </floorplan-markup>
+        <corrective-actions>
+            <corrective-actions-iteration>
+                <finding-title>Verified Line 3 regulator locked at 7.9 bar and Panel E-04 painted boundary clear</finding-title>
+                <finding-severity>low</finding-severity>
+                <target-due-date>2026-12-04</target-due-date>
+                <hazard-photo filename="" mediatype="" size=""/>
+                <voice-note filename="" mediatype="" size=""/>
+            </corrective-actions-iteration>
+        </corrective-actions>
+    </floorplan-hazards>
+    <inspector-signoff>
+        <followup-required>false</followup-required>
+        <inspector-notes>All critical items from Nov 26 post-incident inspection closed and verified on site.</inspector-notes>
+        <inspector-signature>true</inspector-signature>
+    </inspector-signoff>
+</form>

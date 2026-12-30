@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <inspection-header>
+        <facility-name>lyon-assembly-plant</facility-name>
+        <inspection-type>incident</inspection-type>
+        <inspection-date>2026-11-26</inspection-date>
+        <inspector-name>Sophie Delmas</inspector-name>
+        <inspection-duration>PT2H30M</inspection-duration>
+    </inspection-header>
+    <environmental-readings>
+        <ambient-temp unit="C">22.0</ambient-temp>
+        <line-pressure unit="bar">8.9</line-pressure>
+        <aisle-clearance unit="m">1.25</aisle-clearance>
+    </environmental-readings>
+    <compliance-matrix>
+        <fire-suppression>pass</fire-suppression>
+        <electrical-panels>fail</electrical-panels>
+        <emergency-exits>attention</emergency-exits>
+        <ppe-stations>pass</ppe-stations>
+        <compliance-score>0.625</compliance-score>
+    </compliance-matrix>
+    <floorplan-hazards>
+        <floorplan-markup>
+            <image filename="facility-floorplan.jpg" mediatype="image/jpeg" size="41940">/fr/service/persistence/crud/orbeon-demos/safety-inspection/form/cd4961655efc95c90d8ccc7bbcdb6c1afff12c17.bin</image>
+            <annotation/>
+        </floorplan-markup>
+        <corrective-actions>
+            <corrective-actions-iteration>
+                <finding-title>Recalibrate Line 3 pneumatic manifold regulator below 8.5 bar</finding-title>
+                <finding-severity>critical</finding-severity>
+                <target-due-date>2026-11-28</target-due-date>
+                <hazard-photo filename="" mediatype="" size=""/>
+                <voice-note filename="" mediatype="" size=""/>
+            </corrective-actions-iteration>
+            <corrective-actions-iteration>
+                <finding-title>Relocate staging cart blocking Panel E-04 1 m arc-flash boundary</finding-title>
+                <finding-severity>critical</finding-severity>
+                <target-due-date>2026-11-27</target-due-date>
+                <hazard-photo filename="" mediatype="" size=""/>
+                <voice-note filename="" mediatype="" size=""/>
+            </corrective-actions-iteration>
+        </corrective-actions>
+    </floorplan-hazards>
+    <inspector-signoff>
+        <followup-required>true</followup-required>
+        <inspector-notes>Line 3 compressor regulator drifted to 8.9 bar and Panel E-04 perimeter was partially blocked; maintenance work orders opened immediately.</inspector-notes>
+        <inspector-signature>true</inspector-signature>
+    </inspector-signoff>
+</form>

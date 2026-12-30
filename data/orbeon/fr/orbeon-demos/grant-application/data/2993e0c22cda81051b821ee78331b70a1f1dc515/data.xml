@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <proposal-overview>
+        <funding-track>standard-500k</funding-track>
+        <project-title>Low-Field Portable MRI Reconstruction Using Physics-Guided Neural Operators</project-title>
+        <host-institution>ETH Zürich — Institute for Biomedical Engineering</host-institution>
+        <duration-months>36</duration-months>
+        <research-keywords>portable-MRI inverse-problems biomedical-imaging edge-inference</research-keywords>
+        <public-abstract>Ultra-low-field bedside MRI scanners can bring brain imaging to rural clinics and intensive-care units, but suffer from low signal-to-noise ratios. This project combines k-space physics constraints with lightweight neural operators to reconstruct diagnostic-grade images in under ten seconds on standard clinical workstations.</public-abstract>
+        <technical-narrative>&lt;p&gt;&lt;strong&gt;Aim 1:&lt;/strong&gt; Formulate coil-sensitivity-aware operator architectures with guaranteed data consistency.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Aim 2:&lt;/strong&gt; Prospective validation across 180 stroke and pediatric hydrocephalus scans with blinded neuroradiologist scoring.&lt;/p&gt;</technical-narrative>
+    </proposal-overview>
+    <research-team>
+        <investigators>
+            <investigator-name>Prof. Elena Rostova</investigator-name>
+            <investigator-institution>ETH Zürich</investigator-institution>
+            <investigator-role>pi</investigator-role>
+            <investigator-fte>0.35</investigator-fte>
+        </investigators>
+        <investigators>
+            <investigator-name>Dr. Matteo Bernasconi</investigator-name>
+            <investigator-institution>University Hospital Zurich</investigator-institution>
+            <investigator-role>co-pi</investigator-role>
+            <investigator-fte>0.20</investigator-fte>
+        </investigators>
+        <principal-investigator>Prof. Elena Rostova</principal-investigator>
+    </research-team>
+    <project-budget>
+        <budget-items>
+            <budget-category>personnel</budget-category>
+            <item-description>Two PhD fellowships (36 months) + clinical research coordinator (20% FTE)</item-description>
+            <direct-cost>285000.00</direct-cost>
+        </budget-items>
+        <budget-items>
+            <budget-category>compute</budget-category>
+            <item-description>Dedicated A100 training node &amp; anonymized multi-center archive</item-description>
+            <direct-cost>68000.00</direct-cost>
+        </budget-items>
+        <budget-items>
+            <budget-category>consumables</budget-category>
+            <item-description>RF calibration phantoms and open-access dataset curation</item-description>
+            <direct-cost>32000.00</direct-cost>
+        </budget-items>
+        <total-direct-costs>385000.00</total-direct-costs>
+        <indirect-rate>0.15</indirect-rate>
+        <total-requested>442750.00</total-requested>
+    </project-budget>
+    <ethics-submission>
+        <human-subjects>true</human-subjects>
+        <irb-protocol-number>KEK-ZH-2026-0419</irb-protocol-number>
+        <letters-of-support filename="" mediatype="" size=""/>
+        <institutional-certification>true</institutional-certification>
+        <sro-signature>true</sro-signature>
+    </ethics-submission>
+</form>

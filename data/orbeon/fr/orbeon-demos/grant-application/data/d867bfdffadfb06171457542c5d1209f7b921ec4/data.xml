@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <proposal-overview>
+        <funding-track>seed-100k</funding-track>
+        <project-title>Acoustic Soil Microbiome Monitoring for Drought-Resilient Alpine Pastures</project-title>
+        <host-institution>Université de Lausanne (UNIL)</host-institution>
+        <duration-months>12</duration-months>
+        <research-keywords>ecoacoustics soil-biodiversity alpine-ecology sensors</research-keywords>
+        <public-abstract>Soil invertebrates generate subtle acoustic signatures correlated with root aeration and moisture retention. This 12-month seed study deploys solar-powered piezoelectric probes across twelve Valais alpine meadows to benchmark non-invasive biodiversity tracking against traditional core sampling.</public-abstract>
+        <technical-narrative>&lt;p&gt;&lt;strong&gt;Methodology:&lt;/strong&gt; Continuous 48 kHz subterranean acoustic logging paired with seasonal eDNA metabarcoding across elevation gradients from 900 m to 2,200 m.&lt;/p&gt;</technical-narrative>
+    </proposal-overview>
+    <research-team>
+        <investigators>
+            <investigator-name>Dr. Julien Favre</investigator-name>
+            <investigator-institution>Université de Lausanne</investigator-institution>
+            <investigator-role>pi</investigator-role>
+            <investigator-fte>0.40</investigator-fte>
+        </investigators>
+        <principal-investigator>Dr. Julien Favre</principal-investigator>
+    </research-team>
+    <project-budget>
+        <budget-items>
+            <budget-category>equipment</budget-category>
+            <item-description>24 weatherproof subterranean acoustic sensor arrays</item-description>
+            <direct-cost>44000.00</direct-cost>
+        </budget-items>
+        <budget-items>
+            <budget-category>personnel</budget-category>
+            <item-description>Postdoctoral field ecologist (6 person-months)</item-description>
+            <direct-cost>36000.00</direct-cost>
+        </budget-items>
+        <total-direct-costs>80000.00</total-direct-costs>
+        <indirect-rate>0.15</indirect-rate>
+        <total-requested>92000.00</total-requested>
+    </project-budget>
+    <ethics-submission>
+        <human-subjects>false</human-subjects>
+        <irb-protocol-number/>
+        <letters-of-support filename="" mediatype="" size=""/>
+        <institutional-certification>true</institutional-certification>
+        <sro-signature>true</sro-signature>
+    </ethics-submission>
+</form>

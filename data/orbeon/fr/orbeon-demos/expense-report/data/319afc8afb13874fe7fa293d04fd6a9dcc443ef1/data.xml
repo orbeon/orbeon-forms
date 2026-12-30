@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <trip-header>
+        <employee-name>Rachel Sterling</employee-name>
+        <department>enterprise-sales</department>
+        <trip-purpose>InsureTech North America Keynote &amp; Partner Briefings</trip-purpose>
+        <destination-country>US</destination-country>
+        <trip-dates>2026-11-11/2026-11-14</trip-dates>
+        <reimbursement-currency>USD</reimbursement-currency>
+    </trip-header>
+    <expense-lines>
+        <expenses>
+            <expense-date>2026-11-11</expense-date>
+            <expense-category>6250</expense-category>
+            <merchant>InsureTech Connect Expo</merchant>
+            <payment-method>corp-card</payment-method>
+            <expense-amount>1195.00</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification>Speaker &amp; exhibitor pass for annual insurance technology forum</business-justification>
+        </expenses>
+        <expenses>
+            <expense-date>2026-11-14</expense-date>
+            <expense-category>6220</expense-category>
+            <merchant>Marriott Marquis Chicago</merchant>
+            <payment-method>corp-card</payment-method>
+            <expense-amount>885.00</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification>3 nights conference block lodging</business-justification>
+        </expenses>
+        <expenses>
+            <expense-date>2026-11-12</expense-date>
+            <expense-category>6215</expense-category>
+            <merchant>Uber Business</merchant>
+            <payment-method>personal</payment-method>
+            <expense-amount>92.40</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification/>
+        </expenses>
+    </expense-lines>
+    <reimbursement-summary>
+        <total-expenses>2172.40</total-expenses>
+        <corporate-card-total>2080.00</corporate-card-total>
+        <cash-advance>0.00</cash-advance>
+        <net-reimbursable>92.40</net-reimbursable>
+        <policy-certification>true</policy-certification>
+        <employee-signature>true</employee-signature>
+    </reimbursement-summary>
+</form>

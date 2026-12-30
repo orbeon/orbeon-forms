@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <patient-arrival>
+        <patient-full-name>David Kowalski</patient-full-name>
+        <medical-record-number>582917</medical-record-number>
+        <birth-date>1979-01-28</birth-date>
+        <arrival-mode>referral</arrival-mode>
+        <chief-complaint>High fever, productive cough, and pleuritic right-sided chest discomfort</chief-complaint>
+        <symptom-onset>2026-12-01</symptom-onset>
+        <acuity-level>urgent</acuity-level>
+        <pain-scale>5</pain-scale>
+    </patient-arrival>
+    <vital-signs>
+        <patient-weight unit="lb">185.0</patient-weight>
+        <patient-height unit="in">70.5</patient-height>
+        <calculated-bmi>26.2</calculated-bmi>
+        <body-temperature unit="F">101.8</body-temperature>
+        <heart-rate>104</heart-rate>
+        <oxygen-saturation>0.95</oxygen-saturation>
+    </vital-signs>
+    <active-medications>
+        <medications-list>
+            <medication>salbutamol</medication>
+            <dosage>90 mcg (2 puffs)</dosage>
+            <schedule>Every 4–6 hours PRN wheezing</schedule>
+        </medications-list>
+        <known-allergies>sulfa</known-allergies>
+    </active-medications>
+    <triage-disposition>
+        <disposition>exam-room</disposition>
+        <clinical-notes>Referred from primary care for PA/lateral chest radiograph, CBC, lactate, and respiratory viral panel.</clinical-notes>
+        <clinician-signature>true</clinician-signature>
+    </triage-disposition>
+</form>

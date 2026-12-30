@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <policy-incident>
+        <policy-number>305821</policy-number>
+        <claimant-name>Hannah Lindqvist</claimant-name>
+        <claimant-phone>+13035550162</claimant-phone>
+        <claimant-email>h.lindqvist@example.org</claimant-email>
+        <incident-date>2026-11-19</incident-date>
+        <incident-time>15:10:00</incident-time>
+        <police-report-filed>false</police-report-filed>
+        <police-report-number/>
+        <incident-type>weather</incident-type>
+        <any-injuries>false</any-injuries>
+        <incident-description>Severe hailstorm passed over Boulder commuter lot; golf-ball-sized hail dented hood, roof panel, and cracked passenger side mirror housing.</incident-description>
+    </policy-incident>
+    <vehicle-damage>
+        <vehicle-year-make-model>2025 Volvo EX40 Twin Motor</vehicle-year-make-model>
+        <vehicle-drivable>drivable</vehicle-drivable>
+        <damage-diagram>
+            <image filename="vehicle-schematic.jpg" mediatype="image/jpeg" size="80180">/fr/service/persistence/crud/orbeon-demos/auto-insurance-claim/form/0423b0350036ac81b2b12161ea6215085e4d6b83.bin</image>
+            <annotation/>
+        </damage-diagram>
+        <damage-photos filename="" mediatype="" size=""/>
+        <estimated-repair-cost>4620.00</estimated-repair-cost>
+        <deductible-amount>500.00</deductible-amount>
+        <estimated-payout>4120.00</estimated-payout>
+    </vehicle-damage>
+    <other-parties>
+        <involved-parties>
+            <party-role/>
+            <party-name/>
+            <party-phone/>
+            <party-insurer/>
+            <party-plate/>
+        </involved-parties>
+    </other-parties>
+    <injuries-response>
+        <injured-persons>
+            <person-name/>
+            <injury-role/>
+            <severity/>
+            <ambulance-transport>false</ambulance-transport>
+        </injured-persons>
+    </injuries-response>
+    <settlement-signoff>
+        <payout-method>ach</payout-method>
+        <payout-iban-or-account>Routing 102000076 / Acct ****9024</payout-iban-or-account>
+        <fraud-acknowledgment>true</fraud-acknowledgment>
+        <claimant-signature>true</claimant-signature>
+    </settlement-signoff>
+</form>

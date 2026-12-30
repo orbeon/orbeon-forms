@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <proposal-overview>
+        <funding-track>seed-100k</funding-track>
+        <project-title>Tactile Braille Micro-Fluidic Refreshable Displays for STEM Diagrams</project-title>
+        <host-institution>Massachusetts Eye and Ear / MIT Media Lab</host-institution>
+        <duration-months>15</duration-months>
+        <research-keywords>assistive-technology braille microfluidics stem-accessibility</research-keywords>
+        <public-abstract>Blind students lack affordable multi-line tactile graphics displays for geometry, circuits, and molecular structures. This seed award prototypes a latching pneumatic elastomer matrix that renders crisp 2D tactile diagrams and standard Braille at one-fifth the cost of piezoelectric arrays.</public-abstract>
+        <technical-narrative>&lt;p&gt;&lt;strong&gt;Co-Design Plan:&lt;/strong&gt; Iterative participatory evaluation with 24 blind high-school and undergraduate engineering students.&lt;/p&gt;</technical-narrative>
+    </proposal-overview>
+    <research-team>
+        <investigators>
+            <investigator-name>Prof. Maya Lin-Chaudhuri</investigator-name>
+            <investigator-institution>MIT</investigator-institution>
+            <investigator-role>pi</investigator-role>
+            <investigator-fte>0.25</investigator-fte>
+        </investigators>
+        <investigators>
+            <investigator-name>Dr. Samuel Osei</investigator-name>
+            <investigator-institution>Perkins School for the Blind</investigator-institution>
+            <investigator-role>partner</investigator-role>
+            <investigator-fte>0.15</investigator-fte>
+        </investigators>
+        <principal-investigator>Prof. Maya Lin-Chaudhuri</principal-investigator>
+    </research-team>
+    <project-budget>
+        <budget-items>
+            <budget-category>consumables</budget-category>
+            <item-description>Silicone micro-molding tooling, micro-valves, and participant stipends</item-description>
+            <direct-cost>49000.00</direct-cost>
+        </budget-items>
+        <budget-items>
+            <budget-category>personnel</budget-category>
+            <item-description>Graduate research assistantship (1 academic year)</item-description>
+            <direct-cost>36000.00</direct-cost>
+        </budget-items>
+        <total-direct-costs>85000.00</total-direct-costs>
+        <indirect-rate>0.15</indirect-rate>
+        <total-requested>97750.00</total-requested>
+    </project-budget>
+    <ethics-submission>
+        <human-subjects>true</human-subjects>
+        <irb-protocol-number>COUHES-2026-0912</irb-protocol-number>
+        <letters-of-support filename="" mediatype="" size=""/>
+        <institutional-certification>true</institutional-certification>
+        <sro-signature>true</sro-signature>
+    </ethics-submission>
+</form>

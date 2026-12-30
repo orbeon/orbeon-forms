@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <trip-header>
+        <employee-name>Oliver Kensington</employee-name>
+        <department>customer-solutions</department>
+        <trip-purpose>UK NHS Trust Form Runner Production Cutover</trip-purpose>
+        <destination-country>GB</destination-country>
+        <trip-dates>2026-11-18/2026-11-20</trip-dates>
+        <reimbursement-currency>GBP</reimbursement-currency>
+    </trip-header>
+    <expense-lines>
+        <expenses>
+            <expense-date>2026-11-18</expense-date>
+            <expense-category>6210</expense-category>
+            <merchant>LNER Azuma Rail</merchant>
+            <payment-method>personal</payment-method>
+            <expense-amount>142.50</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification/>
+        </expenses>
+        <expenses>
+            <expense-date>2026-11-20</expense-date>
+            <expense-category>6220</expense-category>
+            <merchant>The Queens Hotel Leeds</merchant>
+            <payment-method>personal</payment-method>
+            <expense-amount>310.00</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification>2 nights on-site support during clinical portal go-live</business-justification>
+        </expenses>
+        <expenses>
+            <expense-date>2026-11-19</expense-date>
+            <expense-category>6230</expense-category>
+            <merchant>ibrasserie Leeds</merchant>
+            <payment-method>personal</payment-method>
+            <expense-amount>46.80</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification/>
+        </expenses>
+    </expense-lines>
+    <reimbursement-summary>
+        <total-expenses>499.30</total-expenses>
+        <corporate-card-total>0.00</corporate-card-total>
+        <cash-advance>0.00</cash-advance>
+        <net-reimbursable>499.30</net-reimbursable>
+        <policy-certification>true</policy-certification>
+        <employee-signature>true</employee-signature>
+    </reimbursement-summary>
+</form>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:fr="http://orbeon.org/oxf/xml/form-runner" fr:data-format-version="4.0.0">
+    <trip-header>
+        <employee-name>Lukas Schneider</employee-name>
+        <department>engineering</department>
+        <trip-purpose>JVM &amp; Scala Systems Architecture Offsite</trip-purpose>
+        <destination-country>CH</destination-country>
+        <trip-dates>2026-11-09/2026-11-12</trip-dates>
+        <reimbursement-currency>CHF</reimbursement-currency>
+    </trip-header>
+    <expense-lines>
+        <expenses>
+            <expense-date>2026-11-09</expense-date>
+            <expense-category>6210</expense-category>
+            <merchant>SBB CFF FFS</merchant>
+            <payment-method>personal</payment-method>
+            <expense-amount>186.00</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification/>
+        </expenses>
+        <expenses>
+            <expense-date>2026-11-12</expense-date>
+            <expense-category>6220</expense-category>
+            <merchant>Hotel St. Gotthard Zürich</merchant>
+            <payment-method>corp-card</payment-method>
+            <expense-amount>690.00</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification>3 nights lodging for core engineering planning sprint</business-justification>
+        </expenses>
+        <expenses>
+            <expense-date>2026-11-10</expense-date>
+            <expense-category>6230</expense-category>
+            <merchant>Zeughauskeller</merchant>
+            <payment-method>personal</payment-method>
+            <expense-amount>58.00</expense-amount>
+            <receipt-photo filename="" mediatype="" size=""/>
+            <business-justification/>
+        </expenses>
+    </expense-lines>
+    <reimbursement-summary>
+        <total-expenses>934.00</total-expenses>
+        <corporate-card-total>690.00</corporate-card-total>
+        <cash-advance>0.00</cash-advance>
+        <net-reimbursable>244.00</net-reimbursable>
+        <policy-certification>true</policy-certification>
+        <employee-signature>true</employee-signature>
+    </reimbursement-summary>
+</form>

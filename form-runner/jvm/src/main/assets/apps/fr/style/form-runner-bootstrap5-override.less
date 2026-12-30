@@ -879,6 +879,38 @@
     }
   }
 
+  // Wrap `<textarea>` so its rounded border and focus ring live on the wrapper and `overflow: clip` keeps native
+  // scrollbars and the resize handle inside the rounded corners (#7866)
+  .xforms-textarea-wrapper {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    overflow: clip;
+    .fieldDecorations();
+    transition: border-color var(--orbeon-transition-duration) var(--orbeon-transition-timing-function),
+                box-shadow   var(--orbeon-transition-duration) var(--orbeon-transition-timing-function);
+
+    &:focus-within {
+      .focusFieldDecorations();
+    }
+
+    > textarea {
+      display: block;
+      width: 100%;
+      height: ~"calc(var(--orbeon-textarea-height) - 2 * var(--orbeon-control-border-width))";
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      outline: 0;
+
+      &:focus {
+        outline: 0;
+        box-shadow: none;
+      }
+    }
+  }
+
   // Style native select dropdown caret consistently with searchable dropdowns
   select {
     appearance: none;

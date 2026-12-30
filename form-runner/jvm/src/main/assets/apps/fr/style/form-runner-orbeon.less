@@ -633,20 +633,20 @@ body.orbeon { background-color: var(--orbeon-page-background-color); }
         .xforms-label {
             color: var(--orbeon-invalid-label-color);
         }
-        &> input, &> textarea, &> select {
+        &> input, &> textarea, &> .xforms-textarea-wrapper, &> select {
             border-color: var(--orbeon-invalid-control-border-color);
             border-width: var(--orbeon-invalid-control-border-width);
         }
     }
 
     .xforms-warning.xforms-visited {
-        &> input, &> textarea, &> select {
+        &> input, &> textarea, &> .xforms-textarea-wrapper, &> select {
             border-color: var(--orbeon-warning-color);
         }
     }
 
     .xforms-info.xforms-visited {
-        &> input, &> textarea, &> select {
+        &> input, &> textarea, &> .xforms-textarea-wrapper, &> select {
             border-color: var(--orbeon-info-color);
         }
     }

@@ -443,7 +443,8 @@ html:has(.fr-theme-editor-window[open]) {
 
         // The fields of the XForms controls are laid out as if the elements of the controls were not there
         .xforms-group,
-        .xforms-control {
+        .xforms-control,
+        .xforms-textarea-wrapper {
             display: contents;
         }
 
@@ -459,7 +460,8 @@ html:has(.fr-theme-editor-window[open]) {
 
         > *,
         .xforms-group > *,
-        .xforms-control > * {
+        .xforms-control > *,
+        .xforms-textarea-wrapper > * {
             grid-area: 1 / 2 / auto / span 2;
         }
     }

@@ -58,6 +58,7 @@ class XFormsTextareaHandler(
 
     if (! XFormsBaseHandler.isStaticReadonly(textareaControl)) {
 
+      val wrapperQName  = XMLUtils.buildQName(xhtmlPrefix, "span")
       val textareaQName = XMLUtils.buildQName(xhtmlPrefix, "textarea")
       htmlTextareaAttributes.addOrReplace("name", getEffectiveId)
 
@@ -81,11 +82,13 @@ class XFormsTextareaHandler(
 
       forwardAutocompleteAttribute(attributes, "textarea", htmlTextareaAttributes)
 
+      xmlReceiver.startElement(XMLConstants.XHTML_NAMESPACE_URI, "span", wrapperQName, newAttributes(XFormsNames.CLASS_QNAME, "xforms-textarea-wrapper"))
       xmlReceiver.startElement(XMLConstants.XHTML_NAMESPACE_URI, "textarea", textareaQName, htmlTextareaAttributes)
       val value = textareaControl.getExternalValue(handlerContext.collector)
       if (value ne null)
         xmlReceiver.characters(value.toCharArray, 0, value.length)
       xmlReceiver.endElement(XMLConstants.XHTML_NAMESPACE_URI, "textarea", textareaQName)
+      xmlReceiver.endElement(XMLConstants.XHTML_NAMESPACE_URI, "span", wrapperQName)
     } else {
       // Static readonly
       if (! isNonRelevant(textareaControl))

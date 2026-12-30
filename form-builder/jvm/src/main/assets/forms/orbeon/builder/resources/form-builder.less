@@ -657,7 +657,7 @@ body.orbeon {
     .fr-mode-view { // include `view` mode for #5056
         .fb-body {
             .xforms-invalid.xforms-visited {
-                &> input, &> textarea, &> select {
+                &> input, &> textarea, &> .xforms-textarea-wrapper, &> select {
                     border-color: var(--orbeon-control-border-color);
                 }
             }
@@ -3547,6 +3547,7 @@ body.orbeon {
             .xforms-visited.xforms-invalid {
                 input.xforms-input-input,
                 textarea,
+                .xforms-textarea-wrapper,
                 > select,
                 .fr-select1-picker .fr-select1-picker-trigger,
                 .fr-select-picker-multi .fr-select-picker-box {
@@ -4093,8 +4094,10 @@ body.orbeon {
     // Help dialog
     .fb-section-help-dialog {
         width: 400px;
-        textarea {
+        .xforms-textarea-wrapper {
             width: 98%;
+        }
+        textarea {
             height: 12em;
         }
     }
@@ -4475,6 +4478,7 @@ body.orbeon {
                         }
                         & > input,
                         & > textarea,
+                        & > .xforms-textarea-wrapper,
                         & > .xbl-fr-tinymce-div,
                         & > .tox-hugerte {
                             clear: both;

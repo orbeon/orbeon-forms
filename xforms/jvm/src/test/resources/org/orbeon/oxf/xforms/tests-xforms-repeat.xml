@@ -1146,10 +1146,10 @@
                 <xxf:action>
                     <xxf:control-values>
                         <xxf:inner-html id="condition-repeat~iteration⊙2-1">
-                        <xxf:value>&lt;span id="description-textarea⊙2-1" class="xforms-control xforms-textarea"&gt;&lt;label class="xforms-label" for="description-textarea≡≡c⊙2-1"&gt;Condition:&lt;/label&gt;&lt;textarea id="description-textarea≡≡c⊙2-1" name="description-textarea⊙2-1"&gt;&lt;/textarea&gt;&lt;/span&gt;</xxf:value>
+                        <xxf:value>&lt;span id="description-textarea⊙2-1" class="xforms-control xforms-textarea"&gt;&lt;label class="xforms-label" for="description-textarea≡≡c⊙2-1"&gt;Condition:&lt;/label&gt;&lt;span class="xforms-textarea-wrapper"&gt;&lt;textarea id="description-textarea≡≡c⊙2-1" name="description-textarea⊙2-1"&gt;&lt;/textarea&gt;&lt;/span&gt;&lt;/span&gt;</xxf:value>
                     </xxf:inner-html>
                     <xxf:inner-html id="condition-repeat~iteration⊙2-2">
-                        <xxf:value>&lt;span id="description-textarea⊙2-2" class="xforms-control xforms-textarea"&gt;&lt;label class="xforms-label" for="description-textarea≡≡c⊙2-2"&gt;Condition:&lt;/label&gt;&lt;textarea id="description-textarea≡≡c⊙2-2" name="description-textarea⊙2-2"&gt;&lt;/textarea&gt;&lt;/span&gt;</xxf:value>
+                        <xxf:value>&lt;span id="description-textarea⊙2-2" class="xforms-control xforms-textarea"&gt;&lt;label class="xforms-label" for="description-textarea≡≡c⊙2-2"&gt;Condition:&lt;/label&gt;&lt;span class="xforms-textarea-wrapper"&gt;&lt;textarea id="description-textarea≡≡c⊙2-2" name="description-textarea⊙2-2"&gt;&lt;/textarea&gt;&lt;/span&gt;&lt;/span&gt;</xxf:value>
                     </xxf:inner-html>
                     </xxf:control-values>
                     <xxf:repeat-indexes>

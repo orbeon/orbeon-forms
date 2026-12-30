@@ -1060,6 +1060,11 @@
                         display: none;
                     }
 
+                    .xforms-textarea-wrapper {
+                        position: relative;
+                        z-index: 2;
+                    }
+
                     textarea {
                         position: relative;
                         z-index: 2;
@@ -1083,7 +1088,7 @@
                         }
                     }
 
-                    &.xforms-visited.xforms-invalid textarea {
+                    &.xforms-visited.xforms-invalid .xforms-textarea-wrapper {
                         border-color: var(--orbeon-error-color);
                     }
                 }

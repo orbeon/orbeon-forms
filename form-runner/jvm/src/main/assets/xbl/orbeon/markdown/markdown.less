@@ -126,6 +126,18 @@
                 width: 100%;
             }
 
+            .xforms-textarea-wrapper {
+                border: 0;
+                border-radius: 0 0 ~"calc(var(--orbeon-control-border-radius) - var(--orbeon-control-border-width))" ~"calc(var(--orbeon-control-border-radius) - var(--orbeon-control-border-width))";
+                box-shadow: none;
+                outline: 0;
+
+                &:focus-within {
+                    outline: 0;
+                    box-shadow: none;
+                }
+            }
+
             textarea {
                 display: block;
                 box-sizing: border-box;
@@ -136,7 +148,7 @@
                 field-sizing: content;
                 margin: 0;
                 border: 0;
-                border-radius: 0 0 ~"calc(var(--orbeon-control-border-radius) - var(--orbeon-control-border-width))" ~"calc(var(--orbeon-control-border-radius) - var(--orbeon-control-border-width))";
+                border-radius: 0;
                 box-shadow: none;
                 resize: var(--orbeon-textarea-resize);
                 font-family: var(--orbeon-control-font-family);

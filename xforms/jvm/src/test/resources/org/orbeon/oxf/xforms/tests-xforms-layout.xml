@@ -746,7 +746,7 @@
             <controls xmlns:xh="http://www.w3.org/1999/xhtml">
                 <xh:span id="my-new-textarea" class="xforms-control xforms-textarea xforms-invalid xforms-readonly xforms-required xforms-filled xforms-type-NCName">
                     <xh:label class="xforms-label" for="my-new-textarea≡≡c">My label</xh:label>
-                    <xh:textarea id="my-new-textarea≡≡c" name="my-new-textarea" aria-describedby="my-new-textarea≡≡t my-new-textarea≡≡p" aria-errormessage="my-new-textarea≡≡a" readonly="readonly" aria-required="true">Hello!</xh:textarea>
+                    <xh:span class="xforms-textarea-wrapper"><xh:textarea id="my-new-textarea≡≡c" name="my-new-textarea" aria-describedby="my-new-textarea≡≡t my-new-textarea≡≡p" aria-errormessage="my-new-textarea≡≡a" readonly="readonly" aria-required="true">Hello!</xh:textarea></xh:span>
                     <xh:button class="xforms-help" id="my-new-textarea≡≡p" type="button">My help</xh:button>
                     <xh:span class="xforms-active xforms-alert">My alert</xh:span>
                     <xh:span class="xforms-hint" id="my-new-textarea≡≡t">My hint</xh:span>
@@ -2482,7 +2482,7 @@
                 </xh:span>
                 <xh:span class="xforms-repeat-selected-item-1 xforms-update-full"/>
                 <xh:span id="my-textarea⊙1" class="xforms-control xforms-textarea xforms-repeat-selected-item-1 xforms-update-full">
-                    <xh:textarea id="my-textarea≡≡c⊙1" name="my-textarea⊙1" aria-labelledby="my-textarea-label" aria-describedby="my-textarea-hint my-textarea-help">textarea 1</xh:textarea>
+                    <xh:span class="xforms-textarea-wrapper"><xh:textarea id="my-textarea≡≡c⊙1" name="my-textarea⊙1" aria-labelledby="my-textarea-label" aria-describedby="my-textarea-hint my-textarea-help">textarea 1</xh:textarea></xh:span>
                 </xh:span>
                  <xh:span  class="xforms-repeat-selected-item-1 xforms-update-full"/>
                      <xh:span  id="my-gaga⊙1" class="xbl-component xbl-fr-gaga xforms-repeat-selected-item-1 xforms-update-full">
@@ -2498,7 +2498,7 @@
                 </xh:span>
                 <xh:span class="xforms-update-full"/>
                 <xh:span id="my-textarea⊙2" class="xforms-control xforms-textarea xforms-update-full">
-                    <xh:textarea id="my-textarea≡≡c⊙2" name="my-textarea⊙2" aria-labelledby="my-textarea-label" aria-describedby="my-textarea-hint my-textarea-help">textarea 2</xh:textarea>
+                    <xh:span class="xforms-textarea-wrapper"><xh:textarea id="my-textarea≡≡c⊙2" name="my-textarea⊙2" aria-labelledby="my-textarea-label" aria-describedby="my-textarea-hint my-textarea-help">textarea 2</xh:textarea></xh:span>
                 </xh:span>
                 <xh:span class="xforms-update-full"/>
                 <xh:span  id="my-gaga⊙2" class="xbl-component xbl-fr-gaga xforms-update-full">

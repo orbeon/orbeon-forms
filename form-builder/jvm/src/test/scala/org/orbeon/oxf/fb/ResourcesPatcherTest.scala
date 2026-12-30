@@ -619,30 +619,42 @@ class ResourcesPatcherTest
 
   describe("Valid HTML resources") {
     it("must ensure that any HTML in resources is valid") {
+
+      // Plain-text resources that legitimately refer to XML tags such as `<action>`, `<{0}>`, or `<fr:map>`
+      val PlainTextXmlTagPathPrefixes = List(
+        List("resources", "resource", "dialog-actions", "alerts")
+      )
+
+      // `MessageFormat` choice thresholds such as `0<`, `1<`, or `4<` (e.g. in Polish plural rules)
+      val ChoiceThresholdRegex = """\b\d+<""".r
+
       for (url <- resourcesUrls) {
         val root = resourcesDoc(url).rootElement
 
         def checkHtmlIn(node: NodeInfo, path: List[String] = Nil): Unit = {
-          val currentPath       = node.name :: path
-          val currentPathString = currentPath.reverse.mkString("/")
+          val currentPath        = node.name :: path
+          val currentPathInOrder = currentPath.reverse
 
-          val children = node / *
+          if (! PlainTextXmlTagPathPrefixes.exists(currentPathInOrder.startsWith(_))) {
+            val children = node / *
 
-          if (children.isEmpty) {
-            val value = node.stringValue
+            if (children.isEmpty) {
+              val value         = node.stringValue
+              val withoutChoice = ChoiceThresholdRegex.replaceAllIn(value, "")
 
-            // Heuristic to detect HTML and avoid false positives
-            if (value.contains("<") && !value.contains("1<") && !value.contains("0<")) {
-              val xmlParsable = Try(
-                TransformerUtils.stringToTinyTree(XPath.GlobalConfiguration, s"<span>$value</span>", false, false)
-              ).isSuccess
+              // Heuristic to detect HTML and avoid false positives
+              if (withoutChoice.contains("<")) {
+                val xmlParsable = Try(
+                  TransformerUtils.stringToTinyTree(XPath.GlobalConfiguration, s"<span>$withoutChoice</span>", false, false)
+                ).isSuccess
 
-              assert(xmlParsable, s"Invalid HTML in $currentPathString: $value")
+                assert(xmlParsable, s"Invalid HTML in ${currentPathInOrder.mkString("/")}: $value")
+              }
             }
-          }
 
-          for (child <- children) {
-            checkHtmlIn(child, path = currentPath)
+            for (child <- children) {
+              checkHtmlIn(child, path = currentPath)
+            }
           }
         }
 

@@ -462,6 +462,7 @@ class XFormsRepeatControl(
             currentControlTree.dispatchDestructionEventsForRemovedRepeatIteration(removedIteration, includeCurrent = true, collector)
             // https://github.com/orbeon/orbeon-forms/issues/5189
             currentControlTree.destroySubtree(removedIteration, includeCurrent = true)
+            removedIteration.iterationRemoved()
             currentControlTree.deindexSubtree(removedIteration, includeCurrent = true)
           }
 

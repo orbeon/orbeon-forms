@@ -14,6 +14,7 @@
 package org.orbeon.oxf.fr
 
 import cats.data.NonEmptyList
+import cats.syntax.option.*
 import org.apache.commons.io.IOUtils
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.io.RandomAccessReadBuffer
@@ -149,18 +150,22 @@ trait FormRunnerSupport extends DocumentTestBase {
     }
   }
 
-  def performSectionAction(sectionControl: XFormsControl, action: String): Unit = {
+  def performSectionAction(sectionControl: XFormsControl, action: String, row: Option[Int] = None): Unit = {
     // NOTE: We can't yet just dispatch `fr-insert-below` to the section, so find the nested repeater.
     val repeater =
       ControlsIterator(sectionControl, includeSelf = false) collectFirst {
         case c: XFormsComponentControl if c.localName == "repeater" =>  c
       } get
 
-    dispatch(name = action, effectiveId = repeater.effectiveId)
+    document.withOutermostActionHandler {
+      dispatch(name = action, effectiveId = repeater.effectiveId, properties = row.map("row" -> _.toString.some).toMap)
+    }
   }
 
-  def performGridAction(gridControl: XFormsControl, action: String): Unit =
-    dispatch(name = action, effectiveId = gridControl.effectiveId)
+  def performGridAction(gridControl: XFormsControl, action: String, row: Option[Int] = None): Unit =
+    document.withOutermostActionHandler {
+      dispatch(name = action, effectiveId = gridControl.effectiveId, properties = row.map("row" -> _.toString.some).toMap)
+    }
 
   def setFormRunnerLanguage(lang: String): Unit =
     setControlValueWithEventSearchNested("fr-language-selector-select", lang)

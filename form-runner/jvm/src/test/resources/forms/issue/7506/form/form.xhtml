@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xh:html xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+         xmlns:ev="http://www.w3.org/2001/xml-events"
+         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+         xmlns:xh="http://www.w3.org/1999/xhtml"
+         xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
+         xmlns:xf="http://www.w3.org/2002/xforms"
+         xmlns:xs="http://www.w3.org/2001/XMLSchema"
+         xmlns:exf="http://www.exforms.org/exf/1-0">
+    <xh:head>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <top-section>
+                        <grid-1>
+                            <top-value>initial-top</top-value>
+                        </grid-1>
+                    </top-section>
+                    <repeated-address-section>
+                        <repeated-address-section-iteration>
+                            <grid-2>
+                                <city/>
+                            </grid-2>
+                            <phones-grid>
+                                <phones-grid-iteration>
+                                    <phone/>
+                                </phones-grid-iteration>
+                            </phones-grid>
+                        </repeated-address-section-iteration>
+                    </repeated-address-section>
+                    <optional-dep-section>
+                        <optional-dep-section-iteration>
+                            <grid-3>
+                                <note/>
+                                <mirrored-top/>
+                            </grid-3>
+                        </optional-dep-section-iteration>
+                    </optional-dep-section>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="top-section-bind" name="top-section" ref="top-section">
+                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                        <xf:bind id="top-value-bind" name="top-value" ref="top-value" xxf:whitespace="trim"/>
+                    </xf:bind>
+                </xf:bind>
+                <xf:bind id="repeated-address-section-bind" name="repeated-address-section" ref="repeated-address-section">
+                    <xf:bind id="repeated-address-section-iteration-bind" name="repeated-address-section-iteration" ref="repeated-address-section-iteration"/>
+                </xf:bind>
+                <xf:bind id="optional-dep-section-bind" name="optional-dep-section" ref="optional-dep-section">
+                    <xf:bind id="optional-dep-section-iteration-bind" name="optional-dep-section-iteration" ref="optional-dep-section-iteration"/>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>issue</application-name>
+                    <form-name>7506</form-name>
+                    <title xml:lang="en">Repeated section template iteration removal #7506</title>
+                    <description xml:lang="en"/>
+                    <library-versions>
+                        <orbeon>1</orbeon>
+                        <app>1</app>
+                    </library-versions>
+                    <created-with-version>2024.1-SNAPSHOT PE</created-with-version>
+                    <updated-with-version>2024.1-SNAPSHOT PE</updated-with-version>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <top-section><label>Top section</label></top-section>
+                        <top-value><label>Top value</label><hint/></top-value>
+                        <repeated-address-section><label>Repeated address section</label></repeated-address-section>
+                        <optional-dep-section><label>Optional dependent section</label></optional-dep-section>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="repeated-address-section-template">
+                <repeated-address-section-iteration/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="optional-dep-section-template">
+                <optional-dep-section-iteration/>
+            </xf:instance>
+
+        </xf:model>
+
+        <xbl:xbl xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline">
+            <!-- Section template without cross-model dependencies, containing a simple field and a repeated grid -->
+            <xbl:binding xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/issue/library"
+                         id="issue-address-section-component"
+                         element="component|address-section"
+                         data-library-version="1"
+                         class="fr-section-component">
+                <xbl:implementation>
+                    <xf:model id="address-section-model">
+                        <xf:instance id="fr-form-template">
+                            <address-section>
+                                <grid-2>
+                                    <city/>
+                                </grid-2>
+                                <phones-grid>
+                                    <phones-grid-iteration>
+                                        <phone/>
+                                    </phones-grid-iteration>
+                                </phones-grid>
+                            </address-section>
+                        </xf:instance>
+                        <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                            <xf:bind id="grid-2-bind" ref="grid-2" name="grid-2">
+                                <xf:bind id="city-bind" ref="city" name="city" xxf:whitespace="trim"/>
+                            </xf:bind>
+                            <xf:bind id="phones-grid-bind" ref="phones-grid" name="phones-grid">
+                                <xf:bind id="phones-grid-iteration-bind" ref="phones-grid-iteration" name="phones-grid-iteration">
+                                    <xf:bind id="phone-bind" ref="phone" name="phone" xxf:whitespace="trim"/>
+                                </xf:bind>
+                            </xf:bind>
+                        </xf:bind>
+                        <xf:instance xxf:readonly="true" xxf:exclude-result-prefixes="#all" id="phones-grid-template">
+                            <phones-grid-iteration>
+                                <phone/>
+                            </phones-grid-iteration>
+                        </xf:instance>
+                        <xf:instance id="fr-form-resources" xxf:readonly="true">
+                            <resources>
+                                <resource xml:lang="en">
+                                    <address-section><label>Address</label></address-section>
+                                    <city><label>City</label><hint/></city>
+                                    <phone><label>Phone</label><hint/></phone>
+                                </resource>
+                            </resources>
+                        </xf:instance>
+                        <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                            <metadata/>
+                        </xf:instance>
+                    </xf:model>
+                </xbl:implementation>
+                <xbl:template>
+                    <xf:group appearance="xxf:internal" model="address-section-model" id="fr-section-template-view">
+                        <fr:grid id="grid-2-grid" bind="grid-2-bind">
+                            <fr:c x="1" y="1" w="12">
+                                <xf:input id="city-control" bind="city-bind">
+                                    <xf:label ref="$form-resources/city/label"/>
+                                    <xf:hint ref="$form-resources/city/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                        </fr:grid>
+                        <fr:grid id="phones-grid-grid" bind="phones-grid-bind" repeat="content" min="1" template="instance('phones-grid-template')">
+                            <fr:c x="1" y="1" w="12">
+                                <xf:input id="phone-control" bind="phone-bind">
+                                    <xf:label ref="$form-resources/phone/label"/>
+                                    <xf:hint ref="$form-resources/phone/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                        </fr:grid>
+                    </xf:group>
+                </xbl:template>
+            </xbl:binding>
+
+            <!-- Section template with cross-model dependency on top-level `top-value` (#7427 / #7492) -->
+            <xbl:binding xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/issue/library"
+                         id="issue-dep-section-component"
+                         element="component|dep-section"
+                         data-library-version="1"
+                         class="fr-section-component">
+                <xbl:implementation>
+                    <xf:model id="dep-section-model">
+                        <xf:instance id="fr-form-template">
+                            <dep-section>
+                                <grid-3>
+                                    <note/>
+                                    <mirrored-top/>
+                                </grid-3>
+                            </dep-section>
+                        </xf:instance>
+                        <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                            <xf:bind id="grid-3-bind" ref="grid-3" name="grid-3">
+                                <xf:bind id="note-bind" ref="note" name="note" xxf:whitespace="trim"/>
+                                <xf:bind id="mirrored-top-bind" ref="mirrored-top" name="mirrored-top"
+                                         calculate="fr:control-string-value('top-value', false(), '')" readonly="false()"/>
+                            </xf:bind>
+                        </xf:bind>
+                        <xf:instance id="fr-form-resources" xxf:readonly="true">
+                            <resources>
+                                <resource xml:lang="en">
+                                    <dep-section><label>Dependent section</label></dep-section>
+                                    <note><label>Note</label><hint/></note>
+                                    <mirrored-top><label>Mirrored top</label><hint/></mirrored-top>
+                                </resource>
+                            </resources>
+                        </xf:instance>
+                        <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                            <metadata/>
+                        </xf:instance>
+                    </xf:model>
+                </xbl:implementation>
+                <xbl:template>
+                    <xf:group appearance="xxf:internal" model="dep-section-model" id="fr-section-template-view">
+                        <fr:grid id="grid-3-grid" bind="grid-3-bind">
+                            <fr:c x="1" y="1" w="6">
+                                <xf:input id="note-control" bind="note-bind">
+                                    <xf:label ref="$form-resources/note/label"/>
+                                    <xf:hint ref="$form-resources/note/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                            <fr:c x="7" y="1" w="6">
+                                <xf:input id="mirrored-top-control" bind="mirrored-top-bind">
+                                    <xf:label ref="$form-resources/mirrored-top/label"/>
+                                    <xf:hint ref="$form-resources/mirrored-top/hint"/>
+                                    <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                </xf:input>
+                            </fr:c>
+                        </fr:grid>
+                    </xf:group>
+                </xbl:template>
+            </xbl:binding>
+        </xbl:xbl>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:p="http://www.orbeon.com/oxf/pipeline">
+                <fr:section id="top-section-section" bind="top-section-bind">
+                    <xf:label ref="$form-resources/top-section/label"/>
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c x="1" y="1" w="12">
+                            <xf:input id="top-value-control" bind="top-value-bind">
+                                <xf:label ref="$form-resources/top-value/label"/>
+                                <xf:hint ref="$form-resources/top-value/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="repeated-address-section-section"
+                            bind="repeated-address-section-bind"
+                            repeat="content"
+                            min="1"
+                            template="instance('repeated-address-section-template')"
+                            apply-defaults="true"
+                            fb:initial-iterations="first">
+                    <xf:label ref="$form-resources/repeated-address-section/label"/>
+                    <component:address-section xmlns="http://orbeon.org/oxf/xml/form-builder"
+                                               xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/issue/library"
+                                               id="repeated-address-section-content-control"/>
+                </fr:section>
+                <fr:section id="optional-dep-section-section"
+                            bind="optional-dep-section-bind"
+                            repeat="content"
+                            min="0"
+                            template="instance('optional-dep-section-template')"
+                            apply-defaults="true"
+                            fb:initial-iterations="first">
+                    <xf:label ref="$form-resources/optional-dep-section/label"/>
+                    <component:dep-section xmlns="http://orbeon.org/oxf/xml/form-builder"
+                                           xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/issue/library"
+                                           id="optional-dep-section-content-control"/>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

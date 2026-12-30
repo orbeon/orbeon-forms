@@ -5,7 +5,8 @@ import org.orbeon.oxf.fr.process.FormRunnerActionApi
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, XFormsSupport}
 import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory}
-import org.orbeon.oxf.xforms.control.XFormsValueControl
+import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
+import org.orbeon.oxf.xforms.control.{Focus, XFormsComponentControl, XFormsControl, XFormsValueControl}
 import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.oxf.xforms.function.XFormsFunction
 import org.scalatest.funspec.AnyFunSpecLike
@@ -251,6 +252,200 @@ class SectionTemplatesTest
 
           setControlValueWithEventSearchNested(choiceControl.effectiveId, "clear")
           assert(! repControlExists(1))
+        }
+      }
+    }
+  }
+
+  describe("#7506: repeated section templates with iteration removal") {
+
+    it("must add, clear, and remove first and last repetitions without crashing, including nested repeated grids and focus") {
+      assume(Version.isPE)
+
+      val (processorService, Some(xfcd), _) =
+        runFormRunner("issue", "7506", "new")
+
+      withTestExternalContext { implicit ec =>
+        withFormRunnerDocument(processorService, xfcd) {
+
+          val addressSectionId   = "repeated-address-section-section"
+          val addressComponentId = "repeated-address-section-content-control"
+
+          def addressSection: XFormsControl =
+            resolveObject[XFormsControl](addressSectionId).get
+
+          def addressIterationExists(sectionIndex: Int): Boolean =
+            resolveObject[XFormsComponentControl](addressComponentId, indexes = List(sectionIndex)).isDefined
+
+          def cityControl(sectionIndex: Int): XFormsValueControl =
+            resolveObjectInsideComponent[XFormsValueControl](
+              componentStaticOrAbsoluteId = addressComponentId,
+              componentIndexes            = List(sectionIndex),
+              targetStaticOrAbsoluteId    = "city-control"
+            ).get
+
+          def phonesGrid(sectionIndex: Int): XFormsControl =
+            resolveObjectInsideComponent[XFormsControl](
+              componentStaticOrAbsoluteId = addressComponentId,
+              componentIndexes            = List(sectionIndex),
+              targetStaticOrAbsoluteId    = "phones-grid-grid"
+            ).get
+
+          def phoneControl(sectionIndex: Int, phoneIndex: Int): XFormsValueControl =
+            resolveObjectInsideComponent[XFormsValueControl](
+              componentStaticOrAbsoluteId = addressComponentId,
+              componentIndexes            = List(sectionIndex),
+              targetStaticOrAbsoluteId    = "phone-control",
+              targetIndexes               = List(sectionIndex, phoneIndex)
+            ).get
+
+          // Populate iteration 1 with two phone rows
+          setControlValueWithEventSearchNested(cityControl(1).effectiveId, "Portland")
+          setControlValueWithEventSearchNested(phoneControl(1, 1).effectiveId, "503-0001")
+          performGridAction(phonesGrid(1), "fr-insert-below", row = 1.some)
+          separateClientEvents()
+          setControlValueWithEventSearchNested(phoneControl(1, 2).effectiveId, "503-0002")
+
+          // Insert iteration 2 and populate
+          performSectionAction(addressSection, "fr-insert-below", row = 1.some)
+          separateClientEvents()
+          setControlValueWithEventSearchNested(cityControl(2).effectiveId, "Seattle")
+          setControlValueWithEventSearchNested(phoneControl(2, 1).effectiveId, "206-0001")
+
+          // Insert iteration 3 and populate
+          performSectionAction(addressSection, "fr-insert-below", row = 2.some)
+          separateClientEvents()
+          setControlValueWithEventSearchNested(cityControl(3).effectiveId, "Eugene")
+          setControlValueWithEventSearchNested(phoneControl(3, 1).effectiveId, "541-0001")
+
+          // Focus a control inside iteration 1 before removing iteration 1 (3 -> 2)
+          document.withOutermostActionHandler {
+            Focus.focusWithEvents(cityControl(1))
+          }
+          separateClientEvents()
+
+          performSectionAction(addressSection, "fr-remove", row = 1.some)
+          separateClientEvents()
+
+          assert(! addressIterationExists(3))
+          assert(cityControl(1).getValue(EventCollector.Throw) == "Seattle")
+          assert(phoneControl(1, 1).getValue(EventCollector.Throw) == "206-0001")
+          assert(cityControl(2).getValue(EventCollector.Throw) == "Eugene")
+          assert(phoneControl(2, 1).getValue(EventCollector.Throw) == "541-0001")
+
+          // Remove last iteration (2 -> 1) with focus inside removed iteration 2
+          document.withOutermostActionHandler {
+            Focus.focusWithEvents(cityControl(2))
+          }
+          separateClientEvents()
+
+          performSectionAction(addressSection, "fr-remove", row = 2.some)
+          separateClientEvents()
+
+          assert(! addressIterationExists(2))
+          assert(cityControl(1).getValue(EventCollector.Throw) == "Seattle")
+          assert(phoneControl(1, 1).getValue(EventCollector.Throw) == "206-0001")
+
+          // Insert iteration 2, clear iteration 1 (`fr-clear`), then remove iteration 1 (`fr-remove`)
+          performSectionAction(addressSection, "fr-insert-below", row = 1.some)
+          separateClientEvents()
+          setControlValueWithEventSearchNested(cityControl(2).effectiveId, "Boise")
+
+          performSectionAction(addressSection, "fr-clear", row = 1.some)
+          separateClientEvents()
+          assert(cityControl(1).getValue(EventCollector.Throw) == "")
+          assert(cityControl(2).getValue(EventCollector.Throw) == "Boise")
+
+          performSectionAction(addressSection, "fr-remove", row = 1.some)
+          separateClientEvents()
+          assert(! addressIterationExists(2))
+          assert(cityControl(1).getValue(EventCollector.Throw) == "Boise")
+        }
+      }
+    }
+
+    it("must handle cross-model dependencies and destroy nested models when all repetitions are removed (1 -> 0 -> 1)") {
+      assume(Version.isPE)
+
+      val (processorService, Some(xfcd), _) =
+        runFormRunner("issue", "7506", "new")
+
+      withTestExternalContext { implicit ec =>
+        withFormRunnerDocument(processorService, xfcd) {
+
+          val depSectionId   = "optional-dep-section-section"
+          val depComponentId = "optional-dep-section-content-control"
+
+          def depSection: XFormsControl =
+            resolveObject[XFormsControl](depSectionId).get
+
+          def depIterationExists(sectionIndex: Int): Boolean =
+            resolveObject[XFormsComponentControl](depComponentId, indexes = List(sectionIndex)).isDefined
+
+          def depModelCount: Int =
+            xfcd.allModels.count(_.getId == "dep-section-model")
+
+          def noteControl(sectionIndex: Int): XFormsValueControl =
+            resolveObjectInsideComponent[XFormsValueControl](
+              componentStaticOrAbsoluteId = depComponentId,
+              componentIndexes            = List(sectionIndex),
+              targetStaticOrAbsoluteId    = "note-control"
+            ).get
+
+          def mirroredTopControl(sectionIndex: Int): XFormsValueControl =
+            resolveObjectInsideComponent[XFormsValueControl](
+              componentStaticOrAbsoluteId = depComponentId,
+              componentIndexes            = List(sectionIndex),
+              targetStaticOrAbsoluteId    = "mirrored-top-control"
+            ).get
+
+          val topValueControl = resolveObject[XFormsValueControl]("top-value-control").get
+
+          assert(depModelCount == 1)
+          assert(mirroredTopControl(1).getValue(EventCollector.Throw) == "initial-top")
+
+          // Add second iteration (1 -> 2) and set distinct notes
+          performSectionAction(depSection, "fr-insert-below", row = 1.some)
+          separateClientEvents()
+
+          assert(depModelCount == 2)
+          setControlValueWithEventSearchNested(noteControl(1).effectiveId, "n1")
+          setControlValueWithEventSearchNested(noteControl(2).effectiveId, "n2")
+          assert(mirroredTopControl(1).getValue(EventCollector.Throw) == "initial-top")
+          assert(mirroredTopControl(2).getValue(EventCollector.Throw) == "initial-top")
+
+          // Remove first iteration (2 -> 1) and verify cross-model updates still propagate
+          performSectionAction(depSection, "fr-remove", row = 1.some)
+          separateClientEvents()
+
+          assert(depModelCount == 1)
+          assert(! depIterationExists(2))
+          assert(noteControl(1).getValue(EventCollector.Throw) == "n2")
+
+          setControlValueWithEventSearchNested(topValueControl.effectiveId, "updated-top-1")
+          assert(mirroredTopControl(1).getValue(EventCollector.Throw) == "updated-top-1")
+
+          // Remove last remaining iteration (`min="0"`, 1 -> 0): nested XBL container/model must be destroyed
+          performSectionAction(depSection, "fr-remove", row = 1.some)
+          separateClientEvents()
+
+          assert(! depIterationExists(1))
+          assert(depModelCount == 0)
+
+          // Update top-level control while repeated section has 0 iterations, then add an iteration back (0 -> 1)
+          setControlValueWithEventSearchNested(topValueControl.effectiveId, "updated-top-2")
+
+          val repeaterAddId =
+            ControlsIterator(depSection, includeSelf = false)
+              .collectFirst { case c if c.staticControl.staticId == "fr-repeater-add" => c.effectiveId }
+              .get
+
+          activateControlWithEvent(repeaterAddId)
+          separateClientEvents()
+
+          assert(depIterationExists(1))
+          assert(depModelCount == 1)
+          assert(mirroredTopControl(1).getValue(EventCollector.Throw) == "updated-top-2")
         }
       }
     }

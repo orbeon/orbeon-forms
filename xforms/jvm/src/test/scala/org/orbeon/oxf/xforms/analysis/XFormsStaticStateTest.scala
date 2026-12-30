@@ -18,8 +18,10 @@ import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.processor.ProcessorUtils
 import org.orbeon.oxf.test.ResourceManagerSupport
 import org.orbeon.oxf.xforms.*
+import org.orbeon.oxf.xforms.analysis.controls.{LHHA, SelectionControlTrait}
 import org.orbeon.oxf.xforms.model.{XFormsInstance, XFormsModel}
 import org.orbeon.oxf.xforms.state.XFormsStateManager
+import org.orbeon.oxf.xml.dom.Converter.*
 import org.orbeon.xforms.XFormsId
 import org.orbeon.xforms.XFormsId.buildEffectiveId
 import org.scalatest.funspec.AnyFunSpecLike
@@ -84,6 +86,12 @@ class XFormsStaticStateTest extends ResourceManagerSupport with AnyFunSpecLike {
 
   private def requireValueUpdate(effectiveId: String)(implicit dependencies: XPathDependencies, partAnalysis: PartAnalysis): Boolean =
     dependencies.requireValueUpdate(partAnalysis.getControlAnalysis(XFormsId.getPrefixedId(effectiveId)), XFormsId.getEffectiveIdSuffixParts(effectiveId))
+
+  private def requireLHHAUpdate(effectiveId: String, lhha: LHHA)(implicit dependencies: XPathDependencies, partAnalysis: PartAnalysis): Boolean =
+    dependencies.requireLHHAUpdate(partAnalysis.getControlAnalysis(XFormsId.getPrefixedId(effectiveId)), lhha, XFormsId.getEffectiveIdSuffixParts(effectiveId))
+
+  private def requireItemsetUpdate(effectiveId: String)(implicit dependencies: XPathDependencies, partAnalysis: PartAnalysis): Boolean =
+    dependencies.requireItemsetUpdate(partAnalysis.getControlAnalysis(XFormsId.getPrefixedId(effectiveId)).asInstanceOf[SelectionControlTrait], XFormsId.getEffectiveIdSuffixParts(effectiveId))
 
   describe("XForms static state analysis") {
 
@@ -463,5 +471,152 @@ class XFormsStaticStateTest extends ResourceManagerSupport with AnyFunSpecLike {
 
     assertMatrix(List(false, false, false, false, false, true, false, true))
   }
+
+    it("must clean up destroyed repeated models in XPath dependencies (#7506)") {
+      assume(Version.isPE)
+
+      val doc =
+        <xh:html
+            xmlns:xf="http://www.w3.org/2002/xforms"
+            xmlns:xh="http://www.w3.org/1999/xhtml"
+            xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+            xmlns:xbl="http://www.w3.org/ns/xbl"
+            xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+            xmlns:acme="http://www.acme.com/xbl">
+          <xh:head>
+            <xf:model id="model" xxf:xpath-analysis="true">
+              <xf:instance id="instance">
+                <instance>
+                  <item/>
+                </instance>
+              </xf:instance>
+            </xf:model>
+            <xbl:xbl>
+              <xbl:binding id="acme-bar" element="acme|bar" xxbl:mode="binding">
+                <xbl:implementation>
+                  <xf:model id="acme-bar-model">
+                    <xf:instance id="acme-bar-instance">
+                      <bar>
+                        <val/>
+                        <opt/>
+                      </bar>
+                    </xf:instance>
+                  </xf:model>
+                </xbl:implementation>
+                <xbl:template>
+                  <xf:group model="acme-bar-model">
+                    <xf:input ref="val" id="acme-bar-input">
+                      <xf:label ref="../val"/>
+                    </xf:input>
+                    <xf:select1 ref="val" id="acme-bar-select">
+                      <xf:itemset ref="../opt">
+                        <xf:label ref="."/>
+                        <xf:value ref="."/>
+                      </xf:itemset>
+                    </xf:select1>
+                  </xf:group>
+                </xbl:template>
+              </xbl:binding>
+            </xbl:xbl>
+          </xh:head>
+          <xh:body>
+            <xf:repeat ref="item" id="item-repeat">
+              <acme:bar ref="." id="bar-1"/>
+            </xf:repeat>
+          </xh:body>
+        </xh:html>.toDocument
+
+      val staticState = PartAnalysisBuilder.createFromDocument(doc)(XFormsStateManager.newIndentedLogger)._2
+
+      implicit val dependencies: PathMapXPathDependencies = new PathMapXPathDependencies(mockDocument(staticState))
+      implicit val partAnalysis: PartAnalysis             = staticState.topLevelPart
+
+      var seq = 0
+      def nextSeq(): Int = {
+        seq += 1
+        seq
+      }
+
+      def newRepeatedModel(iteration: Int): (XFormsModel, XFormsInstance) = {
+        val m    = mockModel(buildEffectiveId("bar-1≡acme-bar-model", List(iteration)), nextSeq())
+        val inst = mockInstance(buildEffectiveId("bar-1≡acme-bar-instance", List(iteration)), m)
+        Mockito.when(m.instancesIterator).thenReturn(Iterator.single(inst))
+        (m, inst)
+      }
+
+      def moveRepeatedModel(m: XFormsModel, inst: XFormsInstance, newIteration: Int): Unit = {
+        Mockito.when(m.effectiveId).thenReturn(buildEffectiveId("bar-1≡acme-bar-model", List(newIteration)))
+        Mockito.when(inst.effectiveId).thenReturn(buildEffectiveId("bar-1≡acme-bar-instance", List(newIteration)))
+      }
+
+      def checkUpdatesAt(iteration: Int): List[Boolean] = {
+        val inputId  = buildEffectiveId("bar-1≡acme-bar-input", List(iteration))
+        val selectId = buildEffectiveId("bar-1≡acme-bar-select", List(iteration))
+        List(
+          requireBindingUpdate(inputId),
+          requireValueUpdate(inputId),
+          requireLHHAUpdate(inputId, LHHA.Label),
+          requireItemsetUpdate(selectId)
+        )
+      }
+
+      // 1. Only destroyed iteration's model was marked structurally changed, then destroyed while iteration 2 shifts to 1
+      locally {
+        val (m1, _)     = newRepeatedModel(1)
+        val (m2, inst2) = newRepeatedModel(2)
+
+        dependencies.markStructuralChangeTest(m1)
+        dependencies.modelDestruct(m1)
+        moveRepeatedModel(m2, inst2, 1)
+
+        withRefresh {
+          assert(checkUpdatesAt(1) == List(false, false, false, false))
+        }
+      }
+
+      // 2. Both repeated models marked structurally changed, then first destroyed and second shifted to 1
+      locally {
+        val (m1, _)     = newRepeatedModel(1)
+        val (m2, inst2) = newRepeatedModel(2)
+
+        dependencies.markStructuralChangeTest(m1)
+        dependencies.markStructuralChangeTest(m2)
+        dependencies.modelDestruct(m1)
+        moveRepeatedModel(m2, inst2, 1)
+
+        withRefresh {
+          assert(checkUpdatesAt(1) == List(true, true, true, true))
+        }
+      }
+
+      // 3. Both repeated models marked structurally changed, then second destroyed (exercises opposite HashSet ordering)
+      locally {
+        val (m1, _) = newRepeatedModel(1)
+        val (m2, _) = newRepeatedModel(2)
+
+        dependencies.markStructuralChangeTest(m1)
+        dependencies.markStructuralChangeTest(m2)
+        dependencies.modelDestruct(m2)
+
+        withRefresh {
+          assert(checkUpdatesAt(1) == List(true, true, true, true))
+        }
+      }
+
+      // 4. Value change on destroyed iteration's instance, then destroyed while iteration 2 shifts to 1
+      locally {
+        val (m1, inst1) = newRepeatedModel(1)
+        val (m2, inst2) = newRepeatedModel(2)
+
+        dependencies.markValueChangedTest(inst1, EmptyNamespaces, "val")
+        dependencies.markValueChangedTest(inst1, EmptyNamespaces, "opt")
+        dependencies.modelDestruct(m1)
+        moveRepeatedModel(m2, inst2, 1)
+
+        withRefresh {
+          assert(checkUpdatesAt(1) == List(false, false, false, false))
+        }
+      }
+    }
   }
 }

@@ -1252,7 +1252,7 @@
 
     <xsl:template match="fr:process-call" mode="within-action-2018.2">
 
-        <xsl:variable name="process-scope" select="@scope/string()" as="xs:string"/>
+        <xsl:variable name="process-scope" select="(@scope/string()[normalize-space() != ''], 'oxf.fr.detail.process')[1]" as="xs:string"/>
         <xsl:variable name="process-name"  select="@name/string()"  as="xs:string"/>
 
         <xxf:log

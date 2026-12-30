@@ -90,6 +90,8 @@ object FormRunnerRename {
         xpathStringMaybeWithVarReplacement.contains(s"""'$oldName'""") ||
         xpathStringMaybeWithVarReplacement.contains(s""""$oldName""")
       ) && (
+        SaxonUtils.containsFnWithParam(expr, FRControlStringValueName, 1, oldName, 0) ||
+        SaxonUtils.containsFnWithParam(expr, FRControlTypedValueName,  1, oldName, 0) ||
         SaxonUtils.containsFnWithParam(expr, FRControlStringValueName, 2, oldName, 0) ||
         SaxonUtils.containsFnWithParam(expr, FRControlTypedValueName,  2, oldName, 0) ||
         SaxonUtils.containsFnWithParam(expr, FRControlStringValueName, 3, oldName, 2) ||

@@ -951,7 +951,8 @@ trait ControlOps extends ResourcesOps {
 
       // Below we use local name tests because within metadata, email templates now use non-namespaced elements for
       // template parameters, while in other places we used namespaced elements.
-      val params = (ctx.viewContainerElem :: ctx.metadataRootElemOpt.toList) descendant "param"
+      val params =
+        (ctx.viewContainerElem :: ctx.metadataRootElemOpt.toList ++ (ctx.modelElemOpt.toList / SubmissionTest)) descendant "param"
 
       params child "controlName"   filter
         (_.stringValue == oldName) foreach
@@ -1168,6 +1169,18 @@ trait ControlOps extends ResourcesOps {
       newActions descendant * att
         (ValueTest || RefTest || ItemsTest || LabelTest || HintTest || ConditionTest) foreach
         (renameNodeContent(_, avt = false))
+
+      newActions descendant * att
+        (QName("location") || QName("message")) foreach
+        (renameNodeContent(_, avt = true))
+
+      val syncActions =
+        ctx.modelElemOpt.toList child ((FR -> "synchronize-repeated-content") || (FB -> "synchronize-repeated-content"))
+
+      syncActions descendantOrSelf * att
+        (LeftTest || RightTest) filter
+        (_.stringValue == oldName) foreach
+        updateNode(newName)
     }
 
     // Update legacy actions
@@ -1220,6 +1233,9 @@ trait ControlOps extends ResourcesOps {
     // In model (submissions)
     ctx.modelElemOpt.foreach(renameInNode(_, ModelRenameMappings))
 
+    ctx.modelElemOpt.toList / SubmissionTest / ((XF -> "header") || (FB -> "header")) / (XFValueTest || (FB -> "value")) att ValueTest foreach
+      (renameNodeContent(_, avt = false))
+
     // In body (controls)
     renameInNode(ctx.viewContainerElem, BodyRenameMappings)
 
@@ -1251,8 +1267,10 @@ trait ControlOps extends ResourcesOps {
 
   private val ExpressionsVarNames = Set("control-value", "response-items", "item-label", "item-value", "item-hint")
 
+  private val SubmissionTest: Test = FBSubmissionTest || (XF -> "submission")
+
   private val ModelRenameMappings: List[(Test, NodeInfo => Boolean, List[String], List[String])] = List(
-    (FBSubmissionTest                                                     , _ => true, List("resource")                                                     , Nil),
+    (SubmissionTest                                                       , _ => true, List("resource")                                                     , Nil),
   )
 
   private val BodyRenameMappings: List[(Test, NodeInfo => Boolean, List[String], List[String])] = List(

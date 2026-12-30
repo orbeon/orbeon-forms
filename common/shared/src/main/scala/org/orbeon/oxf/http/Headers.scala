@@ -111,7 +111,7 @@ object Headers {
   //   other means.
   // - We are not able to properly proxy directly a content-encoded response, so we don't proxy the relevant headers.
   private val HeadersToRemove = Set("connection", "transfer-encoding", ContentLength, ContentType) map (_.toLowerCase)
-  val RequestHeadersToRemove  = HeadersToRemove ++ List("host", "cookie", "cookie2", "accept-encoding")
+  val RequestHeadersToRemove  = HeadersToRemove ++ List("host", "cookie", "cookie2", "accept-encoding", OrbeonTokenLower)
   val ResponseHeadersToRemove = HeadersToRemove ++ List("set-cookie", "set-cookie2", "content-encoding")
 
   val EmptyHeaders: Map[String, List[String]] = Map.empty

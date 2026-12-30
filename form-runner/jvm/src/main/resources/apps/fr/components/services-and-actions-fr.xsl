@@ -83,15 +83,6 @@
 
     </xsl:function>
 
-    <xsl:function name="fr:build-context-att" as="attribute()?">
-        <xsl:param name="elem"    as="element()"/>
-        <xsl:param name="context" as="xs:string?"/>
-
-         <xsl:if test="$context = 'current-iteration'">
-             <xsl:attribute name="context">xxf:get-document-attribute($current-action-id, '<xsl:value-of select="fr:build-context-param($elem/..)"/>')</xsl:attribute>
-         </xsl:if>
-    </xsl:function>
-
     <xsl:function name="fr:build-context-param" as="xs:string">
         <xsl:param name="elem" as="element()"/>
         <xsl:value-of select="concat('iteration-context-', count($elem/ancestor-or-self::fr:data-iterate))"/>
@@ -919,10 +910,11 @@
         <xsl:param tunnel="yes" name="model-id"     as="xs:string"/>
         <xsl:param tunnel="yes" name="library-name" as="xs:string?"/>
 
-        <xsl:variable name="to-control-name" select="@control/string()"      as="xs:string"/>
-        <xsl:variable name="value-expr"      select="@value/string()"        as="xs:string"/>
-        <xsl:variable name="at"              select="@at/string()"           as="xs:string?"/>
-        <xsl:variable name="section-name"    select="@section-name/string()[normalize-space() != '']" as="xs:string?"/>
+        <xsl:variable name="to-control-name"       select="@control/string()"      as="xs:string"/>
+        <xsl:variable name="value-expr"            select="@value/string()"        as="xs:string"/>
+        <xsl:variable name="at"                    select="@at/string()"           as="xs:string?"/>
+        <xsl:variable name="section-name"          select="@section-name/string()[normalize-space() != '']" as="xs:string?"/>
+        <xsl:variable name="use-iteration-context" select="@expression-context = 'current-iteration'" as="xs:boolean"/>
 
         <xxf:log
             class="fr-action-impl"
@@ -934,7 +926,15 @@
         </xxf:log>
 
         <xf:action class="fr-action-impl">
+            <xsl:if test="$use-iteration-context">
+                <xf:var
+                    name="iteration-context"
+                    value="xxf:get-document-attribute($current-action-id, '{fr:build-context-param(..)}')"/>
+            </xsl:if>
             <xf:var name="value" value="{frf:replaceVarReferencesWithFunctionCallsForAction(. , $value-expr, false(), $library-name, $fr-form-model-vars, ())}">
+                <xsl:if test="$use-iteration-context">
+                    <xsl:attribute name="context">$iteration-context</xsl:attribute>
+                </xsl:if>
                 <xsl:if test="$is-restricted-form">
                     <xsl:attribute name="xxf:functions" select="'restricted'"/>
                 </xsl:if>
@@ -1274,8 +1274,9 @@
 
         <xsl:param tunnel="yes" name="library-name" as="xs:string?"/>
 
-        <xsl:variable name="location" select="@location/string()" as="xs:string"/>
-        <xsl:variable name="target"   select="@target/string()"   as="xs:string?"/>
+        <xsl:variable name="location"              select="@location/string()" as="xs:string"/>
+        <xsl:variable name="target"                select="@target/string()"   as="xs:string?"/>
+        <xsl:variable name="use-iteration-context" select="@expression-context = 'current-iteration'" as="xs:boolean"/>
 
         <xxf:log
             class="fr-action-impl"
@@ -1286,16 +1287,26 @@
             <xf:property name="action-type"  value="'{name(.)}'"/>
         </xxf:log>
 
-        <!-- Prefer `<xf:load>` to `fr:run-process(…, 'navigate(…))`, as the latter builds a process (string) with
-             XPath, which requires escaping, and is thus more error-prone -->
-        <xf:load resource="{frf:replaceVarReferencesWithFunctionCallsForAction(. , $location, true(), $library-name, $fr-form-model-vars, ())}" class="fr-action-impl">
-            <xsl:if test="$is-restricted-form">
-                <xsl:attribute name="xxf:functions" select="'restricted'"/>
+        <xf:action class="fr-action-impl">
+            <xsl:if test="$use-iteration-context">
+                <xf:var
+                    name="iteration-context"
+                    value="xxf:get-document-attribute($current-action-id, '{fr:build-context-param(..)}')"/>
             </xsl:if>
-            <xsl:if test="exists($target)">
-                <xsl:attribute name="xxf:target" select="$target"/>
-            </xsl:if>
-        </xf:load>
+            <!-- Prefer `<xf:load>` to `fr:run-process(…, 'navigate(…))`, as the latter builds a process (string) with
+                 XPath, which requires escaping, and is thus more error-prone -->
+            <xf:load resource="{frf:replaceVarReferencesWithFunctionCallsForAction(. , $location, true(), $library-name, $fr-form-model-vars, ())}">
+                <xsl:if test="$use-iteration-context">
+                    <xsl:attribute name="context">$iteration-context</xsl:attribute>
+                </xsl:if>
+                <xsl:if test="$is-restricted-form">
+                    <xsl:attribute name="xxf:functions" select="'restricted'"/>
+                </xsl:if>
+                <xsl:if test="exists($target)">
+                    <xsl:attribute name="xxf:target" select="$target"/>
+                </xsl:if>
+            </xf:load>
+        </xf:action>
 
     </xsl:template>
 
@@ -1351,10 +1362,11 @@
         <xsl:param tunnel="yes" name="model-id"     as="xs:string"/>
         <xsl:param tunnel="yes" name="library-name" as="xs:string?"/>
 
-        <xsl:variable name="to-control-name" select="@control/string()" as="xs:string"/>
-        <xsl:variable name="value-expr"      select="@value/string()"   as="xs:string"/>
-        <xsl:variable name="at"              select="@at/string()"      as="xs:string?"/>
-        <xsl:variable name="section-name"    select="@section-name/string()[normalize-space() != '']" as="xs:string?"/>
+        <xsl:variable name="to-control-name"       select="@control/string()" as="xs:string"/>
+        <xsl:variable name="value-expr"            select="@value/string()"   as="xs:string"/>
+        <xsl:variable name="at"                    select="@at/string()"      as="xs:string?"/>
+        <xsl:variable name="section-name"          select="@section-name/string()[normalize-space() != '']" as="xs:string?"/>
+        <xsl:variable name="use-iteration-context" select="@expression-context = 'current-iteration'" as="xs:boolean"/>
 
         <xxf:log
             class="fr-action-impl"
@@ -1366,7 +1378,15 @@
         </xxf:log>
 
         <xf:action class="fr-action-impl">
+            <xsl:if test="$use-iteration-context">
+                <xf:var
+                    name="iteration-context"
+                    value="xxf:get-document-attribute($current-action-id, '{fr:build-context-param(..)}')"/>
+            </xsl:if>
             <xf:var name="value" value="{frf:replaceVarReferencesWithFunctionCallsForAction(. , $value-expr, false(), $library-name, $fr-form-model-vars, ())}">
+                <xsl:if test="$use-iteration-context">
+                    <xsl:attribute name="context">$iteration-context</xsl:attribute>
+                </xsl:if>
                 <xsl:if test="$is-restricted-form">
                     <xsl:attribute name="xxf:functions" select="'restricted'"/>
                 </xsl:if>
@@ -1395,7 +1415,10 @@
     </xsl:template>
 
     <xsl:template match="fr:alert" mode="within-action-2018.2">
-        <xsl:param tunnel="yes" name="library-name"          as="xs:string?"/>
+        <xsl:param tunnel="yes" name="library-name" as="xs:string?"/>
+
+        <xsl:variable name="use-iteration-context" select="@expression-context = 'current-iteration'" as="xs:boolean"/>
+
         <xxf:log
             class="fr-action-impl"
             name="orbeon.action"
@@ -1405,8 +1428,16 @@
             <xf:property name="action-type"  value="'{name(.)}'"/>
         </xxf:log>
         <xf:action class="fr-action-impl">
+            <xsl:if test="$use-iteration-context">
+                <xf:var
+                    name="iteration-context"
+                    value="xxf:get-document-attribute($current-action-id, '{fr:build-context-param(..)}')"/>
+            </xsl:if>
             <xf:var name="message"><xsl:value-of select="frf:replaceVarReferencesWithFunctionCallsForAction(. , @message, true(), $library-name, $fr-form-model-vars, ())"/></xf:var>
             <xf:message value="xxf:evaluate-avt($message)">
+                <xsl:if test="$use-iteration-context">
+                    <xsl:attribute name="context">$iteration-context</xsl:attribute>
+                </xsl:if>
                 <xsl:if test="$is-restricted-form">
                     <xsl:attribute name="xxf:functions" select="'restricted'"/>
                 </xsl:if>

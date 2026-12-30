@@ -70,6 +70,7 @@
         <positive-duration>Anna positiivinen kesto</positive-duration>
         <sensitive-custom-property>Arkaluonteisia ominaisuuksia ja salaisuuksia ei voi tallentaa selkokielisinä Mukautettuihin ominaisuuksiin. Määritä käyttäjän salaisuudet kohdassa Salaus ja salaisuudet tai palvelinominaisuudet niiden omissa asetuksissa tai tiedostossa properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Anna välilyönnein tai pilkuin erotetut JNDI-tietolähteiden nimet, * kaikille tietolähteille, tai jätä tyhjäksi</database-service-datasources>
+        <http-service-allowed-urls>Anna HTTP/HTTPS-URL-etuliitteet tai -mallit (esim. https://api.example.com/v1 tai https://*.example.com), * mille tahansa ulkoiselle osoitteelle tai jätä tyhjäksi</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>Rajoittamaton</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>Tietokantapalvelut</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>HTTP-palvelut</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>Syöttömuodot</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>Sallitut tietolähteet tietokantapalveluille</label>
         <hint>Välilyönnein tai pilkuin erotetut JNDI-tietolähteiden nimet tai &lt;code&gt;*&lt;/code&gt; kaikkien tietolähteiden sallimiseksi &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>Sallitut ulkoiset HTTP-palveluiden URL-osoitteet</label>
+        <hint>Ulkoiset HTTP/HTTPS-URL-etuliitteet tai -mallit (esim. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; tai &lt;code&gt;https://*.example.com&lt;/code&gt;), tai &lt;code&gt;*&lt;/code&gt; salliaksesi minkä tahansa ulkoisen URL-osoitteen &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>Muokattavat tilat</editable>
         <review>Katselutila</review>

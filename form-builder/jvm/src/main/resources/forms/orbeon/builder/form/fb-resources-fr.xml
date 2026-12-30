@@ -1688,6 +1688,7 @@
         <resource>
             <label>URL de la ressource</label>
             <hint>URL HTTP auquel réside le service</hint>
+            <disallowed-alert>Cette URL de service n'est pas autorisée pour ce formulaire</disallowed-alert>
         </resource>
         <method>
             <label>Méthode</label>
@@ -2551,6 +2552,7 @@
             <unresolved-service>L''action « {0} » référence un service inconnu « {1} »</unresolved-service>
             <database-services-disabled>Le service de base de données « {0} » n'est pas autorisé car les services de base de données sont désactivés pour ce formulaire</database-services-disabled>
             <disallowed-database-service-datasource>Le service de base de données « {0} » fait référence à la source de données « {1} », qui n'est pas autorisée pour ce formulaire</disallowed-database-service-datasource>
+            <disallowed-http-service-url>Le service HTTP ou le contrôle « {0} » fait référence à l'URL « {1} », qui n'est pas autorisée pour ce formulaire</disallowed-http-service-url>
             <invalid-xml-schema>Schéma XML intégré invalide : {0}</invalid-xml-schema>
             <invalid-permissions>Configuration des permissions invalide : {0}</invalid-permissions>
             <unknown-detail-button>La barre de boutons « {0} » référence un bouton inconnu « {1} »</unknown-detail-button>

@@ -13,21 +13,22 @@
  */
 package org.orbeon.oxf.http
 
-import org.apache.hc.client5.http.HttpRoute
+import org.apache.hc.client5.http.{DnsResolver, HttpRoute, SystemDefaultDnsResolver}
 import org.apache.hc.client5.http.auth.*
 import org.apache.hc.client5.http.classic.methods.*
 import org.apache.hc.client5.http.config.ConnectionConfig
 import org.apache.hc.client5.http.cookie.CookieStore
 import org.apache.hc.client5.http.entity.EntityBuilder
+import org.apache.hc.client5.http.impl.DefaultRedirectStrategy
 import org.apache.hc.client5.http.impl.auth.{BasicAuthCache, BasicCredentialsProvider, BasicScheme, NTLMScheme}
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder
 import org.apache.hc.client5.http.impl.io.{PoolingHttpClientConnectionManager, PoolingHttpClientConnectionManagerBuilder}
-import org.apache.hc.client5.http.protocol.HttpClientContext
+import org.apache.hc.client5.http.protocol.{HttpClientContext, RedirectStrategy}
 import org.apache.hc.client5.http.routing.HttpRoutePlanner
 import org.apache.hc.client5.http.ssl.{DefaultClientTlsStrategy, DefaultHostnameVerifier, NoopHostnameVerifier}
 import org.apache.hc.core5.http.io.entity.EntityUtils
 import org.apache.hc.core5.http.protocol.HttpContext
-import org.apache.hc.core5.http.{ClassicHttpRequest, ContentType, HttpHost}
+import org.apache.hc.core5.http.{ClassicHttpRequest, ContentType, HttpHost, HttpRequest, HttpResponse as HcHttpResponse}
 import org.apache.hc.core5.ssl.SSLContexts
 import org.orbeon.connection.StreamedContent
 import org.orbeon.io.IOUtils.*
@@ -63,9 +64,12 @@ abstract class ApacheHttpClient(settings: HttpClientSettings)
   ): org.orbeon.oxf.http.HttpResponse = {
 
     // https://github.com/orbeon/orbeon-forms/issues/7794
-    val (uriNoUserInfo, uriCredentials) = {
+    val rawUri = URI.create(url)
 
-      val rawUri = URI.create(url)
+    // Enforce active outbound HTTP URL & non-public IP policy before pool checkout or socket connection
+    validateTargetUriAndDns(rawUri)
+
+    val (uriNoUserInfo, uriCredentials) = {
 
       val uriCredentials =
         rawUri.getUserInfo.trimAllToOpt.flatMap { userInfo =>
@@ -139,6 +143,10 @@ abstract class ApacheHttpClient(settings: HttpClientSettings)
 
       // Set the cookie store
       httpClientBuilder.setDefaultCookieStore(cookieStore)
+
+      // Validate redirect targets against any active outbound HTTP policy
+      if (OutboundHttpRestriction.currentPolicyOpt.isDefined)
+        httpClientBuilder.setRedirectStrategy(RestrictedRedirectStrategy)
     }
 
     val httpClient = httpClientBuilder.build()
@@ -335,11 +343,73 @@ abstract class ApacheHttpClient(settings: HttpClientSettings)
       // Pooling connection manager with limits removed
       val connManager = PoolingHttpClientConnectionManagerBuilder.create()
         .setTlsSocketStrategy(sslSocketFactory)
+        .setDnsResolver(RestrictedDnsResolver)
         .setMaxConnTotal(Integer.MAX_VALUE)
         .setMaxConnPerRoute(Integer.MAX_VALUE)
         .setDefaultConnectionConfig(connectionConfig)
         .build()
       connManager
+    }
+
+    def isProxiedHost(host: String): Boolean =
+      proxyHost.isDefined && ! proxyExclude.exists(re => (host ne null) && host.matches(re))
+
+    def isConfiguredProxyHost(host: String): Boolean =
+      proxyHost.exists(ph => (host ne null) && ph.getHostName.equalsIgnoreCase(host))
+
+    def validateTargetUriAndDns(targetUri: URI): Unit = {
+      OutboundHttpRestriction.verifyUriAllowed(targetUri)
+      if (OutboundHttpRestriction.currentPolicyOpt.exists(! _.allowPrivateIps)) {
+        val host = Option(targetUri.getHost).getOrElse("")
+        if (! isProxiedHost(host)) {
+          val resolved = SystemDefaultDnsResolver.INSTANCE.resolve(host)
+          OutboundHttpRestriction.verifyResolvedAddressesAllowed(host, resolved)
+        }
+      }
+    }
+
+    object RestrictedDnsResolver extends DnsResolver {
+      def resolve(host: String): Array[InetAddress] = {
+        val checkNonPublic =
+          OutboundHttpRestriction.currentPolicyOpt.exists(! _.allowPrivateIps) &&
+          ! isConfiguredProxyHost(host)
+        if (checkNonPublic && org.orbeon.oxf.util.IpAddressClassifier.isKnownNonPublicHost(host))
+          OutboundHttpRestriction.verifyResolvedAddressesAllowed(host, Array.empty)
+        val addresses = SystemDefaultDnsResolver.INSTANCE.resolve(host)
+        if (checkNonPublic)
+          OutboundHttpRestriction.verifyResolvedAddressesAllowed(host, addresses)
+        addresses
+      }
+
+      def resolveCanonicalHostname(host: String): String =
+        SystemDefaultDnsResolver.INSTANCE.resolveCanonicalHostname(host)
+    }
+
+    object RestrictedRedirectStrategy extends RedirectStrategy {
+      def isRedirected(
+        request : HttpRequest,
+        response: HcHttpResponse,
+        context : HttpContext
+      ): Boolean =
+        DefaultRedirectStrategy.INSTANCE.isRedirected(request, response, context)
+
+      def getLocationURI(
+        request : HttpRequest,
+        response: HcHttpResponse,
+        context : HttpContext
+      ): URI = {
+        val locationUri = DefaultRedirectStrategy.INSTANCE.getLocationURI(request, response, context)
+        validateTargetUriAndDns(locationUri)
+        locationUri
+      }
+
+      override def isRedirectAllowed(
+        currentTarget: HttpHost,
+        newTarget    : HttpHost,
+        redirect     : HttpRequest,
+        context      : HttpContext
+      ): Boolean =
+        DefaultRedirectStrategy.INSTANCE.isRedirectAllowed(currentTarget, newTarget, redirect, context)
     }
 
     val (proxyHost, proxyExclude, proxyCredentials) = {

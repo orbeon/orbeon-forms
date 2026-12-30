@@ -31,11 +31,13 @@ import org.orbeon.oxf.fr.XMLNames.{FRServiceCallTest, XFBindTest, XFInstanceTest
 import org.orbeon.oxf.fr.permission.*
 import org.orbeon.oxf.fr.process.ProcessEditorUI
 import org.orbeon.oxf.fr.process.SimpleProcess.{currentXFormsDocumentId, evaluateString}
+import org.orbeon.oxf.externalcontext.SafeRequestContext
 import org.orbeon.oxf.http.Headers
+import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.MarkupUtils.*
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.oxf.util.{ContentTypes, CoreCrossPlatformSupport, Mediatypes, PathUtils}
+import org.orbeon.oxf.util.{AllowedExternalUrls, ContentTypes, CoreCrossPlatformSupport, Mediatypes, PathUtils}
 import org.orbeon.oxf.xforms.action.XFormsAPI
 import org.orbeon.oxf.xforms.action.XFormsAPI.*
 import org.orbeon.oxf.xforms.action.actions.XXFormsInvalidateInstanceAction
@@ -2663,8 +2665,17 @@ object FormBuilderXPathApi {
         else
           FormRunnerAllowedInternalPaths.allowedInternalPaths("*", "*")
 
+      val effectiveAllowedExternalUrls =
+        if (canScopeToEdited)
+          FormRunnerAllowedExternalUrls.allowedExternalUrls(rawApp, rawForm)
+        else
+          FormRunnerAllowedExternalUrls.allowedExternalUrls("*", "*")
+
       def doSubmit(): Unit =
-        InternalServiceRestrictionContext.withRestrictedPolicy(effectiveAllowedInternalPaths) {
+        InternalServiceRestrictionContext.withRestrictedPolicy(
+          effectiveAllowedInternalPaths,
+          effectiveAllowedExternalUrls
+        ) {
           Dispatch.dispatchEvent(new XFormsSubmitEvent(submission), EventCollector.Throw)
         }
 
@@ -2673,6 +2684,35 @@ object FormBuilderXPathApi {
       else
         doSubmit()
     }
+  }
+
+  //@XPathFunction
+  def isHttpServiceResourceAllowedForForm(formOrModelElem: NodeInfo, rawResourceAvt: String): Boolean =
+    isServiceResourceAllowedForForm(formOrModelElem, rawResourceAvt, allowEchoScheme = true)
+
+  //@XPathFunction
+  def isChoicesServiceResourceAllowedForForm(rawResourceAvt: String): Boolean =
+    isServiceResourceAllowedForForm(FormBuilderDocContext().formDefinitionRootElem, rawResourceAvt, allowEchoScheme = false)
+
+  private def isServiceResourceAllowedForForm(
+    formOrModelElem: NodeInfo,
+    rawResourceAvt : String,
+    allowEchoScheme: Boolean
+  ): Boolean = {
+    val (rawApp, rawForm) = extractEditedAppForm(formOrModelElem)
+    val effApp            = rawApp.trimAllToOpt.getOrElse(PropertySet.StarToken)
+    val effForm           = rawForm.trimAllToOpt.getOrElse(PropertySet.StarToken)
+    val internalPolicy    = FormRunnerAllowedInternalPaths.allowedInternalPaths(effApp, effForm)
+    val externalPolicy    = FormRunnerAllowedExternalUrls.allowedExternalUrlsForAuthoring(AppForm(rawApp, rawForm))
+    val servicePrefixOpt  =
+      scala.util.Try(SafeRequestContext(CoreCrossPlatformSupport.externalContext).servicePrefix).toOption
+    AllowedExternalUrls.isResourceAvtAllowedForAuthoring(
+      rawAvt               = rawResourceAvt,
+      allowedInternalPaths = internalPolicy,
+      allowedExternalUrls  = externalPolicy,
+      allowEchoScheme      = allowEchoScheme,
+      servicePrefixOpt     = servicePrefixOpt
+    )
   }
 
   private def extractEditedAppForm(formOrModelElem: NodeInfo): (String, String) = {

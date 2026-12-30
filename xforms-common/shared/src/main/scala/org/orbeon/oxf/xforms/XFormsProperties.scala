@@ -20,6 +20,8 @@ object XFormsProperties {
   val FunctionLibraryProperty                         = "function-library"
   val AllowedFunctionsProperty                        = "allowed-functions"
   val AllowedInternalPathsProperty                    = "allowed-internal-paths"
+  val AllowedExternalUrlsProperty                     = "allowed-external-urls"
+  val AllowPrivateIpsProperty                         = "allow-private-ips"
   val XblSupportProperty                              = "xbl-support"
   val UploadSupportProperty                           = "upload-support"
 
@@ -195,6 +197,8 @@ object XFormsProperties {
       PropertyDefinition(FunctionLibraryProperty,                         "",                          propagateToClient = false),
       PropertyDefinition(AllowedFunctionsProperty,                        "",                          propagateToClient = false),
       PropertyDefinition(AllowedInternalPathsProperty,                    "",                          propagateToClient = false),
+      PropertyDefinition(AllowedExternalUrlsProperty,                     "",                          propagateToClient = false),
+      PropertyDefinition(AllowPrivateIpsProperty,                         false,                       propagateToClient = false),
       PropertyDefinition(XblSupportProperty,                              "",                          propagateToClient = false),
       PropertyDefinition(UploadSupportProperty,                           "",                          propagateToClient = false),
       PropertyDefinition(ReadonlyAppearanceStaticSelectProperty,          "full",                      propagateToClient = false),

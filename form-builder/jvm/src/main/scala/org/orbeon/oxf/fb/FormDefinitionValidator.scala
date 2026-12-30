@@ -25,10 +25,11 @@ import org.orbeon.oxf.fr.permission.*
 import org.orbeon.oxf.fr.process.{ProcessEditorParams, ProcessEditorUI, ProcessInterpreter, ProcessParser}
 import org.orbeon.oxf.fr.process.ProcessEditorParams.*
 import org.orbeon.oxf.fr.process.ProcessParser.{ActionNode, ConditionNode, ExprNode, GroupNode}
-import org.orbeon.oxf.fr.{AppForm, ButtonsEditorUI, FormRunner, FormRunnerDatabaseServiceAccess, FormRunnerDocContext, Names, NodeInfoCell, SchemaOps}
+import org.orbeon.oxf.fr.{AppForm, ButtonsEditorUI, FormRunner, FormRunnerAllowedExternalUrls, FormRunnerAllowedInternalPaths, FormRunnerDatabaseServiceAccess, FormRunnerDocContext, Names, NodeInfoCell, SchemaOps}
+import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory, XPath}
+import org.orbeon.oxf.util.{AllowedExternalUrls, IndentedLogger, LoggerFactory, XPath}
 import org.orbeon.oxf.xforms.action.XFormsAPI.inScopeContainingDocumentOpt
 import org.orbeon.oxf.xforms.analysis.model.DependencyAnalyzer
 import org.orbeon.oxf.xforms.analysis.model.DependencyAnalyzer.BindNode
@@ -270,6 +271,17 @@ object ValidationIssue {
     val blocking   : Boolean            = false
     val code       : String             = "disallowed-database-service-datasource"
     val controlName: Option[String]     = None
+  }
+
+  case class DisallowedHttpServiceUrl(
+    targetName    : String,
+    resource      : String,
+    controlNameOpt: Option[String] = None
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Error
+    val blocking   : Boolean            = false
+    val code       : String             = "disallowed-http-service-url"
+    val controlName: Option[String]     = controlNameOpt
   }
 
   case class InvalidXmlSchema(
@@ -1525,6 +1537,73 @@ object FormDefinitionValidator {
             issues += DisallowedDatabaseServiceDatasource(serviceName, ds)
         }
       }
+    }
+
+    // 4c. HTTP service submissions, databound controls, and external instances URL policy
+    val lookupApp         = formApp.trimAllToOpt.getOrElse(PropertySet.StarToken)
+    val lookupForm        = formName.trimAllToOpt.getOrElse(PropertySet.StarToken)
+    val internalUrlPolicy = FormRunnerAllowedInternalPaths.allowedInternalPaths(lookupApp, lookupForm)
+    val externalUrlPolicy = FormRunnerAllowedExternalUrls.allowedExternalUrlsForAuthoring(AppForm(formApp, formName))
+
+    val allHeadModels =
+      (ctx.formDefinitionRootElem / (XH -> "head") descendant (XF -> "model")).toList
+
+    for {
+      modelElem <- allHeadModels
+      sub       <- (modelElem / ServiceSubmissionTest).toList
+      isDbService =
+        sub.attValueOpt("class").exists(_.splitTo[List]().contains(ServiceEditorUI.DatabaseServiceClass)) ||
+          sub.attValueOpt("resource").exists(_.trimAllToEmpty.endsWith("/fr/service/custom/orbeon/database"))
+      if ! isDbService
+      rawRes    <- sub.attValueOpt("resource").orElse(sub.attValueOpt("action")).flatMap(_.trimAllToOpt)
+      if ! AllowedExternalUrls.isResourceAvtAllowedForAuthoring(
+        rawAvt               = rawRes,
+        allowedInternalPaths = internalUrlPolicy,
+        allowedExternalUrls  = externalUrlPolicy,
+        allowEchoScheme      = true
+      )
+    } locally {
+      val serviceName =
+        sub.idOpt
+          .map(_.stripSuffix("-submission"))
+          .getOrElse("http-service")
+      issues += DisallowedHttpServiceUrl(serviceName, rawRes)
+    }
+
+    for {
+      modelElem <- allHeadModels
+      inst      <- (modelElem / (FBInstanceTest || XFInstanceTest)).toList
+      rawRes    <- inst.attValueOpt("src").orElse(inst.attValueOpt("resource")).flatMap(_.trimAllToOpt)
+      if ! AllowedExternalUrls.isResourceAvtAllowedForAuthoring(
+        rawAvt               = rawRes,
+        allowedInternalPaths = internalUrlPolicy,
+        allowedExternalUrls  = externalUrlPolicy,
+        allowEchoScheme      = false
+      )
+    } locally {
+      val instName = inst.idOpt.getOrElse("instance")
+      issues += DisallowedHttpServiceUrl(instName, rawRes)
+    }
+
+    val DataboundControlTest: Test = (FR -> "databound-select1") || (FR -> "databound-select1-search")
+    for {
+      viewBody <- ctx.viewContainerElemOpt.toList
+      elem     <- (viewBody descendant DataboundControlTest).toList
+      if ! FormRunner.isSectionTemplateContent(elem)
+      rawRes   <- elem.attValueOpt("resource").flatMap(_.trimAllToOpt)
+      if ! AllowedExternalUrls.isResourceAvtAllowedForAuthoring(
+        rawAvt               = rawRes,
+        allowedInternalPaths = internalUrlPolicy,
+        allowedExternalUrls  = externalUrlPolicy,
+        allowEchoScheme      = false
+      )
+    } locally {
+      val ctrlName =
+        elem.idOpt
+          .flatMap(frc.controlNameFromIdOpt)
+          .orElse(elem.idOpt)
+          .getOrElse(elem.localname)
+      issues += DisallowedHttpServiceUrl(ctrlName, rawRes, Some(ctrlName))
     }
 
     // 5. `<fr:synchronize-repeated-content left="..." right="...">` and `<fr:map left="..." right="..."/>`
@@ -3397,6 +3476,14 @@ object FormDefinitionValidator {
           "Database service \"{0}\" references datasource \"{1}\", which is not allowed for this form",
           serviceName,
           datasource
+        )
+
+      case DisallowedHttpServiceUrl(targetName, resource, _) =>
+        formatWith(
+          "disallowed-http-service-url",
+          "HTTP service or control \"{0}\" references URL \"{1}\", which is not allowed for this form",
+          targetName,
+          resource
         )
 
       case InvalidXmlSchema(details) =>

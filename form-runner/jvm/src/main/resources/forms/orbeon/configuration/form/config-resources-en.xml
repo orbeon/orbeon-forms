@@ -70,6 +70,7 @@
         <positive-duration>Enter a positive duration</positive-duration>
         <sensitive-custom-property>Sensitive properties and secrets cannot be stored in plaintext in Custom Properties. Configure user-defined secrets in Encryption &amp; Secrets, or server properties in their dedicated settings or properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Enter space- or comma-separated JNDI datasource names, * for any datasource, or leave blank</database-service-datasources>
+        <http-service-allowed-urls>Enter HTTP/HTTPS URL prefixes or patterns (e.g. https://api.example.com/v1 or https://*.example.com), * for any external URL, or leave blank</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>Unlimited</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>Database Services</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>HTTP Services</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>Input Masks</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>Allowed Database Service Datasources</label>
         <hint>Space- or comma-separated JNDI datasource names, or &lt;code&gt;*&lt;/code&gt; to allow any datasource &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>Allowed External HTTP Service URLs</label>
+        <hint>External HTTP/HTTPS URL prefixes or patterns (e.g. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; or &lt;code&gt;https://*.example.com&lt;/code&gt;), or &lt;code&gt;*&lt;/code&gt; to allow any external URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>Editable modes</editable>
         <review>Review mode</review>

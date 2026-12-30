@@ -21,9 +21,9 @@ import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.Logging.*
 import org.orbeon.oxf.util.ReflectionUtils.loadClassByName
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.oxf.util.{AllowedInternalPaths, IndentedLogger, NumberUtils, WhitespaceMatching}
+import org.orbeon.oxf.util.{AllowedExternalUrls, AllowedInternalPaths, IndentedLogger, NumberUtils, WhitespaceMatching}
 import org.orbeon.oxf.xforms.*
-import org.orbeon.oxf.xforms.XFormsProperties.{AllowedFunctionsProperty, AllowedInternalPathsProperty, FunctionLibraryProperty, XblSupportProperty}
+import org.orbeon.oxf.xforms.XFormsProperties.{AllowPrivateIpsProperty, AllowedExternalUrlsProperty, AllowedFunctionsProperty, AllowedInternalPathsProperty, FunctionLibraryProperty, XblSupportProperty}
 import org.orbeon.oxf.xforms.analysis.controls.*
 import org.orbeon.oxf.xforms.analysis.controls.SelectionControlUtil.TopLevelItemsetQNames
 import org.orbeon.oxf.xforms.analysis.model.*
@@ -113,7 +113,21 @@ object PartAnalysisBuilder {
         .orElse(parent.map(_.allowedInternalPaths))
         .getOrElse(AllowedInternalPaths.DenyAll)
 
-    val partAnalysisCtx = StaticPartAnalysisImpl(staticProperties, parent, startScope, metadata, xblSupport, functionLibrary, allowedFunctions, allowedInternalPaths)
+    val allowPrivateIpsOpt =
+      staticStateDocument.nonDefaultProperties.get(AllowPrivateIpsProperty)
+        .map(_._1)
+        .flatMap(_.trimAllToOpt)
+        .map(_.equalsIgnoreCase("true"))
+
+    val allowedExternalUrls =
+      staticStateDocument.nonDefaultProperties.get(AllowedExternalUrlsProperty)
+        .map(_._1)
+        .flatMap(_.trimAllToOpt)
+        .map(AllowedExternalUrls.parse(_, allowPrivateIps = allowPrivateIpsOpt.getOrElse(parent.exists(_.allowedExternalUrls.allowPrivateIps))))
+        .orElse(parent.map(p => allowPrivateIpsOpt.fold(p.allowedExternalUrls)(p.allowedExternalUrls.withAllowPrivateIps)))
+        .getOrElse(AllowedExternalUrls.DenyAll.withAllowPrivateIps(allowPrivateIpsOpt.getOrElse(false)))
+
+    val partAnalysisCtx = StaticPartAnalysisImpl(staticProperties, parent, startScope, metadata, xblSupport, functionLibrary, allowedFunctions, allowedInternalPaths, allowedExternalUrls)
     analyze(partAnalysisCtx, staticStateDocument.rootControl)
 
     if (XFormsGlobalProperties.getDebugLogXPathAnalysis)

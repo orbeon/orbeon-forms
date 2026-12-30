@@ -1687,6 +1687,7 @@
         <resource>
             <label>Resource URL</label>
             <hint>HTTP URL at which the service reside</hint>
+            <disallowed-alert>This service URL is not allowed for this form</disallowed-alert>
         </resource>
         <method>
             <label>Method</label>
@@ -2550,6 +2551,7 @@
             <unresolved-service>Action "{0}" references unknown service "{1}"</unresolved-service>
             <database-services-disabled>Database service "{0}" is not allowed because database services are disabled for this form</database-services-disabled>
             <disallowed-database-service-datasource>Database service "{0}" references datasource "{1}", which is not allowed for this form</disallowed-database-service-datasource>
+            <disallowed-http-service-url>HTTP service or control "{0}" references URL "{1}", which is not allowed for this form</disallowed-http-service-url>
             <invalid-xml-schema>Invalid inline XML Schema: {0}</invalid-xml-schema>
             <invalid-permissions>Invalid permissions configuration: {0}</invalid-permissions>
             <unknown-detail-button>Button bar "{0}" references unknown button "{1}"</unknown-detail-button>

@@ -201,8 +201,8 @@
                     </xsl:choose>
                 </xsl:template>
 
-                <!-- Remove xxf:functions, xxf:allowed-functions, xxf:internal-services, and xxf:allowed-internal-paths -->
-                <xsl:template match="@xxf:functions | @xxf:allowed-functions | @xxf:internal-services | @xxf:allowed-internal-paths"/>
+                <!-- Remove xxf:functions, xxf:allowed-functions, xxf:internal-services, xxf:allowed-internal-paths, xxf:allowed-external-urls, and xxf:allow-private-ips -->
+                <xsl:template match="@xxf:functions | @xxf:allowed-functions | @xxf:internal-services | @xxf:allowed-internal-paths | @xxf:allowed-external-urls | @xxf:allow-private-ips"/>
 
             </xsl:stylesheet>
         </p:input>

@@ -20,7 +20,7 @@ import org.orbeon.connection.{ConnectionContextSupport, ConnectionResultT, Strea
 import org.orbeon.oxf.externalcontext.SafeRequestContext
 import org.orbeon.oxf.http.Headers.{ContentType, firstItemIgnoreCase}
 import org.orbeon.oxf.http.HttpMethod.HttpMethodsWithRequestBody
-import org.orbeon.oxf.http.StatusCode
+import org.orbeon.oxf.http.{OutboundHttpRestriction, StatusCode}
 import org.orbeon.oxf.util.Logging.*
 import org.orbeon.oxf.util.{AllowedInternalPaths, Connection, IndentedLogger}
 import org.orbeon.oxf.xforms.analytics.{SubmissionCategory, XFormsAnalyticsSupport}
@@ -66,12 +66,18 @@ class RegularSubmission(submission: XFormsModelSubmission)
         )
       )
 
-    BaseSubmission.checkInternalServiceUrlAllowed(
+    val effectivePolicyOpt = BaseSubmission.effectiveServicePolicyOpt(submission)
+
+    BaseSubmission.checkServiceUrlAllowed(
       submission           = submission,
       submissionParameters = submissionParameters,
       absoluteResolvedURL  = absoluteResolvedURL,
-      servicePrefix        = safeRequestCtx.servicePrefix
+      servicePrefix        = safeRequestCtx.servicePrefix,
+      policyOpt            = effectivePolicyOpt
     )
+
+    val outboundHttpPolicyOpt =
+      effectivePolicyOpt.map(_.toOutboundHttpPolicy(safeRequestCtx.servicePrefix))
 
     val evaluatedCustomHeaders =
       OutboundHttpSubmissionContext.withTargetUriIfHttp(absoluteResolvedURL) {
@@ -84,7 +90,7 @@ class RegularSubmission(submission: XFormsModelSubmission)
 
     val filteredCustomHeaders =
       if (
-        BaseSubmission.isInternalServicesRestricted(submission) &&
+        effectivePolicyOpt.isDefined &&
         Connection.findInternalUrl(absoluteResolvedURL.normalize, safeRequestCtx.servicePrefix).isDefined
       )
         AllowedInternalPaths.filterInternalCustomHeaders(evaluatedCustomHeaders)
@@ -168,20 +174,22 @@ class RegularSubmission(submission: XFormsModelSubmission)
         val asyncDetailsLogger  = IndentedLogger.withNewIndentation(detailsLogger)
 
         val connectIo =
-          Connection.connectAsync(
-            method           = submissionParameters.httpMethod,
-            url              = absoluteResolvedURL,
-            credentials      = submissionParameters.credentialsOpt,
-            content          = messageBody.map(StreamedContent.asyncFromBytes(_, firstItemIgnoreCase(headers, ContentType))),
-            headers          = headers,
-            loadState        = true,
-            logBody          = BaseSubmission.isLogBody
-          )(
-            logger           = asyncDetailsLogger,
-            safeRequestCtx   = safeRequestCtx,
-            connectionCtx    = ConnectionContextSupport.findContext(Map.empty),
-            resourceResolver = submission.containingDocument.staticState.resourceResolverOpt
-          )
+          OutboundHttpRestriction.withPolicyOpt(outboundHttpPolicyOpt) {
+            Connection.connectAsync(
+              method           = submissionParameters.httpMethod,
+              url              = absoluteResolvedURL,
+              credentials      = submissionParameters.credentialsOpt,
+              content          = messageBody.map(StreamedContent.asyncFromBytes(_, firstItemIgnoreCase(headers, ContentType))),
+              headers          = headers,
+              loadState        = true,
+              logBody          = BaseSubmission.isLogBody
+            )(
+              logger           = asyncDetailsLogger,
+              safeRequestCtx   = safeRequestCtx,
+              connectionCtx    = ConnectionContextSupport.findContext(Map.empty),
+              resourceResolver = submission.containingDocument.staticState.resourceResolverOpt
+            )
+          }
 
         Right(
           IO.defer {
@@ -193,7 +201,14 @@ class RegularSubmission(submission: XFormsModelSubmission)
                 IO.pure(res)
               case Left(t) =>
                 recordAnalytics(startNs, succeeded = false)
-                IO.raiseError(t)
+                IO.raiseError(
+                  BaseSubmission.mapOutboundBlockedException(
+                    submission           = submission,
+                    submissionParameters = submissionParameters,
+                    fallbackUri          = absoluteResolvedURL,
+                    throwable            = t
+                  )(asyncIndentedLogger)
+                )
             }
           }
         )
@@ -201,27 +216,34 @@ class RegularSubmission(submission: XFormsModelSubmission)
         val startNs = System.nanoTime()
         try {
           val cxr =
-            Connection.connectNow(
-              method           = submissionParameters.httpMethod,
-              url              = absoluteResolvedURL,
-              credentials      = submissionParameters.credentialsOpt,
-              content          = messageBody.map(StreamedContent.fromBytes(_, firstItemIgnoreCase(headers, ContentType))),
-              headers          = headers,
-              loadState        = true,
-              saveState        = true,
-              logBody          = BaseSubmission.isLogBody
-            )(
-              logger           = detailsLogger,
-              externalContext  = externalContext,
-              resourceResolver = submission.containingDocument.staticState.resourceResolverOpt
-            )
+            OutboundHttpRestriction.withPolicyOpt(outboundHttpPolicyOpt) {
+              Connection.connectNow(
+                method           = submissionParameters.httpMethod,
+                url              = absoluteResolvedURL,
+                credentials      = submissionParameters.credentialsOpt,
+                content          = messageBody.map(StreamedContent.fromBytes(_, firstItemIgnoreCase(headers, ContentType))),
+                headers          = headers,
+                loadState        = true,
+                saveState        = true,
+                logBody          = BaseSubmission.isLogBody
+              )(
+                logger           = detailsLogger,
+                externalContext  = externalContext,
+                resourceResolver = submission.containingDocument.staticState.resourceResolverOpt
+              )
+            }
           val res = createConnectResult(cxr)
           recordAnalytics(startNs, isSuccessResult(res, cxr))
           Left(res)
         } catch {
           case NonFatal(t) =>
             recordAnalytics(startNs, succeeded = false)
-            throw t
+            throw BaseSubmission.mapOutboundBlockedException(
+              submission           = submission,
+              submissionParameters = submissionParameters,
+              fallbackUri          = absoluteResolvedURL,
+              throwable            = t
+            )
         }
       }
     )

@@ -70,6 +70,7 @@
         <positive-duration>Inserire una durata positiva</positive-duration>
         <sensitive-custom-property>Le proprietà sensibili e i segreti non possono essere salvati in chiaro nelle Proprietà personalizzate. Configura i segreti definiti dall'utente in Crittografia e segreti, oppure le proprietà del server nelle rispettive impostazioni o in properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Inserire i nomi delle origini dati JNDI separati da spazi o virgole, * per qualsiasi origine dati, oppure lasciare vuoto</database-service-datasources>
+        <http-service-allowed-urls>Inserire prefissi o modelli di URL HTTP/HTTPS (es. https://api.example.com/v1 o https://*.example.com), * per qualsiasi URL esterno, oppure lasciare vuoto</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>Illimitato</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>Servizi di database</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>Servizi HTTP</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>Maschere di input</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>Origini dati consentite per i servizi di database</label>
         <hint>Nomi di origini dati JNDI separati da spazi o virgole, oppure &lt;code&gt;*&lt;/code&gt; per consentire qualsiasi origine dati &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>URL esterni consentiti per i servizi HTTP</label>
+        <hint>Prefissi o modelli di URL HTTP/HTTPS esterni (es. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; o &lt;code&gt;https://*.example.com&lt;/code&gt;), oppure &lt;code&gt;*&lt;/code&gt; per consentire qualsiasi URL esterno &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>Modalità modificabili</editable>
         <review>Modalità revisione</review>

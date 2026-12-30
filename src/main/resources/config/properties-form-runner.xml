@@ -855,6 +855,13 @@
     <property as="xs:boolean" name="oxf.fr.service.database.enable.orbeon.configuration"           value="false"/>
     <property as="xs:string"  name="oxf.fr.service.database.datasources.*.*"                       value=""/>
 
+    <!-- External HTTP services URL allowlist (secure by default; internal paths governed by allowed-internal-paths) -->
+    <property as="xs:string"  name="oxf.fr.service.http.allowed-urls.*.*"                          value=""/>
+    <property as="xs:string"  name="oxf.fr.service.http.allowed-urls.orbeon-features.nobel-prizes" value="https://api.nobelprize.org/2.1/nobelPrizes"/>
+    <property as="xs:string"  name="oxf.fr.service.http.allowed-urls.orbeon-features.controls"     value="https://rickandmortyapi.com/api/character"/>
+    <!-- Boot-only: whether restricted external HTTP calls may resolve or connect to non-public (loopback/link-local/private) IPs -->
+    <property as="xs:boolean" name="oxf.fr.service.http.allow-private-ips.*.*"                     value="false"/>
+
     <property as="xs:string"  name="oxf.fr.landing.cards">
       [
         {

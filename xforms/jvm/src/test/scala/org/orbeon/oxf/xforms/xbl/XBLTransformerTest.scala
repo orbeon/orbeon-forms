@@ -60,6 +60,7 @@ class XBLTransformerTest extends AnyFunSpec with XMLSupport with ResourceManager
     def functionLibrary: FunctionLibrary = XFormsFunctionLibrary
     def allowedFunctions: AllowedFunctions = AllowedFunctions.Default
     def allowedInternalPaths: AllowedInternalPaths = AllowedInternalPaths.DenyAll
+    def allowedExternalUrls: org.orbeon.oxf.util.AllowedExternalUrls = org.orbeon.oxf.util.AllowedExternalUrls.DenyAll
     def whitelistedFunctionLibrary: FunctionLibrary = functionLibrary
 
     def startScope: Scope = ???

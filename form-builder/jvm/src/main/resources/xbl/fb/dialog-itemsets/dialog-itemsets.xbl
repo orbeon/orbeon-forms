@@ -340,7 +340,11 @@
                     <xf:bind
                         ref="service-resource"
                         xxf:whitespace="trim"
-                        required="../choices-source = 'service'"/>
+                        required="../choices-source = 'service'">
+                        <xf:constraint
+                            id="fb-sel-service-resource-allowed-constraint"
+                            value="../choices-source != 'service' or xxf:is-blank(.) or fbf:isChoicesServiceResourceAllowedForForm(.)"/>
+                    </xf:bind>
                     <xf:bind
                         ref="service-items | service-label | service-value"
                         type="xxf:XPath2"
@@ -753,6 +757,9 @@
                                             id="fb-sel-service-resource">
                                             <xf:label ref="xxf:r('dialog-http-services.resource.label', '|fr-form-resources|')"/>
                                             <xf:hint  ref="xxf:r('dialog-http-services.resource.hint',  '|fr-form-resources|')"/>
+                                            <xf:alert
+                                                ref="xxf:r('dialog-http-services.resource.disallowed-alert', '|fr-form-resources|')"
+                                                validation="fb-sel-service-resource-allowed-constraint"/>
                                             <xf:alert ref="xxf:r('alerts.required',                     '|fr-form-resources|')"/>
                                         </xf:input>
                                     </fr:c>

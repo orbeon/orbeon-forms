@@ -1661,6 +1661,7 @@
         <resource>
             <label>URL сервиса</label>
             <hint>Адрес HTTP расположения сервиса</hint>
+            <disallowed-alert>Этот URL сервиса не разрешён для данной формы</disallowed-alert>
         </resource>
         <method>
             <label>Метод</label>
@@ -2524,6 +2525,7 @@
             <unresolved-service>Действие «{0}» ссылается на неизвестную службу «{1}»</unresolved-service>
             <database-services-disabled>Сервис баз данных «{0}» не разрешён, так как сервисы баз данных отключены для этой формы</database-services-disabled>
             <disallowed-database-service-datasource>Сервис баз данных «{0}» ссылается на источник данных «{1}», который не разрешён для этой формы</disallowed-database-service-datasource>
+            <disallowed-http-service-url>HTTP-сервис или элемент управления «{0}» ссылается на URL «{1}», который не разрешён для данной формы</disallowed-http-service-url>
             <invalid-xml-schema>Недопустимая встроенная XML-схема: {0}</invalid-xml-schema>
             <invalid-permissions>Недопустимая конфигурация прав доступа: {0}</invalid-permissions>
             <unknown-detail-button>Панель кнопок «{0}» ссылается на неизвестную кнопку «{1}»</unknown-detail-button>

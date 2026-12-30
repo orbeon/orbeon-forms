@@ -360,7 +360,7 @@
             <xf:var name="fr-service-headers-instance"  value="xxf:instance('fr-service-headers-instance')"/>
         </xsl:if>
         <xsl:copy>
-            <xsl:copy-of select="@* except (@resource | @ref | @replace | @instance | @xxf:instance | @serialization | @xxf:functions | @xxf:allowed-functions | @xxf:internal-services | @xxf:allowed-internal-paths)"/>
+            <xsl:copy-of select="@* except (@resource | @ref | @replace | @instance | @xxf:instance | @serialization | @xxf:functions | @xxf:allowed-functions | @xxf:internal-services | @xxf:allowed-internal-paths | @xxf:allowed-external-urls | @xxf:allow-private-ips)"/>
             <xsl:if test="$is-restricted-form">
                 <xsl:attribute name="xxf:functions"         select="'restricted'"/>
                 <xsl:attribute name="xxf:internal-services" select="'restricted'"/>

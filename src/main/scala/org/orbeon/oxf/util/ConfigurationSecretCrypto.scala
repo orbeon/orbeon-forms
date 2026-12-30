@@ -125,10 +125,13 @@ object ConfigurationSecretCrypto {
   private val DeprecatedEnvVarEnabledProperty     : String = "oxf.xpath.environment-variable.enabled"
   private val XFormsAllowedFunctionsProperty      : String = "oxf.xforms.allowed-functions"
   private val XFormsAllowedInternalPathsProperty  : String = "oxf.xforms.allowed-internal-paths"
+  private val XFormsAllowedExternalUrlsProperty   : String = "oxf.xforms.allowed-external-urls"
+  private val XFormsAllowPrivateIpsProperty       : String = "oxf.xforms.allow-private-ips"
   private val XFormsFunctionLibraryProperty       : String = "oxf.xforms.function-library"
   private val XFormsXblSupportProperty            : String = "oxf.xforms.xbl-support"
   private val FrAllowedFunctionsPrivateProperty   : String = "oxf.fr.detail.formula.allowed-functions.private"
   private val FrAllowedInternalPathsProperty      : String = "oxf.fr.detail.service.allowed-internal-paths"
+  private val FrHttpServiceAllowPrivateIpsProperty: String = "oxf.fr.service.http.allow-private-ips"
 
   private def matchesExactOrPrefix(trimmedName: String, baseName: String): Boolean =
     trimmedName == baseName || trimmedName.startsWith(baseName + ".")
@@ -142,12 +145,15 @@ object ConfigurationSecretCrypto {
       trimmed == GeneralPasswordProperty                                ||
       trimmed.startsWith(CryptoPropertyPrefix)                          ||
       matchesExactOrPrefix(trimmed, DeprecatedEnvVarEnabledProperty)    ||
-      matchesExactOrPrefix(trimmed, XFormsAllowedFunctionsProperty)     ||
-      matchesExactOrPrefix(trimmed, XFormsAllowedInternalPathsProperty) ||
-      matchesExactOrPrefix(trimmed, XFormsFunctionLibraryProperty)      ||
-      matchesExactOrPrefix(trimmed, XFormsXblSupportProperty)           ||
-      matchesExactOrPrefix(trimmed, FrAllowedFunctionsPrivateProperty)  ||
-      matchesExactOrPrefix(trimmed, FrAllowedInternalPathsProperty)
+      matchesExactOrPrefix(trimmed, XFormsAllowedFunctionsProperty)       ||
+      matchesExactOrPrefix(trimmed, XFormsAllowedInternalPathsProperty)   ||
+      matchesExactOrPrefix(trimmed, XFormsAllowedExternalUrlsProperty)    ||
+      matchesExactOrPrefix(trimmed, XFormsAllowPrivateIpsProperty)        ||
+      matchesExactOrPrefix(trimmed, XFormsFunctionLibraryProperty)        ||
+      matchesExactOrPrefix(trimmed, XFormsXblSupportProperty)             ||
+      matchesExactOrPrefix(trimmed, FrAllowedFunctionsPrivateProperty)    ||
+      matchesExactOrPrefix(trimmed, FrAllowedInternalPathsProperty)       ||
+      matchesExactOrPrefix(trimmed, FrHttpServiceAllowPrivateIpsProperty)
   }
 
   def canonicalAadString(

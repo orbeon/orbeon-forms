@@ -263,6 +263,14 @@
         name="allowed-internal-paths"
         as="xs:string"
         select="frf:allowedInternalPathsProperty($app, $form, $property-profile-opt)"/>
+    <xsl:variable
+        name="allowed-external-urls"
+        as="xs:string"
+        select="frf:allowedExternalUrlsProperty($app, $form, $property-profile-opt)"/>
+    <xsl:variable
+        name="allow-private-ips"
+        as="xs:boolean"
+        select="frf:allowPrivateIpsProperty($app, $form, $property-profile-opt)"/>
 
     <!-- Theme selection -->
     <xsl:variable
@@ -1027,6 +1035,12 @@
             <xsl:attribute
                 name="xxf:allowed-internal-paths"
                 select="if ($is-restricted-form) then $allowed-internal-paths else '*'"/>
+            <xsl:attribute
+                name="xxf:allowed-external-urls"
+                select="if ($is-restricted-form) then $allowed-external-urls else '*'"/>
+            <xsl:attribute
+                name="xxf:allow-private-ips"
+                select="if ($is-restricted-form) then $allow-private-ips else true()"/>
 
             <!-- Override if specified -->
             <xsl:copy-of select="@xxf:xpath-analysis"/>
@@ -1501,13 +1515,15 @@
         match="xf:bind/@xxf:nonrelevant[$disable-relevant or $disable-calculate]"
         mode="#all"/>
 
-    <!-- Strip any author-provided xxf:functions, xxf:allowed-functions, xxf:internal-services, or xxf:allowed-internal-paths attribute -->
+    <!-- Strip any author-provided xxf:functions, xxf:allowed-functions, xxf:internal-services, xxf:allowed-internal-paths, xxf:allowed-external-urls, or xxf:allow-private-ips attribute -->
     <xsl:template
         match="
             @xxf:functions[$is-restricted-form]              |
             @xxf:allowed-functions[$is-restricted-form]      |
             @xxf:internal-services[$is-restricted-form]      |
-            @xxf:allowed-internal-paths[$is-restricted-form]"
+            @xxf:allowed-internal-paths[$is-restricted-form] |
+            @xxf:allowed-external-urls[$is-restricted-form]  |
+            @xxf:allow-private-ips[$is-restricted-form]"
         mode="#all"/>
 
     <!-- User actions in candidate models -->

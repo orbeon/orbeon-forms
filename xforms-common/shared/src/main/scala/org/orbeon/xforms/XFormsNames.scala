@@ -367,6 +367,8 @@ object XFormsNames {
   val XXFORMS_ALLOWED_FUNCTIONS_QNAME = xxformsQName("allowed-functions")
   val XXFORMS_INTERNAL_SERVICES_QNAME = xxformsQName("internal-services")
   val XXFORMS_ALLOWED_INTERNAL_PATHS_QNAME = xxformsQName("allowed-internal-paths")
+  val XXFORMS_ALLOWED_EXTERNAL_URLS_QNAME = xxformsQName("allowed-external-urls")
+  val XXFORMS_ALLOW_PRIVATE_IPS_QNAME = xxformsQName("allow-private-ips")
 
   val STATIC_STATE_PROPERTIES_QNAME = QName("properties")
 

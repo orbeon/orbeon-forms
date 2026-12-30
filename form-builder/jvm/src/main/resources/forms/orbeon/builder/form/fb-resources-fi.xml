@@ -1663,6 +1663,7 @@
         <resource>
             <label>Resurssi URL</label>
             <hint>HTTP URL jolla palvelu sijaitsee</hint>
+            <disallowed-alert>Tämä palvelun URL-osoite ei ole sallittu tälle lomakkeelle</disallowed-alert>
         </resource>
         <method>
             <label>Metodi</label>
@@ -2526,6 +2527,7 @@
             <unresolved-service>Toiminto "{0}" viittaa tuntemattomaan palveluun "{1}"</unresolved-service>
             <database-services-disabled>Tietokantapalvelu "{0}" ei ole sallittu, koska tietokantapalvelut on poistettu käytöstä tälle lomakkeelle</database-services-disabled>
             <disallowed-database-service-datasource>Tietokantapalvelu "{0}" viittaa tietolähteeseen "{1}", joka ei ole sallittu tälle lomakkeelle</disallowed-database-service-datasource>
+            <disallowed-http-service-url>HTTP-palvelu tai kenttä "{0}" viittaa URL-osoitteeseen "{1}", joka ei ole sallittu tälle lomakkeelle</disallowed-http-service-url>
             <invalid-xml-schema>Virheellinen sisäinen XML-skeema: {0}</invalid-xml-schema>
             <invalid-permissions>Virheellinen käyttöoikeusmääritys: {0}</invalid-permissions>
             <unknown-detail-button>Painikerivi "{0}" viittaa tuntemattomaan painikkeeseen "{1}"</unknown-detail-button>

@@ -70,6 +70,7 @@
         <positive-duration>Введите положительную длительность</positive-duration>
         <sensitive-custom-property>Конфиденциальные свойства и секреты нельзя хранить в открытом виде в разделе «Пользовательские свойства». Настройте пользовательские секреты в разделе «Шифрование и секреты», а свойства сервера — в соответствующих разделах настроек или в properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Введите имена источников данных JNDI через пробел или запятую, * для любого источника данных или оставьте пустым</database-service-datasources>
+        <http-service-allowed-urls>Введите префиксы или шаблоны URL HTTP/HTTPS (например, https://api.example.com/v1 или https://*.example.com), * для любого внешнего URL или оставьте поле пустым</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>Без ограничений</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>Сервисы баз данных</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>HTTP-сервисы</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>Маски ввода</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>Разрешённые источники данных для сервисов баз данных</label>
         <hint>Имена источников данных JNDI через пробел или запятую или &lt;code&gt;*&lt;/code&gt;, чтобы разрешить любой источник данных &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>Разрешённые внешние URL для HTTP-сервисов</label>
+        <hint>Префиксы или шаблоны внешних URL HTTP/HTTPS (например, &lt;code&gt;https://api.example.com/v1&lt;/code&gt; или &lt;code&gt;https://*.example.com&lt;/code&gt;), либо &lt;code&gt;*&lt;/code&gt; для разрешения любого внешнего URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>Редактируемые режимы</editable>
         <review>Режим просмотра</review>

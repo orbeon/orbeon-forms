@@ -70,6 +70,7 @@
         <positive-duration>Geben Sie eine positive Dauer ein</positive-duration>
         <sensitive-custom-property>Sensible Eigenschaften und Geheimnisse dürfen in Benutzerdefinierten Eigenschaften nicht im Klartext gespeichert werden. Konfigurieren Sie benutzerdefinierte Geheimnisse unter Verschlüsselung &amp; Geheimnisse oder Servereigenschaften in deren jeweiligen Einstellungen bzw. in properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Geben Sie durch Leerzeichen oder Kommas getrennte JNDI-Datenquellennamen ein, * für beliebige Datenquellen, oder lassen Sie das Feld leer</database-service-datasources>
+        <http-service-allowed-urls>HTTP/HTTPS-URL-Präfixe oder -Muster eingeben (z. B. https://api.example.com/v1 oder https://*.example.com), * für jede externe URL oder leer lassen</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>Unbegrenzt</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>Datenbankdienste</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>HTTP-Dienste</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>Eingabemasken</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>Zulässige Datenquellen für Datenbankdienste</label>
         <hint>Durch Leerzeichen oder Kommas getrennte JNDI-Datenquellennamen oder &lt;code&gt;*&lt;/code&gt; für beliebige Datenquellen &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>Zulässige externe HTTP-Dienst-URLs</label>
+        <hint>Externe HTTP/HTTPS-URL-Präfixe oder -Muster (z. B. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; oder &lt;code&gt;https://*.example.com&lt;/code&gt;) oder &lt;code&gt;*&lt;/code&gt;, um jede externe URL zuzulassen &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>Bearbeitungsmodi</editable>
         <review>Überprüfungsmodus</review>

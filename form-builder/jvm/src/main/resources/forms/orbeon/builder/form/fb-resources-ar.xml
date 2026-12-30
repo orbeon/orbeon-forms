@@ -1669,6 +1669,7 @@
         <resource>
             <label>عنوان URL للمورد</label>
             <hint>عنوان HTTP URL الذي توجد فيه الخدمة</hint>
+            <disallowed-alert>عنوان URL هذا للخدمة غير مسموح به لهذا النموذج</disallowed-alert>
         </resource>
         <method>
             <label>الطريقة</label>
@@ -2532,6 +2533,7 @@
             <unresolved-service>يشير الإجراء "{0}" إلى خدمة غير معروفة "{1}"</unresolved-service>
             <database-services-disabled>خدمة قاعدة البيانات "{0}" غير مسموح بها لأن خدمات قواعد البيانات معطّلة لهذا النموذج</database-services-disabled>
             <disallowed-database-service-datasource>تشير خدمة قاعدة البيانات "{0}" إلى مصدر البيانات "{1}" غير المسموح به لهذا النموذج</disallowed-database-service-datasource>
+            <disallowed-http-service-url>خدمة HTTP أو عنصر التحكم "{0}" يشير إلى عنوان URL "{1}" غير المسموح به لهذا النموذج</disallowed-http-service-url>
             <invalid-xml-schema>مخطط XML المضمن غير صالح: {0}</invalid-xml-schema>
             <invalid-permissions>إعدادات الأذونات غير صالحة: {0}</invalid-permissions>
             <unknown-detail-button>يشير شريط الأزرار "{0}" إلى زر غير معروف "{1}"</unknown-detail-button>

@@ -70,6 +70,7 @@
         <positive-duration>أدخل مدة موجبة</positive-duration>
         <sensitive-custom-property>لا يمكن تخزين الخصائص الحساسة والأسرار كنص عادي في الخصائص المخصصة. قم بتكوين الأسرار المعرّفة من قِبل المستخدم في التشفير والأسرار، أو خصائص الخادم في إعداداتها المخصصة أو في properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>أدخل أسماء مصادر بيانات JNDI مفصولة بمسافات أو فواصل، أو * لأي مصدر بيانات، أو اتركه فارغاً</database-service-datasources>
+        <http-service-allowed-urls>أدخل بادئات أو أنماط عناوين URL لبروتوكول HTTP/HTTPS (مثل https://api.example.com/v1 أو https://*.example.com)، أو * لأي عنوان URL خارجي، أو اتركه فارغًا</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>غير محدود</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>خدمات قواعد البيانات</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>خدمات HTTP</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>أقنعة الإدخال</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>مصادر البيانات المسموح بها لخدمات قواعد البيانات</label>
         <hint>أسماء مصادر بيانات JNDI مفصولة بمسافات أو فواصل، أو &lt;code&gt;*&lt;/code&gt; للسماح بأي مصدر بيانات &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>عناوين URL الخارجية المسموح بها لخدمات HTTP</label>
+        <hint>بادئات أو أنماط عناوين URL الخارجية عبر HTTP/HTTPS (مثل &lt;code&gt;https://api.example.com/v1&lt;/code&gt; أو &lt;code&gt;https://*.example.com&lt;/code&gt;)، أو &lt;code&gt;*&lt;/code&gt; للسماح بأي عنوان URL خارجي &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>أوضاع قابلة للتحرير</editable>
         <review>وضع المراجعة</review>

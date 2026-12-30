@@ -13,7 +13,7 @@
  */
 package org.orbeon.oxf.xforms.submission
 
-import org.orbeon.oxf.util.{AllowedInternalPaths, DynamicVariable}
+import org.orbeon.oxf.util.{AllowedExternalUrls, AllowedInternalPaths, DynamicVariable}
 
 
 /**
@@ -29,9 +29,12 @@ object InternalServiceRestrictionContext {
 
   sealed trait PolicyOverride
   object PolicyOverride {
-    case object Unrestricted                                extends PolicyOverride
-    case object DefaultRestricted                           extends PolicyOverride
-    case class  RestrictedWith(paths: AllowedInternalPaths) extends PolicyOverride
+    case object Unrestricted extends PolicyOverride
+    case object DefaultRestricted extends PolicyOverride
+    case class  RestrictedWith(
+      paths       : AllowedInternalPaths,
+      externalUrls: AllowedExternalUrls = AllowedExternalUrls.DenyAll
+    ) extends PolicyOverride
   }
 
   private val overrideDyn = new DynamicVariable[PolicyOverride](initial = None, isInheritable = false)
@@ -45,6 +48,9 @@ object InternalServiceRestrictionContext {
       else              PolicyOverride.DefaultRestricted
     )(body)
 
-  def withRestrictedPolicy[T](allowedInternalPaths: AllowedInternalPaths)(body: => T): T =
-    overrideDyn.withValue(PolicyOverride.RestrictedWith(allowedInternalPaths))(body)
+  def withRestrictedPolicy[T](
+    allowedInternalPaths: AllowedInternalPaths,
+    allowedExternalUrls : AllowedExternalUrls = AllowedExternalUrls.DenyAll
+  )(body: => T): T =
+    overrideDyn.withValue(PolicyOverride.RestrictedWith(allowedInternalPaths, allowedExternalUrls))(body)
 }

@@ -259,6 +259,9 @@ object XFormsCrossPlatformSupport extends XFormsCrossPlatformSupportTrait {
   def openUrlStream(url: URI): InputStream =
     URLFactory.createURL(url).openStream
 
+  def isTemporaryFileUri(uri: URI): Boolean =
+    org.orbeon.io.FileUtils.isTemporaryFileUri(uri)
+
   /**
    * Implement support for XForms 1.1 section "11.9.7 Serialization as multipart/form-data".
    *

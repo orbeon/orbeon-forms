@@ -60,14 +60,16 @@ class CacheableSubmission(submission: XFormsModelSubmission)
         submissionParameters.urlType
       )
 
-    val externalContext = XFormsCrossPlatformSupport.externalContext
-    val safeRequestCtx  = SafeRequestContext(externalContext)
+    val externalContext    = XFormsCrossPlatformSupport.externalContext
+    val safeRequestCtx     = SafeRequestContext(externalContext)
+    val effectivePolicyOpt = BaseSubmission.effectiveServicePolicyOpt(submission)
 
-    BaseSubmission.checkInternalServiceUrlAllowed(
+    BaseSubmission.checkServiceUrlAllowed(
       submission           = submission,
       submissionParameters = submissionParameters,
       absoluteResolvedURL  = URI.create(absoluteResolvedURLString),
-      servicePrefix        = safeRequestCtx.servicePrefix
+      servicePrefix        = safeRequestCtx.servicePrefix,
+      policyOpt            = effectivePolicyOpt
     )
 
     val submissionEffectiveId = submission.effectiveId
@@ -147,7 +149,7 @@ class CacheableSubmission(submission: XFormsModelSubmission)
                   instanceCaching,
                   submissionParameters.isReadonly,
                   staticInstance.exposeXPathTypes,
-                  loadFn(submissionParameters, serializationParameters)
+                  loadFn(submissionParameters, serializationParameters, effectivePolicyOpt)
                 )(IndentedLogger.withNewIndentation(detailsLogger))
 
               // xxx probably not?
@@ -159,7 +161,7 @@ class CacheableSubmission(submission: XFormsModelSubmission)
                   instanceCaching,
                   submissionParameters.isReadonly,
                   staticInstance.exposeXPathTypes,
-                  loadFn(submissionParameters, serializationParameters)
+                  loadFn(submissionParameters, serializationParameters, effectivePolicyOpt)
                 )(detailsLogger)
 
               // xxx probably not?
@@ -243,7 +245,8 @@ class CacheableSubmission(submission: XFormsModelSubmission)
 
   private def loadFn(
     submissionParameters   : SubmissionParameters,
-    serializationParameters: SerializationParameters
+    serializationParameters: SerializationParameters,
+    effectivePolicyOpt     : Option[BaseSubmission.EffectiveServicePolicy]
   )(
     instanceCaching        : InstanceCaching
   )(implicit
@@ -256,10 +259,21 @@ class CacheableSubmission(submission: XFormsModelSubmission)
       // - readonly result
       val updatedSubmissionParameters = submissionParameters.copy(isAsynchronous = false, isReadonly = true)
 
-      val submissionResult =
+      def runRegularConnect =
         new RegularSubmission(submission).connect(updatedSubmissionParameters, serializationParameters) match {
           case Some(Left(connectResult)) => connectResult
           case _                         => throw new IllegalStateException
+        }
+
+      val submissionResult =
+        effectivePolicyOpt match {
+          case Some(policy) =>
+            InternalServiceRestrictionContext.withRestrictedPolicy(
+              policy.allowedInternalPaths,
+              policy.allowedExternalUrls
+            )(runRegularConnect)
+          case None =>
+            InternalServiceRestrictionContext.withUnrestrictedIf(true)(runRegularConnect)
         }
 
       submissionResult match {

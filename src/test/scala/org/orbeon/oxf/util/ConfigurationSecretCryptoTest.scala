@@ -352,13 +352,18 @@ class ConfigurationSecretCryptoTest
         "oxf.xpath.environment-variable.enabled",
         "oxf.xforms.allowed-functions",
         "oxf.xforms.allowed-internal-paths",
+        "oxf.xforms.allowed-external-urls",
+        "oxf.xforms.allow-private-ips",
         "oxf.xforms.function-library",
         "oxf.xforms.xbl-support",
         "oxf.fr.detail.formula.allowed-functions.private",
         "oxf.fr.detail.formula.allowed-functions.private.*.*",
         "oxf.fr.detail.service.allowed-internal-paths.private",
         "oxf.fr.detail.service.allowed-internal-paths.*.*",
-        "oxf.fr.detail.service.allowed-internal-paths.acme.my-form"
+        "oxf.fr.detail.service.allowed-internal-paths.acme.my-form",
+        "oxf.fr.service.http.allow-private-ips",
+        "oxf.fr.service.http.allow-private-ips.*.*",
+        "oxf.fr.service.http.allow-private-ips.acme.my-form"
       )
       for (name <- forbiddenNames) {
         assert(ConfigurationSecretCrypto.isForbiddenDatabaseProperty(name), s"Expected `$name` to be forbidden")
@@ -372,6 +377,8 @@ class ConfigurationSecretCryptoTest
 
       assert(! ConfigurationSecretCrypto.isForbiddenDatabaseProperty("oxf.fr.detail.formula.allowed-functions.*.*"))
       assert(! ConfigurationSecretCrypto.isForbiddenDatabaseProperty("oxf.fr.detail.formula.allowed-functions.acme.my-form"))
+      assert(! ConfigurationSecretCrypto.isForbiddenDatabaseProperty("oxf.fr.service.http.allowed-urls.*.*"))
+      assert(! ConfigurationSecretCrypto.isForbiddenDatabaseProperty("oxf.fr.service.http.allowed-urls.acme.my-form"))
 
       // Unknown / future KEK scheme (`aws-kms`) returns UnsupportedSchemeException and Unreadable status
       val futureKmsEnvelope = "v1:aws-kms:99aabbcc:AQICAHhKmsCiphertextBlob=="

@@ -70,6 +70,7 @@
         <positive-duration>请输入正数时长</positive-duration>
         <sensitive-custom-property>敏感属性和密钥不能以明文形式存储在“自定义属性”中。请在“加密与密钥”中配置用户定义密钥，或在对应的专用设置及 properties-local.xml 中配置服务端属性。</sensitive-custom-property>
         <database-service-datasources>输入以空格或逗号分隔的 JNDI 数据源名称，使用 * 允许任意数据源，或留空</database-service-datasources>
+        <http-service-allowed-urls>输入 HTTP/HTTPS URL 前缀或模式（例如 https://api.example.com/v1 或 https://*.example.com），输入 * 允许任何外部 URL，或留空</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>无限制</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>数据库服务</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>HTTP 服务</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>输入掩码</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>允许的数据库服务数据源</label>
         <hint>以空格或逗号分隔的 JNDI 数据源名称，或使用 &lt;code&gt;*&lt;/code&gt; 允许任意数据源 &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>允许的外部 HTTP 服务 URL</label>
+        <hint>外部 HTTP/HTTPS URL 前缀或模式（例如 &lt;code&gt;https://api.example.com/v1&lt;/code&gt; 或 &lt;code&gt;https://*.example.com&lt;/code&gt;），或输入 &lt;code&gt;*&lt;/code&gt; 以允许任何外部 URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>可编辑模式</editable>
         <review>审阅模式</review>

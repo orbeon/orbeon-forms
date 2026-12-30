@@ -2061,5 +2061,42 @@ class ConfigurationPropertiesTest
         "oxf.fr.service.database.datasources.acme.order" -> "sqlite"
       ))
     }
+
+    it("must round-trip HTTP service allowed-urls properties globally and in app/form override scopes and validate URL patterns") {
+      assert(FormRunnerConfiguration.isValidHttpServiceAllowedUrls(""))
+      assert(FormRunnerConfiguration.isValidHttpServiceAllowedUrls("*"))
+      assert(FormRunnerConfiguration.isValidHttpServiceAllowedUrls("https://api.example.com/v1 https://*.example.org"))
+      assert(! FormRunnerConfiguration.isValidHttpServiceAllowedUrls("ftp://evil.example.com"))
+      assert(! FormRunnerConfiguration.isValidHttpServiceAllowedUrls("https://user:pwd@api.example.com"))
+
+      val inputProps = IOSupport.readOrbeonDom(
+        """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          |    <property as="xs:string" name="oxf.fr.service.http.allowed-urls.*.*"        value="https://api.example.com/v1"/>
+          |    <property as="xs:string" name="oxf.fr.service.http.allowed-urls.acme.order" value="https://orders.acme.com https://*.shipping.example.org"/>
+          |</properties>""".stripMargin
+      )
+
+      val configDoc = FormRunnerConfiguration.propertiesDomToConfigurationDom(inputProps)
+      val globalSec = configDoc.getRootElement.element("curated").element("security")
+      assert(globalSec.element("http-services-allowed-urls").attributeValue("override") == "true")
+      assert(globalSec.element("http-services-allowed-urls").attributeValue("value") == "https://api.example.com/v1")
+
+      val acmeOverride =
+        configDoc.getRootElement.element("app-form-overrides").elements("override")
+          .find(o => o.attributeValue("app") == "acme" && o.attributeValue("form") == "order")
+          .get
+      val acmeSec = acmeOverride.element("curated").element("security")
+      assert(acmeSec.element("http-services-allowed-urls").attributeValue("value") == "https://orders.acme.com https://*.shipping.example.org")
+
+      val outByName =
+        FormRunnerConfiguration.configurationDomToPropertiesDom(configDoc)
+          .getRootElement.elements("property")
+          .map(e => e.attributeValue("name") -> e.attributeValue("value"))
+          .toMap
+      assert(outByName == Map(
+        "oxf.fr.service.http.allowed-urls.*.*"        -> "https://api.example.com/v1",
+        "oxf.fr.service.http.allowed-urls.acme.order" -> "https://orders.acme.com https://*.shipping.example.org"
+      ))
+    }
   }
 }

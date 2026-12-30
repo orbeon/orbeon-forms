@@ -477,21 +477,41 @@ trait XFormsModelInstances {
       UrlRewriteMode.Absolute
     )
 
-  private def checkExternalInstanceUrlAllowed(instance: Instance, absoluteURLString: String): Unit =
+  private def effectiveInstanceOutboundPolicyOpt(
+    instance      : Instance,
+    safeRequestCtx: SafeRequestContext
+  ): Option[org.orbeon.oxf.http.OutboundHttpRestriction.Policy] =
     if (instance.isInternalServicesRestricted) {
-      val ec             = XFormsCrossPlatformSupport.externalContext
-      val safeRequestCtx = SafeRequestContext(ec)
-      val resolvedUri    = URI.create(absoluteURLString)
-      val allowedPaths   = container.partAnalysis.allowedInternalPaths
-      if (! allowedPaths.isUrlAllowed(resolvedUri, safeRequestCtx.servicePrefix, Connection.findInternalUrl)) {
+      val allowedPaths = container.partAnalysis.allowedInternalPaths
+      val allowedExt   = container.partAnalysis.allowedExternalUrls
+      Some(
+        org.orbeon.oxf.http.OutboundHttpRestriction.Policy(
+          isUriAllowed    = allowedExt.isUrlAllowed(_, safeRequestCtx.servicePrefix, Connection.findInternalUrl, allowedPaths),
+          allowPrivateIps = allowedExt.allowPrivateIps
+        )
+      )
+    } else {
+      None
+    }
+
+  private def checkExternalInstanceUrlAllowed(
+    instance         : Instance,
+    absoluteURLString: String,
+    safeRequestCtx   : SafeRequestContext
+  ): Unit =
+    if (instance.isInternalServicesRestricted) {
+      val resolvedUri  = URI.create(absoluteURLString)
+      val allowedPaths = container.partAnalysis.allowedInternalPaths
+      val allowedExt   = container.partAnalysis.allowedExternalUrls
+      if (! allowedExt.isUrlAllowed(resolvedUri, safeRequestCtx.servicePrefix, Connection.findInternalUrl, allowedPaths)) {
         warn(
-          "blocking restricted external instance to disallowed internal service or URI scheme",
+          "blocking restricted external instance to disallowed service URL or URI scheme",
           List(
             "instance id" -> instance.staticId,
             "url"         -> absoluteURLString
           )
         )
-        throw new OXFException(s"External instance URI `$absoluteURLString` is not allowed by internal services policy")
+        throw new OXFException(s"External instance URI `$absoluteURLString` is not allowed by HTTP services policy")
       }
     }
 
@@ -499,26 +519,30 @@ trait XFormsModelInstances {
     val instanceResource = instance.instanceSource.get
     try {
       val absoluteURLString = resolveInstanceURL(instance)
-      checkExternalInstanceUrlAllowed(instance, absoluteURLString)
+      val safeRequestCtx    = SafeRequestContext(XFormsCrossPlatformSupport.externalContext)
+      checkExternalInstanceUrlAllowed(instance, absoluteURLString, safeRequestCtx)
+      val outboundPolicyOpt = effectiveInstanceOutboundPolicyOpt(instance, safeRequestCtx)
 
-      if (instance.cache && ! Instance.isProcessorInputScheme(instanceResource)) {
-        // Instance 1) has `cache` hint and 2) is not `input:*`, so it can be cached
-        // NOTE: We don't allow sharing for `input:*` URLs as the data will likely differ per request
-        val caching = InstanceCaching.fromValues(instance.timeToLive, instance.handleXInclude, absoluteURLString, HttpMethod.GET, None)
-        val documentInfo = XFormsServerSharedInstancesCache.findContentOrLoad(caching, instance.readonly, instance.exposeXPathTypes, loadInstance)
-        indexInstance(new XFormsInstance(selfModel, instance, Some(caching), documentInfo, instance.readonly, _modified = false, valid = true))
-      } else {
-        // Instance cannot be cached
-        // NOTE: Optimizing with `include()` for servlets has limitations, in particular
-        // the proper split between servlet path and path info is not done.
-        // TODO: Temporary. Use `XFormsModelSubmission` to load instances instead
-        if (! PathUtils.urlHasProtocol(instanceResource) && containingDocument.isPortletContainer)
-          throw new UnsupportedOperationException("<xf:instance src=\"\"> with relative path within a portlet")
+      org.orbeon.oxf.http.OutboundHttpRestriction.withPolicyOpt(outboundPolicyOpt) {
+        if (instance.cache && ! Instance.isProcessorInputScheme(instanceResource)) {
+          // Instance 1) has `cache` hint and 2) is not `input:*`, so it can be cached
+          // NOTE: We don't allow sharing for `input:*` URLs as the data will likely differ per request
+          val caching = InstanceCaching.fromValues(instance.timeToLive, instance.handleXInclude, absoluteURLString, HttpMethod.GET, None)
+          val documentInfo = XFormsServerSharedInstancesCache.findContentOrLoad(caching, instance.readonly, instance.exposeXPathTypes, loadInstance)
+          indexInstance(new XFormsInstance(selfModel, instance, Some(caching), documentInfo, instance.readonly, _modified = false, valid = true))
+        } else {
+          // Instance cannot be cached
+          // NOTE: Optimizing with `include()` for servlets has limitations, in particular
+          // the proper split between servlet path and path info is not done.
+          // TODO: Temporary. Use `XFormsModelSubmission` to load instances instead
+          if (! PathUtils.urlHasProtocol(instanceResource) && containingDocument.isPortletContainer)
+            throw new UnsupportedOperationException("<xf:instance src=\"\"> with relative path within a portlet")
 
-        // Use full resolved resource URL
-        // - absolute URL, e.g. http://example.org/instance.xml
-        // - absolute path relative to server root, e.g. /orbeon/foo/bar/instance.xml
-        loadNonCachedExternalInstance(instance)
+          // Use full resolved resource URL
+          // - absolute URL, e.g. http://example.org/instance.xml
+          // - absolute path relative to server root, e.g. /orbeon/foo/bar/instance.xml
+          loadNonCachedExternalInstance(instance)
+        }
       }
     } catch {
       case NonFatal(e) =>

@@ -1650,6 +1650,7 @@
         <resource>
             <label>Ressurs-URL</label>
             <hint>HTTP-URL-en til denne tjenesten</hint>
+            <disallowed-alert>Denne tjeneste-URL-en er ikke tillatt for dette skjemaet</disallowed-alert>
         </resource>
         <method>
             <label>Metode</label>
@@ -2513,6 +2514,7 @@
             <unresolved-service>Handlingen «{0}» refererer til ukjent tjeneste «{1}»</unresolved-service>
             <database-services-disabled>Databasetjenesten "{0}" er ikke tillatt fordi databasetjenester er deaktivert for dette skjemaet</database-services-disabled>
             <disallowed-database-service-datasource>Databasetjenesten "{0}" refererer til datakilden "{1}", som ikke er tillatt for dette skjemaet</disallowed-database-service-datasource>
+            <disallowed-http-service-url>HTTP-tjeneste eller kontroll «{0}» refererer til URL «{1}», som ikke er tillatt for dette skjemaet</disallowed-http-service-url>
             <invalid-xml-schema>Ugyldig innebygd XML-skjema: {0}</invalid-xml-schema>
             <invalid-permissions>Ugyldig tilgangskonfigurasjon: {0}</invalid-permissions>
             <unknown-detail-button>Knapperaden «{0}» refererer til ukjent knapp «{1}»</unknown-detail-button>

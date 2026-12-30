@@ -70,6 +70,7 @@
         <positive-duration>正の期間を入力してください</positive-duration>
         <sensitive-custom-property>機密プロパティやシークレットを「カスタムプロパティ」に平文で保存することはできません。ユーザー定義シークレットは「暗号化とシークレット」で、サーバープロパティは専用の設定項目または properties-local.xml で設定してください。</sensitive-custom-property>
         <database-service-datasources>スペースまたはカンマ区切りのJNDIデータソース名、すべてのデータソースを許可する場合は * を入力するか、空白のままにしてください</database-service-datasources>
+        <http-service-allowed-urls>HTTP/HTTPS URL プレフィックスまたはパターン（例: https://api.example.com/v1 または https://*.example.com）、すべての外部 URL を許可する場合は * を入力するか、空欄にしてください</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>無制限</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>データベースサービス</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>HTTP サービス</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>入力マスク</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>データベースサービスで許可するデータソース</label>
         <hint>スペースまたはカンマ区切りのJNDIデータソース名、またはすべてのデータソースを許可する場合は &lt;code&gt;*&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>許可する外部 HTTP サービス URL</label>
+        <hint>外部 HTTP/HTTPS URL のプレフィックスまたはパターン（例: &lt;code&gt;https://api.example.com/v1&lt;/code&gt; または &lt;code&gt;https://*.example.com&lt;/code&gt;）、または任意の外部 URL を許可する場合は &lt;code&gt;*&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>編集モード</editable>
         <review>レビューモード</review>

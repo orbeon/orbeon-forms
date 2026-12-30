@@ -1650,6 +1650,7 @@
         <resource>
             <label>Resource URL</label>
             <hint>HTTP URL waarop de service beschikbaar is</hint>
+            <disallowed-alert>Deze service-URL is niet toegestaan voor dit formulier</disallowed-alert>
         </resource>
         <method>
             <label>Methode</label>
@@ -2513,6 +2514,7 @@
             <unresolved-service>Actie "{0}" verwijst naar onbekende service "{1}"</unresolved-service>
             <database-services-disabled>Databaseservice "{0}" is niet toegestaan omdat databaseservices zijn uitgeschakeld voor dit formulier</database-services-disabled>
             <disallowed-database-service-datasource>Databaseservice "{0}" verwijst naar gegevensbron "{1}", die niet is toegestaan voor dit formulier</disallowed-database-service-datasource>
+            <disallowed-http-service-url>HTTP-service of besturingselement "{0}" verwijst naar URL "{1}", die niet is toegestaan voor dit formulier</disallowed-http-service-url>
             <invalid-xml-schema>Ongeldig ingesloten XML-schema: {0}</invalid-xml-schema>
             <invalid-permissions>Ongeldige machtigingsconfiguratie: {0}</invalid-permissions>
             <unknown-detail-button>Knoppenbalk "{0}" verwijst naar onbekende knop "{1}"</unknown-detail-button>

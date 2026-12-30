@@ -70,6 +70,7 @@
         <positive-duration>Pozitif bir süre girin</positive-duration>
         <sensitive-custom-property>Hassas özellikler ve sırlar Özel Özellikler bölümünde düz metin olarak saklanamaz. Kullanıcı tanımlı sırları Şifreleme ve Sırlar bölümünde, sunucu özelliklerini ise ilgili ayarlarında veya properties-local.xml dosyasında yapılandırın.</sensitive-custom-property>
         <database-service-datasources>Boşluk veya virgülle ayrılmış JNDI veri kaynağı adlarını girin, herhangi bir veri kaynağı için * kullanın veya boş bırakın</database-service-datasources>
+        <http-service-allowed-urls>HTTP/HTTPS URL öneklerini veya kalıplarını girin (örn. https://api.example.com/v1 veya https://*.example.com), herhangi bir harici URL için * girin veya boş bırakın</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>Sınırsız</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>Veritabanı Servisleri</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>HTTP Servisleri</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>Giriş Maskeleri</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>Veritabanı Servisleri İçin İzin Verilen Veri Kaynakları</label>
         <hint>Boşluk veya virgülle ayrılmış JNDI veri kaynağı adları veya herhangi bir veri kaynağına izin vermek için &lt;code&gt;*&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>İzin Verilen Harici HTTP Servis URL'leri</label>
+        <hint>Harici HTTP/HTTPS URL önekleri veya kalıpları (örn. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; veya &lt;code&gt;https://*.example.com&lt;/code&gt;) ya da herhangi bir harici URL'ye izin vermek için &lt;code&gt;*&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>Düzenlenebilir kipler</editable>
         <review>İnceleme kipi</review>

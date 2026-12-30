@@ -74,6 +74,22 @@
     <property as="xs:string" name="oxf.fr.detail.formula.allowed-functions.issue.7240"             value="+xxf:instance"/>
     <property as="xs:string" name="oxf.fr.detail.formula.allowed-functions.issue.6564"             value="+java:org.orbeon.oxf.fr.MyTest:value +xxf:get-request-attribute"/>
 
+    <!-- Existing test forms calling local httpbin / mock HTTP servers -->
+    <property as="xs:string"  name="oxf.fr.service.http.allowed-urls.tests.send-action"      value="http://localhost:8084"/>
+    <property as="xs:boolean" name="oxf.fr.service.http.allow-private-ips.tests.send-action" value="true"/>
+    <property as="xs:string"  name="oxf.fr.service.http.allowed-urls.tests.secret-access"    value="http://127.0.0.1:*"/>
+    <property as="xs:boolean" name="oxf.fr.service.http.allow-private-ips.tests.secret-access" value="true"/>
+    <property as="xs:string"  name="oxf.fr.service.http.allowed-urls.issue.4067"             value="https://dummyimage.com"/>
+    <property as="xs:string"  name="oxf.fr.service.http.allowed-urls.issue.4075"             value="http://localhost:8084"/>
+    <property as="xs:boolean" name="oxf.fr.service.http.allow-private-ips.issue.4075"        value="true"/>
+    <property as="xs:string"  name="oxf.fr.service.http.allowed-urls.issue.4204"             value="https://api.nobelprize.org/v1/prize.json"/>
+    <property as="xs:string"  name="oxf.fr.service.http.allowed-urls.issue.6199"             value="http://localhost:8084"/>
+    <property as="xs:boolean" name="oxf.fr.service.http.allow-private-ips.issue.6199"        value="true"/>
+    <property as="xs:string"  name="oxf.fr.service.http.allowed-urls.issue.7083"             value="http://localhost:8084"/>
+    <property as="xs:boolean" name="oxf.fr.service.http.allow-private-ips.issue.7083"        value="true"/>
+    <property as="xs:string"  name="oxf.fr.service.http.allowed-urls.acme.claim"             value="https://api.example.com https://example.org http://127.0.0.1:*"/>
+    <property as="xs:boolean" name="oxf.fr.service.http.allow-private-ips.acme.claim"        value="true"/>
+
     <property as="xs:string" name="oxf.fr.email.pdf.filename.issue.6751"  value="concat(fr:form-title(), '.pdf')"/>
     <property as="xs:string" name="oxf.fr.email.tiff.filename.issue.6751" value="concat(fr:form-title(), '.tiff')"/>
     <property as="xs:string" name="oxf.fr.email.xml.filename.issue.6751"  value="concat(fr:form-title(), '.xml')"/>

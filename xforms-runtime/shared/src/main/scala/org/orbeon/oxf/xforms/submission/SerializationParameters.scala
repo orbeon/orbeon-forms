@@ -14,13 +14,15 @@
 package org.orbeon.oxf.xforms.submission
 
 import cats.syntax.option.*
-import org.orbeon.dom.Document
+import org.orbeon.dom.{Document, Element, VisitorSupport}
 import org.orbeon.dom.saxon.DocumentWrapper
 import org.orbeon.io.CharsetNames
-import org.orbeon.oxf.externalcontext.{ExternalContext, UrlRewriteMode}
+import org.orbeon.oxf.externalcontext.{ExternalContext, SafeRequestContext, UrlRewriteMode}
 import org.orbeon.oxf.http.HttpMethod.HttpMethodsWithRequestBody
+import org.orbeon.oxf.http.OutboundHttpRestriction
 import org.orbeon.oxf.json.Converter
 import org.orbeon.oxf.util.PathUtils.*
+import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.*
 import org.orbeon.oxf.xforms.model.InstanceData
 import org.orbeon.oxf.xml.XMLConstants
@@ -80,24 +82,60 @@ object SerializationParameters {
                     )
                   )
 
+                implicit val logger          : IndentedLogger = submission.model.indentedLogger
+                implicit val externalContext : ExternalContext = XFormsCrossPlatformSupport.externalContext
+                implicit val resourceResolver: Option[ResourceResolver] = submission.containingDocument.staticState.resourceResolverOpt
+
+                val effectivePolicyOpt = BaseSubmission.effectiveServicePolicyOpt(submission)
+                val safeRequestCtx     = SafeRequestContext(externalContext)
+
+                if (! XFormsCrossPlatformSupport.isTemporaryFileUri(resolvedAbsoluteUrl)) {
+                  BaseSubmission.checkServiceUrlAllowed(
+                    submission           = submission,
+                    submissionParameters = submissionParameters,
+                    absoluteResolvedURL  = resolvedAbsoluteUrl,
+                    servicePrefix        = safeRequestCtx.servicePrefix,
+                    policyOpt            = effectivePolicyOpt
+                  )
+                }
+
+                val outboundHttpPolicyOpt =
+                  if (XFormsCrossPlatformSupport.isTemporaryFileUri(resolvedAbsoluteUrl))
+                    None
+                  else
+                    effectivePolicyOpt.map(_.toOutboundHttpPolicy(safeRequestCtx.servicePrefix))
+
                 try {
-                  implicit val logger          : IndentedLogger = submission.model.indentedLogger
-                  implicit val externalContext : ExternalContext = XFormsCrossPlatformSupport.externalContext
-                  implicit val resourceResolver: Option[ResourceResolver] = submission.containingDocument.staticState.resourceResolverOpt
+                  val bytes =
+                    OutboundHttpRestriction.withPolicyOpt(outboundHttpPolicyOpt) {
+                      SubmissionUtils.readByteArray(submission.containingDocument.headersGetter, resolvedAbsoluteUrl)
+                    }
 
                   SerializationParameters(
-                    messageBody            = SubmissionUtils.readByteArray(submission.containingDocument.headersGetter, resolvedAbsoluteUrl).some,
+                    messageBody            = bytes.some,
                     queryString            = null,
                     actualRequestMediatype = actualRequestMediatype(serialization)
                   )
                 } catch {
+                  case t: XFormsSubmissionException =>
+                    throw t
                   case NonFatal(throwable) =>
-                    throw new XFormsSubmissionException(
-                      submission  = submission,
-                      message     = "xf:submission: binary serialization with anyURI type failed reading URL.",
-                      description = ErrorDescription,
-                      throwable   = throwable
-                    )
+                    BaseSubmission.mapOutboundBlockedException(
+                      submission           = submission,
+                      submissionParameters = submissionParameters,
+                      fallbackUri          = resolvedAbsoluteUrl,
+                      throwable            = throwable
+                    ) match {
+                      case blockedEx: XFormsSubmissionException =>
+                        throw blockedEx
+                      case other =>
+                        throw new XFormsSubmissionException(
+                          submission  = submission,
+                          message     = "xf:submission: binary serialization with anyURI type failed reading URL.",
+                          description = ErrorDescription,
+                          throwable   = other
+                        )
+                    }
                 }
             }
           case serialization =>
@@ -188,9 +226,50 @@ object SerializationParameters {
               description = ErrorDescription
             )
           case "multipart/form-data" =>
+            implicit val logger: IndentedLogger = submission.model.indentedLogger
+            val effectivePolicyOpt = BaseSubmission.effectiveServicePolicyOpt(submission)
+            val safeRequestCtx     = SafeRequestContext(XFormsCrossPlatformSupport.externalContext)
+
+            effectivePolicyOpt.foreach { policy =>
+              documentToSubmit.accept(
+                new VisitorSupport {
+                  override final def visit(element: Element): Unit =
+                    if (element.elements.isEmpty && InstanceData.getType(element) == XMLConstants.XS_ANYURI_QNAME) {
+                      val rawVal = element.getText
+                      if (InstanceData.getValid(element) && rawVal.trimAllToOpt.isDefined) {
+                        val partUri = URI.create(rawVal)
+                        if (! XFormsCrossPlatformSupport.isTemporaryFileUri(partUri)) {
+                          BaseSubmission.checkServiceUrlAllowed(
+                            submission           = submission,
+                            submissionParameters = submissionParameters,
+                            absoluteResolvedURL  = partUri,
+                            servicePrefix        = safeRequestCtx.servicePrefix,
+                            policyOpt            = Some(policy)
+                          )
+                        }
+                      }
+                    }
+                }
+              )
+            }
+
             // Build multipart/form-data body
             val os = new ByteArrayOutputStream
-            val multipartContentType = XFormsCrossPlatformSupport.writeMultipartFormData(documentToSubmit, os)
+            val outboundHttpPolicyOpt = effectivePolicyOpt.map(_.toOutboundHttpPolicy(safeRequestCtx.servicePrefix))
+            val multipartContentType =
+              try {
+                OutboundHttpRestriction.withPolicyOpt(outboundHttpPolicyOpt) {
+                  XFormsCrossPlatformSupport.writeMultipartFormData(documentToSubmit, os)
+                }
+              } catch {
+                case NonFatal(throwable) =>
+                  throw BaseSubmission.mapOutboundBlockedException(
+                    submission           = submission,
+                    submissionParameters = submissionParameters,
+                    fallbackUri          = URI.create(submissionParameters.actionOrResource),
+                    throwable            = throwable
+                  )
+              }
 
             // The mediatype also contains the boundary
             SerializationParameters(

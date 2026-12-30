@@ -3087,7 +3087,7 @@ class FormDefinitionValidatorTest
                       </xf:select1>
                     </fr:c>
                     <fr:c x="1" y="2" w="4">
-                      <fr:databound-select1 id="svc-control" bind="svc-bind" resource="/countries">
+                      <fr:databound-select1 id="svc-control" bind="svc-bind" resource="/fr/service/custom/orbeon/controls/countries">
                         <xf:label ref="$form-resources/svc/label"/>
                         <xf:itemset ref="/countries/country">
                           <xf:label ref="name"/>
@@ -3386,6 +3386,136 @@ class FormDefinitionValidatorTest
             List(DisallowedDatabaseServiceDatasource("lookup", "sqlite"))
         )
         assert(validateFormDefinition(formWithDbService("acme", "order", "hr")).isEmpty)
+      }
+    }
+  }
+
+  describe("HTTP services and databound control URL policy validation (#8320)") {
+
+    def formWithHttpAndDatabound(
+      app             : String,
+      form            : String,
+      serviceUrl      : String,
+      dropdownUrl     : String,
+      externalInstOpt : Option[String] = None
+    ): NodeInfo =
+      toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form><section-1><country/></section-1></form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="country-bind" name="country" ref="country"/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata">
+                <metadata>
+                  <application-name>{app}</application-name>
+                  <form-name>{form}</form-name>
+                </metadata>
+              </xf:instance>
+              <xf:instance id="fr-form-resources">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <country><label>Country</label></country>
+                  </resource>
+                </resources>
+              </xf:instance>
+              {
+                externalInstOpt.toSeq.map { src =>
+                  <xf:instance id="ext-catalog" src={src}/>
+                }
+              }
+              <xf:instance id="fetch-orders-instance" class="fr-service" xxf:exclude-result-prefixes="#all">
+                <body>&lt;params/&gt;</body>
+              </xf:instance>
+              <xf:submission id="fetch-orders-submission" class="fr-service" resource={serviceUrl} method="get" serialization="none"/>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="12">
+                      <fr:databound-select1 id="country-control" bind="country-bind" resource={dropdownUrl}>
+                        <xf:label ref="$form-resources/country/label"/>
+                        <xf:itemset ref="/items/item">
+                          <xf:label ref="label"/>
+                          <xf:value ref="value"/>
+                        </xf:itemset>
+                      </fr:databound-select1>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+    it("must allow internal custom services by default and report DisallowedHttpServiceUrl on external or internal-admin URLs") {
+      val internalOk =
+        formWithHttpAndDatabound(
+          app         = "acme",
+          form        = "order",
+          serviceUrl  = "/fr/service/custom/orbeon/echo",
+          dropdownUrl = "/fr/service/custom/orbeon/controls/countries?country-name={$country}"
+        )
+      assert(validateFormDefinition(internalOk).isEmpty)
+
+      val externalAndS3Disallowed =
+        formWithHttpAndDatabound(
+          app             = "acme",
+          form            = "order",
+          serviceUrl      = "https://api.acme.example.com/v1/orders/{$country}",
+          dropdownUrl     = "/fr/service/s3/crud/acme/order/data/1/att.bin",
+          externalInstOpt = Some("https://evil.example.org/catalog.xml")
+        )
+      assert(
+        validateFormDefinition(externalAndS3Disallowed) == List(
+          DisallowedHttpServiceUrl("fetch-orders", "https://api.acme.example.com/v1/orders/{$country}"),
+          DisallowedHttpServiceUrl("ext-catalog",  "https://evil.example.org/catalog.xml"),
+          DisallowedHttpServiceUrl("country",      "/fr/service/s3/crud/acme/order/data/1/att.bin", Some("country"))
+        )
+      )
+    }
+
+    it("must allow allowlisted external URLs and AVTs while still rejecting non-public literal hosts without allow-private-ips") {
+      DynamicTestPropertyProvider.withOverrides(
+        "oxf.fr.service.http.allowed-urls.acme.order" -> ("string", "https://api.acme.example.com/v1 https://*.catalog.example.org")
+      ) {
+        val allowedForm =
+          formWithHttpAndDatabound(
+            app             = "acme",
+            form            = "order",
+            serviceUrl      = "https://api.acme.example.com/v1/orders/{$country}",
+            dropdownUrl     = "https://eu.catalog.example.org/countries?q={$country}",
+            externalInstOpt = Some("https://us.catalog.example.org/static.xml")
+          )
+        assert(validateFormDefinition(allowedForm).isEmpty)
+
+        val privateIpAttempt =
+          formWithHttpAndDatabound(
+            app         = "acme",
+            form        = "order",
+            serviceUrl  = "http://169.254.169.254/latest/meta-data/",
+            dropdownUrl = "https://eu.catalog.example.org/countries"
+          )
+        assert(
+          validateFormDefinition(privateIpAttempt) == List(
+            DisallowedHttpServiceUrl("fetch-orders", "http://169.254.169.254/latest/meta-data/")
+          )
+        )
       }
     }
   }

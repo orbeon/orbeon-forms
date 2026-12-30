@@ -1666,6 +1666,7 @@
         <resource>
             <label>Adres URL zasobu</label>
             <hint>Adres HTTP, pod którym działa usługa</hint>
+            <disallowed-alert>Ten adres URL usługi nie jest dozwolony dla tego formularza</disallowed-alert>
         </resource>
         <method>
             <label>Metoda</label>
@@ -2529,6 +2530,7 @@
             <unresolved-service>Akcja „{0}” odwołuje się do nieznanej usługi „{1}”</unresolved-service>
             <database-services-disabled>Usługa bazodanowa "{0}" jest niedozwolona, ponieważ usługi bazodanowe są wyłączone dla tego formularza</database-services-disabled>
             <disallowed-database-service-datasource>Usługa bazodanowa "{0}" odwołuje się do źródła danych "{1}", które nie jest dozwolone dla tego formularza</disallowed-database-service-datasource>
+            <disallowed-http-service-url>Usługa HTTP lub kontrolka „{0}" odwołuje się do adresu URL „{1}", który nie jest dozwolony dla tego formularza</disallowed-http-service-url>
             <invalid-xml-schema>Nieprawidłowy osadzony schemat XML: {0}</invalid-xml-schema>
             <invalid-permissions>Nieprawidłowa konfiguracja uprawnień: {0}</invalid-permissions>
             <unknown-detail-button>Pasek przycisków „{0}” odwołuje się do nieznanego przycisku „{1}”</unknown-detail-button>

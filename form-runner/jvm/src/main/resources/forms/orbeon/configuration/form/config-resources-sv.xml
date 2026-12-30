@@ -70,6 +70,7 @@
         <positive-duration>Ange en positiv varaktighet</positive-duration>
         <sensitive-custom-property>Känsliga egenskaper och hemligheter får inte sparas i klartext under Anpassade egenskaper. Konfigurera användardefinierade hemligheter under Kryptering och hemligheter, eller serveregenskaper i deras respektive inställningar eller i properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Ange JNDI-datakällsnamn separerade med blanksteg eller kommatecken, * för valfri datakälla, eller lämna tomt</database-service-datasources>
+        <http-service-allowed-urls>Ange HTTP/HTTPS-URL-prefix eller -mönster (t.ex. https://api.example.com/v1 eller https://*.example.com), * för valfri extern URL, eller lämna tomt</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>Obegränsat</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>Databastjänster</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>HTTP-tjänster</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>Inmatningsmasker</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>Tillåtna datakällor för databastjänster</label>
         <hint>JNDI-datakällsnamn separerade med blanksteg eller kommatecken, eller &lt;code&gt;*&lt;/code&gt; för att tillåta valfri datakälla &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>Tillåtna externa URL:er för HTTP-tjänster</label>
+        <hint>Externa HTTP/HTTPS-URL-prefix eller -mönster (t.ex. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; eller &lt;code&gt;https://*.example.com&lt;/code&gt;), eller &lt;code&gt;*&lt;/code&gt; för att tillåta alla externa URL:er &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>Redigerbara lägen</editable>
         <review>Granskningsläge</review>

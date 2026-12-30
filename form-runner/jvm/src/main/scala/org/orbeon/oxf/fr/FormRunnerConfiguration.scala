@@ -26,7 +26,7 @@ import org.orbeon.oxf.properties.{Properties, PropertySet}
 import org.orbeon.oxf.resources.ResourceManagerWrapper
 import org.orbeon.oxf.util.ConfigurationSecretCrypto.KekStatus
 import org.orbeon.oxf.util.MarkupUtils.*
-import org.orbeon.oxf.util.{ConfigurationSecretCrypto, CoreCrossPlatformSupport, StaticXPath}
+import org.orbeon.oxf.util.{AllowedExternalUrls, ConfigurationSecretCrypto, CoreCrossPlatformSupport, StaticXPath}
 import org.orbeon.oxf.util.StaticXPath.DocumentNodeInfoType
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xforms.xbl.BindingDescriptor
@@ -148,6 +148,10 @@ trait FormRunnerConfiguration {
   //@XPathFunction
   def isValidDatabaseServiceDatasources(value: String): Boolean =
     FormRunnerDatabaseServiceAccess.isValidDatasourcesPropertyValue(value)
+
+  //@XPathFunction
+  def isValidHttpServiceAllowedUrls(value: String): Boolean =
+    AllowedExternalUrls.isValidPropertyValue(value)
 
   //@XPathFunction
   def isThemeEditorEnabled(): Boolean =
@@ -3361,6 +3365,15 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       hasAppForm    = true,
       defaultValue  = "",
       validationOpt = Some("database-service-datasources")
+    ),
+    CuratedPropertyDef(
+      key           = "http-services-allowed-urls",
+      category      = "security",
+      baseName      = "oxf.fr.service.http.allowed-urls",
+      xsType        = XsString,
+      hasAppForm    = true,
+      defaultValue  = "",
+      validationOpt = Some("http-service-allowed-urls")
     )
   )
 

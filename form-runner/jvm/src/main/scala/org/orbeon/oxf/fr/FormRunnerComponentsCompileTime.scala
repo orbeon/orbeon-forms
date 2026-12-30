@@ -315,6 +315,32 @@ trait FormRunnerComponentsCompileTime {
       propertyProfileOrNull.trimAllToOpt
     )
 
+  // Used by components.xsl
+  //@XPathFunction
+  def allowedExternalUrlsProperty(
+    app                   : String,
+    form                  : String,
+    propertyProfileOrNull : String
+  ): String =
+    FormRunnerAllowedExternalUrls.allowedExternalUrlsPropertyAsSpec(
+      app,
+      form,
+      propertyProfileOrNull.trimAllToOpt
+    )
+
+  // Used by components.xsl
+  //@XPathFunction
+  def allowPrivateIpsProperty(
+    app                   : String,
+    form                  : String,
+    propertyProfileOrNull : String
+  ): Boolean =
+    FormRunnerAllowedExternalUrls.allowPrivateIps(
+      app,
+      form,
+      propertyProfileOrNull.trimAllToOpt
+    )
+
   def componentsFunctionLibrary: FunctionLibrary =
     new FunctionLibraryList                         |!>
       (_.addFunctionLibrary(XFormsFunctionLibrary)) |!>

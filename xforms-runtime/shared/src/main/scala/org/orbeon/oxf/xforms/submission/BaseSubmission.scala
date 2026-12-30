@@ -14,9 +14,9 @@
 package org.orbeon.oxf.xforms.submission
 
 import org.orbeon.oxf.externalcontext.UrlRewriteMode
-import org.orbeon.oxf.http.StatusCode
+import org.orbeon.oxf.http.{OutboundHttpBlockedException, OutboundHttpRestriction, StatusCode}
 import org.orbeon.oxf.util.Logging.*
-import org.orbeon.oxf.util.{AllowedInternalPaths, Connection, IndentedLogger, PathUtils}
+import org.orbeon.oxf.util.{AllowedExternalUrls, AllowedInternalPaths, Connection, Exceptions, IndentedLogger, PathUtils}
 import org.orbeon.oxf.xforms.analysis.ElementAnalysis
 import org.orbeon.oxf.xforms.event.events.{ErrorType, XFormsSubmitErrorEvent}
 import org.orbeon.oxf.xforms.{Loggers, XFormsContainingDocument}
@@ -48,21 +48,118 @@ object BaseSubmission {
   def isLogBody: Boolean =
     Loggers.isDebugEnabled("submission-body")
 
-  def effectiveAllowedInternalPathsOpt(submission: XFormsModelSubmission): Option[AllowedInternalPaths] =
+  case class EffectiveServicePolicy(
+    allowedInternalPaths: AllowedInternalPaths,
+    allowedExternalUrls : AllowedExternalUrls
+  ) {
+    def isUriAllowed(uri: URI, servicePrefix: String): Boolean =
+      allowedExternalUrls.isUrlAllowed(uri, servicePrefix, Connection.findInternalUrl, allowedInternalPaths)
+
+    def toOutboundHttpPolicy(servicePrefix: String): OutboundHttpRestriction.Policy =
+      OutboundHttpRestriction.Policy(
+        isUriAllowed    = isUriAllowed(_, servicePrefix),
+        allowPrivateIps = allowedExternalUrls.allowPrivateIps
+      )
+  }
+
+  def effectiveServicePolicyOpt(submission: XFormsModelSubmission): Option[EffectiveServicePolicy] =
     InternalServiceRestrictionContext.currentOverrideOpt match {
       case Some(InternalServiceRestrictionContext.PolicyOverride.Unrestricted) =>
         None
-      case Some(InternalServiceRestrictionContext.PolicyOverride.RestrictedWith(paths)) =>
-        Some(paths)
+      case Some(InternalServiceRestrictionContext.PolicyOverride.RestrictedWith(paths, externalUrls)) =>
+        Some(EffectiveServicePolicy(paths, externalUrls))
       case Some(InternalServiceRestrictionContext.PolicyOverride.DefaultRestricted) | None =>
-        if (submission.staticSubmission.isInternalServicesRestricted)
-          Some(submission.model.container.partAnalysis.allowedInternalPaths)
-        else
+        if (submission.staticSubmission.isInternalServicesRestricted) {
+          val partAnalysis = submission.model.container.partAnalysis
+          Some(EffectiveServicePolicy(partAnalysis.allowedInternalPaths, partAnalysis.allowedExternalUrls))
+        } else {
           None
+        }
     }
 
+  def effectiveAllowedInternalPathsOpt(submission: XFormsModelSubmission): Option[AllowedInternalPaths] =
+    effectiveServicePolicyOpt(submission).map(_.allowedInternalPaths)
+
   def isInternalServicesRestricted(submission: XFormsModelSubmission): Boolean =
-    effectiveAllowedInternalPathsOpt(submission).isDefined
+    effectiveServicePolicyOpt(submission).isDefined
+
+  def forbiddenSubmissionException(
+    submission          : XFormsModelSubmission,
+    submissionParameters: SubmissionParameters,
+    targetUri           : URI,
+    message             : String,
+    throwable           : Throwable = null
+  ): XFormsSubmissionException =
+    new XFormsSubmissionException(
+      submission       = submission,
+      message          = message,
+      description      = "checking HTTP services policy",
+      throwable        = throwable,
+      submitErrorEvent = new XFormsSubmitErrorEvent(
+        target           = submission,
+        resourceURI      = Some(targetUri.toString),
+        errorType        = ErrorType.ResourceError,
+        statusCode       = StatusCode.Forbidden,
+        tunnelProperties = submissionParameters.tunnelProperties
+      )
+    )
+
+  def mapOutboundBlockedException(
+    submission          : XFormsModelSubmission,
+    submissionParameters: SubmissionParameters,
+    fallbackUri         : URI,
+    throwable           : Throwable
+  )(implicit
+    indentedLogger      : IndentedLogger
+  ): Throwable =
+    Exceptions.getRootThrowable(throwable) match {
+      case blocked: OutboundHttpBlockedException =>
+        val blockedUri = blocked.uriOpt.getOrElse(fallbackUri)
+        warn(
+          "blocking restricted outbound HTTP connection or redirect",
+          List(
+            "submission id" -> submission.effectiveId,
+            "url"           -> blockedUri.toString,
+            "reason"        -> blocked.getMessage
+          )
+        )
+        forbiddenSubmissionException(
+          submission           = submission,
+          submissionParameters = submissionParameters,
+          targetUri            = blockedUri,
+          message              = blocked.getMessage,
+          throwable            = blocked
+        )
+      case _ =>
+        throwable
+    }
+
+  def checkServiceUrlAllowed(
+    submission          : XFormsModelSubmission,
+    submissionParameters: SubmissionParameters,
+    absoluteResolvedURL : URI,
+    servicePrefix       : String,
+    policyOpt           : Option[EffectiveServicePolicy]
+  )(implicit
+    indentedLogger      : IndentedLogger
+  ): Unit =
+    policyOpt.foreach { policy =>
+      if (! policy.isUriAllowed(absoluteResolvedURL, servicePrefix)) {
+        warn(
+          "blocking restricted submission to disallowed service URL or URI scheme",
+          List(
+            "submission id" -> submission.effectiveId,
+            "url"           -> absoluteResolvedURL.toString
+          )
+        )
+        throw forbiddenSubmissionException(
+          submission           = submission,
+          submissionParameters = submissionParameters,
+          targetUri            = absoluteResolvedURL,
+          message              = s"Submission to `$absoluteResolvedURL` is not allowed by HTTP services policy"
+        )
+      }
+    }
 
   def checkInternalServiceUrlAllowed(
     submission          : XFormsModelSubmission,
@@ -72,30 +169,13 @@ object BaseSubmission {
   )(implicit
     indentedLogger      : IndentedLogger
   ): Unit =
-    effectiveAllowedInternalPathsOpt(submission).foreach { allowedInternalPaths =>
-      if (! allowedInternalPaths.isUrlAllowed(absoluteResolvedURL, servicePrefix, Connection.findInternalUrl)) {
-        warn(
-          "blocking restricted submission to disallowed internal service or URI scheme",
-          List(
-            "submission id" -> submission.effectiveId,
-            "url"           -> absoluteResolvedURL.toString
-          )
-        )
-        throw new XFormsSubmissionException(
-          submission       = submission,
-          message          = s"Submission to `$absoluteResolvedURL` is not allowed by internal services policy",
-          description      = "checking internal services policy",
-          throwable        = null,
-          submitErrorEvent = new XFormsSubmitErrorEvent(
-            target           = submission,
-            resourceURI      = Some(absoluteResolvedURL.toString),
-            errorType        = ErrorType.ResourceError,
-            statusCode       = StatusCode.Forbidden,
-            tunnelProperties = submissionParameters.tunnelProperties
-          )
-        )
-      }
-    }
+    checkServiceUrlAllowed(
+      submission           = submission,
+      submissionParameters = submissionParameters,
+      absoluteResolvedURL  = absoluteResolvedURL,
+      servicePrefix        = servicePrefix,
+      policyOpt            = effectiveServicePolicyOpt(submission)
+    )
 
   def resolveAbsoluteSubmissionURL(
     containingDocument       : XFormsContainingDocument,

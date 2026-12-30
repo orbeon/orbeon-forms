@@ -560,16 +560,18 @@ object Connection extends ConnectionTrait {
                   (
                     "Apache",
                     normalizedUrlString,
-                    PropertiesApacheHttpClient.connect(
-                      url         = normalizedUrlString,
-                      credentials = credentials,
-                      cookieStore = cookieStore,
-                      method      = method,
-                      headers     = cleanCapitalizedHeaders,
-                      contentOpt  = content
-                    )(
-                      requestCtx  = None
-                    )
+                    ConnectionContextSupport.maybeWithContext(normalizedUrl, method, headers, Map.empty, isAsync) {
+                      PropertiesApacheHttpClient.connect(
+                        url         = normalizedUrlString,
+                        credentials = credentials,
+                        cookieStore = cookieStore,
+                        method      = method,
+                        headers     = cleanCapitalizedHeaders,
+                        contentOpt  = content
+                      )(
+                        requestCtx  = None
+                      )
+                    }
                   )
               }
 

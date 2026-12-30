@@ -70,6 +70,7 @@
         <positive-duration>Indtast en positiv varighed</positive-duration>
         <sensitive-custom-property>Følsomme egenskaber og hemmeligheder kan ikke gemmes i klartekst under Brugerdefinerede egenskaber. Konfigurer brugerdefinerede hemmeligheder under Kryptering og hemmeligheder, eller serveregenskaber i deres dedikerede indstillinger eller i properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Indtast JNDI-datakildenavne adskilt af mellemrum eller kommaer, * for enhver datakilde, eller lad feltet være tomt</database-service-datasources>
+        <http-service-allowed-urls>Angiv HTTP/HTTPS-URL-præfikser eller -mønstre (f.eks. https://api.example.com/v1 eller https://*.example.com), * for enhver ekstern URL, eller lad feltet stå tomt</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>Ubegrænset</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>Databasetjenester</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>HTTP-tjenester</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>Inputmasker</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>Tilladte datakilder for databasetjenester</label>
         <hint>JNDI-datakildenavne adskilt af mellemrum eller kommaer, eller &lt;code&gt;*&lt;/code&gt; for at tillade enhver datakilde &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>Tilladte eksterne URL'er til HTTP-tjenester</label>
+        <hint>Eksterne HTTP/HTTPS-URL-præfikser eller -mønstre (f.eks. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; eller &lt;code&gt;https://*.example.com&lt;/code&gt;), eller &lt;code&gt;*&lt;/code&gt; for at tillade enhver ekstern URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>Redigerbare tilstande</editable>
         <review>Gennemsynstilstand</review>

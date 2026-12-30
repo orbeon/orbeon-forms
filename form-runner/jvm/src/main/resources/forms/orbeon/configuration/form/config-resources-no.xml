@@ -70,6 +70,7 @@
         <positive-duration>Angi en positiv varighet</positive-duration>
         <sensitive-custom-property>Sensitive egenskaper og hemmeligheter kan ikke lagres i klartekst under Egendefinerte egenskaper. Konfigurer brukerdefinerte hemmeligheter under Kryptering og hemmeligheter, eller serveregenskaper i deres egne innstillinger eller i properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Skriv inn JNDI-datakildenavn atskilt med mellomrom eller komma, * for enhver datakilde, eller la stå tomt</database-service-datasources>
+        <http-service-allowed-urls>Oppgi HTTP/HTTPS-URL-prefikser eller -mønstre (f.eks. https://api.example.com/v1 eller https://*.example.com), * for enhver ekstern URL, eller la feltet stå tomt</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>Ubegrenset</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>Databasetjenester</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>HTTP-tjenester</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>Inndatamasker</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>Tillatte datakilder for databasetjenester</label>
         <hint>JNDI-datakildenavn atskilt med mellomrom eller komma, eller &lt;code&gt;*&lt;/code&gt; for å tillate enhver datakilde &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>Tillatte eksterne URL-er for HTTP-tjenester</label>
+        <hint>Eksterne HTTP/HTTPS-URL-prefikser eller -mønstre (f.eks. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; eller &lt;code&gt;https://*.example.com&lt;/code&gt;), eller &lt;code&gt;*&lt;/code&gt; for å tillate enhver ekstern URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>Redigerbare moduser</editable>
         <review>Gjennomgangsmodus</review>

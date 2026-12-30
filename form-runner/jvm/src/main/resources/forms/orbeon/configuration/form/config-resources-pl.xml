@@ -70,6 +70,7 @@
         <positive-duration>Wprowadź dodatni czas trwania</positive-duration>
         <sensitive-custom-property>Wrażliwych właściwości i sekretów nie można zapisywać otwartym tekstem we Właściwościach niestandardowych. Skonfiguruj sekrety użytkownika w sekcji Szyfrowanie i sekrety, a właściwości serwera w ich dedykowanych ustawieniach lub w pliku properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Wprowadź nazwy źródeł danych JNDI rozdzielone spacjami lub przecinkami, * dla dowolnego źródła danych lub pozostaw puste</database-service-datasources>
+        <http-service-allowed-urls>Wprowadź prefiksy lub wzorce adresów URL HTTP/HTTPS (np. https://api.example.com/v1 lub https://*.example.com), * dla dowolnego zewnętrznego adresu URL lub pozostaw puste</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>Bez limitu</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>Usługi bazodanowe</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>Usługi HTTP</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>Maski wprowadzania</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>Dozwolone źródła danych dla usług bazodanowych</label>
         <hint>Nazwy źródeł danych JNDI rozdzielone spacjami lub przecinkami albo &lt;code&gt;*&lt;/code&gt;, aby zezwolić na dowolne źródło danych &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>Dozwolone zewnętrzne adresy URL usług HTTP</label>
+        <hint>Zewnętrzne prefiksy lub wzorce adresów URL HTTP/HTTPS (np. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; lub &lt;code&gt;https://*.example.com&lt;/code&gt;) albo &lt;code&gt;*&lt;/code&gt;, aby zezwolić na dowolny zewnętrzny adres URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>Tryby edycji</editable>
         <review>Tryb przeglądu</review>

@@ -1669,6 +1669,7 @@
         <resource>
             <label>URL</label>
             <hint>URL som ska användas för att nå tjänsten</hint>
+            <disallowed-alert>Denna tjänste-URL är inte tillåten för detta formulär</disallowed-alert>
         </resource>
         <method>
             <label>Metod</label>
@@ -2560,6 +2561,7 @@
             <unresolved-service>Åtgärden "{0}" refererar till okänd tjänst "{1}"</unresolved-service>
             <database-services-disabled>Databastjänsten "{0}" är inte tillåten eftersom databastjänster är inaktiverade för detta formulär</database-services-disabled>
             <disallowed-database-service-datasource>Databastjänsten "{0}" hänvisar till datakällan "{1}", som inte är tillåten för detta formulär</disallowed-database-service-datasource>
+            <disallowed-http-service-url>HTTP-tjänst eller kontroll "{0}" refererar till URL "{1}", som inte är tillåten för detta formulär</disallowed-http-service-url>
             <invalid-xml-schema>Ogiltigt inbäddat XML-schema: {0}</invalid-xml-schema>
             <invalid-permissions>Ogiltig behörighetskonfiguration: {0}</invalid-permissions>
             <unknown-detail-button>Knappraden "{0}" refererar till okänd knapp "{1}"</unknown-detail-button>

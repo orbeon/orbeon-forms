@@ -70,6 +70,7 @@
         <positive-duration>請輸入正數時間長度</positive-duration>
         <sensitive-custom-property>敏感屬性與密鑰不得以明文形式儲存在「自訂屬性」中。請於「加密與密鑰」中設定使用者定義密鑰，或於對應的專用設定及 properties-local.xml 中設定伺服器屬性。</sensitive-custom-property>
         <database-service-datasources>輸入以空格或逗號分隔的 JNDI 資料來源名稱，使用 * 允許任意資料來源，或留空</database-service-datasources>
+        <http-service-allowed-urls>輸入 HTTP/HTTPS URL 前綴或模式（例如 https://api.example.com/v1 或 https://*.example.com），輸入 * 允許任何外部 URL，或留空</http-service-allowed-urls>
     </alerts>
     <size-modes>
         <unlimited>無限制</unlimited>
@@ -561,6 +562,9 @@
     <security-database-services-group>
         <label>資料庫服務</label>
     </security-database-services-group>
+    <security-http-services-group>
+        <label>HTTP 服務</label>
+    </security-http-services-group>
     <formats-input-group>
         <label>輸入遮罩</label>
     </formats-input-group>
@@ -3484,6 +3488,10 @@
         <label>允許的資料庫服務資料來源</label>
         <hint>以空格或逗號分隔的 JNDI 資料來源名稱，或使用 &lt;code&gt;*&lt;/code&gt; 允許任意資料來源 &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.database.datasources.*.*&lt;/code&gt;</hint>
     </database-services-datasources>
+    <http-services-allowed-urls>
+        <label>允許的外部 HTTP 服務 URL</label>
+        <hint>外部 HTTP/HTTPS URL 前綴或模式（例如 &lt;code&gt;https://api.example.com/v1&lt;/code&gt; 或 &lt;code&gt;https://*.example.com&lt;/code&gt;），或輸入 &lt;code&gt;*&lt;/code&gt; 以允許任何外部 URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
+    </http-services-allowed-urls>
     <modes>
         <editable>可編輯模式</editable>
         <review>檢閱模式</review>

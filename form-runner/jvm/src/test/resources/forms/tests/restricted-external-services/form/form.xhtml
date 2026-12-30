@@ -1,0 +1,157 @@
+<xh:html xmlns:xh="http://www.w3.org/1999/xhtml"
+         xmlns:xf="http://www.w3.org/2002/xforms"
+         xmlns:xs="http://www.w3.org/2001/XMLSchema"
+         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+         xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+    <xh:head>
+        <xh:title>Restricted External Services</xh:title>
+        <xf:model id="fr-form-model" xxf:allowed-external-urls="*" xxf:allow-private-ips="true">
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <section-1>
+                        <control-1/>
+                        <anyuri-source/>
+                        <result/>
+                        <error-type/>
+                        <error-status/>
+                    </section-1>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" ref="section-1" name="section-1">
+                    <xf:bind id="control-1-bind" ref="control-1" name="control-1"/>
+                    <xf:bind id="anyuri-source-bind" ref="anyuri-source" name="anyuri-source" type="xs:anyURI"/>
+                    <xf:bind id="result-bind" ref="result" name="result"/>
+                    <xf:bind id="error-type-bind" ref="error-type" name="error-type"/>
+                    <xf:bind id="error-status-bind" ref="error-status" name="error-status"/>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance xxf:readonly="true" id="fr-form-metadata" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>tests</application-name>
+                    <form-name>restricted-external-services</form-name>
+                    <title xml:lang="en">Restricted External Services</title>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-resources" xxf:readonly="true">
+                <resources>
+                    <resource xml:lang="en">
+                        <section-1><label>Section 1</label></section-1>
+                        <control-1><label>Control 1</label></control-1>
+                        <anyuri-source><label>URI Source</label></anyuri-source>
+                        <result><label>Result</label></result>
+                        <error-type><label>Error Type</label></error-type>
+                        <error-status><label>Error Status</label></error-status>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+            <xf:instance id="request-payload">
+                <payload>ping</payload>
+            </xf:instance>
+
+            <xf:instance id="response-payload">
+                <response/>
+            </xf:instance>
+
+            <xf:submission
+                id="dynamic-external-submission"
+                ref="instance('request-payload')"
+                method="{event('method')}"
+                serialization="{if (event('method') = 'get') then 'none' else 'application/xml'}"
+                resource="{event('uri')}"
+                replace="text"
+                targetref="instance('response-payload')">
+                <xf:action event="xforms-submit-done">
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/result">done</xf:setvalue>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-type"/>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-status" value="event('response-status-code')"/>
+                </xf:action>
+                <xf:action event="xforms-submit-error">
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/result">error</xf:setvalue>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-type" value="event('error-type')"/>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-status" value="event('response-status-code')"/>
+                </xf:action>
+            </xf:submission>
+
+            <xf:submission
+                id="cached-external-submission"
+                method="get"
+                serialization="none"
+                resource="{event('uri')}"
+                replace="instance"
+                instance="response-payload"
+                xxf:cache="true"
+                xxf:readonly="true">
+                <xf:action event="xforms-submit-done">
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/result">done</xf:setvalue>
+                </xf:action>
+                <xf:action event="xforms-submit-error">
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/result">error</xf:setvalue>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-type" value="event('error-type')"/>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-status" value="event('response-status-code')"/>
+                </xf:action>
+            </xf:submission>
+
+            <xf:submission
+                id="octet-stream-echo-submission"
+                ref="instance('fr-form-instance')/section-1/anyuri-source"
+                method="post"
+                serialization="application/octet-stream"
+                resource="echo:"
+                replace="text"
+                targetref="instance('response-payload')">
+                <xf:action event="xforms-submit-error">
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/result">error</xf:setvalue>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-type" value="event('error-type')"/>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-status" value="event('response-status-code')"/>
+                </xf:action>
+            </xf:submission>
+
+            <xf:instance id="multipart-payload">
+                <multipart>
+                    <file/>
+                </multipart>
+            </xf:instance>
+            <xf:bind ref="instance('multipart-payload')/file" type="xs:anyURI"/>
+
+            <xf:submission
+                id="multipart-echo-submission"
+                ref="instance('multipart-payload')"
+                method="post"
+                serialization="multipart/form-data"
+                resource="echo:"
+                replace="text"
+                targetref="instance('response-payload')">
+                <xf:action event="xforms-submit-error">
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/result">error</xf:setvalue>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-type" value="event('error-type')"/>
+                    <xf:setvalue ref="instance('fr-form-instance')/section-1/error-status" value="event('response-status-code')"/>
+                </xf:action>
+            </xf:submission>
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                    <fr:grid id="grid-1-grid">
+                        <fr:c y="1" x="1" w="6">
+                            <xf:input id="control-1-control" bind="control-1-bind">
+                                <xf:label ref="$form-resources/control-1/label"/>
+                            </xf:input>
+                        </fr:c>
+                        <fr:c y="1" x="7" w="6">
+                            <xf:input id="anyuri-source-control" bind="anyuri-source-bind">
+                                <xf:label ref="$form-resources/anyuri-source/label"/>
+                            </xf:input>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

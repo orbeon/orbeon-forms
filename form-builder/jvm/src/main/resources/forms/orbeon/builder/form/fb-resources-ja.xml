@@ -1661,6 +1661,7 @@
         <resource>
             <label>リソースURL</label>
             <hint>サービスがあるHTTP URL</hint>
+            <disallowed-alert>このサービス URL はこのフォームでは許可されていません</disallowed-alert>
         </resource>
         <method>
             <label>メソッド</label>
@@ -2524,6 +2525,7 @@
             <unresolved-service>アクション「{0}」が不明なサービス「{1}」を参照しています</unresolved-service>
             <database-services-disabled>このフォームではデータベースサービスが無効になっているため、データベースサービス「{0}」は許可されていません</database-services-disabled>
             <disallowed-database-service-datasource>データベースサービス「{0}」はこのフォームで許可されていないデータソース「{1}」を参照しています</disallowed-database-service-datasource>
+            <disallowed-http-service-url>HTTP サービスまたはコントロール "{0}" は、このフォームで許可されていない URL "{1}" を参照しています</disallowed-http-service-url>
             <invalid-xml-schema>無効なインライン XML スキーマ：{0}</invalid-xml-schema>
             <invalid-permissions>無効な権限設定：{0}</invalid-permissions>
             <unknown-detail-button>ボタンバー「{0}」が不明なボタン「{1}」を参照しています</unknown-detail-button>

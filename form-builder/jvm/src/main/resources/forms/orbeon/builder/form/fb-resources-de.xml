@@ -1619,6 +1619,7 @@
         <resource>
             <label>URL der Ressourcen</label>
             <hint>HTTP URL an dem der Dienst bereitgestellt wird</hint>
+            <disallowed-alert>Diese Dienst-URL ist für dieses Formular nicht zulässig</disallowed-alert>
         </resource>
         <method>
             <label>Methode</label>
@@ -2483,6 +2484,7 @@
             <unresolved-service>Aktion „{0}“ verweist auf unbekannten Dienst „{1}“</unresolved-service>
             <database-services-disabled>Der Datenbankdienst "{0}" ist nicht zulässig, da Datenbankdienste für dieses Formular deaktiviert sind</database-services-disabled>
             <disallowed-database-service-datasource>Der Datenbankdienst "{0}" verweist auf die Datenquelle "{1}", die für dieses Formular nicht zulässig ist</disallowed-database-service-datasource>
+            <disallowed-http-service-url>HTTP-Dienst oder Steuerelement „{0}" verweist auf die URL „{1}", die für dieses Formular nicht zulässig ist</disallowed-http-service-url>
             <invalid-xml-schema>Ungültiges eingebettetes XML-Schema: {0}</invalid-xml-schema>
             <invalid-permissions>Ungültige Berechtigungskonfiguration: {0}</invalid-permissions>
             <unknown-detail-button>Schaltflächenleiste „{0}“ verweist auf unbekannte Schaltfläche „{1}“</unknown-detail-button>

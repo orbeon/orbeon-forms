@@ -249,6 +249,8 @@ trait XFormsCrossPlatformSupportTrait {
 
   def writeMultipartFormData(document: dom.Document, os: OutputStream): String
 
+  def isTemporaryFileUri(uri: URI): Boolean
+
   def tempFileSize(filePath: String): Long
 
   def deleteFileIfPossible(urlString: String): Unit

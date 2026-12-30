@@ -689,6 +689,13 @@
             <item id="2">مريح</item>
             <item id="3">فسيح</item>
         </density>
+        <buttons-bar-position>
+            <label>موضع شريط الأزرار</label>
+            <hint>ما إذا كان شريط الأزرار السفلي يبقى مرئيًا أثناء التمرير أو يظهر في نهاية النموذج</hint>
+            <item id="0">استخدام الخاصية</item>
+            <item id="1">مثبت</item>
+            <item id="2">مضمّن</item>
+        </buttons-bar-position>
         <initial-focus>
             <label>التركيز على الحقل الأول</label>
             <hint>ما إذا كان سيتم التركيز على الحقل الأول عند تحميل النموذج وعند التنقل بين صفحات المعالج</hint>

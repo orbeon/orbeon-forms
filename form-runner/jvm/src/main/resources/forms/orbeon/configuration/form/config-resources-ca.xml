@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Posició de la barra de botons</label>
+        <hint>Si la barra de botons inferior roman visible en desplaçar-se o apareix al final del formulari &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Per defecte (Fixa)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Fixa</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>En línia</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Aparença de les etiquetes</label>
         <hint>Mode de representació de les etiquetes dels controls &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

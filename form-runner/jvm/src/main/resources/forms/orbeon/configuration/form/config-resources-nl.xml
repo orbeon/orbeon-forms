@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Positie van de knoppenbalk</label>
+        <hint>Of de onderste knoppenbalk zichtbaar blijft tijdens het scrollen of aan het einde van het formulier verschijnt &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Standaard (Vastgezet)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Vastgezet</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>Inline</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Weergave van labels</label>
         <hint>Hoe labels van besturingselementen worden weergegeven &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

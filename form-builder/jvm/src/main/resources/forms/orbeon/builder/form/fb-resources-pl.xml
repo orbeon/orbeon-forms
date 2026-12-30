@@ -689,6 +689,13 @@
             <item id="2">Wygodna</item>
             <item id="3">Przestronna</item>
         </density>
+        <buttons-bar-position>
+            <label>Pozycja paska przycisków</label>
+            <hint>Czy dolny pasek przycisków pozostaje widoczny podczas przewijania, czy pojawia się na końcu formularza</hint>
+            <item id="0">Użyj właściwości</item>
+            <item id="1">Przyklejony</item>
+            <item id="2">W treści</item>
+        </buttons-bar-position>
         <initial-focus>
             <label>Fokus na pierwszym polu</label>
             <hint>Czy ustawić fokus na pierwszym polu po załadowaniu formularza i podczas nawigacji po stronach kreatora</hint>

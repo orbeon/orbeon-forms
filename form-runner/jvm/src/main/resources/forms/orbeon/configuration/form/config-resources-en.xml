@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Buttons Bar Position</label>
+        <hint>Whether the bottom buttons bar stays visible while scrolling or appears at the end of the form &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Default (Sticky)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Sticky</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>Inline</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Label Appearance</label>
         <hint>How control labels are rendered &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

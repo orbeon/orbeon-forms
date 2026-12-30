@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Painikepalkin sijainti</label>
+        <hint>Pysyykö alapainikepalkki näkyvissä vieritettäessä vai näkyykö se lomakkeen lopussa &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Oletus (Kiinnitetty)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Kiinnitetty</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>Lomakkeen lopussa</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Nimikkeiden ulkoasu</label>
         <hint>Miten kontrollien nimikkeet esitetään &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

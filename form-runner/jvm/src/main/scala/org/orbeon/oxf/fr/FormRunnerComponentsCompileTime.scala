@@ -221,7 +221,7 @@ trait FormRunnerComponentsCompileTime {
   // Used by:
   //
   // - `components.xsl`: `theme`
-  // - `view.xsl`: `html-page-layout`
+  // - `view.xsl`: `html-page-layout`, `buttons-bar-position`
   // - Form Builder form.xhtml:
   //   - `html-page-layout`
   //   - `density`

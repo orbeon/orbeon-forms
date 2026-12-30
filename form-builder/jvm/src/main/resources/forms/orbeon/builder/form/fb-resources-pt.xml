@@ -670,6 +670,13 @@
             <item id="2">Confortável</item>
             <item id="3">Espaçoso</item>
         </density>
+        <buttons-bar-position>
+            <label>Posição da barra de botões</label>
+            <hint>Se a barra de botões inferior permanece visível ao deslocar ou aparece no fim do formulário</hint>
+            <item id="0">Usar propriedade</item>
+            <item id="1">Fixa</item>
+            <item id="2">Em linha</item>
+        </buttons-bar-position>
         <initial-focus>
             <label>Foco no Primeiro Campo</label>
             <hint>Se deve focar o primeiro campo ao carregar o formulário e ao navegar pelas páginas do assistente</hint>

@@ -689,6 +689,13 @@
             <item id="2">Comfortable</item>
             <item id="3">Roomy</item>
         </density>
+        <buttons-bar-position>
+            <label>Buttons Bar Position</label>
+            <hint>Whether the bottom buttons bar stays visible while scrolling or appears at the end of the form</hint>
+            <item id="0">Use property</item>
+            <item id="1">Sticky</item>
+            <item id="2">Inline</item>
+        </buttons-bar-position>
         <initial-focus>
             <label>Focus on First Field</label>
             <hint>Whether to focus on the first field upon form load and when navigating wizard pages</hint>

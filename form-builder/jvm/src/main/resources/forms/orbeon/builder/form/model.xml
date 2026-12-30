@@ -611,6 +611,7 @@
                     <xf:bind id="pdf-header-footer-bind"          ref="pdf-header-footer"/>
                     <xf:bind id="html-page-layout-bind"           ref="html-page-layout"/>
                     <xf:bind id="density-bind"                    ref="density"/>
+                    <xf:bind id="buttons-bar-position-bind"       ref="buttons-bar-position"/>
                     <xf:bind id="initial-focus-bind"              ref="initial-focus"/>
                     <xf:bind id="readonly-disable-calculate-bind" ref="readonly-disable-calculate"/>
                     <xf:bind id="nonrelevant-bind"                ref="nonrelevant"/>

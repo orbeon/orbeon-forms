@@ -669,6 +669,13 @@
             <item id="2">Behagelig</item>
             <item id="3">Romslig</item>
         </density>
+        <buttons-bar-position>
+            <label>Posisjon for knapperad</label>
+            <hint>Om den nederste knapperaden forblir synlig under rulling eller vises nederst i skjemaet</hint>
+            <item id="0">Bruk egenskap</item>
+            <item id="1">Festet</item>
+            <item id="2">Innebygd</item>
+        </buttons-bar-position>
         <initial-focus>
             <label>Fokus på første felt</label>
             <hint>Om det skal settes fokus på det første feltet når skjemaet lastes og ved navigering mellom veivisersider</hint>

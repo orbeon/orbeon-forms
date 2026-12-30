@@ -1398,6 +1398,15 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       defaultValue = "css-grid"
     ),
     CuratedPropertyDef(
+      key          = "buttons-bar-position",
+      category     = "appearance",
+      baseName     = "oxf.fr.detail.buttons-bar.position",
+      xsType       = XsString,
+      hasAppForm   = true,
+      hasProfiles  = true,
+      defaultValue = "sticky"
+    ),
+    CuratedPropertyDef(
       key          = "label-appearance",
       category     = "appearance",
       baseName     = "oxf.fr.detail.label.appearance",

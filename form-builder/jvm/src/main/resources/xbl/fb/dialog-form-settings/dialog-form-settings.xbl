@@ -195,6 +195,10 @@
                     value="(event('density')[. = ('compact', 'comfortable', 'roomy')], 'default')[1]"/>
 
                 <xf:setvalue
+                    ref="$i/buttons-bar-position"
+                    value="(event('buttons-bar-position')[. = ('sticky', 'inline')], 'default')[1]"/>
+
+                <xf:setvalue
                     ref="$i/analysis-calculate"
                     value="(event('analysis-calculate')[. = ('true', 'false')], 'default')[1]"/>
 
@@ -493,6 +497,7 @@
                         <xf:property name="readonly"                               value="$i/readonly/string()"/>
                         <xf:property name="html-page-layout"                       value="$i/html-page-layout/string()"/>
                         <xf:property name="density"                                value="$i/density/string()"/>
+                        <xf:property name="buttons-bar-position"                   value="$i/buttons-bar-position/string()"/>
                         <xf:property name="initial-focus"                          value="$i/initial-focus/string()"/>
                         <xf:property name="analysis-calculate"                     value="$i/analysis-calculate/string()"/>
                         <xf:property name="automatic-hints"                        value="$i/automatic-hints/string()"/>
@@ -653,6 +658,7 @@
                         <readonly/>
                         <html-page-layout/>
                         <density/>
+                        <buttons-bar-position/>
                         <initial-focus/>
                         <attachment-max-size-per-file/>
                         <attachment-max-size-aggregate-per-form/>
@@ -2085,7 +2091,19 @@
                                                 </xf:itemset>
                                             </xf:select1>
                                         </xh:td>
-                                        <xh:td/>
+                                        <xh:td>
+                                            <xf:select1 ref="buttons-bar-position" appearance="segmented">
+                                                <xf:label ref="$resources/dialog-form-settings/buttons-bar-position/label"/>
+                                                <xf:hint  ref="$resources/dialog-form-settings/buttons-bar-position/hint"/>
+                                                <xf:itemset ref="$resources/dialog-form-settings/buttons-bar-position/item">
+                                                    <xf:label ref="."/>
+                                                    <xf:value ref="
+                                                             if (@id = 1) then 'sticky'
+                                                        else if (@id = 2) then 'inline'
+                                                        else                   'default'"/>
+                                                </xf:itemset>
+                                            </xf:select1>
+                                        </xh:td>
                                     </xh:tr>
                                 </fr:grid>
                             </fr:tab>

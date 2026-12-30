@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Position de la barre de boutons</label>
+        <hint>Indique si la barre de boutons inférieure reste visible lors du défilement ou apparaît à la fin du formulaire &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Par défaut (Flottante)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Flottante</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>En ligne</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Apparence des libellés</label>
         <hint>Mode d'affichage des libellés &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

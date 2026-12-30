@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Posición de la barra de botones</label>
+        <hint>Si la barra de botones inferior permanece visible al desplazarse o aparece al final del formulario &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Por defecto (Fija)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Fija</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>En línea</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Apariencia de las etiquetas</label>
         <hint>Modo de presentación de las etiquetas de los controles &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

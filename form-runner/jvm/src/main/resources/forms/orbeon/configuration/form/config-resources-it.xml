@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Posizione barra dei pulsanti</label>
+        <hint>Se la barra dei pulsanti inferiore rimane visibile durante lo scorrimento o appare alla fine del modulo &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Predefinito (Fissa)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Fissa</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>In linea</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Aspetto delle etichette</label>
         <hint>Modalità di visualizzazione delle etichette dei controlli &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

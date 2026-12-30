@@ -505,6 +505,7 @@ object FormDefinitionValidator {
     "wizard-separate-toc"        -> Set("true", "false"),
     "wizard-section-status"      -> Set("true", "false"),
     "density"                    -> Set("compact", "comfortable", "roomy"),
+    "buttons-bar-position"       -> Set("sticky", "inline"),
     "grid-tab-order"             -> Set("default", "rows", "columns"),
     "grid-markup"                -> Set("css-grid", "html-table"),
     "html-page-layout"           -> Set("fixed", "fluid"),

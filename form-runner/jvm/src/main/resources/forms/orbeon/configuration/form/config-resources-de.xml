@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Position der Schaltflächenleiste</label>
+        <hint>Ob die untere Schaltflächenleiste beim Scrollen sichtbar bleibt oder am Ende des Formulars erscheint &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Fixiert)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Fixiert</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>Inline</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Darstellung der Beschriftungen</label>
         <hint>Wie Steuerelement-Beschriftungen dargestellt werden &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

@@ -25,6 +25,14 @@
             box-shadow: var(--orbeon-buttons-bar-box-shadow);
         }
 
+        &.fr-buttons-inline {
+            position: static;
+            --orbeon-buttons-bar-width: 100%;
+            margin-left: 0;
+            margin-right: 0;
+            border-radius: var(--orbeon-body-decorations-border-radius);
+        }
+
         .fr-buttons-message div {
             display: inline;
         }
@@ -32,7 +40,7 @@
 
     // A bar as wide as the window (100vw) is wider than the page by the width of a classic vertical scroll bar: the form
     // clips it, else the page scrolls horizontally. Not hidden, with which the bar is no longer sticky.
-    &:not(.orbeon-portlet-div) .xforms-form:has(.fr-buttons) {
+    &:not(.orbeon-portlet-div) .xforms-form:has(.fr-buttons:not(.fr-buttons-inline)) {
         overflow-x: clip;
     }
 
@@ -105,10 +113,12 @@
     @media (max-width: 640px) {
         .fr-buttons {
 
-            position: sticky;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            &:not(.fr-buttons-inline) {
+                position: sticky;
+                bottom: 0;
+                left: 0;
+                right: 0;
+            }
             --orbeon-buttons-bar-width: 100%;
             margin-left: 0;
             margin-right: 0;

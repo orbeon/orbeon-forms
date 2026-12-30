@@ -681,6 +681,13 @@
             <item id="2">Komfortabel</item>
             <item id="3">Geräumig</item>
         </density>
+        <buttons-bar-position>
+            <label>Position der Schaltflächenleiste</label>
+            <hint>Ob die untere Schaltflächenleiste beim Scrollen sichtbar bleibt oder am Ende des Formulars erscheint</hint>
+            <item id="0">Eigenschaft verwenden</item>
+            <item id="1">Fixiert</item>
+            <item id="2">Inline</item>
+        </buttons-bar-position>
         <initial-focus>
             <label>Fokus auf erstes Feld</label>
             <hint>Ob beim Laden des Formulars und beim Navigieren auf Wizard-Seiten auf das erste Feld fokussiert werden soll</hint>

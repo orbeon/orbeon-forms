@@ -3523,6 +3523,21 @@
                                                     </xf:action>
                                                 </xf:select1>
                                             </fr:c>
+
+                                            <fr:c x="1" y="7" w="12">
+                                                <xf:select1 id="buttons-bar-position-value-control" appearance="segmented" ref="buttons-bar-position/@selection" class="fr-config-select1">
+                                                    <xf:label ref="$form-resources/buttons-bar-position/label"/>
+                                                    <xf:hint mediatype="text/html" value="if ($is-global-scope) then $form-resources/buttons-bar-position/hint else replace($form-resources/buttons-bar-position/hint, '\.\*\.\*', concat('.', $active-override/@app, '.', $active-override/@form))"/>
+                                                    <xf:itemset ref="$form-resources/buttons-bar-position/item">
+                                                        <xf:label ref="label"/>
+                                                        <xf:value ref="value"/>
+                                                    </xf:itemset>
+                                                    <xf:action event="xforms-value-changed">
+                                                        <xf:setvalue ref="../@override" value="if (context() = '__default__') then 'false' else 'true'"/>
+                                                        <xf:setvalue ref="../@value"    value="if (context() = '__default__') then ../@default else context()"/>
+                                                    </xf:action>
+                                                </xf:select1>
+                                            </fr:c>
                                         </fr:grid>
                                         <!-- Each scope which selects a theme -->
                                         <xf:var

@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Placering af knaplinje</label>
+        <hint>Om den nederste knaplinje forbliver synlig under rulning eller vises nederst i formularen &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Fastgjort)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Fastgjort</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>Indlejret</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Udseende af etiketter</label>
         <hint>Hvordan kontrolelementers etiketter vises &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

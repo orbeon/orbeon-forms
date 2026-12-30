@@ -689,6 +689,13 @@
             <item id="2">標準</item>
             <item id="3">広め</item>
         </density>
+        <buttons-bar-position>
+            <label>ボタンバーの位置</label>
+            <hint>下部のボタンバーをスクロール中も表示したままにするか、フォームの末尾に表示するか</hint>
+            <item id="0">プロパティを使う</item>
+            <item id="1">固定</item>
+            <item id="2">インライン</item>
+        </buttons-bar-position>
         <initial-focus>
             <label>最初のフィールドにフォーカス</label>
             <hint>フォーム読み込み時およびウィザードページの移動時に最初のフィールドにフォーカスするかどうか</hint>

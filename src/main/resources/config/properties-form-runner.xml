@@ -359,6 +359,7 @@
     <property as="xs:string"  name="oxf.fr.detail.buttons.*.*">
         summary clear pdf wizard-toc wizard-prev wizard-next save-final review
     </property>
+    <property as="xs:string"  name="oxf.fr.detail.buttons-bar.position.*.*"                        value="sticky"/>
     <property as="xs:string"  name="oxf.fr.detail.loading-indicator.save-draft.*.*"                value="inline"/><!-- deprecated, use `save-progress` -->
     <property as="xs:string"  name="oxf.fr.detail.loading-indicator.save-progress.*.*"             value="inline"/>
     <property as="xs:string"  name="oxf.fr.detail.loading-indicator.save-final.*.*"                value="inline"/>

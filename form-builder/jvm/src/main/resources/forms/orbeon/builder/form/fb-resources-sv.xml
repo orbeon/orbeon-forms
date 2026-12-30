@@ -689,6 +689,13 @@
             <item id="2">Bekväm</item>
             <item id="3">Rymlig</item>
         </density>
+        <buttons-bar-position>
+            <label>Knappfältets position</label>
+            <hint>Om det nedre knappfältet förblir synligt vid rullning eller visas i slutet av formuläret</hint>
+            <item id="0">Använd egenskap</item>
+            <item id="1">Fäst</item>
+            <item id="2">Infogad</item>
+        </buttons-bar-position>
         <initial-focus>
             <label>Fokus på första fältet</label>
             <hint>Om fokus ska sättas på det första fältet när formuläret laddas och vid navigering mellan guidesidor</hint>

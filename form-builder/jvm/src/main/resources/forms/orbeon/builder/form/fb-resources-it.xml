@@ -677,6 +677,13 @@
             <item id="2">Confortevole</item>
             <item id="3">Ampia</item>
         </density>
+        <buttons-bar-position>
+            <label>Posizione barra dei pulsanti</label>
+            <hint>Se la barra dei pulsanti inferiore rimane visibile durante lo scorrimento o appare alla fine del modulo</hint>
+            <item id="0">Usa proprietà</item>
+            <item id="1">Fissa</item>
+            <item id="2">In linea</item>
+        </buttons-bar-position>
         <initial-focus>
             <label>Focus sul primo campo</label>
             <hint>Se impostare il focus sul primo campo al caricamento del modulo e durante la navigazione tra le pagine della procedura guidata</hint>

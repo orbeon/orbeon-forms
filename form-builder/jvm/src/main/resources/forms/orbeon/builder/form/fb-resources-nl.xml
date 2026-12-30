@@ -670,6 +670,13 @@
             <item id="2">Comfortabel</item>
             <item id="3">Ruim</item>
         </density>
+        <buttons-bar-position>
+            <label>Positie van de knoppenbalk</label>
+            <hint>Of de onderste knoppenbalk zichtbaar blijft tijdens het scrollen of aan het einde van het formulier verschijnt</hint>
+            <item id="0">Gebruik property</item>
+            <item id="1">Vastgezet</item>
+            <item id="2">Inline</item>
+        </buttons-bar-position>
         <initial-focus>
             <label>Focus op eerste veld</label>
             <hint>Of de focus op het eerste veld moet worden geplaatst bij het laden van het formulier en bij het navigeren door wizardpagina's</hint>

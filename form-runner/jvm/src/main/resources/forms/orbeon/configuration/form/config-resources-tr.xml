@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Düğme Çubuğu Konumu</label>
+        <hint>Alt düğme çubuğunun kaydırma sırasında görünür kalıp kalmayacağı veya formun sonunda görünüp görünmeyeceği &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Varsayılan (Yapışkan)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Yapışkan</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>Satır içi</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Etiket Görünümü</label>
         <hint>Kontrol etiketlerinin nasıl görüntüleneceği &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

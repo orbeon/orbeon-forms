@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>موضع شريط الأزرار</label>
+        <hint>ما إذا كان شريط الأزرار السفلي يبقى مرئيًا أثناء التمرير أو يظهر في نهاية النموذج &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>الافتراضي (مثبت)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>مثبت</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>مضمّن</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>مظهر التسميات</label>
         <hint>كيفية عرض تسميات عناصر التحكم &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

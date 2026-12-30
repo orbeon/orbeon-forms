@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Положение панели кнопок</label>
+        <hint>Остаётся ли нижняя панель кнопок видимой при прокрутке или отображается в конце формы &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>По умолчанию (Закреплённая)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Закреплённая</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>Встроенная</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Отображение меток</label>
         <hint>Способ отображения меток элементов управления &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

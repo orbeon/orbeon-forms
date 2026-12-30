@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>按钮栏位置</label>
+        <hint>底部按钮栏在滚动时保持可见还是显示在表单末尾 &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>默认 (固定)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>固定</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>内联</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>标签外观</label>
         <hint>控件标签的渲染方式 &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Posisjon for knapperad</label>
+        <hint>Om den nederste knapperaden forblir synlig under rulling eller vises nederst i skjemaet &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Festet)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Festet</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>Innebygd</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Utseende for etiketter</label>
         <hint>Hvordan kontrolletiketter vises &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

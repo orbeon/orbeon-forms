@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Knappfältets position</label>
+        <hint>Om det nedre knappfältet förblir synligt vid rullning eller visas i slutet av formuläret &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Standard (Fäst)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Fäst</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>Infogad</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Utseende på etiketter</label>
         <hint>Hur kontrolletiketter visas &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

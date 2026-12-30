@@ -690,6 +690,13 @@
             <item id="2">Mukava</item>
             <item id="3">Väljä</item>
         </density>
+        <buttons-bar-position>
+            <label>Painikepalkin sijainti</label>
+            <hint>Pysyykö alapainikepalkki näkyvissä vieritettäessä vai näkyykö se lomakkeen lopussa</hint>
+            <item id="0">Käytä ominaisuutta</item>
+            <item id="1">Kiinnitetty</item>
+            <item id="2">Lomakkeen lopussa</item>
+        </buttons-bar-position>
         <initial-focus>
             <label>Kohdistus ensimmäiseen kenttään</label>
             <hint>Kohdistetaanko ensimmäiseen kenttään lomakkeen latautuessa ja ohjatun toiminnon sivuilla siirryttäessä</hint>

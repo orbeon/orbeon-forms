@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Pozycja paska przycisków</label>
+        <hint>Czy dolny pasek przycisków pozostaje widoczny podczas przewijania, czy pojawia się na końcu formularza &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Domyślnie (Przyklejony)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Przyklejony</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>W treści</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Wygląd etykiet</label>
         <hint>Sposób wyświetlania etykiet kontrolek &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

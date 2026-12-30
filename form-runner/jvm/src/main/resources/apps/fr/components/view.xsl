@@ -50,8 +50,25 @@
             else
                 ()"/>
 
+    <xsl:variable
+        name="buttons-bar-position"
+        select="
+            if ($is-detail) then
+                frf:optionFromMetadataOrPropertiesXPath(
+                    (: metadataInstanceRootElemOrNull :) $metadata,
+                    (: featureName                    :) 'buttons-bar-position',
+                    (: propertyNameOrNull             :) 'oxf.fr.detail.buttons-bar.position',
+                    (: app                            :) $app,
+                    (: form                           :) $form,
+                    (: mode                           :) 'view',
+                    (: propertyProfileOrNull          :) $property-profile-opt
+                )
+            else
+                ()"/>
+
     <xsl:variable name="view"                 select="(/xh:html/xh:body/fr:view)[1]"                   as="element(fr:view)?"/>
     <xsl:variable name="fluid"                select="$view/@fluid = 'true' or $page-layout = 'fluid'" as="xs:boolean"/>
+    <xsl:variable name="buttons-bar-inline"   select="$buttons-bar-position = 'inline'"                as="xs:boolean"/>
     <xsl:variable name="body"                 select="($view/fr:body, $view)[1]"                       as="element()?"/>
     <xsl:variable name="custom-buttons"       select="$view/fr:buttons"                                as="element()*"/>
     <xsl:variable name="custom-inner-buttons" select="$view/fr:inner-buttons"                          as="element()*"/>
@@ -1814,7 +1831,7 @@
         <!-- Nothing below must statically depend on the mode -->
         <xsl:choose>
             <xsl:when test="exists($custom-buttons) and empty($buttons-property)">
-                <xh:span class="fr-buttons">
+                <xh:span class="fr-buttons{' fr-buttons-inline'[$buttons-bar-inline]}">
                     <xsl:apply-templates select="$custom-buttons/node()"/>
                 </xh:span>
             </xsl:when>
@@ -1825,7 +1842,7 @@
                            $_fr-document-available-too-early-or-late"/>
                 <xf:group
                     model="fr-form-model"
-                    class="fr-buttons"
+                    class="fr-buttons{' fr-buttons-inline'[$buttons-bar-inline and empty($buttons-property)]}"
                     ref=".[not($hide-buttons-bar)]">
                     <fr:buttons-bar
                         buttons-property="{$buttons-property}"

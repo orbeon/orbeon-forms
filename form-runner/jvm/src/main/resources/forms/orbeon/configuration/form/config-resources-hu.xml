@@ -931,6 +931,22 @@
             <value>html-table</value>
         </item>
     </grid-markup>
+    <buttons-bar-position>
+        <label>Gombsáv pozíciója</label>
+        <hint>Az alsó gombsáv látható maradjon-e görgetés közben, vagy az űrlap végén jelenjen meg &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.buttons-bar.position.*.*&lt;/code&gt;</hint>
+        <item>
+            <label>Alapértelmezett (Rögzített)</label>
+            <value>__default__</value>
+        </item>
+        <item>
+            <label>Rögzített</label>
+            <value>sticky</value>
+        </item>
+        <item>
+            <label>Beágyazott</label>
+            <value>inline</value>
+        </item>
+    </buttons-bar-position>
     <label-appearance>
         <label>Címkék megjelenése</label>
         <hint>A vezérlők címkéinek megjelenítési módja &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.label.appearance.*.*&lt;/code&gt;</hint>

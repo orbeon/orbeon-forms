@@ -687,6 +687,13 @@
             <item id="2">Confortable</item>
             <item id="3">Spacieux</item>
         </density>
+        <buttons-bar-position>
+            <label>Position de la barre de boutons</label>
+            <hint>Indique si la barre de boutons inférieure reste visible lors du défilement ou apparaît à la fin du formulaire</hint>
+            <item id="0">Utiliser la propriété</item>
+            <item id="1">Flottante</item>
+            <item id="2">En ligne</item>
+        </buttons-bar-position>
         <initial-focus>
             <label>Focus sur le premier champ</label>
             <hint>Focus sur le premier champ lors du chargement du formulaire et de la navigation entre les pages du wizard</hint>

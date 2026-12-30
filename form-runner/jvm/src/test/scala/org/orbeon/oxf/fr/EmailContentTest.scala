@@ -25,7 +25,8 @@ import org.orbeon.oxf.fr.process.SimpleProcess.clearRenderedFormatsResources
 import org.orbeon.oxf.fr.process.{FormRunnerActionsCommon, RenderedFormat}
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
 import org.orbeon.oxf.util.ContentTypes
-import org.orbeon.oxf.xforms.control.XFormsValueControl
+import org.orbeon.oxf.xforms.control.{XFormsControl, XFormsValueControl}
+import org.orbeon.oxf.xforms.event.EventCollector
 import org.scalatest.funspec.AnyFunSpecLike
 
 import java.io.ByteArrayOutputStream
@@ -66,6 +67,8 @@ class EmailContentTest
     val (processorServiceFor7872, Some(docFor7872), _) = runFormRunner("issue", "7872", "new")
 
     val (processorServiceFor7854, Some(docFor7854), _) = runFormRunner("issue", "7854", "new")
+
+    val (processorServiceFor7605, Some(docFor7605), _) = runFormRunner("issue", "7605", "new")
 
     it("must handle headers, subject, body. and template parameters correctly") {
       val templatesAndResults = Seq(
@@ -421,6 +424,65 @@ param3: <ul><li>Email 1: email1@from\.control</li><li>Email 3: email3@from\.cont
           assert(body.contains(s"param1: $escaped<br>"))       // Control Value parameter
           assert(body.contains(s"<li>Param 1: $escaped</li>")) // All Control Values parameter
           assert(! body.contains(injected))
+        }
+      }
+    }
+
+    it("#7605: must include item labels for Dynamic Dropdown and Dynamic Dropdown with Search in email templates") {
+      withTestExternalContext { implicit ec =>
+        withFormRunnerDocument(processorServiceFor7605, docFor7605) {
+
+          implicit val formRunnerParams: FormRunnerParams = FormRunnerParams()
+
+          assert(resolveObject[XFormsValueControl]("itemset-selected-control").get.getValue(EventCollector.Throw) == "Antarctica")
+
+          def currentEmailContent: EmailContent =
+            process.SimpleProcess.emailsToSend(
+              emailDataFormatVersion = DataFormatVersion.Edge,
+              templateMatch          = TemplateMatch.First,
+              language               = FormRunner.currentLang,
+              templateNameOpt        = "default".some,
+              pdfRenderings          = Nil
+            ).head
+
+          val initialEmail = currentEmailContent
+          assert(initialEmail.subject == "Dynamic Dropdowns: Antarctica")
+          assert(
+            initialEmail.messageContent.content ==
+              "<html><body><div>" +
+              "dd: Antarctica<br>" +
+              "ddEmpty: <br>" +
+              "ddOpen: Wakanda<br>" +
+              "ddSearch: Canada<br>" +
+              "ddSearchPerformed: Switzerland<br>" +
+              "ddSearchOpen: Atlantis<br>" +
+              "dmOpen: Antarctica, New Zealand<br>" +
+              "all: <ul>" +
+                "<li>Dynamic Dropdown: Antarctica</li>" +
+                "<li>Dynamic Dropdown Empty: N/A</li>" +
+                "<li>Dynamic Dropdown Open: Wakanda</li>" +
+                "<li>Dynamic Dropdown Search: Canada</li>" +
+                "<li>Dynamic Dropdown Search Performed: Switzerland</li>" +
+                "<li>Dynamic Dropdown Search Open: Atlantis</li>" +
+                "<li>Dynamic Multiselect Open: ☒ Antarctica, ☒ New Zealand</li>" +
+              "</ul>" +
+              "</div></body></html>"
+          )
+
+          // Simulate interactive selection in a `service-performs-search="true"` dropdown (updates `@label` and
+          // `instance('local')/label` without `instance('result-raw')` containing the selected item)
+          val searchPerformedEffId = resolveObject[XFormsControl]("dynamic-dropdown-search-performed-control").get.effectiveId
+          docFor7605.withOutermostActionHandler {
+            dispatch(
+              name        = "fr-change",
+              effectiveId = searchPerformedEffId,
+              properties  = Map("fr-value" -> Some("fr"), "fr-label" -> Some("France & Overseas"))
+            )
+          }
+
+          val updatedBody = currentEmailContent.messageContent.content
+          assert(updatedBody.contains("ddSearchPerformed: France &amp; Overseas<br>"))
+          assert(updatedBody.contains("<li>Dynamic Dropdown Search Performed: France &amp; Overseas</li>"))
         }
       }
     }

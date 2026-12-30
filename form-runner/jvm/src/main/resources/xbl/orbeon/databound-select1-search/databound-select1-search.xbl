@@ -30,7 +30,12 @@
             fr|databound-select1[appearance ~= search]"
         xxf:external-events="fr-search fr-change"
         xxbl:container="span"
-        xxbl:mode="lhha binding value focus selection javascript-lifecycle allow-minimal-label-hint">
+        xxbl:mode="lhha binding value focus selection javascript-lifecycle allow-minimal-label-hint"
+        xxbl:format="
+            (
+                xxf:instance('local')/label/string()[xxf:non-blank()],
+                xxf:binding('fr-databound-select1-search')/@label/string()[xxf:non-blank()]
+            )[1]">
 
         <metadata xmlns="http://orbeon.org/oxf/xml/form-builder">
             <display-name lang="en">Dynamic Dropdown with Search</display-name>

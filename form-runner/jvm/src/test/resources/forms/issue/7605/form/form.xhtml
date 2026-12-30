@@ -1,0 +1,275 @@
+<xh:html
+    xmlns:xh="http://www.w3.org/1999/xhtml"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    xmlns:xxi="http://orbeon.org/oxf/xml/xinclude"
+    xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:math="http://www.w3.org/2005/xpath-functions/math"
+    xmlns:exf="http://www.exforms.org/exf/1-0"
+    xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+    xmlns:saxon="http://saxon.sf.net/"
+    xmlns:sql="http://orbeon.org/oxf/xml/sql"
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+    <xh:head>
+        <xf:model xxf:custom-mips="fr:persist" id="fr-form-model" xxf:expose-xpath-types="true" xxf:analysis.calculate="true">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <section-1>
+                        <grid-1>
+                            <dynamic-dropdown>ay</dynamic-dropdown>
+                            <dynamic-dropdown-empty/>
+                            <dynamic-dropdown-open>Wakanda</dynamic-dropdown-open>
+                            <dynamic-dropdown-search>ca</dynamic-dropdown-search>
+                            <dynamic-dropdown-search-performed label="Switzerland">sz</dynamic-dropdown-search-performed>
+                            <dynamic-dropdown-search-open>Atlantis</dynamic-dropdown-search-open>
+                            <dynamic-multiselect-open>ay New+Zealand</dynamic-multiselect-open>
+                        </grid-1>
+                    </section-1>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                    <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                        <xf:bind id="dynamic-dropdown-bind"                  name="dynamic-dropdown"                  ref="dynamic-dropdown"/>
+                        <xf:bind id="dynamic-dropdown-empty-bind"            name="dynamic-dropdown-empty"            ref="dynamic-dropdown-empty"/>
+                        <xf:bind id="dynamic-dropdown-open-bind"             name="dynamic-dropdown-open"             ref="dynamic-dropdown-open"/>
+                        <xf:bind id="dynamic-dropdown-search-bind"           name="dynamic-dropdown-search"           ref="dynamic-dropdown-search"/>
+                        <xf:bind id="dynamic-dropdown-search-performed-bind" name="dynamic-dropdown-search-performed" ref="dynamic-dropdown-search-performed"/>
+                        <xf:bind id="dynamic-dropdown-search-open-bind"      name="dynamic-dropdown-search-open"      ref="dynamic-dropdown-search-open"/>
+                        <xf:bind id="dynamic-multiselect-open-bind"          name="dynamic-multiselect-open"          ref="dynamic-multiselect-open"/>
+                    </xf:bind>
+                </xf:bind>
+            </xf:bind>
+
+            <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>issue</application-name>
+                    <form-name>7605</form-name>
+                    <title xml:lang="en">Email template: support for Dynamic Dropdown #7605</title>
+                    <description xml:lang="en"/>
+                    <grid-tab-order>default</grid-tab-order>
+                    <library-versions>
+                        <_>1</_>
+                        <orbeon>1</orbeon>
+                        <app>1</app>
+                    </library-versions>
+                    <created-with-version>2026.1-SNAPSHOT PE</created-with-version>
+                    <email>
+                        <templates>
+                            <template name="default">
+                                <headers>
+                                    <header name="from" type="text">sender@example.org</header>
+                                    <header name="to" type="text">recipient@example.org</header>
+                                </headers>
+                                <subject>Dynamic Dropdowns: {$dd}</subject>
+                                <body mediatype="text/html">&lt;div&gt;dd: {$dd}&lt;br&gt;ddEmpty: {$ddEmpty}&lt;br&gt;ddOpen: {$ddOpen}&lt;br&gt;ddSearch: {$ddSearch}&lt;br&gt;ddSearchPerformed: {$ddSearchPerformed}&lt;br&gt;ddSearchOpen: {$ddSearchOpen}&lt;br&gt;dmOpen: {$dmOpen}&lt;br&gt;all: {$all}&lt;/div&gt;</body>
+                                <exclude-from-all-control-values/>
+                                <attach pdf="false"/>
+                            </template>
+                        </templates>
+                        <parameters>
+                            <param type="ControlValueParam"><name>dd</name><controlName>dynamic-dropdown</controlName></param>
+                            <param type="ControlValueParam"><name>ddEmpty</name><controlName>dynamic-dropdown-empty</controlName></param>
+                            <param type="ControlValueParam"><name>ddOpen</name><controlName>dynamic-dropdown-open</controlName></param>
+                            <param type="ControlValueParam"><name>ddSearch</name><controlName>dynamic-dropdown-search</controlName></param>
+                            <param type="ControlValueParam"><name>ddSearchPerformed</name><controlName>dynamic-dropdown-search-performed</controlName></param>
+                            <param type="ControlValueParam"><name>ddSearchOpen</name><controlName>dynamic-dropdown-search-open</controlName></param>
+                            <param type="ControlValueParam"><name>dmOpen</name><controlName>dynamic-multiselect-open</controlName></param>
+                            <param type="AllControlValuesParam"><name>all</name></param>
+                        </parameters>
+                    </email>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+                <attachments/>
+            </xf:instance>
+
+            <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+                <resources>
+                    <resource xml:lang="en">
+                        <dynamic-dropdown>
+                            <label>Dynamic Dropdown</label>
+                            <hint/>
+                        </dynamic-dropdown>
+                        <dynamic-dropdown-empty>
+                            <label>Dynamic Dropdown Empty</label>
+                            <hint/>
+                        </dynamic-dropdown-empty>
+                        <dynamic-dropdown-open>
+                            <label>Dynamic Dropdown Open</label>
+                            <hint/>
+                        </dynamic-dropdown-open>
+                        <dynamic-dropdown-search>
+                            <label>Dynamic Dropdown Search</label>
+                            <hint/>
+                        </dynamic-dropdown-search>
+                        <dynamic-dropdown-search-performed>
+                            <label>Dynamic Dropdown Search Performed</label>
+                            <hint/>
+                        </dynamic-dropdown-search-performed>
+                        <dynamic-dropdown-search-open>
+                            <label>Dynamic Dropdown Search Open</label>
+                            <hint/>
+                        </dynamic-dropdown-search-open>
+                        <dynamic-multiselect-open>
+                            <label>Dynamic Multiselect Open</label>
+                            <hint/>
+                        </dynamic-multiselect-open>
+                        <section-1>
+                            <label/>
+                        </section-1>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+        </xf:model>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body
+                xmlns:xbl="http://www.w3.org/ns/xbl"
+                xmlns:p="http://www.orbeon.com/oxf/pipeline"
+                xmlns:oxf="http://www.orbeon.com/oxf/processors">
+                <fr:section id="section-1-section" bind="section-1-bind">
+                    <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c y="1" x="1" w="6">
+                            <fr:databound-select1
+                                id="dynamic-dropdown-control"
+                                bind="dynamic-dropdown-bind"
+                                resource="/fr/service/custom/orbeon/controls/countries?all=true">
+                                <xf:label ref="$form-resources/dynamic-dropdown/label"/>
+                                <xf:hint ref="$form-resources/dynamic-dropdown/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/countries/country">
+                                    <xf:label ref="name"/>
+                                    <xf:value ref="us-code"/>
+                                    <xf:hint ref="''"/>
+                                </xf:itemset>
+                            </fr:databound-select1>
+                        </fr:c>
+                        <fr:c y="1" x="7" w="6">
+                            <fr:databound-select1
+                                id="dynamic-dropdown-empty-control"
+                                bind="dynamic-dropdown-empty-bind"
+                                resource="/fr/service/custom/orbeon/controls/countries?all=true">
+                                <xf:label ref="$form-resources/dynamic-dropdown-empty/label"/>
+                                <xf:hint ref="$form-resources/dynamic-dropdown-empty/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/countries/country">
+                                    <xf:label ref="name"/>
+                                    <xf:value ref="us-code"/>
+                                    <xf:hint ref="''"/>
+                                </xf:itemset>
+                            </fr:databound-select1>
+                        </fr:c>
+                        <fr:c y="2" x="1" w="6">
+                            <fr:databound-select1
+                                id="dynamic-dropdown-open-control"
+                                bind="dynamic-dropdown-open-bind"
+                                selection="open"
+                                resource="/fr/service/custom/orbeon/controls/countries?all=true">
+                                <xf:label ref="$form-resources/dynamic-dropdown-open/label"/>
+                                <xf:hint ref="$form-resources/dynamic-dropdown-open/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/countries/country">
+                                    <xf:label ref="name"/>
+                                    <xf:value ref="us-code"/>
+                                    <xf:hint ref="''"/>
+                                </xf:itemset>
+                            </fr:databound-select1>
+                        </fr:c>
+                        <fr:c y="2" x="7" w="6">
+                            <fr:databound-select1
+                                id="dynamic-dropdown-search-control"
+                                bind="dynamic-dropdown-search-bind"
+                                appearance="search"
+                                service-performs-search="false"
+                                service-supports-paging="false"
+                                is-last-page=""
+                                resource="/fr/service/custom/orbeon/controls/countries?all=true">
+                                <xf:label ref="$form-resources/dynamic-dropdown-search/label"/>
+                                <xf:hint ref="$form-resources/dynamic-dropdown-search/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/countries/country">
+                                    <xf:label ref="name"/>
+                                    <xf:value ref="us-code"/>
+                                    <xf:hint ref="''"/>
+                                </xf:itemset>
+                            </fr:databound-select1>
+                        </fr:c>
+                        <fr:c y="3" x="1" w="6">
+                            <fr:databound-select1
+                                id="dynamic-dropdown-search-performed-control"
+                                bind="dynamic-dropdown-search-performed-bind"
+                                appearance="search"
+                                service-performs-search="true"
+                                service-supports-paging="false"
+                                is-last-page=""
+                                resource="/fr/service/custom/orbeon/controls/countries?country-name={$fr-search-value}">
+                                <xf:label ref="$form-resources/dynamic-dropdown-search-performed/label"/>
+                                <xf:hint ref="$form-resources/dynamic-dropdown-search-performed/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/countries/country">
+                                    <xf:label ref="name"/>
+                                    <xf:value ref="us-code"/>
+                                    <xf:hint ref="''"/>
+                                </xf:itemset>
+                            </fr:databound-select1>
+                        </fr:c>
+                        <fr:c y="3" x="7" w="6">
+                            <fr:databound-select1
+                                id="dynamic-dropdown-search-open-control"
+                                bind="dynamic-dropdown-search-open-bind"
+                                appearance="search"
+                                selection="open"
+                                service-performs-search="false"
+                                service-supports-paging="false"
+                                is-last-page=""
+                                resource="/fr/service/custom/orbeon/controls/countries?all=true">
+                                <xf:label ref="$form-resources/dynamic-dropdown-search-open/label"/>
+                                <xf:hint ref="$form-resources/dynamic-dropdown-search-open/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/countries/country">
+                                    <xf:label ref="name"/>
+                                    <xf:value ref="us-code"/>
+                                    <xf:hint ref="''"/>
+                                </xf:itemset>
+                            </fr:databound-select1>
+                        </fr:c>
+                        <fr:c y="4" x="1" w="6">
+                            <fr:databound-select
+                                id="dynamic-multiselect-open-control"
+                                bind="dynamic-multiselect-open-bind"
+                                appearance="search"
+                                selection="open"
+                                resource="/fr/service/custom/orbeon/controls/countries?all=true">
+                                <xf:label ref="$form-resources/dynamic-multiselect-open/label"/>
+                                <xf:hint ref="$form-resources/dynamic-multiselect-open/hint"/>
+                                <xf:alert ref="$fr-resources/detail/labels/alert"/>
+                                <xf:itemset ref="/countries/country">
+                                    <xf:label ref="name"/>
+                                    <xf:value ref="us-code"/>
+                                    <xf:hint ref="''"/>
+                                </xf:itemset>
+                            </fr:databound-select>
+                        </fr:c>
+                        <fr:c y="4" x="7" w="6">
+                            <xf:output
+                                id="itemset-selected-control"
+                                class="fr-exclude-from-email-body"
+                                value="xxf:itemset('dynamic-dropdown-control', 'xml', true())//item[@selected = 'true']/label/string()"/>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

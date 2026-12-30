@@ -44,6 +44,7 @@ import org.orbeon.saxon.value.SequenceExtent
 import org.orbeon.scaxon.Implicits.*
 import org.orbeon.scaxon.NodeInfoConversions
 import org.orbeon.scaxon.SimplePath.*
+import org.orbeon.xbl.OpenSelectSupport
 import org.orbeon.xforms.xbl.Scope
 import org.orbeon.xforms.{XFormsId, XFormsNames}
 import shapeless.syntax.typeable.typeableOps
@@ -224,29 +225,56 @@ trait FormRunnerActionsOps extends FormRunnerBaseOps {
       case c: XFormsValueComponentControl if c.staticControl.commonBinding.modeSelection =>
         ItemsetSupport.findSelectionControl(c) match {
           case Some(selectControl: XFormsSelectControl) =>
-            val selectedItems = selectControl.findSelectedItems(collector)
-            ControlValue.MultipleControlValue(
-              storageValue    = selectControl.getValue(collector),
-              formattedValues = selectedItems.map(_.label.label),
-              isHtml          = selectedItems.exists(_.label.isHTML)
-            )
+            val storageValue = c.getValue(collector)
+            if (isOpenSelection(c, collector)) {
+              val itemsetItemsByValue =
+                selectControl
+                  .getItemset(collector)
+                  .allItemsWithValueIterator(reverse = false)
+                  .collect { case (item, Left(v)) => v -> item }
+                  .toMap
+              val tokens = storageValue.splitTo[List]()
+              ControlValue.MultipleControlValue(
+                storageValue    = storageValue,
+                formattedValues = tokens.map(v => itemsetItemsByValue.get(v).map(_.label.label).getOrElse(OpenSelectSupport.decodeToken(v))),
+                isHtml          = tokens.exists(v => itemsetItemsByValue.get(v).exists(_.label.isHTML))
+              )
+            } else {
+              val selectedItems = selectControl.findSelectedItems(collector)
+              ControlValue.MultipleControlValue(
+                storageValue    = storageValue,
+                formattedValues = selectedItems.map(_.label.label),
+                isHtml          = selectedItems.exists(_.label.isHTML)
+              )
+            }
           case Some(select1Control) =>
+            val storageValue = c.getValue(collector)
+            if (c.staticControl.format.isDefined) {
+              ControlValue.SingleControlValue(
+                storageValue   = storageValue,
+                formattedValue = c.getFormattedValue(collector).orElse("".some),
+                isHtml         = false
+              )
+            } else {
+              // HACK for https://github.com/orbeon/orbeon-forms/issues/4042
+              val itemOpt =
+                if (c.staticControl.qName == QName("dropdown-select1", XMLNames.FRNamespace))
+                  select1Control.findSelectedItem(collector) filter (_.value match {
+                    case Left(v) if v.nonAllBlank => true
+                    case _                        => false
+                  })
+                else
+                  select1Control.findSelectedItem(collector)
 
-            // HACK for https://github.com/orbeon/orbeon-forms/issues/4042
-            val itemOpt =
-              if (c.staticControl.qName == QName("dropdown-select1", XMLNames.FRNamespace))
-                select1Control.findSelectedItem(collector) filter (_.value match {
-                  case Left(v) if v.nonAllBlank => true
-                  case _                        => false
-                })
-              else
-                select1Control.findSelectedItem(collector)
+              val openFallbackOpt =
+                Option.when(itemOpt.isEmpty && storageValue.nonAllBlank && isOpenSelection(c, collector))(storageValue)
 
-            ControlValue.SingleControlValue(
-              storageValue   = select1Control.getValue(collector),
-              formattedValue = itemOpt.map(_.label.label) orElse "".some, // use a blank string so we get `N/A` in the end
-              isHtml         = itemOpt.exists(_.label.isHTML)
-            )
+              ControlValue.SingleControlValue(
+                storageValue   = storageValue,
+                formattedValue = itemOpt.map(_.label.label).orElse(openFallbackOpt).orElse("".some), // use a blank string so we get `N/A` in the end
+                isHtml         = itemOpt.exists(_.label.isHTML)
+              )
+            }
           case None =>
             throw new IllegalStateException
         }
@@ -1268,6 +1296,35 @@ trait FormRunnerActionsOps extends FormRunnerBaseOps {
         }
 
       nextNodes(rootBinds.iterator, targetAncestorOrSelf.map(_.staticId))
+    }
+
+    private val SelectionQName = QName("selection")
+
+    def isOpenSelection(c: XFormsComponentControl, collector: ErrorEventCollector): Boolean = {
+      val staticControl = c.staticControl
+
+      val boundElementAtts: QName => Option[String] =
+        staticControl.bindingOpt
+          .map(_.boundElementAtts.lift)
+          .orElse(Option(staticControl.rootElem).map(elem => (qName: QName) => elem.attributeValueOpt(qName)))
+          .getOrElse(staticControl.attributeValueOpt)
+
+      def fromMetadataAndPropertiesOpt: Option[String] =
+        FRComponentParamSupport
+          .fromMetadataAndProperties(
+            partAnalysis  = c.container.partAnalysis,
+            directNameOpt = staticControl.commonBinding.directName.orElse(staticControl.qName.some),
+            paramName     = SelectionQName,
+            property      = CoreCrossPlatformSupport.properties
+              .getPropertyOpt(_, c.containingDocument.staticState.propertyProfileOpt)
+              .map(p => stringToStringValue(p.stringValue))
+          )
+          .map(_.getStringValue)
+
+      boundElementAtts(SelectionQName)
+        .orElse(fromMetadataAndPropertiesOpt)
+        .flatMap(c.evaluateAvt(_, collector))
+        .contains("open")
     }
   }
 }

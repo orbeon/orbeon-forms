@@ -13,7 +13,7 @@
  */
 package org.orbeon.oxf.fr.process
 
-import org.orbeon.oxf.fr.{AppForm, FormRunnerSecretAccess}
+import org.orbeon.oxf.fr.{AllowedProcesses, AppForm, FormRunnerSecretAccess}
 import org.orbeon.oxf.fr.process.ProcessEditorParams.*
 import org.orbeon.oxf.fr.process.ProcessParser.*
 import org.orbeon.oxf.util.MarkupUtils.*
@@ -497,13 +497,19 @@ object ProcessEditorUI {
         val hasDocCtx =
           controlItems.nonEmpty || sectionItems.nonEmpty || fc.attValueOpt("has-doc-context").contains("true")
 
+        val allowedProcessesOpt =
+          (fc / "allowed-processes").headOption.map { elem =>
+            AllowedProcesses.parse(elem.attValueOpt("spec").getOrElse(""))
+          }
+
         FormProcessContext(
-          controlNames     = if (hasDocCtx) Some(controlItems) else None,
-          sectionNames     = if (hasDocCtx) Some(sectionItems) else None,
-          emailTemplates   = emailItems,
-          pdfTemplates     = pdfItems,
-          customModes      = modeItems,
-          formProcessNames = formProcessNames
+          controlNames        = if (hasDocCtx) Some(controlItems) else None,
+          sectionNames        = if (hasDocCtx) Some(sectionItems) else None,
+          emailTemplates      = emailItems,
+          pdfTemplates        = pdfItems,
+          customModes         = modeItems,
+          formProcessNames    = formProcessNames,
+          allowedProcessesOpt = allowedProcessesOpt
         )
 
       case _ =>
@@ -594,6 +600,7 @@ object ProcessEditorUI {
     "unknown-control"   -> "Unknown control name",
     "unknown-section"   -> "Unknown section name",
     "unknown-process"   -> "Unknown sub-process name",
+    "disallowed-process"-> "Sub-process is not allowed for this form",
     "self-process"      -> "A process cannot call itself",
     "unknown-param"     -> "Unsupported parameter for this action",
     "invalid-param-name"-> "A unique, valid parameter name is required"
@@ -639,6 +646,11 @@ object ProcessEditorUI {
       case UnknownAction(actionName) =>
         lookupAlert(resourcesElem, "step-unknown-action")
           .map(_.replace("{action}", actionName))
+          .getOrElse(err.details)
+
+      case DisallowedProcess(processName) =>
+        lookupAlert(resourcesElem, "step-disallowed-process")
+          .map(_.replace("{action}", processName))
           .getOrElse(err.details)
 
       case SelfProcessCall(processName) =>

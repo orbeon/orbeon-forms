@@ -258,6 +258,7 @@
                                 <unknown-control>Unknown control name</unknown-control>
                                 <unknown-section>Unknown section name</unknown-section>
                                 <unknown-process>Unknown sub-process name</unknown-process>
+                                <disallowed-process>Sub-process is not allowed for this form</disallowed-process>
                                 <self-process>A process cannot call itself</self-process>
                                 <unknown-param>Unsupported parameter for this action</unknown-param>
                                 <invalid-param-name>A unique, valid parameter name is required</invalid-param-name>
@@ -265,6 +266,7 @@
                                 <invalid-secret-name>Invalid secret name</invalid-secret-name>
                                 <invalid-positive-integer>Must be a positive integer</invalid-positive-integer>
                                 <step-unknown-action>Unknown action or sub-process "{action}"</step-unknown-action>
+                                <step-disallowed-process>Sub-process "{action}" is not allowed for this form</step-disallowed-process>
                                 <step-self-process>Process "{process}" cannot call itself</step-self-process>
                                 <step-subprocess-params>Sub-process "{action}" does not accept parameters</step-subprocess-params>
                                 <step-missing-required>Action "{action}" requires parameter "{param}"</step-missing-required>
@@ -463,6 +465,7 @@
                                 <unknown-control>Nom de contrôle inconnu</unknown-control>
                                 <unknown-section>Nom de section inconnu</unknown-section>
                                 <unknown-process>Nom de sous-processus inconnu</unknown-process>
+                                <disallowed-process>Ce sous-processus n’est pas autorisé pour ce formulaire</disallowed-process>
                                 <self-process>Un processus ne peut pas s'appeler lui-même</self-process>
                                 <unknown-param>Paramètre non pris en charge pour cette action</unknown-param>
                                 <invalid-param-name>Un nom de paramètre valide et unique est requis</invalid-param-name>
@@ -470,6 +473,7 @@
                                 <invalid-secret-name>Nom de secret invalide</invalid-secret-name>
                                 <invalid-positive-integer>Doit être un entier positif</invalid-positive-integer>
                                 <step-unknown-action>Action ou sous-processus inconnu « {action} »</step-unknown-action>
+                                <step-disallowed-process>Le sous-processus « {action} » n’est pas autorisé pour ce formulaire</step-disallowed-process>
                                 <step-self-process>Le processus « {process} » ne peut pas s’appeler lui-même</step-self-process>
                                 <step-subprocess-params>Le sous-processus « {action} » n’accepte pas de paramètres</step-subprocess-params>
                                 <step-missing-required>L’action « {action} » requiert le paramètre « {param} »</step-missing-required>
@@ -668,6 +672,7 @@
                                 <unknown-control>Unbekannter Steuerelementname</unknown-control>
                                 <unknown-section>Unbekannter Abschnittsname</unknown-section>
                                 <unknown-process>Unbekannter Unterprozessname</unknown-process>
+                                <disallowed-process>Dieser Unterprozess ist für dieses Formular nicht zulässig</disallowed-process>
                                 <self-process>Ein Prozess kann sich nicht selbst aufrufen</self-process>
                                 <unknown-param>Nicht unterstützter Parameter für diese Aktion</unknown-param>
                                 <invalid-param-name>Ein eindeutiger, gültiger Parametername ist erforderlich</invalid-param-name>
@@ -675,6 +680,7 @@
                                 <invalid-secret-name>Ungültiger Geheimnisname</invalid-secret-name>
                                 <invalid-positive-integer>Muss eine positive ganze Zahl sein</invalid-positive-integer>
                                 <step-unknown-action>Unbekannte Aktion oder unbekannter Unterprozess „{action}“</step-unknown-action>
+                                <step-disallowed-process>Der Unterprozess „{action}“ ist für dieses Formular nicht zulässig</step-disallowed-process>
                                 <step-self-process>Prozess „{process}“ kann sich nicht selbst aufrufen</step-self-process>
                                 <step-subprocess-params>Unterprozess „{action}“ akzeptiert keine Parameter</step-subprocess-params>
                                 <step-missing-required>Aktion „{action}“ erfordert den Parameter „{param}“</step-missing-required>
@@ -873,6 +879,7 @@
                                 <unknown-control>Nombre de control desconocido</unknown-control>
                                 <unknown-section>Nombre de sección desconocido</unknown-section>
                                 <unknown-process>Nombre de subproceso desconocido</unknown-process>
+                                <disallowed-process>Este subproceso no está permitido para este formulario</disallowed-process>
                                 <self-process>Un proceso no puede llamarse a sí mismo</self-process>
                                 <unknown-param>Parámetro no compatible con esta acción</unknown-param>
                                 <invalid-param-name>Se requiere un nombre de parámetro válido y único</invalid-param-name>
@@ -880,6 +887,7 @@
                                 <invalid-secret-name>Nombre de secreto no válido</invalid-secret-name>
                                 <invalid-positive-integer>Debe ser un entero positivo</invalid-positive-integer>
                                 <step-unknown-action>Acción o subproceso desconocido "{action}"</step-unknown-action>
+                                <step-disallowed-process>El subproceso «{action}» no está permitido para este formulario</step-disallowed-process>
                                 <step-self-process>El proceso "{process}" no puede llamarse a sí mismo</step-self-process>
                                 <step-subprocess-params>El subproceso "{action}" no acepta parámetros</step-subprocess-params>
                                 <step-missing-required>La acción "{action}" requiere el parámetro "{param}"</step-missing-required>
@@ -1078,6 +1086,7 @@
                                 <unknown-control>Nome del controllo sconosciuto</unknown-control>
                                 <unknown-section>Nome della sezione sconosciuto</unknown-section>
                                 <unknown-process>Nome del sottoprocesso sconosciuto</unknown-process>
+                                <disallowed-process>Questo sottoprocesso non è consentito per questo modulo</disallowed-process>
                                 <self-process>Un processo non può richiamare se stesso</self-process>
                                 <unknown-param>Parametro non supportato per questa azione</unknown-param>
                                 <invalid-param-name>È richiesto un nome di parametro valido e univoco</invalid-param-name>
@@ -1085,6 +1094,7 @@
                                 <invalid-secret-name>Nome del segreto non valido</invalid-secret-name>
                                 <invalid-positive-integer>Deve essere un numero intero positivo</invalid-positive-integer>
                                 <step-unknown-action>Azione o sottoprocesso sconosciuto "{action}"</step-unknown-action>
+                                <step-disallowed-process>Il sottoprocesso "{action}" non è consentito per questo modulo</step-disallowed-process>
                                 <step-self-process>Il processo "{process}" non può richiamare se stesso</step-self-process>
                                 <step-subprocess-params>Il sottoprocesso "{action}" non accetta parametri</step-subprocess-params>
                                 <step-missing-required>L'azione "{action}" richiede il parametro "{param}"</step-missing-required>
@@ -1283,6 +1293,7 @@
                                 <unknown-control>Nome de controle desconhecido</unknown-control>
                                 <unknown-section>Nome de seção desconhecido</unknown-section>
                                 <unknown-process>Nome de subprocesso desconhecido</unknown-process>
+                                <disallowed-process>Este subprocesso não é permitido para este formulário</disallowed-process>
                                 <self-process>Um processo não pode chamar a si mesmo</self-process>
                                 <unknown-param>Parâmetro não suportado para esta ação</unknown-param>
                                 <invalid-param-name>É necessário um nome de parâmetro válido e único</invalid-param-name>
@@ -1290,6 +1301,7 @@
                                 <invalid-secret-name>Nome de segredo inválido</invalid-secret-name>
                                 <invalid-positive-integer>Tem de ser um número inteiro positivo</invalid-positive-integer>
                                 <step-unknown-action>Ação ou subprocesso desconhecido "{action}"</step-unknown-action>
+                                <step-disallowed-process>O subprocesso "{action}" não é permitido para este formulário</step-disallowed-process>
                                 <step-self-process>O processo "{process}" não pode chamar a si mesmo</step-self-process>
                                 <step-subprocess-params>O subprocesso "{action}" não aceita parâmetros</step-subprocess-params>
                                 <step-missing-required>A ação "{action}" requer o parâmetro "{param}"</step-missing-required>
@@ -1488,6 +1500,7 @@
                                 <unknown-control>Okänt kontrollnamn</unknown-control>
                                 <unknown-section>Okänt sektionsnamn</unknown-section>
                                 <unknown-process>Okänt delprocessnamn</unknown-process>
+                                <disallowed-process>Den här delprocessen är inte tillåten för det här formuläret</disallowed-process>
                                 <self-process>En process kan inte anropa sig själv</self-process>
                                 <unknown-param>Parametern stöds inte för denna åtgärd</unknown-param>
                                 <invalid-param-name>Ett unikt, giltigt parameternamn krävs</invalid-param-name>
@@ -1495,6 +1508,7 @@
                                 <invalid-secret-name>Ogiltigt hemlighetsnamn</invalid-secret-name>
                                 <invalid-positive-integer>Måste vara ett positivt heltal</invalid-positive-integer>
                                 <step-unknown-action>Okänd åtgärd eller underprocess "{action}"</step-unknown-action>
+                                <step-disallowed-process>Delprocessen "{action}" är inte tillåten för det här formuläret</step-disallowed-process>
                                 <step-self-process>Processen "{process}" kan inte anropa sig själv</step-self-process>
                                 <step-subprocess-params>Underprocessen "{action}" tar inte emot parametrar</step-subprocess-params>
                                 <step-missing-required>Åtgärden "{action}" kräver parametern "{param}"</step-missing-required>
@@ -1693,6 +1707,7 @@
                                 <unknown-control>Tuntematon ohjausobjektin nimi</unknown-control>
                                 <unknown-section>Tuntematon osion nimi</unknown-section>
                                 <unknown-process>Tuntematon aliprosessin nimi</unknown-process>
+                                <disallowed-process>Tämä aliprosessi ei ole sallittu tälle lomakkeelle</disallowed-process>
                                 <self-process>Prosessi ei voi kutsua itseään</self-process>
                                 <unknown-param>Parametria ei tueta tälle toiminnolle</unknown-param>
                                 <invalid-param-name>Yksilöllinen, kelvollinen parametrin nimi vaaditaan</invalid-param-name>
@@ -1700,6 +1715,7 @@
                                 <invalid-secret-name>Virheellinen salaisuuden nimi</invalid-secret-name>
                                 <invalid-positive-integer>On oltava positiivinen kokonaisluku</invalid-positive-integer>
                                 <step-unknown-action>Tuntematon toiminto tai aliprosessi "{action}"</step-unknown-action>
+                                <step-disallowed-process>Aliprosessi "{action}" ei ole sallittu tälle lomakkeelle</step-disallowed-process>
                                 <step-self-process>Prosessi "{process}" ei voi kutsua itseään</step-self-process>
                                 <step-subprocess-params>Aliprosessi "{action}" ei hyväksy parametreja</step-subprocess-params>
                                 <step-missing-required>Toiminto "{action}" vaatii parametrin "{param}"</step-missing-required>
@@ -1898,6 +1914,7 @@
                                 <unknown-control>Onbekende besturingselementnaam</unknown-control>
                                 <unknown-section>Onbekende sectienaam</unknown-section>
                                 <unknown-process>Onbekende subprocesnaam</unknown-process>
+                                <disallowed-process>Dit subproces is niet toegestaan voor dit formulier</disallowed-process>
                                 <self-process>Een proces kan zichzelf niet aanroepen</self-process>
                                 <unknown-param>Niet-ondersteunde parameter voor deze actie</unknown-param>
                                 <invalid-param-name>Een unieke, geldige parameternaam is vereist</invalid-param-name>
@@ -1905,6 +1922,7 @@
                                 <invalid-secret-name>Ongeldige geheimnaam</invalid-secret-name>
                                 <invalid-positive-integer>Moet een positief geheel getal zijn</invalid-positive-integer>
                                 <step-unknown-action>Onbekende actie of subproces "{action}"</step-unknown-action>
+                                <step-disallowed-process>Subproces "{action}" is niet toegestaan voor dit formulier</step-disallowed-process>
                                 <step-self-process>Proces "{process}" kan zichzelf niet aanroepen</step-self-process>
                                 <step-subprocess-params>Subproces "{action}" accepteert geen parameters</step-subprocess-params>
                                 <step-missing-required>Actie "{action}" vereist parameter "{param}"</step-missing-required>
@@ -2103,6 +2121,7 @@
                                 <unknown-control>Ukjent kontrollnavn</unknown-control>
                                 <unknown-section>Ukjent seksjonsnavn</unknown-section>
                                 <unknown-process>Ukjent delprosessnavn</unknown-process>
+                                <disallowed-process>Denne delprosessen er ikke tillatt for dette skjemaet</disallowed-process>
                                 <self-process>En prosess kan ikke kalle seg selv</self-process>
                                 <unknown-param>Parameter støttes ikke for denne handlingen</unknown-param>
                                 <invalid-param-name>Et unikt, gyldig parameternavn er påkrevd</invalid-param-name>
@@ -2110,6 +2129,7 @@
                                 <invalid-secret-name>Ugyldig hemmelighetsnavn</invalid-secret-name>
                                 <invalid-positive-integer>Må være et positivt heltall</invalid-positive-integer>
                                 <step-unknown-action>Ukjent handling eller delprosess "{action}"</step-unknown-action>
+                                <step-disallowed-process>Delprosessen "{action}" er ikke tillatt for dette skjemaet</step-disallowed-process>
                                 <step-self-process>Prosessen "{process}" kan ikke kalle seg selv</step-self-process>
                                 <step-subprocess-params>Delprosessen "{action}" godtar ikke parametere</step-subprocess-params>
                                 <step-missing-required>Handlingen "{action}" krever parameteren "{param}"</step-missing-required>
@@ -2308,6 +2328,7 @@
                                 <unknown-control>Nieznana nazwa kontrolki</unknown-control>
                                 <unknown-section>Nieznana nazwa sekcji</unknown-section>
                                 <unknown-process>Nieznana nazwa podprocesu</unknown-process>
+                                <disallowed-process>Ten podproces nie jest dozwolony dla tego formularza</disallowed-process>
                                 <self-process>Proces nie może wywoływać samego siebie</self-process>
                                 <unknown-param>Nieobsługiwany parametr dla tej akcji</unknown-param>
                                 <invalid-param-name>Wymagana jest unikalna, prawidłowa nazwa parametru</invalid-param-name>
@@ -2315,6 +2336,7 @@
                                 <invalid-secret-name>Nieprawidłowa nazwa sekretu</invalid-secret-name>
                                 <invalid-positive-integer>Musi być dodatnią liczbą całkowitą</invalid-positive-integer>
                                 <step-unknown-action>Nieznana akcja lub podproces "{action}"</step-unknown-action>
+                                <step-disallowed-process>Podproces „{action}” nie jest dozwolony dla tego formularza</step-disallowed-process>
                                 <step-self-process>Proces "{process}" nie może wywoływać samego siebie</step-self-process>
                                 <step-subprocess-params>Podproces "{action}" nie akceptuje parametrów</step-subprocess-params>
                                 <step-missing-required>Akcja "{action}" wymaga parametru "{param}"</step-missing-required>
@@ -2513,6 +2535,7 @@
                                 <unknown-control>Неизвестное имя элемента управления</unknown-control>
                                 <unknown-section>Неизвестное имя раздела</unknown-section>
                                 <unknown-process>Неизвестное имя подпроцесса</unknown-process>
+                                <disallowed-process>Этот подпроцесс не разрешён для этой формы</disallowed-process>
                                 <self-process>Процесс не может вызывать сам себя</self-process>
                                 <unknown-param>Неподдерживаемый параметр для этого действия</unknown-param>
                                 <invalid-param-name>Требуется уникальное корректное имя параметра</invalid-param-name>
@@ -2520,6 +2543,7 @@
                                 <invalid-secret-name>Недопустимое имя секрета</invalid-secret-name>
                                 <invalid-positive-integer>Должно быть положительным целым числом</invalid-positive-integer>
                                 <step-unknown-action>Неизвестное действие или подпроцесс "{action}"</step-unknown-action>
+                                <step-disallowed-process>Подпроцесс «{action}» не разрешён для этой формы</step-disallowed-process>
                                 <step-self-process>Процесс "{process}" не может вызывать сам себя</step-self-process>
                                 <step-subprocess-params>Подпроцесс "{action}" не принимает параметры</step-subprocess-params>
                                 <step-missing-required>Действие "{action}" требует параметр "{param}"</step-missing-required>
@@ -2718,6 +2742,7 @@
                                 <unknown-control>不明なコントロール名です</unknown-control>
                                 <unknown-section>不明なセクション名です</unknown-section>
                                 <unknown-process>不明なサブプロセス名です</unknown-process>
+                                <disallowed-process>このサブプロセスはこのフォームでは許可されていません</disallowed-process>
                                 <self-process>プロセスは自身を呼び出せません</self-process>
                                 <unknown-param>このアクションではサポートされていないパラメータです</unknown-param>
                                 <invalid-param-name>一意で有効なパラメータ名が必要です</invalid-param-name>
@@ -2725,6 +2750,7 @@
                                 <invalid-secret-name>無効なシークレット名です</invalid-secret-name>
                                 <invalid-positive-integer>正の整数である必要があります</invalid-positive-integer>
                                 <step-unknown-action>不明なアクションまたはサブプロセス「{action}」</step-unknown-action>
+                                <step-disallowed-process>サブプロセス「{action}」はこのフォームでは許可されていません</step-disallowed-process>
                                 <step-self-process>プロセス「{process}」は自身を呼び出せません</step-self-process>
                                 <step-subprocess-params>サブプロセス「{action}」はパラメータを受け取りません</step-subprocess-params>
                                 <step-missing-required>アクション「{action}」にはパラメータ「{param}」が必要です</step-missing-required>
@@ -2923,6 +2949,7 @@
                                 <unknown-control>اسم عنصر تحكم غير معروف</unknown-control>
                                 <unknown-section>اسم قسم غير معروف</unknown-section>
                                 <unknown-process>اسم عملية فرعية غير معروف</unknown-process>
+                                <disallowed-process>هذه العملية الفرعية غير مسموح بها لهذا النموذج</disallowed-process>
                                 <self-process>لا يمكن للعملية استدعاء نفسها</self-process>
                                 <unknown-param>معامل غير مدعوم لهذا الإجراء</unknown-param>
                                 <invalid-param-name>مطلوب اسم معامل صالح وفريد</invalid-param-name>
@@ -2930,6 +2957,7 @@
                                 <invalid-secret-name>اسم السر غير صالح</invalid-secret-name>
                                 <invalid-positive-integer>يجب أن يكون عددًا صحيحًا موجبًا</invalid-positive-integer>
                                 <step-unknown-action>إجراء أو عملية فرعية غير معروفة "{action}"</step-unknown-action>
+                                <step-disallowed-process>العملية الفرعية "{action}" غير مسموح بها لهذا النموذج</step-disallowed-process>
                                 <step-self-process>لا يمكن للعملية "{process}" استدعاء نفسها</step-self-process>
                                 <step-subprocess-params>العملية الفرعية "{action}" لا تقبل معاملات</step-subprocess-params>
                                 <step-missing-required>يتطلب الإجراء "{action}" المعامل "{param}"</step-missing-required>
@@ -3128,6 +3156,7 @@
                                 <unknown-control>Nom de control desconegut</unknown-control>
                                 <unknown-section>Nom de secció desconegut</unknown-section>
                                 <unknown-process>Nom de subprocés desconegut</unknown-process>
+                                <disallowed-process>Aquest subprocés no està permès per a aquest formulari</disallowed-process>
                                 <self-process>Un procés no es pot cridar a si mateix</self-process>
                                 <unknown-param>Paràmetre no admès per a aquesta acció</unknown-param>
                                 <invalid-param-name>Cal un nom de paràmetre únic i vàlid</invalid-param-name>
@@ -3135,6 +3164,7 @@
                                 <invalid-secret-name>Nom de secret no vàlid</invalid-secret-name>
                                 <invalid-positive-integer>Ha de ser un nombre enter positiu</invalid-positive-integer>
                                 <step-unknown-action>Acció o subprocés desconegut "{action}"</step-unknown-action>
+                                <step-disallowed-process>El subprocés «{action}» no està permès per a aquest formulari</step-disallowed-process>
                                 <step-self-process>El procés "{process}" no es pot cridar a si mateix</step-self-process>
                                 <step-subprocess-params>El subprocés "{action}" no accepta paràmetres</step-subprocess-params>
                                 <step-missing-required>L'acció "{action}" requereix el paràmetre "{param}"</step-missing-required>
@@ -3333,6 +3363,7 @@
                                 <unknown-control>Ukendt kontrolnavn</unknown-control>
                                 <unknown-section>Ukendt sektionsnavn</unknown-section>
                                 <unknown-process>Ukendt delprocesnavn</unknown-process>
+                                <disallowed-process>Denne delproces er ikke tilladt for denne formular</disallowed-process>
                                 <self-process>En proces kan ikke kalde sig selv</self-process>
                                 <unknown-param>Parameteren understøttes ikke for denne handling</unknown-param>
                                 <invalid-param-name>Et entydigt, gyldigt parameternavn er påkrævet</invalid-param-name>
@@ -3340,6 +3371,7 @@
                                 <invalid-secret-name>Ugyldigt hemmelighedsnavn</invalid-secret-name>
                                 <invalid-positive-integer>Skal være et positivt heltal</invalid-positive-integer>
                                 <step-unknown-action>Ukendt handling eller underproces "{action}"</step-unknown-action>
+                                <step-disallowed-process>Delprocessen "{action}" er ikke tilladt for denne formular</step-disallowed-process>
                                 <step-self-process>Processen "{process}" kan ikke kalde sig selv</step-self-process>
                                 <step-subprocess-params>Underprocessen "{action}" accepterer ikke parametre</step-subprocess-params>
                                 <step-missing-required>Handlingen "{action}" kræver parameteren "{param}"</step-missing-required>
@@ -3538,6 +3570,7 @@
                                 <unknown-control>Ismeretlen vezérlőnév</unknown-control>
                                 <unknown-section>Ismeretlen szekciónév</unknown-section>
                                 <unknown-process>Ismeretlen alfolyamatnév</unknown-process>
+                                <disallowed-process>Ez az alfolyamat nem engedélyezett ehhez az űrlaphoz</disallowed-process>
                                 <self-process>Egy folyamat nem hívhatja meg önmagát</self-process>
                                 <unknown-param>Ez a művelet nem támogatja ezt a paramétert</unknown-param>
                                 <invalid-param-name>Egyedi, érvényes paraméternév megadása kötelező</invalid-param-name>
@@ -3545,6 +3578,7 @@
                                 <invalid-secret-name>Érvénytelen titoknév</invalid-secret-name>
                                 <invalid-positive-integer>Pozitív egész számnak kell lennie</invalid-positive-integer>
                                 <step-unknown-action>Ismeretlen művelet vagy alfolyamat: "{action}"</step-unknown-action>
+                                <step-disallowed-process>A(z) "{action}" alfolyamat nem engedélyezett ehhez az űrlaphoz</step-disallowed-process>
                                 <step-self-process>A(z) "{process}" folyamat nem hívhatja meg önmagát</step-self-process>
                                 <step-subprocess-params>A(z) "{action}" alfolyamat nem fogad el paramétereket</step-subprocess-params>
                                 <step-missing-required>A(z) "{action}" művelet megköveteli a(z) "{param}" paramétert</step-missing-required>
@@ -3743,6 +3777,7 @@
                                 <unknown-control>Bilinmeyen denetim adı</unknown-control>
                                 <unknown-section>Bilinmeyen bölüm adı</unknown-section>
                                 <unknown-process>Bilinmeyen alt süreç adı</unknown-process>
+                                <disallowed-process>Bu alt işlem bu form için izinli değil</disallowed-process>
                                 <self-process>Bir süreç kendisini çağıramaz</self-process>
                                 <unknown-param>Bu eylem için desteklenmeyen parametre</unknown-param>
                                 <invalid-param-name>Benzersiz ve geçerli bir parametre adı gerekli</invalid-param-name>
@@ -3750,6 +3785,7 @@
                                 <invalid-secret-name>Geçersiz sır adı</invalid-secret-name>
                                 <invalid-positive-integer>Pozitif bir tam sayı olmalıdır</invalid-positive-integer>
                                 <step-unknown-action>Bilinmeyen eylem veya alt süreç "{action}"</step-unknown-action>
+                                <step-disallowed-process>"{action}" alt işlemi bu form için izinli değil</step-disallowed-process>
                                 <step-self-process>"{process}" süreci kendisini çağıramaz</step-self-process>
                                 <step-subprocess-params>"{action}" alt süreci parametre kabul etmez</step-subprocess-params>
                                 <step-missing-required>"{action}" eylemi "{param}" parametresini gerektirir</step-missing-required>
@@ -3948,6 +3984,7 @@
                                 <unknown-control>未知的控件名称</unknown-control>
                                 <unknown-section>未知的章节名称</unknown-section>
                                 <unknown-process>未知的子流程名称</unknown-process>
+                                <disallowed-process>此表单不允许使用该子流程</disallowed-process>
                                 <self-process>流程不能调用自身</self-process>
                                 <unknown-param>此操作不支持该参数</unknown-param>
                                 <invalid-param-name>需要唯一且有效的参数名称</invalid-param-name>
@@ -3955,6 +3992,7 @@
                                 <invalid-secret-name>无效的密钥名称</invalid-secret-name>
                                 <invalid-positive-integer>必须为正整数</invalid-positive-integer>
                                 <step-unknown-action>未知操作或子流程“{action}”</step-unknown-action>
+                                <step-disallowed-process>此表单不允许使用子流程“{action}”</step-disallowed-process>
                                 <step-self-process>流程“{process}”不能调用自身</step-self-process>
                                 <step-subprocess-params>子流程“{action}”不接受参数</step-subprocess-params>
                                 <step-missing-required>操作“{action}”需要参数“{param}”</step-missing-required>
@@ -4153,6 +4191,7 @@
                                 <unknown-control>未知的控制項名稱</unknown-control>
                                 <unknown-section>未知的章節名稱</unknown-section>
                                 <unknown-process>未知的子流程名稱</unknown-process>
+                                <disallowed-process>此表單不允許使用該子流程</disallowed-process>
                                 <self-process>流程不能呼叫自身</self-process>
                                 <unknown-param>此操作不支援該參數</unknown-param>
                                 <invalid-param-name>需要唯一且有效的參數名稱</invalid-param-name>
@@ -4160,6 +4199,7 @@
                                 <invalid-secret-name>無效的密鑰名稱</invalid-secret-name>
                                 <invalid-positive-integer>必須為正整數</invalid-positive-integer>
                                 <step-unknown-action>未知操作或子流程「{action}」</step-unknown-action>
+                                <step-disallowed-process>此表單不允許使用子流程「{action}」</step-disallowed-process>
                                 <step-self-process>流程「{process}」不能呼叫自身</step-self-process>
                                 <step-subprocess-params>子流程「{action}」不接受參數</step-subprocess-params>
                                 <step-missing-required>操作「{action}」需要參數「{param}」</step-missing-required>
@@ -4941,8 +4981,12 @@
                                                                                                     name="form-procs"
                                                                                                     value="distinct-values(($i/process/@name, instance('form-context-instance')/processes/item/@value)[xxf:non-blank() and . != $enclosing-proc-name])"/>
                                                                                                 <xf:var
-                                                                                                    name="builtin-procs"
-                                                                                                    value="instance('actions-instance')/sub-process[@deprecated = 'false' and not(@name = $form-procs)]"/>
+                                                                                                    name="allowed-procs"
+                                                                                                    value="
+                                                                                                        if (exists(instance('form-context-instance')/allowed-processes)) then
+                                                                                                            instance('form-context-instance')/allowed-processes/item/@name/string()[not(. = $form-procs)]
+                                                                                                        else
+                                                                                                            instance('actions-instance')/sub-process[@deprecated = 'false' and not(@name = $form-procs)]/@name/string()"/>
                                                                                                 <xf:select1 ref=".[$effective-widget = 'process-name']" appearance="search" placeholder="—" class="fr-process-param-select1">
                                                                                                     <xf:label value="$summary-label"/>
                                                                                                     <xf:alert value="$alert-text"/>
@@ -4954,13 +4998,13 @@
                                                                                                         </xf:itemset>
                                                                                                     </xf:choices>
                                                                                                     <xf:choices>
-                                                                                                        <xf:label ref="$r/categories/sub-process"/>
-                                                                                                        <xf:itemset ref="$builtin-procs">
-                                                                                                            <xf:label ref="@name"/>
-                                                                                                            <xf:value ref="@name"/>
+                                                                                                        <xf:label ref="$r/categories/sub-process[exists($allowed-procs)]"/>
+                                                                                                        <xf:itemset ref="$allowed-procs">
+                                                                                                            <xf:label value="."/>
+                                                                                                            <xf:value value="."/>
                                                                                                         </xf:itemset>
                                                                                                     </xf:choices>
-                                                                                                    <xf:itemset ref=".[xxf:non-blank() and not(. = $form-procs) and not(. = $builtin-procs/@name)]">
+                                                                                                    <xf:itemset ref=".[xxf:non-blank() and not(. = $form-procs) and not(. = $allowed-procs)]">
                                                                                                         <xf:label value="."/>
                                                                                                         <xf:value value="."/>
                                                                                                     </xf:itemset>

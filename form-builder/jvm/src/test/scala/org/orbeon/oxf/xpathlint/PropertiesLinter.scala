@@ -196,7 +196,7 @@ object PropertiesLinter {
   private object Private {
 
     def isProcessProperty(name: String): Boolean =
-      name.startsWith("oxf.fr.detail.process.") ||
+      (name.startsWith("oxf.fr.detail.process.") && ! name.startsWith("oxf.fr.detail.process.allowed-processes.")) ||
       name.startsWith("oxf.fr.summary.process.")
 
     def isXPathProperty(name: String): Boolean =

@@ -2146,6 +2146,7 @@
             <invalid-avt-attribute>Ogiltig XPath-värdemall i @{0} på &lt;{1}&gt;</invalid-avt-attribute>
             <invalid-ncname-attribute>Attributet "{0}" på &lt;{1}&gt; måste vara en giltig XML-identifierare</invalid-ncname-attribute>
             <invalid-process-name>Ogiltigt processnamn "{0}" på &lt;{1}&gt;</invalid-process-name>
+            <disallowed-process>Den här processen är inte tillåten för det här formuläret</disallowed-process>
             <invalid-positive-integer-attribute>Attributet "{0}" på &lt;{1}&gt; måste vara ett positivt heltal</invalid-positive-integer-attribute>
             <container-requires-step>&lt;{0}&gt; måste innehålla minst ett steg</container-requires-step>
             <copy-content-requires-map>&lt;fr:copy-content&gt; måste innehålla minst ett &lt;fr:map&gt;</copy-content-requires-map>
@@ -2440,6 +2441,7 @@
             <unknown-control>Okänt kontrollnamn</unknown-control>
             <unknown-section>Okänt sektionsnamn</unknown-section>
             <unknown-process>Okänt delprocessnamn</unknown-process>
+            <disallowed-process>Den här delprocessen är inte tillåten för det här formuläret</disallowed-process>
             <self-process>En process kan inte anropa sig själv</self-process>
             <unknown-param>Parametern stöds inte för denna åtgärd</unknown-param>
             <invalid-param-name>Ett unikt och giltigt parameternamn krävs</invalid-param-name>
@@ -2562,6 +2564,7 @@
             <database-services-disabled>Databastjänsten "{0}" är inte tillåten eftersom databastjänster är inaktiverade för detta formulär</database-services-disabled>
             <disallowed-database-service-datasource>Databastjänsten "{0}" hänvisar till datakällan "{1}", som inte är tillåten för detta formulär</disallowed-database-service-datasource>
             <disallowed-http-service-url>HTTP-tjänst eller kontroll "{0}" refererar till URL "{1}", som inte är tillåten för detta formulär</disallowed-http-service-url>
+            <disallowed-process-call>Åtgärden eller processen "{0}" anropar processen "{1}", som inte är tillåten för det här formuläret</disallowed-process-call>
             <invalid-xml-schema>Ogiltigt inbäddat XML-schema: {0}</invalid-xml-schema>
             <invalid-permissions>Ogiltig behörighetskonfiguration: {0}</invalid-permissions>
             <unknown-detail-button>Knappraden "{0}" refererar till okänd knapp "{1}"</unknown-detail-button>

@@ -71,6 +71,7 @@
         <sensitive-custom-property>Propriedades sensíveis e segredos não podem ser guardados em texto simples nas Propriedades personalizadas. Configure os segredos definidos pelo utilizador em Encriptação e segredos, ou as propriedades de servidor nas respetivas definições ou em properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Introduza nomes de fontes de dados JNDI separados por espaços ou vírgulas, * para qualquer fonte de dados, ou deixe em branco</database-service-datasources>
         <http-service-allowed-urls>Insira prefixos ou padrões de URL HTTP/HTTPS (ex.: https://api.example.com/v1 ou https://*.example.com), * para qualquer URL externo, ou deixe em branco</http-service-allowed-urls>
+        <allowed-processes>Introduza nomes de processos (opcionalmente com prefixo + ou -), * para qualquer processo, -* para limpar os padrões, ou deixe em branco</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>Ilimitado</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>Serviços HTTP</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>Processos</label>
+    </security-processes-group>
     <formats-input-group>
         <label>Máscaras de entrada</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>URLs externos permitidos para serviços HTTP</label>
         <hint>Prefixos ou padrões de URL HTTP/HTTPS externos (ex.: &lt;code&gt;https://api.example.com/v1&lt;/code&gt; ou &lt;code&gt;https://*.example.com&lt;/code&gt;), ou &lt;code&gt;*&lt;/code&gt; para permitir qualquer URL externo &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>Processos permitidos</label>
+        <hint>Lista separada por espaços ou vírgulas de nomes de processos definidos em propriedades que os formulários podem chamar (prefixo opcional &lt;code&gt;+&lt;/code&gt; ou &lt;code&gt;-&lt;/code&gt;, &lt;code&gt;*&lt;/code&gt; para permitir todos, ou &lt;code&gt;-*&lt;/code&gt; para limpar os padrões) &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>Modos editáveis</editable>
         <review>Modo de revisão</review>

@@ -2071,6 +2071,7 @@
             <invalid-avt-attribute>Modello di valore XPath non valido in @{0} su &lt;{1}&gt;</invalid-avt-attribute>
             <invalid-ncname-attribute>L'attributo "{0}" su &lt;{1}&gt; deve essere un identificatore XML valido</invalid-ncname-attribute>
             <invalid-process-name>Nome processo non valido "{0}" su &lt;{1}&gt;</invalid-process-name>
+            <disallowed-process>Questo processo non è consentito per questo modulo</disallowed-process>
             <invalid-positive-integer-attribute>L'attributo "{0}" su &lt;{1}&gt; deve essere un numero intero positivo</invalid-positive-integer-attribute>
             <container-requires-step>&lt;{0}&gt; deve contenere almeno un passaggio</container-requires-step>
             <copy-content-requires-map>&lt;fr:copy-content&gt; deve contenere almeno un &lt;fr:map&gt;</copy-content-requires-map>
@@ -2365,6 +2366,7 @@
             <unknown-control>Nome di controllo sconosciuto</unknown-control>
             <unknown-section>Nome di sezione sconosciuto</unknown-section>
             <unknown-process>Nome di sottoprocesso sconosciuto</unknown-process>
+            <disallowed-process>Questo sottoprocesso non è consentito per questo modulo</disallowed-process>
             <self-process>Un processo non può chiamare se stesso</self-process>
             <unknown-param>Parametro non supportato per questa azione</unknown-param>
             <invalid-param-name>È richiesto un nome di parametro univoco e valido</invalid-param-name>
@@ -2487,6 +2489,7 @@
             <database-services-disabled>Il servizio di database "{0}" non è consentito perché i servizi di database sono disabilitati per questo modulo</database-services-disabled>
             <disallowed-database-service-datasource>Il servizio di database "{0}" fa riferimento all'origine dati "{1}", che non è consentita per questo modulo</disallowed-database-service-datasource>
             <disallowed-http-service-url>Il servizio HTTP o il controllo "{0}" fa riferimento all'URL "{1}", che non è consentito per questo modulo</disallowed-http-service-url>
+            <disallowed-process-call>L'azione o il processo "{0}" richiama il processo "{1}", che non è consentito per questo modulo</disallowed-process-call>
             <invalid-xml-schema>Schema XML incorporato non valido: {0}</invalid-xml-schema>
             <invalid-permissions>Configurazione dei permessi non valida: {0}</invalid-permissions>
             <unknown-detail-button>La barra dei pulsanti "{0}" fa riferimento a un pulsante sconosciuto "{1}"</unknown-detail-button>

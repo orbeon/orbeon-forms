@@ -71,6 +71,7 @@
         <sensitive-custom-property>Känsliga egenskaper och hemligheter får inte sparas i klartext under Anpassade egenskaper. Konfigurera användardefinierade hemligheter under Kryptering och hemligheter, eller serveregenskaper i deras respektive inställningar eller i properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Ange JNDI-datakällsnamn separerade med blanksteg eller kommatecken, * för valfri datakälla, eller lämna tomt</database-service-datasources>
         <http-service-allowed-urls>Ange HTTP/HTTPS-URL-prefix eller -mönster (t.ex. https://api.example.com/v1 eller https://*.example.com), * för valfri extern URL, eller lämna tomt</http-service-allowed-urls>
+        <allowed-processes>Ange processnamn (valfritt med prefixet + eller -), * för alla processer, -* för att rensa standardvärden, eller lämna tomt</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>Obegränsat</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>HTTP-tjänster</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>Processer</label>
+    </security-processes-group>
     <formats-input-group>
         <label>Inmatningsmasker</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>Tillåtna externa URL:er för HTTP-tjänster</label>
         <hint>Externa HTTP/HTTPS-URL-prefix eller -mönster (t.ex. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; eller &lt;code&gt;https://*.example.com&lt;/code&gt;), eller &lt;code&gt;*&lt;/code&gt; för att tillåta alla externa URL:er &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>Tillåtna processer</label>
+        <hint>Mellanslags- eller kommaseparerad lista över egenskapsdefinierade processnamn som formulär får anropa (valfritt &lt;code&gt;+&lt;/code&gt;- eller &lt;code&gt;-&lt;/code&gt;-prefix, &lt;code&gt;*&lt;/code&gt; för att tillåta alla, eller &lt;code&gt;-*&lt;/code&gt; för att rensa standardvärden) &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>Redigerbara lägen</editable>
         <review>Granskningsläge</review>

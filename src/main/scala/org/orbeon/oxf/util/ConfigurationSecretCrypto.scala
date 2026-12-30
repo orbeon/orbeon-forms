@@ -130,6 +130,7 @@ object ConfigurationSecretCrypto {
   private val XFormsFunctionLibraryProperty       : String = "oxf.xforms.function-library"
   private val XFormsXblSupportProperty            : String = "oxf.xforms.xbl-support"
   private val FrAllowedFunctionsPrivateProperty   : String = "oxf.fr.detail.formula.allowed-functions.private"
+  private val FrAllowedProcessesPrivateProperty   : String = "oxf.fr.detail.process.allowed-processes.private"
   private val FrAllowedInternalPathsProperty      : String = "oxf.fr.detail.service.allowed-internal-paths"
   private val FrHttpServiceAllowPrivateIpsProperty: String = "oxf.fr.service.http.allow-private-ips"
 
@@ -152,6 +153,7 @@ object ConfigurationSecretCrypto {
       matchesExactOrPrefix(trimmed, XFormsFunctionLibraryProperty)        ||
       matchesExactOrPrefix(trimmed, XFormsXblSupportProperty)             ||
       matchesExactOrPrefix(trimmed, FrAllowedFunctionsPrivateProperty)    ||
+      matchesExactOrPrefix(trimmed, FrAllowedProcessesPrivateProperty)    ||
       matchesExactOrPrefix(trimmed, FrAllowedInternalPathsProperty)       ||
       matchesExactOrPrefix(trimmed, FrHttpServiceAllowPrivateIpsProperty)
   }

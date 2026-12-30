@@ -263,6 +263,41 @@
     </property>
     <property as="xs:string"  name="oxf.fr.detail.service.allowed-internal-paths.*.*"              value=""/>
 
+    <!-- Processes allowed to be called from form definitions (boot-only baseline) -->
+    <property as="xs:string"  name="oxf.fr.detail.process.allowed-processes.private">
+        require-uploads
+        require-valid
+        validate-all
+        validate
+        review-messages
+        collapse-all
+        expand-all
+        clear
+        reset-form-data
+        new-to-edit
+        wizard-prev
+        wizard-next
+        wizard-toc
+        save-progress
+        save-final
+        save-overwrite
+        save
+        review
+        edit
+        close
+        summary
+        home
+        form-runner-home
+        orbeon-home
+        new
+        pdf
+        tiff
+        excel-export
+        xml-export
+        reupload
+    </property>
+    <property as="xs:string"  name="oxf.fr.detail.process.allowed-processes.*.*"                   value=""/>
+
     <property as="xs:string"  name="oxf.fr.detail.lhha-order.*.*"                                  value="help label control alert hint"/>
     <property as="xs:boolean" name="oxf.fr.detail.static-readonly-hint.*.*"                        value="false"/>
     <property as="xs:boolean" name="oxf.fr.detail.static-readonly-alert.*.*"                       value="false"/>

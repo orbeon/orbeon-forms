@@ -55,6 +55,8 @@ trait ProcessInterpreter extends Logging {
   def findProcessByName(scope: String, name: String): Option[String]
   def findResolvedProcessByName(scope: String, name: String): Option[ResolvedProcess] =
     findProcessByName(scope, name).map(ResolvedProcess(_, isRestricted = false))
+  def findResolvedProcessByName(scope: String, name: String, isCallerRestricted: Boolean): Option[ResolvedProcess] =
+    findResolvedProcessByName(scope, name)
   def processError(t: Throwable): Unit
   def xpathContext: om.Item
   implicit def xpathFunctionLibrary: FunctionLibrary
@@ -348,34 +350,35 @@ trait ProcessInterpreter extends Logging {
     explicitRestrictionDyn.value.contains(true) ||
       processStackDyn.value.exists(_.frames.headOption.exists(_.isRestricted))
 
-  private def resolvedProcessByName(scope: String, name: String): ResolvedProcess =
-    findResolvedProcessByName(scope, name) getOrElse
+  private def resolvedProcessByName(scope: String, name: String, isCallerRestricted: Boolean): ResolvedProcess =
+    findResolvedProcessByName(scope, name, isCallerRestricted) getOrElse
       (throw new IllegalArgumentException(s"Non-existing process: $name in scope $scope"))
 
   def isProcessAllowed(
     scope                : String,
     process              : String,
     isSafePrimitiveAction: String => Boolean,
-    visited              : Set[(String, String)] = Set.empty
+    visited              : Set[(String, String)] = Set.empty,
+    isCallerRestricted   : Boolean               = false
   ): Boolean = {
     val knownActionNames  = AllAllowedActions.keySet
     val ResumeActionNames = Set("resume", "resume-with-success", "resume-with-failure")
 
-    def checkProcessString(proc: String, currentVisited: Set[(String, String)]): Boolean =
+    def checkProcessString(proc: String, currentVisited: Set[(String, String)], currentRestricted: Boolean): Boolean =
       ! proc.nonAllBlank ||
-        Try(ProcessParser.parse(proc)).toOption.exists(isExprAllowed(_, currentVisited))
+        Try(ProcessParser.parse(proc)).toOption.exists(isExprAllowed(_, currentVisited, currentRestricted))
 
-    def isNamedSubProcessAllowed(subName: String, currentVisited: Set[(String, String)]): Boolean = {
+    def isNamedSubProcessAllowed(subName: String, currentVisited: Set[(String, String)], currentRestricted: Boolean): Boolean = {
       val key: (String, String) = (scope, subName)
       if (currentVisited.contains(key))
         false
       else
-        findResolvedProcessByName(scope, subName).exists { resolved =>
-          checkProcessString(resolved.source, currentVisited + key)
+        Try(findResolvedProcessByName(scope, subName, currentRestricted)).toOption.flatten.exists { resolved =>
+          checkProcessString(resolved.source, currentVisited + key, resolved.isRestricted)
         }
     }
 
-    def isActionAllowed(action: ActionNode, currentVisited: Set[(String, String)]): Boolean =
+    def isActionAllowed(action: ActionNode, currentVisited: Set[(String, String)], currentRestricted: Boolean): Boolean =
       if (action.name == "process") {
         action.params.get(Some("name")) match {
           case Some(rawName) if XMLUtils.maybeAVT(rawName) =>
@@ -383,42 +386,54 @@ trait ProcessInterpreter extends Logging {
           case rawNameOpt =>
             rawNameOpt.flatMap(_.trimAllToOpt).orElse(action.params.get(None).flatMap(_.trimAllToOpt)) match {
               case Some(subName) if ! XMLUtils.maybeAVT(subName) =>
-                isNamedSubProcessAllowed(subName, currentVisited)
+                isNamedSubProcessAllowed(subName, currentVisited, currentRestricted)
               case _ =>
                 false
             }
         }
       } else if (ResumeActionNames.contains(action.name)) {
         isSafePrimitiveAction(action.name) &&
-          Try(readSuspendedProcess).toOption.flatMap(_.toOption).forall { case (_, continuation) =>
-            checkProcessString(continuation, currentVisited)
+          Try(readSuspendedProcess).toOption.flatMap(_.toOption).forall { case (processId, continuation) =>
+            checkProcessString(continuation, currentVisited, processId.startsWith(RestrictedProcessIdPrefix))
           }
       } else if (knownActionNames.contains(action.name)) {
         isSafePrimitiveAction(action.name)
       } else {
-        isNamedSubProcessAllowed(action.name, currentVisited)
+        isNamedSubProcessAllowed(action.name, currentVisited, currentRestricted)
       }
 
-    def isExprAllowed(expr: ExprNode, currentVisited: Set[(String, String)]): Boolean =
+    def isExprAllowed(expr: ExprNode, currentVisited: Set[(String, String)], currentRestricted: Boolean): Boolean =
       expr match {
         case a: ActionNode =>
-          isActionAllowed(a, currentVisited)
+          isActionAllowed(a, currentVisited, currentRestricted)
         case GroupNode(first, rest) =>
-          isExprAllowed(first, currentVisited) &&
-            rest.forall { case (_, nextExpr) => isExprAllowed(nextExpr, currentVisited) }
+          isExprAllowed(first, currentVisited, currentRestricted) &&
+            rest.forall { case (_, nextExpr) => isExprAllowed(nextExpr, currentVisited, currentRestricted) }
         case ConditionNode(_, thenBranch, elseBranchOpt) =>
-          isExprAllowed(thenBranch, currentVisited) &&
-            elseBranchOpt.forall(isExprAllowed(_, currentVisited))
+          isExprAllowed(thenBranch, currentVisited, currentRestricted) &&
+            elseBranchOpt.forall(isExprAllowed(_, currentVisited, currentRestricted))
       }
 
-    checkProcessString(process, visited)
+    checkProcessString(process, visited, isCallerRestricted)
   }
 
   // Main entry point for starting a process associated with a named button
   def runProcessByName(scope: String, name: String): ProcessResult =
+    runProcessByName(scope, name, isCallerRestricted = false)
+
+  def runProcessByName(scope: String, name: String, isCallerRestricted: Boolean): ProcessResult =
     withRunProcess(scope, name) {
-      val resolved = resolvedProcessByName(scope, name)
-      runProcess(scope, resolved.source, isRestricted = resolved.isRestricted)
+      Try(resolvedProcessByName(scope, name, isCallerRestricted)) match {
+        case Success(resolved) =>
+          runProcess(scope, resolved.source, isRestricted = resolved.isRestricted)
+        case Failure(t: DisallowedProcessException) =>
+          val pe = ProcessError.fromThrowable(t)
+          logUnexpectedError(pe)
+          Try(processError(pe))
+          Left(Failure(pe))
+        case Failure(t) =>
+          throw t
+      }
     }
 
   type ProcessResult = Either[Try[Any], Future[Any]]
@@ -481,7 +496,7 @@ trait ProcessInterpreter extends Logging {
   private def tryProcess(params: ActionParams): ActionResult =
     ActionResult.trySubProcess() {
       val name     = paramByNameOrDefaultUseAvt(params, "name").get
-      val resolved = resolvedProcessByName(processStackDyn.value.get.scope, name)
+      val resolved = resolvedProcessByName(processStackDyn.value.get.scope, name, isCallerRestricted = isCurrentProcessRestricted)
       (resolved.source, resolved.isRestricted)
     }
 
@@ -608,6 +623,8 @@ object ProcessInterpreter {
     source      : String,
     isRestricted: Boolean
   )
+
+  final class DisallowedProcessException(message: String) extends IllegalArgumentException(message)
 
   val StandardNamespaceMapping =
     NamespaceMapping(

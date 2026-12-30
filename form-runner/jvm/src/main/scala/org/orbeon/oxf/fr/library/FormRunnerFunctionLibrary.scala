@@ -437,8 +437,14 @@ private object FormRunnerFunctions {
   }
 
   class FRRunProcessByName extends FunctionSupport with RuntimeDependentFunction {
-    override def evaluateItem(context: XPathContext): BooleanValue =
-      SimpleProcess.runProcessByName(stringArgument(0)(context), stringArgument(1)(context)).left.toOption.map(_.isSuccess)
+    override def evaluateItem(context: XPathContext): BooleanValue = {
+      val isCallerRestricted = Option(XFormsFunction.context).exists(_.isFunctionsRestricted)
+      SimpleProcess.runProcessByName(
+        scope              = stringArgument(0)(context),
+        name               = stringArgument(1)(context),
+        isCallerRestricted = isCallerRestricted
+      ).left.toOption.map(_.isSuccess)
+    }
   }
 
   class FRRunProcess extends FunctionSupport with RuntimeDependentFunction {

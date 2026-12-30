@@ -71,6 +71,7 @@
         <sensitive-custom-property>Les propriétés sensibles et les secrets ne peuvent pas être enregistrés en clair dans les propriétés personnalisées. Configurez les secrets définis par l'utilisateur dans Chiffrement et secrets, ou les propriétés serveur dans leurs paramètres dédiés ou dans properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Saisissez des noms de sources de données JNDI séparés par des espaces ou des virgules, * pour toute source de données, ou laissez vide</database-service-datasources>
         <http-service-allowed-urls>Saisissez des préfixes ou motifs d'URL HTTP/HTTPS (par ex. https://api.example.com/v1 ou https://*.example.com), * pour toute URL externe, ou laissez vide</http-service-allowed-urls>
+        <allowed-processes>Saisissez des noms de processus (éventuellement préfixés par + ou -), * pour tout processus, -* pour effacer les valeurs par défaut, ou laissez vide</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>Illimité</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>Services HTTP</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>Processus</label>
+    </security-processes-group>
     <formats-input-group>
         <label>Masques de saisie</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>URL externes autorisées pour les services HTTP</label>
         <hint>Préfixes ou motifs d'URL HTTP/HTTPS externes (par ex. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; ou &lt;code&gt;https://*.example.com&lt;/code&gt;), ou &lt;code&gt;*&lt;/code&gt; pour autoriser toute URL externe &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>Processus autorisés</label>
+        <hint>Liste de noms de processus définis par propriétés appelables depuis les formulaires, séparés par des espaces ou des virgules (préfixe optionnel &lt;code&gt;+&lt;/code&gt; ou &lt;code&gt;-&lt;/code&gt;, &lt;code&gt;*&lt;/code&gt; pour tout autoriser, ou &lt;code&gt;-*&lt;/code&gt; pour effacer les valeurs par défaut) &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>Modes éditables</editable>
         <review>Mode lecture seule</review>

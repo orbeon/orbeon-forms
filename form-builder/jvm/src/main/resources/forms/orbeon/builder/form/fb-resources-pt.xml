@@ -2098,6 +2098,7 @@
             <invalid-avt-attribute>Modelo de valor XPath inválido em @{0} em &lt;{1}&gt;</invalid-avt-attribute>
             <invalid-ncname-attribute>O atributo "{0}" em &lt;{1}&gt; deve ser um identificador XML válido</invalid-ncname-attribute>
             <invalid-process-name>Nome de processo inválido "{0}" em &lt;{1}&gt;</invalid-process-name>
+            <disallowed-process>Este processo não é permitido para este formulário</disallowed-process>
             <invalid-positive-integer-attribute>O atributo "{0}" em &lt;{1}&gt; deve ser um número inteiro positivo</invalid-positive-integer-attribute>
             <container-requires-step>&lt;{0}&gt; deve conter pelo menos uma etapa</container-requires-step>
             <copy-content-requires-map>&lt;fr:copy-content&gt; deve conter pelo menos um &lt;fr:map&gt;</copy-content-requires-map>
@@ -2392,6 +2393,7 @@
             <unknown-control>Nome de controlo desconhecido</unknown-control>
             <unknown-section>Nome de secção desconhecido</unknown-section>
             <unknown-process>Nome de subprocesso desconhecido</unknown-process>
+            <disallowed-process>Este subprocesso não é permitido para este formulário</disallowed-process>
             <self-process>Um processo não pode chamar-se a si próprio</self-process>
             <unknown-param>Parâmetro não suportado para esta ação</unknown-param>
             <invalid-param-name>É necessário um nome de parâmetro válido e único</invalid-param-name>
@@ -2514,6 +2516,7 @@
             <database-services-disabled>O serviço de base de dados "{0}" não é permitido porque os serviços de base de dados estão desativados para este formulário</database-services-disabled>
             <disallowed-database-service-datasource>O serviço de base de dados "{0}" referencia a fonte de dados "{1}", que não é permitida para este formulário</disallowed-database-service-datasource>
             <disallowed-http-service-url>O serviço HTTP ou controle "{0}" faz referência ao URL "{1}", que não é permitido para este formulário</disallowed-http-service-url>
+            <disallowed-process-call>A ação ou processo "{0}" chama o processo "{1}", que não é permitido para este formulário</disallowed-process-call>
             <invalid-xml-schema>Esquema XML incorporado inválido: {0}</invalid-xml-schema>
             <invalid-permissions>Configuração de permissões inválida: {0}</invalid-permissions>
             <unknown-detail-button>A barra de botões "{0}" referencia um botão desconhecido "{1}"</unknown-detail-button>

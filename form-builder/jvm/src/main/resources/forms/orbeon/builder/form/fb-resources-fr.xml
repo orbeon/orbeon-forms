@@ -2137,6 +2137,7 @@
             <invalid-avt-attribute>Modèle de valeur XPath invalide dans @{0} sur &lt;{1}&gt;</invalid-avt-attribute>
             <invalid-ncname-attribute>L’attribut « {0} » sur &lt;{1}&gt; doit être un identifiant XML valide</invalid-ncname-attribute>
             <invalid-process-name>Nom de processus invalide « {0} » sur &lt;{1}&gt;</invalid-process-name>
+            <disallowed-process>Ce processus n’est pas autorisé pour ce formulaire</disallowed-process>
             <invalid-positive-integer-attribute>L’attribut « {0} » sur &lt;{1}&gt; doit être un entier positif</invalid-positive-integer-attribute>
             <container-requires-step>&lt;{0}&gt; doit contenir au moins une étape</container-requires-step>
             <copy-content-requires-map>&lt;fr:copy-content&gt; doit contenir au moins un élément &lt;fr:map&gt;</copy-content-requires-map>
@@ -2431,6 +2432,7 @@
             <unknown-control>Nom de contrôle inconnu</unknown-control>
             <unknown-section>Nom de section inconnu</unknown-section>
             <unknown-process>Nom de sous-processus inconnu</unknown-process>
+            <disallowed-process>Ce sous-processus n’est pas autorisé pour ce formulaire</disallowed-process>
             <self-process>Un processus ne peut pas s'appeler lui-même</self-process>
             <unknown-param>Paramètre non pris en charge pour cette action</unknown-param>
             <invalid-param-name>Un nom de paramètre valide et unique est requis</invalid-param-name>
@@ -2553,6 +2555,7 @@
             <database-services-disabled>Le service de base de données « {0} » n'est pas autorisé car les services de base de données sont désactivés pour ce formulaire</database-services-disabled>
             <disallowed-database-service-datasource>Le service de base de données « {0} » fait référence à la source de données « {1} », qui n'est pas autorisée pour ce formulaire</disallowed-database-service-datasource>
             <disallowed-http-service-url>Le service HTTP ou le contrôle « {0} » fait référence à l'URL « {1} », qui n'est pas autorisée pour ce formulaire</disallowed-http-service-url>
+            <disallowed-process-call>L’action ou le processus « {0} » appelle le processus « {1} », qui n’est pas autorisé pour ce formulaire</disallowed-process-call>
             <invalid-xml-schema>Schéma XML intégré invalide : {0}</invalid-xml-schema>
             <invalid-permissions>Configuration des permissions invalide : {0}</invalid-permissions>
             <unknown-detail-button>La barre de boutons « {0} » référence un bouton inconnu « {1} »</unknown-detail-button>

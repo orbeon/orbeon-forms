@@ -2099,6 +2099,7 @@
             <invalid-avt-attribute>Ugyldig XPath-verdimal i @{0} på &lt;{1}&gt;</invalid-avt-attribute>
             <invalid-ncname-attribute>Attributtet "{0}" på &lt;{1}&gt; må være en gyldig XML-identifikator</invalid-ncname-attribute>
             <invalid-process-name>Ugyldig prosessnavn "{0}" på &lt;{1}&gt;</invalid-process-name>
+            <disallowed-process>Denne prosessen er ikke tillatt for dette skjemaet</disallowed-process>
             <invalid-positive-integer-attribute>Attributtet "{0}" på &lt;{1}&gt; må være et positivt heltall</invalid-positive-integer-attribute>
             <container-requires-step>&lt;{0}&gt; må inneholde minst ett trinn</container-requires-step>
             <copy-content-requires-map>&lt;fr:copy-content&gt; må inneholde minst ett &lt;fr:map&gt;</copy-content-requires-map>
@@ -2393,6 +2394,7 @@
             <unknown-control>Ukjent kontrollnavn</unknown-control>
             <unknown-section>Ukjent seksjonsnavn</unknown-section>
             <unknown-process>Ukjent navn på delprosess</unknown-process>
+            <disallowed-process>Denne delprosessen er ikke tillatt for dette skjemaet</disallowed-process>
             <self-process>En prosess kan ikke kalle seg selv</self-process>
             <unknown-param>Parameteren støttes ikke for denne handlingen</unknown-param>
             <invalid-param-name>Et entydig og gyldig parameternavn er påkrevd</invalid-param-name>
@@ -2515,6 +2517,7 @@
             <database-services-disabled>Databasetjenesten "{0}" er ikke tillatt fordi databasetjenester er deaktivert for dette skjemaet</database-services-disabled>
             <disallowed-database-service-datasource>Databasetjenesten "{0}" refererer til datakilden "{1}", som ikke er tillatt for dette skjemaet</disallowed-database-service-datasource>
             <disallowed-http-service-url>HTTP-tjeneste eller kontroll «{0}» refererer til URL «{1}», som ikke er tillatt for dette skjemaet</disallowed-http-service-url>
+            <disallowed-process-call>Handlingen eller prosessen "{0}" kaller prosessen "{1}", som ikke er tillatt for dette skjemaet</disallowed-process-call>
             <invalid-xml-schema>Ugyldig innebygd XML-skjema: {0}</invalid-xml-schema>
             <invalid-permissions>Ugyldig tilgangskonfigurasjon: {0}</invalid-permissions>
             <unknown-detail-button>Knapperaden «{0}» refererer til ukjent knapp «{1}»</unknown-detail-button>

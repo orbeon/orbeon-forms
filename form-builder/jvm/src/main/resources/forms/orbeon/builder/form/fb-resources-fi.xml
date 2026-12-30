@@ -2112,6 +2112,7 @@
             <invalid-avt-attribute>Virheellinen XPath-arvomalli attribuutissa @{0} elementissä &lt;{1}&gt;</invalid-avt-attribute>
             <invalid-ncname-attribute>Attribuutin "{0}" elementissä &lt;{1}&gt; on oltava kelvollinen XML-tunniste</invalid-ncname-attribute>
             <invalid-process-name>Virheellinen prosessin nimi "{0}" elementissä &lt;{1}&gt;</invalid-process-name>
+            <disallowed-process>Tämä prosessi ei ole sallittu tälle lomakkeelle</disallowed-process>
             <invalid-positive-integer-attribute>Attribuutin "{0}" elementissä &lt;{1}&gt; on oltava positiivinen kokonaisluku</invalid-positive-integer-attribute>
             <container-requires-step>&lt;{0}&gt; on sisällettävä vähintään yksi vaihe</container-requires-step>
             <copy-content-requires-map>&lt;fr:copy-content&gt; on sisällettävä vähintään yksi &lt;fr:map&gt;</copy-content-requires-map>
@@ -2406,6 +2407,7 @@
             <unknown-control>Tuntematon kentän nimi</unknown-control>
             <unknown-section>Tuntematon osion nimi</unknown-section>
             <unknown-process>Tuntematon aliprosessin nimi</unknown-process>
+            <disallowed-process>Tämä aliprosessi ei ole sallittu tälle lomakkeelle</disallowed-process>
             <self-process>Prosessi ei voi kutsua itseään</self-process>
             <unknown-param>Tämä toiminto ei tue parametria</unknown-param>
             <invalid-param-name>Yksilöllinen ja kelvollinen parametrin nimi vaaditaan</invalid-param-name>
@@ -2528,6 +2530,7 @@
             <database-services-disabled>Tietokantapalvelu "{0}" ei ole sallittu, koska tietokantapalvelut on poistettu käytöstä tälle lomakkeelle</database-services-disabled>
             <disallowed-database-service-datasource>Tietokantapalvelu "{0}" viittaa tietolähteeseen "{1}", joka ei ole sallittu tälle lomakkeelle</disallowed-database-service-datasource>
             <disallowed-http-service-url>HTTP-palvelu tai kenttä "{0}" viittaa URL-osoitteeseen "{1}", joka ei ole sallittu tälle lomakkeelle</disallowed-http-service-url>
+            <disallowed-process-call>Toiminto tai prosessi "{0}" kutsuu prosessia "{1}", joka ei ole sallittu tälle lomakkeelle</disallowed-process-call>
             <invalid-xml-schema>Virheellinen sisäinen XML-skeema: {0}</invalid-xml-schema>
             <invalid-permissions>Virheellinen käyttöoikeusmääritys: {0}</invalid-permissions>
             <unknown-detail-button>Painikerivi "{0}" viittaa tuntemattomaan painikkeeseen "{1}"</unknown-detail-button>

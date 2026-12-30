@@ -2068,6 +2068,7 @@
             <invalid-avt-attribute>Ungültige XPath-Wertvorlage in @{0} auf &lt;{1}&gt;</invalid-avt-attribute>
             <invalid-ncname-attribute>Attribut "{0}" auf &lt;{1}&gt; muss ein gültiger XML-Bezeichner sein</invalid-ncname-attribute>
             <invalid-process-name>Ungültiger Prozessname "{0}" auf &lt;{1}&gt;</invalid-process-name>
+            <disallowed-process>Dieser Prozess ist für dieses Formular nicht zulässig</disallowed-process>
             <invalid-positive-integer-attribute>Attribut "{0}" auf &lt;{1}&gt; muss eine positive Ganzzahl sein</invalid-positive-integer-attribute>
             <container-requires-step>&lt;{0}&gt; muss mindestens einen Schritt enthalten</container-requires-step>
             <copy-content-requires-map>&lt;fr:copy-content&gt; muss mindestens ein &lt;fr:map&gt; enthalten</copy-content-requires-map>
@@ -2362,6 +2363,7 @@
             <unknown-control>Unbekannter Steuerelementname</unknown-control>
             <unknown-section>Unbekannter Abschnittsname</unknown-section>
             <unknown-process>Unbekannter Unterprozessname</unknown-process>
+            <disallowed-process>Dieser Unterprozess ist für dieses Formular nicht zulässig</disallowed-process>
             <self-process>Ein Prozess kann sich nicht selbst aufrufen</self-process>
             <unknown-param>Nicht unterstützter Parameter für diese Aktion</unknown-param>
             <invalid-param-name>Ein eindeutiger, gültiger Parametername ist erforderlich</invalid-param-name>
@@ -2485,6 +2487,7 @@
             <database-services-disabled>Der Datenbankdienst "{0}" ist nicht zulässig, da Datenbankdienste für dieses Formular deaktiviert sind</database-services-disabled>
             <disallowed-database-service-datasource>Der Datenbankdienst "{0}" verweist auf die Datenquelle "{1}", die für dieses Formular nicht zulässig ist</disallowed-database-service-datasource>
             <disallowed-http-service-url>HTTP-Dienst oder Steuerelement „{0}" verweist auf die URL „{1}", die für dieses Formular nicht zulässig ist</disallowed-http-service-url>
+            <disallowed-process-call>Aktion oder Prozess „{0}“ ruft den Prozess „{1}“ auf, der für dieses Formular nicht zulässig ist</disallowed-process-call>
             <invalid-xml-schema>Ungültiges eingebettetes XML-Schema: {0}</invalid-xml-schema>
             <invalid-permissions>Ungültige Berechtigungskonfiguration: {0}</invalid-permissions>
             <unknown-detail-button>Schaltflächenleiste „{0}“ verweist auf unbekannte Schaltfläche „{1}“</unknown-detail-button>

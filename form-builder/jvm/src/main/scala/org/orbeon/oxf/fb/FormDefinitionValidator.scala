@@ -22,10 +22,10 @@ import org.orbeon.oxf.fb.XMLNames.*
 import org.orbeon.oxf.fr.FormRunnerCommon.frc
 import org.orbeon.oxf.fr.XMLNames.*
 import org.orbeon.oxf.fr.permission.*
-import org.orbeon.oxf.fr.process.{ProcessEditorParams, ProcessEditorUI, ProcessInterpreter, ProcessParser}
+import org.orbeon.oxf.fr.process.{ProcessEditorParams, ProcessEditorUI, ProcessInterpreter, ProcessParser, SimpleProcessCommon}
 import org.orbeon.oxf.fr.process.ProcessEditorParams.*
 import org.orbeon.oxf.fr.process.ProcessParser.{ActionNode, ConditionNode, ExprNode, GroupNode}
-import org.orbeon.oxf.fr.{AppForm, ButtonsEditorUI, FormRunner, FormRunnerAllowedExternalUrls, FormRunnerAllowedInternalPaths, FormRunnerDatabaseServiceAccess, FormRunnerDocContext, Names, NodeInfoCell, SchemaOps}
+import org.orbeon.oxf.fr.{AppForm, ButtonsEditorUI, FormRunner, FormRunnerAllowedExternalUrls, FormRunnerAllowedInternalPaths, FormRunnerAllowedProcesses, FormRunnerDatabaseServiceAccess, FormRunnerDocContext, Names, NodeInfoCell, SchemaOps}
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.StringUtils.*
@@ -282,6 +282,16 @@ object ValidationIssue {
     val blocking   : Boolean            = false
     val code       : String             = "disallowed-http-service-url"
     val controlName: Option[String]     = controlNameOpt
+  }
+
+  case class DisallowedProcessCall(
+    targetName : String,
+    processName: String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Error
+    val blocking   : Boolean            = false
+    val code       : String             = "disallowed-process-call"
+    val controlName: Option[String]     = None
   }
 
   case class InvalidXmlSchema(
@@ -1168,10 +1178,15 @@ object FormDefinitionValidator {
         }
 
       val formProcessNames = rawNames.flatten.toSet
+      val procFormApp      = ctx.metadataRootElemOpt.flatMap(m => (m / "application-name").headOption).map(_.stringValue.trimAllToEmpty).getOrElse("")
+      val procFormName     = ctx.metadataRootElemOpt.flatMap(m => (m / "form-name").headOption).map(_.stringValue.trimAllToEmpty).getOrElse("")
+      val procProfileOpt   = ctx.metadataRootElemOpt.flatMap(m => (m / "property-profile").headOption).flatMap(_.stringValue.trimAllToOpt)
+      val allowedProcs     = FormRunnerAllowedProcesses.allowedProcessesForAuthoring(AppForm(procFormApp, procFormName), procProfileOpt)
       val procCtx = FormProcessContext(
-        controlNames     = Some(validControlNames),
-        sectionNames     = Some(validSectionNames),
-        formProcessNames = formProcessNames
+        controlNames        = Some(validControlNames),
+        sectionNames        = Some(validSectionNames),
+        formProcessNames    = formProcessNames,
+        allowedProcessesOpt = Some(allowedProcs)
       )
 
       val parsedProcesses: List[(NodeInfo, String, GroupNode)] =
@@ -1254,8 +1269,11 @@ object FormDefinitionValidator {
 
           case ActionNode(actionName, paramsMap) =>
             val paramsList = paramsMap.toList
-            validateActionStep(actionName, paramsList, Some(procName), procCtx).foreach { err =>
-              issues += InvalidProcess(procName, err.details)
+            validateActionStep(actionName, paramsList, Some(procName), procCtx).foreach {
+              case StepValidationError.DisallowedProcess(calledName) =>
+                issues += DisallowedProcessCall(procLocation, calledName)
+              case err =>
+                issues += InvalidProcess(procName, err.details)
             }
 
             val resolvedParams: List[(String, String)] =
@@ -1279,6 +1297,8 @@ object FormDefinitionValidator {
               ).foreach {
                 case ParamValidationError.UnknownControl | ParamValidationError.UnknownSection =>
                   issues += UnresolvedControlReference(None, procLocation, pVal.trimAllToEmpty)
+                case ParamValidationError.DisallowedProcess =>
+                  issues += DisallowedProcessCall(procLocation, pVal.trimAllToEmpty)
                 case ParamValidationError.UnknownParameter =>
                   () // Already reported by `validateActionStep`
                 case ParamValidationError.RequiredValue if paramDefOpt.exists(_.tier == ParamTier.Required) =>
@@ -1604,6 +1624,29 @@ object FormDefinitionValidator {
           .orElse(elem.idOpt)
           .getOrElse(elem.localname)
       issues += DisallowedHttpServiceUrl(ctrlName, rawRes, Some(ctrlName))
+    }
+
+    // 4d. `<fr:process-call>` process allowlist
+    val formPropertyProfileOpt =
+      ctx.metadataRootElemOpt.flatMap(m => (m / "property-profile").headOption).flatMap(_.stringValue.trimAllToOpt)
+    val allowedProcessesPolicy =
+      FormRunnerAllowedProcesses.allowedProcessesForAuthoring(AppForm(formApp, formName), formPropertyProfileOpt)
+    val metadataProcessNames =
+      (ctx.metadataRootElemOpt.toList / "processes" / "process")
+        .flatMap(_.attValueOpt("name"))
+        .flatMap(_.trimAllToOpt)
+        .toSet
+    val FRProcessCallTest: Test = FR -> "process-call"
+    for {
+      action      <- FormBuilder.findNewActions(ctx.modelElemOpt)
+      actionName  = action.attValueOpt("name").orElse(action.idOpt).getOrElse("action")
+      processCall <- action descendant FRProcessCallTest
+      procName    <- processCall.attValueOpt("name").flatMap(_.trimAllToOpt)
+      procScope   = processCall.attValueOpt("scope").flatMap(_.trimAllToOpt).getOrElse(SimpleProcessCommon.DetailProcessScope)
+      if ! metadataProcessNames(procName) &&
+         (procScope != SimpleProcessCommon.DetailProcessScope || ! allowedProcessesPolicy.isAllowed(procName))
+    } locally {
+      issues += DisallowedProcessCall(actionName, procName)
     }
 
     // 5. `<fr:synchronize-repeated-content left="..." right="...">` and `<fr:map left="..." right="..."/>`
@@ -3484,6 +3527,14 @@ object FormDefinitionValidator {
           "HTTP service or control \"{0}\" references URL \"{1}\", which is not allowed for this form",
           targetName,
           resource
+        )
+
+      case DisallowedProcessCall(targetName, processName) =>
+        formatWith(
+          "disallowed-process-call",
+          "Action or process \"{0}\" calls process \"{1}\", which is not allowed for this form",
+          targetName,
+          processName
         )
 
       case InvalidXmlSchema(details) =>

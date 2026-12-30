@@ -14,8 +14,8 @@
 package org.orbeon.oxf.fb.process
 
 import org.orbeon.oxf.fb.{FormBuilder, FormBuilderDocContext, FormBuilderXPathApi}
-import org.orbeon.oxf.fr.{FormRunner, FormRunnerParams}
-import org.orbeon.oxf.fr.process.ProcessEditorUI
+import org.orbeon.oxf.fr.{AppForm, FormRunner, FormRunnerAllowedProcesses, FormRunnerParams}
+import org.orbeon.oxf.fr.process.{ProcessEditorParams, ProcessEditorUI}
 import org.orbeon.oxf.util.MarkupUtils.*
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.saxon.om.NodeInfo
@@ -29,7 +29,7 @@ object ProcessUI {
 
   /*@XPathFunction*/
   def formContextXml(): NodeInfo = {
-    val (hasDocContext, controlsXml, sectionsXml, repeatsXml, emailTemplatesXml, pdfTemplatesXml, customModesXml, secretsXml) =
+    val (hasDocContext, controlsXml, sectionsXml, repeatsXml, emailTemplatesXml, pdfTemplatesXml, customModesXml, secretsXml, allowedProcessesXml) =
       Try {
         implicit val ctx: FormBuilderDocContext = FormBuilderDocContext()
 
@@ -100,8 +100,26 @@ object ProcessUI {
             .map(n => s"""<item label="${n.escapeXmlForAttribute}" value="${n.escapeXmlForAttribute}"/>""")
             .mkString
 
-        (true, controls, sections, repeats, emailTemplates, pdfTemplates, customModes, secrets)
-      }.getOrElse((false, "", "", "", "", "", "", ""))
+        val editedApp          = (ctx.metadataRootElem / "application-name").headOption.map(_.stringValue.trimAllToEmpty).getOrElse("")
+        val editedForm         = (ctx.metadataRootElem / "form-name").headOption.map(_.stringValue.trimAllToEmpty).getOrElse("")
+        val propertyProfileOpt = (ctx.metadataRootElem / "property-profile").headOption.flatMap(_.stringValue.trimAllToOpt)
+        val editedAppForm      = AppForm(editedApp, editedForm)
+        val allowedPolicy      = FormRunnerAllowedProcesses.allowedProcessesForAuthoring(editedAppForm, propertyProfileOpt)
+        val allowedNames =
+          FormRunnerAllowedProcesses.availablePropertyProcessNamesForAuthoring(
+            appForm               = editedAppForm,
+            propertyProfileOpt    = propertyProfileOpt,
+            builtinCandidateNames = ProcessEditorParams.BuiltinSubProcesses.filterNot(_.deprecated).map(_.name)
+          )
+        val allowedItemsXml =
+          allowedNames
+            .map(n => s"""<item name="${n.escapeXmlForAttribute}"/>""")
+            .mkString
+        val allowedProcesses =
+          s"""<allowed-processes spec="${allowedPolicy.toSpecString.escapeXmlForAttribute}">$allowedItemsXml</allowed-processes>"""
+
+        (true, controls, sections, repeats, emailTemplates, pdfTemplates, customModes, secrets, allowedProcesses)
+      }.getOrElse((false, "", "", "", "", "", "", "", ""))
 
     ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
       s"""<form-context has-doc-context="$hasDocContext">
@@ -113,6 +131,7 @@ object ProcessUI {
          |  <custom-modes>$customModesXml</custom-modes>
          |  <processes/>
          |  <secrets>$secretsXml</secrets>
+         |  $allowedProcessesXml
          |</form-context>""".stripMargin
     )
   }

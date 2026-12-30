@@ -20,7 +20,7 @@ import org.orbeon.oxf.fr.FormRunner.*
 import org.orbeon.oxf.fr.FormRunnerCommon.frc
 import org.orbeon.oxf.fr.process.ProcessInterpreter.Action
 import org.orbeon.oxf.fr.process.ProcessParser.Combinator
-import org.orbeon.oxf.fr.{DataStatus, FormRunnerParams, FormRunnerParamsOpt, Names}
+import org.orbeon.oxf.fr.{DataStatus, FormRunnerAllowedProcesses, FormRunnerParams, FormRunnerParamsOpt, Names}
 import org.orbeon.oxf.logging.LifecycleLogger
 import org.orbeon.oxf.util.MarkupUtils.*
 import org.orbeon.oxf.util.StringUtils.*
@@ -169,7 +169,14 @@ trait SimpleProcessCommon
 
   // Search first in metadata instance, then in properties, then try legacy workflow-send
   // The scope is interpreted as a property prefix.
-  override def findResolvedProcessByName(scope: String, name: String): Option[ProcessInterpreter.ResolvedProcess] = {
+  override def findResolvedProcessByName(scope: String, name: String): Option[ProcessInterpreter.ResolvedProcess] =
+    findResolvedProcessByName(scope, name, isCallerRestricted = false)
+
+  override def findResolvedProcessByName(
+    scope             : String,
+    name              : String,
+    isCallerRestricted: Boolean
+  ): Option[ProcessInterpreter.ResolvedProcess] = {
     implicit val formRunnerParams: FormRunnerParams = FormRunnerParams()
     val isInternalUnrestrictedForm = isFormBuilder || isFormConfiguration
 
@@ -181,10 +188,27 @@ trait SimpleProcessCommon
         )
       }
 
-    findProcessInMetadata(name).map(ProcessInterpreter.ResolvedProcess(_, isRestricted = ! isInternalUnrestrictedForm)) orElse
-    fromRawProperty(scope + '.' + name)                                                                                 orElse
-    Option.when(scope == "oxf.fr.import.process")(fromRawProperty("oxf.fr.detail.process." + name)).flatten             orElse
-    buildProcessFromLegacyProperties(name).map(ProcessInterpreter.ResolvedProcess(_, isRestricted = false))
+    findProcessInMetadata(name).map(ProcessInterpreter.ResolvedProcess(_, isRestricted = ! isInternalUnrestrictedForm)) orElse {
+      if (name == FormRunnerAllowedProcesses.ReservedProcessPropertySegment) {
+        None
+      } else if (
+        isCallerRestricted &&
+        ! isInternalUnrestrictedForm &&
+        (scope != SimpleProcessCommon.DetailProcessScope || ! FormRunnerAllowedProcesses.allowedProcesses.isAllowed(name))
+      ) {
+        warn(
+          "process: blocking disallowed process call",
+          List("scope" -> scope, "name" -> name, "app" -> formRunnerParams.app, "form" -> formRunnerParams.form)
+        )
+        throw new ProcessInterpreter.DisallowedProcessException(
+          s"Process `$name` in scope `$scope` is not allowed for `${formRunnerParams.app}/${formRunnerParams.form}`"
+        )
+      } else {
+        fromRawProperty(scope + '.' + name)                                                                     orElse
+        Option.when(scope == "oxf.fr.import.process")(fromRawProperty("oxf.fr.detail.process." + name)).flatten orElse
+        buildProcessFromLegacyProperties(name).map(ProcessInterpreter.ResolvedProcess(_, isRestricted = false))
+      }
+    }
   }
 
   def findProcessByName(scope: String, name: String): Option[String] =
@@ -211,26 +235,26 @@ trait SimpleProcessCommon
       htmlMessage  = if (isHtml) messageNode.getStringValue else messageNode.getStringValue.escapeXmlMinimal
     } frc.infoMessage(htmlMessage)
 
-  override def runProcessByName(scope: String, name: String): ProcessResult =
+  override def runProcessByName(scope: String, name: String, isCallerRestricted: Boolean): ProcessResult =
     if (isTestModeProcessGateActive) {
-      findResolvedProcessByName(scope, name) match {
-        case Some(resolved) if isProcessAllowed(scope, resolved.source, isSafeTestModeAction, Set(scope -> name)) =>
+      Try(findResolvedProcessByName(scope, name, isCallerRestricted)) match {
+        case Success(Some(resolved)) if isProcessAllowed(scope, resolved.source, isSafeTestModeAction, Set(scope -> name), resolved.isRestricted) =>
           withRunProcess(scope, name) {
             super.runProcess(scope, resolved.source, isRestricted = resolved.isRestricted)
           }
-        case _ if scope == SimpleProcessCommon.DetailProcessScope && SimpleProcessCommon.BuiltInWizardProcesses.contains(name) =>
+        case Success(_) if ! isCallerRestricted && scope == SimpleProcessCommon.DetailProcessScope && SimpleProcessCommon.BuiltInWizardProcesses.contains(name) =>
           withRunProcess(scope, name) {
             super.runProcess(scope, SimpleProcessCommon.BuiltInWizardProcesses(name), isRestricted = false)
           }
-        case Some(_) =>
+        case Success(Some(_)) =>
           debug("process: suppressing non-safe process in test mode", List("scope" -> scope, "name" -> name))
           showTestModeProcessDisabledMessage()
           Left(Success(()))
-        case None =>
-          super.runProcessByName(scope, name)
+        case Success(None) | Failure(_) =>
+          super.runProcessByName(scope, name, isCallerRestricted)
       }
     } else {
-      super.runProcessByName(scope, name)
+      super.runProcessByName(scope, name, isCallerRestricted)
     }
 
   override def runProcess(
@@ -240,7 +264,7 @@ trait SimpleProcessCommon
     isContinuation: Boolean  = false,
     isRestricted  : Boolean  = false
   ): ProcessResult =
-    if (isTestModeProcessGateActive && ! isContinuation && ! isProcessAllowed(scope, process, isSafeTestModeAction)) {
+    if (isTestModeProcessGateActive && ! isContinuation && ! isProcessAllowed(scope, process, isSafeTestModeAction, isCallerRestricted = isRestricted)) {
       debug("process: suppressing non-safe literal process in test mode", List("scope" -> scope, "process" -> process))
       showTestModeProcessDisabledMessage()
       Left(Success(()))

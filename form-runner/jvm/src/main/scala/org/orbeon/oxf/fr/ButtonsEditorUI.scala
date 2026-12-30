@@ -535,7 +535,8 @@ object ButtonsEditorUI {
         .flatMap { propName =>
           propName.stripPrefix(processPrefix).splitTo[List](".") match {
             case List(procName, pApp, pForm)
-              if ButtonNameRegex.matches(procName) &&
+              if procName != FormRunnerAllowedProcesses.ReservedProcessPropertySegment &&
+                 ButtonNameRegex.matches(procName) &&
                  (pApp == "*" || pApp == effApp) &&
                  (pForm == "*" || pForm == effForm) &&
                  ((pApp != "*" || pForm != "*") ||

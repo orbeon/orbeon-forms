@@ -15,7 +15,7 @@ package org.orbeon.oxf.fr.process
 
 import enumeratum.EnumEntry.{Hyphencase, Lowercase}
 import enumeratum.*
-import org.orbeon.oxf.fr.FormRunnerSecretAccess
+import org.orbeon.oxf.fr.{AllowedProcesses, FormRunnerAllowedProcesses, FormRunnerSecretAccess}
 import org.orbeon.oxf.fr.definitions.FormRunnerDetailMode
 import org.orbeon.oxf.util.CoreCrossPlatformSupport
 import org.orbeon.oxf.util.PathUtils
@@ -860,11 +860,12 @@ object ProcessEditorParams {
 
   def isPropertyDefinedSubProcess(name: String): Boolean =
     name.trimAllToOpt.exists { trimmed =>
-      Try(
-        CoreCrossPlatformSupport.properties
-          .propertiesStartsWith(s"oxf.fr.detail.process.$trimmed", matchWildcards = false)
-          .nonEmpty
-      ).getOrElse(false)
+      trimmed != FormRunnerAllowedProcesses.ReservedProcessPropertySegment &&
+        Try(
+          CoreCrossPlatformSupport.properties
+            .propertiesStartsWith(s"oxf.fr.detail.process.$trimmed", matchWildcards = false)
+            .nonEmpty
+        ).getOrElse(false)
     }
 
   def isKnownSubProcessName(name: String, formProcessNames: Set[String]): Boolean =
@@ -872,12 +873,13 @@ object ProcessEditorParams {
 
   // Context of available form artifacts for static reference checking
   case class FormProcessContext(
-    controlNames     : Option[Set[String]] = None,
-    sectionNames     : Option[Set[String]] = None,
-    emailTemplates   : Set[String]         = Set.empty,
-    pdfTemplates     : Set[String]         = Set.empty,
-    customModes      : Set[String]         = Set.empty,
-    formProcessNames : Set[String]         = Set.empty
+    controlNames       : Option[Set[String]]      = None,
+    sectionNames       : Option[Set[String]]      = None,
+    emailTemplates     : Set[String]              = Set.empty,
+    pdfTemplates       : Set[String]              = Set.empty,
+    customModes        : Set[String]              = Set.empty,
+    formProcessNames   : Set[String]              = Set.empty,
+    allowedProcessesOpt: Option[AllowedProcesses] = None
   )
 
   sealed trait ParamValidationError {
@@ -941,6 +943,11 @@ object ProcessEditorParams {
       def describe(actionName: String, paramName: String, rawValue: String): String =
         s"""Unknown sub-process "$rawValue" in parameter "$paramName" of action "$actionName""""
     }
+    case object DisallowedProcess extends ParamValidationError {
+      val alertKey = "disallowed-process"
+      def describe(actionName: String, paramName: String, rawValue: String): String =
+        s"""Sub-process "$rawValue" is not allowed for this form"""
+    }
     case object SelfProcessCall extends ParamValidationError {
       val alertKey = "self-process"
       def describe(actionName: String, paramName: String, rawValue: String): String =
@@ -961,6 +968,10 @@ object ProcessEditorParams {
     case class UnknownAction(actionName: String) extends StepValidationError {
       val alertKey = "unknown-action"
       val details  = s"""Unknown action or sub-process "$actionName""""
+    }
+    case class DisallowedProcess(processName: String) extends StepValidationError {
+      val alertKey = "step-disallowed-process"
+      val details  = s"""Sub-process "$processName" is not allowed for this form"""
     }
     case class SelfProcessCall(processName: String) extends StepValidationError {
       val alertKey = "self-process"
@@ -1087,7 +1098,11 @@ object ProcessEditorParams {
     ActionDefsByName.get(actionName) match {
       case None =>
         // Bare sub-process steps don't accept parameters
-        if (isKnownSubProcessName(actionName, ctx.formProcessNames))
+        if (
+          ctx.formProcessNames(actionName) ||
+          ctx.allowedProcessesOpt.exists(_.isAllowed(actionName)) ||
+          isKnownSubProcessName(actionName, ctx.formProcessNames)
+        )
           Some(UnknownParameter)
         else
           None
@@ -1163,10 +1178,23 @@ object ProcessEditorParams {
                     case ProcessNameSelect =>
                       if (enclosingProcess.contains(trimmed))
                         Some(SelfProcessCall)
-                      else if (! isKnownSubProcessName(trimmed, ctx.formProcessNames))
-                        Some(UnknownProcess)
-                      else
+                      else if (ctx.formProcessNames(trimmed))
                         None
+                      else
+                        ctx.allowedProcessesOpt match {
+                          case Some(policy) =>
+                            if (policy.isAllowed(trimmed))
+                              None
+                            else if (isKnownSubProcessName(trimmed, ctx.formProcessNames))
+                              Some(DisallowedProcess)
+                            else
+                              Some(UnknownProcess)
+                          case None =>
+                            if (isKnownSubProcessName(trimmed, ctx.formProcessNames))
+                              None
+                            else
+                              Some(UnknownProcess)
+                        }
                   }
                 }
             }
@@ -1201,10 +1229,25 @@ object ProcessEditorParams {
       case None =>
         if (enclosingProcess.contains(actionName)) {
           List(SelfProcessCall(actionName))
-        } else if (isKnownSubProcessName(actionName, ctx.formProcessNames)) {
+        } else if (ctx.formProcessNames(actionName)) {
           if (params.nonEmpty) List(SubProcessWithParams(actionName)) else Nil
         } else {
-          List(UnknownAction(actionName))
+          ctx.allowedProcessesOpt match {
+            case Some(policy) =>
+              if (policy.isAllowed(actionName)) {
+                if (params.nonEmpty) List(SubProcessWithParams(actionName)) else Nil
+              } else if (isKnownSubProcessName(actionName, ctx.formProcessNames)) {
+                List(DisallowedProcess(actionName))
+              } else {
+                List(UnknownAction(actionName))
+              }
+            case None =>
+              if (isKnownSubProcessName(actionName, ctx.formProcessNames)) {
+                if (params.nonEmpty) List(SubProcessWithParams(actionName)) else Nil
+              } else {
+                List(UnknownAction(actionName))
+              }
+          }
         }
 
       case Some(actionDef) =>

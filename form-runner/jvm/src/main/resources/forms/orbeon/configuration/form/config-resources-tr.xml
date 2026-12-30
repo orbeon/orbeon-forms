@@ -71,6 +71,7 @@
         <sensitive-custom-property>Hassas özellikler ve sırlar Özel Özellikler bölümünde düz metin olarak saklanamaz. Kullanıcı tanımlı sırları Şifreleme ve Sırlar bölümünde, sunucu özelliklerini ise ilgili ayarlarında veya properties-local.xml dosyasında yapılandırın.</sensitive-custom-property>
         <database-service-datasources>Boşluk veya virgülle ayrılmış JNDI veri kaynağı adlarını girin, herhangi bir veri kaynağı için * kullanın veya boş bırakın</database-service-datasources>
         <http-service-allowed-urls>HTTP/HTTPS URL öneklerini veya kalıplarını girin (örn. https://api.example.com/v1 veya https://*.example.com), herhangi bir harici URL için * girin veya boş bırakın</http-service-allowed-urls>
+        <allowed-processes>İşlem adlarını girin (isteğe bağlı + veya - önekiyle), herhangi bir işlem için *, varsayılanları temizlemek için -* yazın veya boş bırakın</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>Sınırsız</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>HTTP Servisleri</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>İşlemler</label>
+    </security-processes-group>
     <formats-input-group>
         <label>Giriş Maskeleri</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>İzin Verilen Harici HTTP Servis URL'leri</label>
         <hint>Harici HTTP/HTTPS URL önekleri veya kalıpları (örn. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; veya &lt;code&gt;https://*.example.com&lt;/code&gt;) ya da herhangi bir harici URL'ye izin vermek için &lt;code&gt;*&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>İzin Verilen İşlemler</label>
+        <hint>Formlardan çağrılabilecek özellik tanımlı işlem adlarının boşluk veya virgülle ayrılmış listesi (isteğe bağlı &lt;code&gt;+&lt;/code&gt; veya &lt;code&gt;-&lt;/code&gt; öneki, tümüne izin vermek için &lt;code&gt;*&lt;/code&gt;, varsayılanları temizlemek için &lt;code&gt;-*&lt;/code&gt;) &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>Düzenlenebilir kipler</editable>
         <review>İnceleme kipi</review>

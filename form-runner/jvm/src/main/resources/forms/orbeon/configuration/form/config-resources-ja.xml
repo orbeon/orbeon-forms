@@ -71,6 +71,7 @@
         <sensitive-custom-property>機密プロパティやシークレットを「カスタムプロパティ」に平文で保存することはできません。ユーザー定義シークレットは「暗号化とシークレット」で、サーバープロパティは専用の設定項目または properties-local.xml で設定してください。</sensitive-custom-property>
         <database-service-datasources>スペースまたはカンマ区切りのJNDIデータソース名、すべてのデータソースを許可する場合は * を入力するか、空白のままにしてください</database-service-datasources>
         <http-service-allowed-urls>HTTP/HTTPS URL プレフィックスまたはパターン（例: https://api.example.com/v1 または https://*.example.com）、すべての外部 URL を許可する場合は * を入力するか、空欄にしてください</http-service-allowed-urls>
+        <allowed-processes>プロセス名（任意で + または - を前置）、すべてのプロセスを許可する *、既定値をクリアする -* を入力するか、空のままにしてください</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>無制限</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>HTTP サービス</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>プロセス</label>
+    </security-processes-group>
     <formats-input-group>
         <label>入力マスク</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>許可する外部 HTTP サービス URL</label>
         <hint>外部 HTTP/HTTPS URL のプレフィックスまたはパターン（例: &lt;code&gt;https://api.example.com/v1&lt;/code&gt; または &lt;code&gt;https://*.example.com&lt;/code&gt;）、または任意の外部 URL を許可する場合は &lt;code&gt;*&lt;/code&gt; &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>許可されたプロセス</label>
+        <hint>フォームから呼び出し可能なプロパティ定義プロセス名のスペースまたはカンマ区切りリスト（任意で &lt;code&gt;+&lt;/code&gt; または &lt;code&gt;-&lt;/code&gt; を前置、&lt;code&gt;*&lt;/code&gt; で全許可、&lt;code&gt;-*&lt;/code&gt; で既定値をクリア）&lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>編集モード</editable>
         <review>レビューモード</review>

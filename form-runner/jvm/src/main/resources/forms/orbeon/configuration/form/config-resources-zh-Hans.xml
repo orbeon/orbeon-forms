@@ -71,6 +71,7 @@
         <sensitive-custom-property>敏感属性和密钥不能以明文形式存储在“自定义属性”中。请在“加密与密钥”中配置用户定义密钥，或在对应的专用设置及 properties-local.xml 中配置服务端属性。</sensitive-custom-property>
         <database-service-datasources>输入以空格或逗号分隔的 JNDI 数据源名称，使用 * 允许任意数据源，或留空</database-service-datasources>
         <http-service-allowed-urls>输入 HTTP/HTTPS URL 前缀或模式（例如 https://api.example.com/v1 或 https://*.example.com），输入 * 允许任何外部 URL，或留空</http-service-allowed-urls>
+        <allowed-processes>请输入流程名称（可选前缀 + 或 -）、* 表示允许所有流程、-* 表示清除默认值，或留空</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>无限制</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>HTTP 服务</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>流程</label>
+    </security-processes-group>
     <formats-input-group>
         <label>输入掩码</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>允许的外部 HTTP 服务 URL</label>
         <hint>外部 HTTP/HTTPS URL 前缀或模式（例如 &lt;code&gt;https://api.example.com/v1&lt;/code&gt; 或 &lt;code&gt;https://*.example.com&lt;/code&gt;），或输入 &lt;code&gt;*&lt;/code&gt; 以允许任何外部 URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>允许的流程</label>
+        <hint>以空格或逗号分隔、可从表单调用的属性定义流程名称列表（可选前缀 &lt;code&gt;+&lt;/code&gt; 或 &lt;code&gt;-&lt;/code&gt;，&lt;code&gt;*&lt;/code&gt; 允许所有，&lt;code&gt;-*&lt;/code&gt; 清除默认值）&lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>可编辑模式</editable>
         <review>审阅模式</review>

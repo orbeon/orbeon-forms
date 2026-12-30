@@ -2099,6 +2099,7 @@
             <invalid-avt-attribute>Ongeldige XPath-waardesjabloon in @{0} op &lt;{1}&gt;</invalid-avt-attribute>
             <invalid-ncname-attribute>Attribuut "{0}" op &lt;{1}&gt; moet een geldige XML-identifier zijn</invalid-ncname-attribute>
             <invalid-process-name>Ongeldige procesnaam "{0}" op &lt;{1}&gt;</invalid-process-name>
+            <disallowed-process>Dit proces is niet toegestaan voor dit formulier</disallowed-process>
             <invalid-positive-integer-attribute>Attribuut "{0}" op &lt;{1}&gt; moet een positief geheel getal zijn</invalid-positive-integer-attribute>
             <container-requires-step>&lt;{0}&gt; moet ten minste één stap bevatten</container-requires-step>
             <copy-content-requires-map>&lt;fr:copy-content&gt; moet ten minste één &lt;fr:map&gt; bevatten</copy-content-requires-map>
@@ -2393,6 +2394,7 @@
             <unknown-control>Onbekende naam van besturingselement</unknown-control>
             <unknown-section>Onbekende sectienaam</unknown-section>
             <unknown-process>Onbekende naam van subproces</unknown-process>
+            <disallowed-process>Dit subproces is niet toegestaan voor dit formulier</disallowed-process>
             <self-process>Een proces kan zichzelf niet aanroepen</self-process>
             <unknown-param>Niet-ondersteunde parameter voor deze actie</unknown-param>
             <invalid-param-name>Een unieke, geldige parameternaam is vereist</invalid-param-name>
@@ -2515,6 +2517,7 @@
             <database-services-disabled>Databaseservice "{0}" is niet toegestaan omdat databaseservices zijn uitgeschakeld voor dit formulier</database-services-disabled>
             <disallowed-database-service-datasource>Databaseservice "{0}" verwijst naar gegevensbron "{1}", die niet is toegestaan voor dit formulier</disallowed-database-service-datasource>
             <disallowed-http-service-url>HTTP-service of besturingselement "{0}" verwijst naar URL "{1}", die niet is toegestaan voor dit formulier</disallowed-http-service-url>
+            <disallowed-process-call>Actie of proces "{0}" roept proces "{1}" aan, wat niet is toegestaan voor dit formulier</disallowed-process-call>
             <invalid-xml-schema>Ongeldig ingesloten XML-schema: {0}</invalid-xml-schema>
             <invalid-permissions>Ongeldige machtigingsconfiguratie: {0}</invalid-permissions>
             <unknown-detail-button>Knoppenbalk "{0}" verwijst naar onbekende knop "{1}"</unknown-detail-button>

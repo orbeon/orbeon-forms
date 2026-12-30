@@ -2110,6 +2110,7 @@
             <invalid-avt-attribute>Недопустимый шаблон значения XPath в @{0} элемента &lt;{1}&gt;</invalid-avt-attribute>
             <invalid-ncname-attribute>Атрибут "{0}" элемента &lt;{1}&gt; должен быть допустимым XML-идентификатором</invalid-ncname-attribute>
             <invalid-process-name>Недопустимое имя процесса "{0}" в &lt;{1}&gt;</invalid-process-name>
+            <disallowed-process>Этот процесс не разрешён для этой формы</disallowed-process>
             <invalid-positive-integer-attribute>Атрибут "{0}" элемента &lt;{1}&gt; должен быть положительным целым числом</invalid-positive-integer-attribute>
             <container-requires-step>&lt;{0}&gt; должен содержать хотя бы один шаг</container-requires-step>
             <copy-content-requires-map>&lt;fr:copy-content&gt; должен содержать хотя бы один элемент &lt;fr:map&gt;</copy-content-requires-map>
@@ -2404,6 +2405,7 @@
             <unknown-control>Неизвестное имя элемента управления</unknown-control>
             <unknown-section>Неизвестное имя секции</unknown-section>
             <unknown-process>Неизвестное имя подпроцесса</unknown-process>
+            <disallowed-process>Этот подпроцесс не разрешён для этой формы</disallowed-process>
             <self-process>Процесс не может вызывать сам себя</self-process>
             <unknown-param>Параметр не поддерживается этим действием</unknown-param>
             <invalid-param-name>Требуется уникальное допустимое имя параметра</invalid-param-name>
@@ -2526,6 +2528,7 @@
             <database-services-disabled>Сервис баз данных «{0}» не разрешён, так как сервисы баз данных отключены для этой формы</database-services-disabled>
             <disallowed-database-service-datasource>Сервис баз данных «{0}» ссылается на источник данных «{1}», который не разрешён для этой формы</disallowed-database-service-datasource>
             <disallowed-http-service-url>HTTP-сервис или элемент управления «{0}» ссылается на URL «{1}», который не разрешён для данной формы</disallowed-http-service-url>
+            <disallowed-process-call>Действие или процесс "{0}" вызывает процесс "{1}", который не разрешён для этой формы</disallowed-process-call>
             <invalid-xml-schema>Недопустимая встроенная XML-схема: {0}</invalid-xml-schema>
             <invalid-permissions>Недопустимая конфигурация прав доступа: {0}</invalid-permissions>
             <unknown-detail-button>Панель кнопок «{0}» ссылается на неизвестную кнопку «{1}»</unknown-detail-button>

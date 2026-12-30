@@ -71,6 +71,7 @@
         <sensitive-custom-property>لا يمكن تخزين الخصائص الحساسة والأسرار كنص عادي في الخصائص المخصصة. قم بتكوين الأسرار المعرّفة من قِبل المستخدم في التشفير والأسرار، أو خصائص الخادم في إعداداتها المخصصة أو في properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>أدخل أسماء مصادر بيانات JNDI مفصولة بمسافات أو فواصل، أو * لأي مصدر بيانات، أو اتركه فارغاً</database-service-datasources>
         <http-service-allowed-urls>أدخل بادئات أو أنماط عناوين URL لبروتوكول HTTP/HTTPS (مثل https://api.example.com/v1 أو https://*.example.com)، أو * لأي عنوان URL خارجي، أو اتركه فارغًا</http-service-allowed-urls>
+        <allowed-processes>أدخل أسماء العمليات (اختيارياً مسبوقة بـ + أو -)، أو * للسماح بأي عملية، أو -* لمسح الأساس، أو اتركه فارغاً</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>غير محدود</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>خدمات HTTP</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>العمليات</label>
+    </security-processes-group>
     <formats-input-group>
         <label>أقنعة الإدخال</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>عناوين URL الخارجية المسموح بها لخدمات HTTP</label>
         <hint>بادئات أو أنماط عناوين URL الخارجية عبر HTTP/HTTPS (مثل &lt;code&gt;https://api.example.com/v1&lt;/code&gt; أو &lt;code&gt;https://*.example.com&lt;/code&gt;)، أو &lt;code&gt;*&lt;/code&gt; للسماح بأي عنوان URL خارجي &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>العمليات المسموح بها</label>
+        <hint>قائمة مفصولة بمسافات أو فواصل لأسماء العمليات المعرفة بالخصائص والمسموح للنماذج باستدعائها (مع البادئة الاختيارية &lt;code&gt;+&lt;/code&gt; أو &lt;code&gt;-&lt;/code&gt;، أو &lt;code&gt;*&lt;/code&gt; للسماح بالكل، أو &lt;code&gt;-*&lt;/code&gt; لمسح الإعدادات الافتراضية) &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>أوضاع قابلة للتحرير</editable>
         <review>وضع المراجعة</review>

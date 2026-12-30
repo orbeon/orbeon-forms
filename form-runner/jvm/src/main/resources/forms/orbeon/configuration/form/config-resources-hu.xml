@@ -71,6 +71,7 @@
         <sensitive-custom-property>Érzékeny tulajdonságok és titkok nem tárolhatók egyszerű szövegként az Egyéni tulajdonságok között. A felhasználói titkokat a Titkosítás és titkok lapon, a szervertulajdonságokat pedig a saját beállításaiknál vagy a properties-local.xml fájlban állítsa be.</sensitive-custom-property>
         <database-service-datasources>Adjon meg szóközzel vagy vesszővel elválasztott JNDI adatforrásneveket, * karaktert bármely adatforráshoz, vagy hagyja üresen</database-service-datasources>
         <http-service-allowed-urls>Adjon meg HTTP/HTTPS URL-előtagokat vagy mintákat (pl. https://api.example.com/v1 vagy https://*.example.com), * bármely külső URL-hez, vagy hagyja üresen</http-service-allowed-urls>
+        <allowed-processes>Adjon meg folyamatneveket (opcionálisan + vagy - előtaggal), * bármely folyamathoz, -* az alapértelmezések törléséhez, vagy hagyja üresen</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>Korlátlan</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>HTTP-szolgáltatások</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>Folyamatok</label>
+    </security-processes-group>
     <formats-input-group>
         <label>Beviteli maszkok</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>Engedélyezett külső HTTP-szolgáltatás URL-ek</label>
         <hint>Külső HTTP/HTTPS URL-előtagok vagy minták (pl. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; vagy &lt;code&gt;https://*.example.com&lt;/code&gt;), illetve &lt;code&gt;*&lt;/code&gt; bármely külső URL engedélyezéséhez &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>Engedélyezett folyamatok</label>
+        <hint>Szóközzel vagy vesszővel elválasztott, tulajdonságokban definiált folyamatnevek, amelyeket az űrlapok meghívhatnak (opcionális &lt;code&gt;+&lt;/code&gt; vagy &lt;code&gt;-&lt;/code&gt; előtag, &lt;code&gt;*&lt;/code&gt; minden engedélyezéséhez, vagy &lt;code&gt;-*&lt;/code&gt; az alapértelmezések törléséhez) &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>Szerkeszthető módok</editable>
         <review>Áttekintő mód</review>

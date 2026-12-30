@@ -2110,6 +2110,7 @@
             <invalid-avt-attribute>&lt;{1}&gt; の @{0} に無効なXPath値テンプレートがあります</invalid-avt-attribute>
             <invalid-ncname-attribute>&lt;{1}&gt; の属性「{0}」は有効なXML識別子である必要があります</invalid-ncname-attribute>
             <invalid-process-name>&lt;{1}&gt; のプロセス名「{0}」が無効です</invalid-process-name>
+            <disallowed-process>このプロセスはこのフォームでは許可されていません</disallowed-process>
             <invalid-positive-integer-attribute>&lt;{1}&gt; の属性「{0}」は正の整数である必要があります</invalid-positive-integer-attribute>
             <container-requires-step>&lt;{0}&gt; には少なくとも1つのステップが必要です</container-requires-step>
             <copy-content-requires-map>&lt;fr:copy-content&gt; には少なくとも1つの &lt;fr:map&gt; が必要です</copy-content-requires-map>
@@ -2404,6 +2405,7 @@
             <unknown-control>不明なコントロール名です</unknown-control>
             <unknown-section>不明なセクション名です</unknown-section>
             <unknown-process>不明なサブプロセス名です</unknown-process>
+            <disallowed-process>このサブプロセスはこのフォームでは許可されていません</disallowed-process>
             <self-process>プロセスは自分自身を呼び出せません</self-process>
             <unknown-param>このアクションではサポートされていないパラメーターです</unknown-param>
             <invalid-param-name>一意で有効なパラメーター名が必要です</invalid-param-name>
@@ -2526,6 +2528,7 @@
             <database-services-disabled>このフォームではデータベースサービスが無効になっているため、データベースサービス「{0}」は許可されていません</database-services-disabled>
             <disallowed-database-service-datasource>データベースサービス「{0}」はこのフォームで許可されていないデータソース「{1}」を参照しています</disallowed-database-service-datasource>
             <disallowed-http-service-url>HTTP サービスまたはコントロール "{0}" は、このフォームで許可されていない URL "{1}" を参照しています</disallowed-http-service-url>
+            <disallowed-process-call>アクションまたはプロセス「{0}」は、このフォームで許可されていないプロセス「{1}」を呼び出しています</disallowed-process-call>
             <invalid-xml-schema>無効なインライン XML スキーマ：{0}</invalid-xml-schema>
             <invalid-permissions>無効な権限設定：{0}</invalid-permissions>
             <unknown-detail-button>ボタンバー「{0}」が不明なボタン「{1}」を参照しています</unknown-detail-button>

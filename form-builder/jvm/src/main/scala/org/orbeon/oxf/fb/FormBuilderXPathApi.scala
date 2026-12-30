@@ -29,7 +29,7 @@ import org.orbeon.oxf.fr.Names.FormBinds
 import org.orbeon.oxf.fr.NodeInfoCell.*
 import org.orbeon.oxf.fr.XMLNames.{FRServiceCallTest, XFBindTest, XFInstanceTest, XFSendTest}
 import org.orbeon.oxf.fr.permission.*
-import org.orbeon.oxf.fr.process.ProcessEditorUI
+import org.orbeon.oxf.fr.process.{ProcessEditorParams, ProcessEditorUI, SimpleProcessCommon}
 import org.orbeon.oxf.fr.process.SimpleProcess.{currentXFormsDocumentId, evaluateString}
 import org.orbeon.oxf.externalcontext.SafeRequestContext
 import org.orbeon.oxf.http.Headers
@@ -2715,17 +2715,68 @@ object FormBuilderXPathApi {
     )
   }
 
-  private def extractEditedAppForm(formOrModelElem: NodeInfo): (String, String) = {
-    val metadataRootOpt =
-      Option(formOrModelElem).flatMap { elem =>
-        elem
-          .descendantOrSelf(XFInstanceTest)
-          .find(_.id == Names.MetadataInstance)
-          .flatMap(inst => (inst / *).headOption)
-      }
+  //@XPathFunction
+  def allowedPropertyProcessesXml(formOrModelElem: NodeInfo): NodeInfo = {
+    val (rawApp, rawForm, propertyProfileOpt) = extractEditedAppFormAndProfile(formOrModelElem)
+    val appForm = AppForm(rawApp, rawForm)
+    val policy  = FormRunnerAllowedProcesses.allowedProcessesForAuthoring(appForm, propertyProfileOpt)
+    val names =
+      FormRunnerAllowedProcesses.availablePropertyProcessNamesForAuthoring(
+        appForm               = appForm,
+        propertyProfileOpt    = propertyProfileOpt,
+        builtinCandidateNames = ProcessEditorParams.BuiltinSubProcesses.filterNot(_.deprecated).map(_.name)
+      )
+    val itemsXml = names.map(n => s"""<sub-process name="${n.escapeXmlForAttribute}"/>""").mkString
+    ProcessEditorUI.xmlStringToMutableNodeInfoRootElem(
+      s"""<allowed-processes spec="${policy.toSpecString.escapeXmlForAttribute}">$itemsXml</allowed-processes>"""
+    )
+  }
 
-    val app  = metadataRootOpt.flatMap(m => (m / "application-name").headOption).map(_.stringValue.trimAllToEmpty).getOrElse("")
-    val form = metadataRootOpt.flatMap(m => (m / "form-name").headOption).map(_.stringValue.trimAllToEmpty).getOrElse("")
+  //@XPathFunction
+  def isProcessCallAllowedForForm(formOrModelElem: NodeInfo, scope: String, processName: String): Boolean = {
+    val trimmedName  = Option(processName).map(_.trimAllToEmpty).getOrElse("")
+    val trimmedScope = Option(scope).flatMap(_.trimAllToOpt).getOrElse(SimpleProcessCommon.DetailProcessScope)
+    if (trimmedName.isEmpty) {
+      true
+    } else {
+      val metadataRootOpt = extractMetadataRootOpt(formOrModelElem)
+      val formProcessNames =
+        metadataRootOpt.toList
+          .flatMap(m => (m / "processes" / "process").toList)
+          .flatMap(_.attValueOpt("name"))
+          .flatMap(_.trimAllToOpt)
+          .toSet
+      if (formProcessNames(trimmedName)) {
+        true
+      } else if (trimmedScope != SimpleProcessCommon.DetailProcessScope) {
+        false
+      } else {
+        val (rawApp, rawForm, propertyProfileOpt) = extractEditedAppFormAndProfile(formOrModelElem)
+        FormRunnerAllowedProcesses
+          .allowedProcessesForAuthoring(AppForm(rawApp, rawForm), propertyProfileOpt)
+          .isAllowed(trimmedName)
+      }
+    }
+  }
+
+  private def extractMetadataRootOpt(formOrModelElem: NodeInfo): Option[NodeInfo] =
+    Option(formOrModelElem).flatMap { elem =>
+      elem
+        .descendantOrSelf(XFInstanceTest)
+        .find(_.id == Names.MetadataInstance)
+        .flatMap(inst => (inst / *).headOption)
+    }
+
+  private def extractEditedAppForm(formOrModelElem: NodeInfo): (String, String) = {
+    val (app, form, _) = extractEditedAppFormAndProfile(formOrModelElem)
     (app, form)
+  }
+
+  private def extractEditedAppFormAndProfile(formOrModelElem: NodeInfo): (String, String, Option[String]) = {
+    val metadataRootOpt = extractMetadataRootOpt(formOrModelElem)
+    val app             = metadataRootOpt.flatMap(m => (m / "application-name").headOption).map(_.stringValue.trimAllToEmpty).getOrElse("")
+    val form            = metadataRootOpt.flatMap(m => (m / "form-name").headOption).map(_.stringValue.trimAllToEmpty).getOrElse("")
+    val profileOpt      = metadataRootOpt.flatMap(m => (m / "property-profile").headOption).flatMap(_.stringValue.trimAllToOpt)
+    (app, form, profileOpt)
   }
 }

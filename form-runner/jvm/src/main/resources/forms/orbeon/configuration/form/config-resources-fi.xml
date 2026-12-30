@@ -71,6 +71,7 @@
         <sensitive-custom-property>Arkaluonteisia ominaisuuksia ja salaisuuksia ei voi tallentaa selkokielisinä Mukautettuihin ominaisuuksiin. Määritä käyttäjän salaisuudet kohdassa Salaus ja salaisuudet tai palvelinominaisuudet niiden omissa asetuksissa tai tiedostossa properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Anna välilyönnein tai pilkuin erotetut JNDI-tietolähteiden nimet, * kaikille tietolähteille, tai jätä tyhjäksi</database-service-datasources>
         <http-service-allowed-urls>Anna HTTP/HTTPS-URL-etuliitteet tai -mallit (esim. https://api.example.com/v1 tai https://*.example.com), * mille tahansa ulkoiselle osoitteelle tai jätä tyhjäksi</http-service-allowed-urls>
+        <allowed-processes>Syötä prosessien nimet (valinnaisesti + tai - etuliitteellä), * kaikille prosesseille, -* oletusten tyhjentämiseksi, tai jätä tyhjäksi</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>Rajoittamaton</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>HTTP-palvelut</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>Prosessit</label>
+    </security-processes-group>
     <formats-input-group>
         <label>Syöttömuodot</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>Sallitut ulkoiset HTTP-palveluiden URL-osoitteet</label>
         <hint>Ulkoiset HTTP/HTTPS-URL-etuliitteet tai -mallit (esim. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; tai &lt;code&gt;https://*.example.com&lt;/code&gt;), tai &lt;code&gt;*&lt;/code&gt; salliaksesi minkä tahansa ulkoisen URL-osoitteen &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>Sallitut prosessit</label>
+        <hint>Välilyönnein tai pilkuin eroteltu luettelo lomakkeista kutsuttavista ominaisuuspohjaisista prosesseista (valinnainen &lt;code&gt;+&lt;/code&gt;- tai &lt;code&gt;-&lt;/code&gt;-etuliite, &lt;code&gt;*&lt;/code&gt; kaikkien sallimiseksi tai &lt;code&gt;-*&lt;/code&gt; oletusten tyhjentämiseksi) &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>Muokattavat tilat</editable>
         <review>Katselutila</review>

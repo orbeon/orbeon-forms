@@ -71,6 +71,7 @@
         <sensitive-custom-property>Конфиденциальные свойства и секреты нельзя хранить в открытом виде в разделе «Пользовательские свойства». Настройте пользовательские секреты в разделе «Шифрование и секреты», а свойства сервера — в соответствующих разделах настроек или в properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Введите имена источников данных JNDI через пробел или запятую, * для любого источника данных или оставьте пустым</database-service-datasources>
         <http-service-allowed-urls>Введите префиксы или шаблоны URL HTTP/HTTPS (например, https://api.example.com/v1 или https://*.example.com), * для любого внешнего URL или оставьте поле пустым</http-service-allowed-urls>
+        <allowed-processes>Введите имена процессов (необязательно с префиксом + или -), * для любого процесса, -* для сброса значений по умолчанию или оставьте пустым</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>Без ограничений</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>HTTP-сервисы</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>Процессы</label>
+    </security-processes-group>
     <formats-input-group>
         <label>Маски ввода</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>Разрешённые внешние URL для HTTP-сервисов</label>
         <hint>Префиксы или шаблоны внешних URL HTTP/HTTPS (например, &lt;code&gt;https://api.example.com/v1&lt;/code&gt; или &lt;code&gt;https://*.example.com&lt;/code&gt;), либо &lt;code&gt;*&lt;/code&gt; для разрешения любого внешнего URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>Разрешённые процессы</label>
+        <hint>Разделённый пробелами или запятыми список имён процессов из свойств, доступных для вызова из форм (необязательный префикс &lt;code&gt;+&lt;/code&gt; или &lt;code&gt;-&lt;/code&gt;, &lt;code&gt;*&lt;/code&gt; — разрешить все, &lt;code&gt;-*&lt;/code&gt; — очистить значения по умолчанию) &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>Редактируемые режимы</editable>
         <review>Режим просмотра</review>

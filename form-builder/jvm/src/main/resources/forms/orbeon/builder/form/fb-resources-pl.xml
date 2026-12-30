@@ -2115,6 +2115,7 @@
             <invalid-avt-attribute>Nieprawidłowy szablon wartości XPath w @{0} w elemencie &lt;{1}&gt;</invalid-avt-attribute>
             <invalid-ncname-attribute>Atrybut "{0}" w elemencie &lt;{1}&gt; musi być prawidłowym identyfikatorem XML</invalid-ncname-attribute>
             <invalid-process-name>Nieprawidłowa nazwa procesu "{0}" w elemencie &lt;{1}&gt;</invalid-process-name>
+            <disallowed-process>Ten proces nie jest dozwolony dla tego formularza</disallowed-process>
             <invalid-positive-integer-attribute>Atrybut "{0}" w elemencie &lt;{1}&gt; musi być dodatnią liczbą całkowitą</invalid-positive-integer-attribute>
             <container-requires-step>&lt;{0}&gt; musi zawierać co najmniej jeden krok</container-requires-step>
             <copy-content-requires-map>&lt;fr:copy-content&gt; musi zawierać co najmniej jeden element &lt;fr:map&gt;</copy-content-requires-map>
@@ -2409,6 +2410,7 @@
             <unknown-control>Nieznana nazwa kontrolki</unknown-control>
             <unknown-section>Nieznana nazwa sekcji</unknown-section>
             <unknown-process>Nieznana nazwa podprocesu</unknown-process>
+            <disallowed-process>Ten podproces nie jest dozwolony dla tego formularza</disallowed-process>
             <self-process>Proces nie może wywoływać samego siebie</self-process>
             <unknown-param>Nieobsługiwany parametr dla tej akcji</unknown-param>
             <invalid-param-name>Wymagana jest unikalna, prawidłowa nazwa parametru</invalid-param-name>
@@ -2531,6 +2533,7 @@
             <database-services-disabled>Usługa bazodanowa "{0}" jest niedozwolona, ponieważ usługi bazodanowe są wyłączone dla tego formularza</database-services-disabled>
             <disallowed-database-service-datasource>Usługa bazodanowa "{0}" odwołuje się do źródła danych "{1}", które nie jest dozwolone dla tego formularza</disallowed-database-service-datasource>
             <disallowed-http-service-url>Usługa HTTP lub kontrolka „{0}" odwołuje się do adresu URL „{1}", który nie jest dozwolony dla tego formularza</disallowed-http-service-url>
+            <disallowed-process-call>Akcja lub proces "{0}" wywołuje proces "{1}", który nie jest dozwolony dla tego formularza</disallowed-process-call>
             <invalid-xml-schema>Nieprawidłowy osadzony schemat XML: {0}</invalid-xml-schema>
             <invalid-permissions>Nieprawidłowa konfiguracja uprawnień: {0}</invalid-permissions>
             <unknown-detail-button>Pasek przycisków „{0}” odwołuje się do nieznanego przycisku „{1}”</unknown-detail-button>

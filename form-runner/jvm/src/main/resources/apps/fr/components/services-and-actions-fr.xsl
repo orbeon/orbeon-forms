@@ -1281,6 +1281,9 @@
         </xxf:log>
 
         <xf:action type="xpath" class="fr-action-impl">
+            <xsl:if test="$is-restricted-form">
+                <xsl:attribute name="xxf:functions" select="'restricted'"/>
+            </xsl:if>
             fr:run-process-by-name('<xsl:value-of select="$process-scope"/>', '<xsl:value-of select="$process-name"/>')
         </xf:action>
 

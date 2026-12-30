@@ -71,6 +71,7 @@
         <sensitive-custom-property>Følsomme egenskaber og hemmeligheder kan ikke gemmes i klartekst under Brugerdefinerede egenskaber. Konfigurer brugerdefinerede hemmeligheder under Kryptering og hemmeligheder, eller serveregenskaber i deres dedikerede indstillinger eller i properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Indtast JNDI-datakildenavne adskilt af mellemrum eller kommaer, * for enhver datakilde, eller lad feltet være tomt</database-service-datasources>
         <http-service-allowed-urls>Angiv HTTP/HTTPS-URL-præfikser eller -mønstre (f.eks. https://api.example.com/v1 eller https://*.example.com), * for enhver ekstern URL, eller lad feltet stå tomt</http-service-allowed-urls>
+        <allowed-processes>Indtast procesnavne (valgfrit med præfikset + eller -), * for enhver proces, -* for at rydde standarder, eller lad feltet stå tomt</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>Ubegrænset</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>HTTP-tjenester</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>Processer</label>
+    </security-processes-group>
     <formats-input-group>
         <label>Inputmasker</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>Tilladte eksterne URL'er til HTTP-tjenester</label>
         <hint>Eksterne HTTP/HTTPS-URL-præfikser eller -mønstre (f.eks. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; eller &lt;code&gt;https://*.example.com&lt;/code&gt;), eller &lt;code&gt;*&lt;/code&gt; for at tillade enhver ekstern URL &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>Tilladte processer</label>
+        <hint>Mellemrums- eller kommasepareret liste over egenskabsdefinerede procesnavne, som formularer må kalde (valgfrit præfiks &lt;code&gt;+&lt;/code&gt; eller &lt;code&gt;-&lt;/code&gt;, &lt;code&gt;*&lt;/code&gt; for at tillade alle, eller &lt;code&gt;-*&lt;/code&gt; for at rydde standarder) &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>Redigerbare tilstande</editable>
         <review>Gennemsynstilstand</review>

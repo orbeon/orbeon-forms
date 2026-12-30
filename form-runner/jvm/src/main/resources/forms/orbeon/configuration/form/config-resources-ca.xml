@@ -71,6 +71,7 @@
         <sensitive-custom-property>Les propietats sensibles i els secrets no es poden desar en text pla a Propietats personalitzades. Configureu els secrets definits per l'usuari a Xifratge i secrets, o les propietats de servidor als seus paràmetres dedicats o a properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Introduïu noms d'orígens de dades JNDI separats per espais o comes, * per a qualsevol origen de dades, o deixeu-ho buit</database-service-datasources>
         <http-service-allowed-urls>Introduïu prefixos o patrons d'URL HTTP/HTTPS (p. ex. https://api.example.com/v1 o https://*.example.com), * per a qualsevol URL extern, o deixeu-ho en blanc</http-service-allowed-urls>
+        <allowed-processes>Introduïu noms de processos (opcionalment precedits de + o -), * per a qualsevol procés, -* per esborrar els valors predeterminats, o deixeu-ho en blanc</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>Il·limitat</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>Serveis HTTP</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>Processos</label>
+    </security-processes-group>
     <formats-input-group>
         <label>Màscares d'entrada</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>URL externs permesos per als serveis HTTP</label>
         <hint>Prefixos o patrons d'URL HTTP/HTTPS externs (p. ex. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; o &lt;code&gt;https://*.example.com&lt;/code&gt;), o &lt;code&gt;*&lt;/code&gt; per permetre qualsevol URL extern &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>Processos permesos</label>
+        <hint>Llista separada per espais o comes de noms de processos definits per propietats que els formularis poden cridar (amb prefix opcional &lt;code&gt;+&lt;/code&gt; o &lt;code&gt;-&lt;/code&gt;, &lt;code&gt;*&lt;/code&gt; per permetre-ho tot, o &lt;code&gt;-*&lt;/code&gt; per esborrar els valors predeterminats) &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>Modes editables</editable>
         <review>Mode de revisió</review>

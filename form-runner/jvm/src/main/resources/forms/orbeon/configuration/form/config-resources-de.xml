@@ -71,6 +71,7 @@
         <sensitive-custom-property>Sensible Eigenschaften und Geheimnisse dürfen in Benutzerdefinierten Eigenschaften nicht im Klartext gespeichert werden. Konfigurieren Sie benutzerdefinierte Geheimnisse unter Verschlüsselung &amp; Geheimnisse oder Servereigenschaften in deren jeweiligen Einstellungen bzw. in properties-local.xml.</sensitive-custom-property>
         <database-service-datasources>Geben Sie durch Leerzeichen oder Kommas getrennte JNDI-Datenquellennamen ein, * für beliebige Datenquellen, oder lassen Sie das Feld leer</database-service-datasources>
         <http-service-allowed-urls>HTTP/HTTPS-URL-Präfixe oder -Muster eingeben (z. B. https://api.example.com/v1 oder https://*.example.com), * für jede externe URL oder leer lassen</http-service-allowed-urls>
+        <allowed-processes>Geben Sie Prozessnamen ein (optional mit + oder - als Präfix), * für beliebige Prozesse, -* zum Löschen der Standardwerte, oder lassen Sie das Feld leer</allowed-processes>
     </alerts>
     <size-modes>
         <unlimited>Unbegrenzt</unlimited>
@@ -565,6 +566,9 @@
     <security-http-services-group>
         <label>HTTP-Dienste</label>
     </security-http-services-group>
+    <security-processes-group>
+        <label>Prozesse</label>
+    </security-processes-group>
     <formats-input-group>
         <label>Eingabemasken</label>
     </formats-input-group>
@@ -3492,6 +3496,10 @@
         <label>Zulässige externe HTTP-Dienst-URLs</label>
         <hint>Externe HTTP/HTTPS-URL-Präfixe oder -Muster (z. B. &lt;code&gt;https://api.example.com/v1&lt;/code&gt; oder &lt;code&gt;https://*.example.com&lt;/code&gt;) oder &lt;code&gt;*&lt;/code&gt;, um jede externe URL zuzulassen &lt;code class="fr-config-prop-name"&gt;oxf.fr.service.http.allowed-urls.*.*&lt;/code&gt;</hint>
     </http-services-allowed-urls>
+    <allowed-processes>
+        <label>Zulässige Prozesse</label>
+        <hint>Durch Leerzeichen oder Kommas getrennte Liste von eigenschaftsbasierten Prozessnamen, die Formulare aufrufen dürfen (optional mit &lt;code&gt;+&lt;/code&gt; oder &lt;code&gt;-&lt;/code&gt;, &lt;code&gt;*&lt;/code&gt; für alle, oder &lt;code&gt;-*&lt;/code&gt; zum Zurücksetzen der Standardwerte) &lt;code class="fr-config-prop-name"&gt;oxf.fr.detail.process.allowed-processes.*.*&lt;/code&gt;</hint>
+    </allowed-processes>
     <modes>
         <editable>Bearbeitungsmodi</editable>
         <review>Überprüfungsmodus</review>

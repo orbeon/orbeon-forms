@@ -2118,6 +2118,7 @@
             <invalid-avt-attribute>قالب قيمة XPath غير صالح في @{0} ضمن &lt;{1}&gt;</invalid-avt-attribute>
             <invalid-ncname-attribute>يجب أن تكون السمة "{0}" في &lt;{1}&gt; معرّف XML صالحاً</invalid-ncname-attribute>
             <invalid-process-name>اسم العملية "{0}" غير صالح في &lt;{1}&gt;</invalid-process-name>
+            <disallowed-process>هذه العملية غير مسموح بها لهذا النموذج</disallowed-process>
             <invalid-positive-integer-attribute>يجب أن تكون السمة "{0}" في &lt;{1}&gt; عدداً صحيحاً موجباً</invalid-positive-integer-attribute>
             <container-requires-step>يجب أن يحتوي &lt;{0}&gt; على خطوة واحدة على الأقل</container-requires-step>
             <copy-content-requires-map>يجب أن يحتوي &lt;fr:copy-content&gt; على &lt;fr:map&gt; واحد على الأقل</copy-content-requires-map>
@@ -2412,6 +2413,7 @@
             <unknown-control>اسم عنصر تحكم غير معروف</unknown-control>
             <unknown-section>اسم قسم غير معروف</unknown-section>
             <unknown-process>اسم عملية فرعية غير معروف</unknown-process>
+            <disallowed-process>هذه العملية الفرعية غير مسموح بها لهذا النموذج</disallowed-process>
             <self-process>لا يمكن للعملية أن تستدعي نفسها</self-process>
             <unknown-param>معامل غير مدعوم لهذا الإجراء</unknown-param>
             <invalid-param-name>مطلوب اسم معامل صالح وفريد</invalid-param-name>
@@ -2534,6 +2536,7 @@
             <database-services-disabled>خدمة قاعدة البيانات "{0}" غير مسموح بها لأن خدمات قواعد البيانات معطّلة لهذا النموذج</database-services-disabled>
             <disallowed-database-service-datasource>تشير خدمة قاعدة البيانات "{0}" إلى مصدر البيانات "{1}" غير المسموح به لهذا النموذج</disallowed-database-service-datasource>
             <disallowed-http-service-url>خدمة HTTP أو عنصر التحكم "{0}" يشير إلى عنوان URL "{1}" غير المسموح به لهذا النموذج</disallowed-http-service-url>
+            <disallowed-process-call>الإجراء أو العملية "{0}" يستدعي العملية "{1}"، وهي غير مسموح بها لهذا النموذج</disallowed-process-call>
             <invalid-xml-schema>مخطط XML المضمن غير صالح: {0}</invalid-xml-schema>
             <invalid-permissions>إعدادات الأذونات غير صالحة: {0}</invalid-permissions>
             <unknown-detail-button>يشير شريط الأزرار "{0}" إلى زر غير معروف "{1}"</unknown-detail-button>

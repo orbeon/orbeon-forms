@@ -2136,6 +2136,7 @@
             <invalid-avt-attribute>Invalid XPath value template in @{0} on &lt;{1}&gt;</invalid-avt-attribute>
             <invalid-ncname-attribute>Attribute "{0}" on &lt;{1}&gt; must be a valid XML identifier</invalid-ncname-attribute>
             <invalid-process-name>Invalid process name "{0}" on &lt;{1}&gt;</invalid-process-name>
+            <disallowed-process>This process is not allowed for this form</disallowed-process>
             <invalid-positive-integer-attribute>Attribute "{0}" on &lt;{1}&gt; must be a positive integer</invalid-positive-integer-attribute>
             <container-requires-step>&lt;{0}&gt; must contain at least one step</container-requires-step>
             <copy-content-requires-map>&lt;fr:copy-content&gt; must contain at least one &lt;fr:map&gt;</copy-content-requires-map>
@@ -2430,6 +2431,7 @@
             <unknown-control>Unknown control name</unknown-control>
             <unknown-section>Unknown section name</unknown-section>
             <unknown-process>Unknown sub-process name</unknown-process>
+            <disallowed-process>Sub-process is not allowed for this form</disallowed-process>
             <self-process>A process cannot call itself</self-process>
             <unknown-param>Unsupported parameter for this action</unknown-param>
             <invalid-param-name>A unique, valid parameter name is required</invalid-param-name>
@@ -2552,6 +2554,7 @@
             <database-services-disabled>Database service "{0}" is not allowed because database services are disabled for this form</database-services-disabled>
             <disallowed-database-service-datasource>Database service "{0}" references datasource "{1}", which is not allowed for this form</disallowed-database-service-datasource>
             <disallowed-http-service-url>HTTP service or control "{0}" references URL "{1}", which is not allowed for this form</disallowed-http-service-url>
+            <disallowed-process-call>Action or process "{0}" calls process "{1}", which is not allowed for this form</disallowed-process-call>
             <invalid-xml-schema>Invalid inline XML Schema: {0}</invalid-xml-schema>
             <invalid-permissions>Invalid permissions configuration: {0}</invalid-permissions>
             <unknown-detail-button>Button bar "{0}" references unknown button "{1}"</unknown-detail-button>

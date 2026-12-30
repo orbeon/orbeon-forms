@@ -37,7 +37,7 @@ import org.orbeon.saxon.om.{NodeInfo, SequenceIterator, VirtualNode}
 import org.orbeon.scaxon.Implicits.asScalaIterator
 import org.orbeon.scaxon.NodeConversions
 import org.orbeon.scaxon.SimplePath.NodeInfoOps
-import org.orbeon.xbl.QuantitySupport
+import org.orbeon.xbl.{OpenSelectSupport, QuantitySupport}
 import org.orbeon.xforms.XFormsNames
 import org.orbeon.xml.NamespaceMapping
 
@@ -152,6 +152,14 @@ trait FormRunnerConfiguration {
   //@XPathFunction
   def isValidHttpServiceAllowedUrls(value: String): Boolean =
     AllowedExternalUrls.isValidPropertyValue(value)
+
+  //@XPathFunction
+  def isValidAllowedProcesses(value: String): Boolean =
+    Option(value)
+      .getOrElse("")
+      .splitTo[List]()
+      .map(OpenSelectSupport.decodeToken)
+      .forall(AllowedProcesses.isValidToken)
 
   //@XPathFunction
   def isThemeEditorEnabled(): Boolean =
@@ -3374,6 +3382,16 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       hasAppForm    = true,
       defaultValue  = "",
       validationOpt = Some("http-service-allowed-urls")
+    ),
+    CuratedPropertyDef(
+      key           = "allowed-processes",
+      category      = "security",
+      baseName      = "oxf.fr.detail.process.allowed-processes",
+      xsType        = XsString,
+      hasAppForm    = true,
+      hasProfiles   = true,
+      defaultValue  = "",
+      validationOpt = Some("allowed-processes")
     )
   )
 
@@ -3517,7 +3535,8 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         val suffix = name.substring(DetailProcessPropertyPrefix.length)
         suffix.splitTo[List](".") match {
           case List(procName, app, form)
-            if ProcessEditorParams.ProcessNameRegex.matches(procName) &&
+            if procName != FormRunnerAllowedProcesses.ReservedProcessPropertySegment &&
+               ProcessEditorParams.ProcessNameRegex.matches(procName) &&
                app.nonEmpty && form.nonEmpty &&
                AppForm(app, form) != AppForm.FormBuilder &&
                AppForm(app, form) != AppForm.FormConfiguration =>
@@ -4203,6 +4222,21 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         case v @ ("auto" | "workspace" | "demos") => v
         case _                                    => "auto"
       }
+    else if (c.key == "allowed-processes")
+      rawValue
+        .replace(',', ' ')
+        .splitTo[List]()
+        .flatMap(OpenSelectSupport.encodeToken)
+        .mkString(" ")
+    else
+      rawValue
+
+  private def serializeCuratedValue(c: CuratedPropertyDef, rawValue: String): String =
+    if (c.key == "allowed-processes")
+      rawValue
+        .splitTo[List]()
+        .map(OpenSelectSupport.decodeToken)
+        .mkString(" ")
     else
       rawValue
 
@@ -5640,7 +5674,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
       } appendProperty(
         name   = c.globalPropertyName,
         xsType = c.xsType,
-        value  = propElem.attributeValueOpt("value").getOrElse(propElem.getText)
+        value  = serializeCuratedValue(c, propElem.attributeValueOpt("value").getOrElse(propElem.getText))
       )
 
       appendDetailButtonsProperties(Option(configRoot.element("detail-buttons")), "*", "*")
@@ -5736,7 +5770,7 @@ object FormRunnerConfiguration extends FormRunnerConfiguration {
         } appendProperty(
           name     = c.appFormPropertyName(app, form),
           xsType   = c.xsType,
-          value    = propElem.attributeValueOpt("value").getOrElse(propElem.getText),
+          value    = serializeCuratedValue(c, propElem.attributeValueOpt("value").getOrElse(propElem.getText)),
           profiles = profiles
         )
 

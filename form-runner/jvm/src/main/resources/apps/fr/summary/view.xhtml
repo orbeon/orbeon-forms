@@ -576,7 +576,7 @@
                                     tabindex="0"
                                     role="region"
                                     aria-label="{$fr-resources/summary/titles/summary-title}">
-                                <xh:table class="table table-condensed">
+                                <xh:table class="table table-sm">
                                     <xh:thead>
                                         <xh:tr id="fr-summary-header-row">
                                             <xh:th class="fr-repeat-selection-checkbox" scope="col"/>
@@ -1641,7 +1641,6 @@
                                     <xh:span class="badge fr-selection-count{' fr-selection-count-active'[$selection-count gt 0]}" title="Documents Selected">
                                         <xf:output value="$selection-count"/>
                                     </xh:span>
-                                    <xh:span class="caret"/>
                                 </xh:button>
                                 <xh:ul class="dropdown-menu" role="menu" aria-labelledBy="select-button">
                                     <xh:li class="dropdown-item" role="presentation">

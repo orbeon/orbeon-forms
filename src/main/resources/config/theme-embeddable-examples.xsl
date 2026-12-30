@@ -56,21 +56,19 @@
             <xsl:apply-templates select="/xh:html/xh:head/xh:script"/>
             <!-- Navbar -->
             <xsl:if test="not($is-plain)">
-                <xh:div class="navbar navbar-inverse">
-                    <xh:div class="navbar-inner">
-                        <xh:div class="container">
-                            <xh:div class="navbar-brand">
-                                <xh:img src="/apps/fr/style/orbeon-navbar-logo.png" alt="Orbeon Forms"/>
-                            </xh:div>
-                            <xh:h1>
-                                <xsl:value-of select="$title"/>
-                            </xh:h1>
-                            <xh:ul class="nav pull-right">
-                                <xh:li>
-                                    <xh:a xmlns:f="http://orbeon.org/oxf/xml/formatting" href="/" f:portlet-mode="view">Home</xh:a>
-                                </xh:li>
-                            </xh:ul>
+                <xh:div class="navbar">
+                    <xh:div class="container">
+                        <xh:div class="navbar-brand">
+                            <xh:img src="/apps/fr/style/orbeon-navbar-logo.png" alt="Orbeon Forms"/>
                         </xh:div>
+                        <xh:h1>
+                            <xsl:value-of select="$title"/>
+                        </xh:h1>
+                        <xh:ul class="nav ms-auto">
+                            <xh:li>
+                                <xh:a xmlns:f="http://orbeon.org/oxf/xml/formatting" href="/" f:portlet-mode="view">Home</xh:a>
+                            </xh:li>
+                        </xh:ul>
                     </xh:div>
                 </xh:div>
             </xsl:if>

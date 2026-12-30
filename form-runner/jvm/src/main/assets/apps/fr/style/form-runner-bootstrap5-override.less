@@ -534,11 +534,6 @@
     }
   }
 
-  .dropdown-toggle:has(> .caret:only-child)::after {
-    // No left margin if the toggle only contains a caret, so the caret becomes centered
-    margin-left: 0;
-  }
-
   .dropdown:not(:has(.show)) {
     // Dropdown toggles carry btn btn-secondary (user nav in view.xsl, bootstrap5-select1.xbl), which the Bootstrap 2
     // markup did not, so the button styling must be neutralized
@@ -659,9 +654,7 @@
       background-color: var(--orbeon-dropdown-menu-background-color);
     }
 
-    // .divider is the Bootstrap 2 class, still emitted by some menus (e.g. home.xhtml)
-    .dropdown-divider,
-    .divider {
+    .dropdown-divider {
       height: 0;
       margin: 0.5em 0;
       overflow: hidden;
@@ -1280,19 +1273,12 @@
   }
 
   // Make disabled icons a bit opaque
-  .disabled[class^="icon-"],
-  .disabled [class^="icon-"],
   .xforms-trigger.xforms-readonly .fa,
   .fa.disabled {
     opacity: 0.4;
   }
 
   // ***** Pagination **************************************************************************************************
-
-  // Bootstrap 2's .pagination-centered (wizard/TOC navigation), dropped by Bootstrap 5
-  .pagination-centered {
-    text-align: center;
-  }
 
   // Pagination: fr:pager emits Bootstrap 2's <div class="pagination"><ul><li> structure, which Bootstrap 5 doesn't
   // style; replicate the Bootstrap 2 layout.
@@ -1381,10 +1367,8 @@
     box-shadow: none;
   }
 
-  // Bootstrap 2's .table-condensed padding (ignored by Bootstrap 5), so the link <a> drives the row height and its text
-  // centers
-  .table-condensed th,
-  .table-condensed td {
+  // Keep compact table padding slightly taller than Bootstrap 5's .table-sm default so row links stay centered
+  .table-sm > :not(caption) > * > * {
     padding: 4px 5px;
   }
 
@@ -1451,7 +1435,7 @@
     text-shadow      : 0 1px 0 var(--orbeon-alert-text-shadow-color);
   }
 
-  .alert-error, .alert-danger {
+  .alert-danger {
     color            : var(--orbeon-alert-error-color);
     background-color : var(--orbeon-alert-error-background-color);
     border-color     : var(--orbeon-alert-error-border-color);
@@ -1475,7 +1459,7 @@
     border-color     : var(--orbeon-alert-info-border-color);
   }
 
-  .alert-error, .alert-danger, .alert-success, .alert-warning, .alert-info {
+  .alert-danger, .alert-success, .alert-warning, .alert-info {
     a {
       color           : inherit;   // Avoid readability color of blue on alert background color
       text-decoration : underline; // Add back underline, so we can see this is a link
@@ -1518,12 +1502,6 @@
     --bs-tooltip-bg           : var(--orbeon-tooltip-background-color);
     --bs-tooltip-border-radius: var(--orbeon-tooltip-border-radius);
   }
-
-  // ***** Bootstrap 2 compatibility ***********************************************************************************
-
-  // Still emitted by Form Builder dialogs (TODO: style in Form Builder only)
-  .pull-left  { float: left; }
-  .pull-right { float: right; }
 
   // ***** Dark mode ***************************************************************************************************
 

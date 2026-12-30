@@ -124,13 +124,12 @@
             </xf:output>
         </xh:div>
 
-        <xh:div class="fb-navbar navbar navbar-fixed-top">
-            <xh:div class="navbar-inner">
-                <xh:div class="container">
-                    <xh:div class="navbar-brand">
-                        <xh:img src="{xxf:property('oxf.fr.default-logo.uri.orbeon.builder')}" alt=""/>
-                    </xh:div>
-                    <xh:h1 class="brand fr-navbar-title">
+        <xh:div class="fb-navbar navbar fixed-top">
+            <xh:div class="container">
+                <xh:div class="navbar-brand">
+                    <xh:img src="{xxf:property('oxf.fr.default-logo.uri.orbeon.builder')}" alt=""/>
+                </xh:div>
+                <xh:h1 class="fr-navbar-title">
                         <xh:img
                             src="/apps/fr/style/images/orbeon/form-builder.svg"
                             alt=""
@@ -154,7 +153,6 @@
                     <fr:revision-history-icon/>
                     <fr:status-icons/>
                     <fr:navbar-home-link/>
-                </xh:div>
             </xh:div>
         </xh:div>
 
@@ -553,9 +551,8 @@
             <!--<xh:div style="background-color: blue; height: 100%;"/>-->
 
             <xh:div class="fb-main-inner">
-                <xh:div class="navbar navbar-inverse">
-                    <xh:div class="navbar-inner">
-                        <xh:div class="container">
+                <xh:div class="navbar">
+                    <xh:div class="container">
                             <!-- Custom logo upload is removed in 4.0 -->
                             <xf:group
                                 class="navbar-brand"
@@ -628,7 +625,6 @@
                                     </xf:action>
                                 </xf:trigger>
                             </xf:group>
-                        </xh:div>
                     </xh:div>
                 </xh:div>
 
@@ -675,8 +671,8 @@
 
                 <xh:div class="container{'-fluid'[$is-page-layout-fluid]} fr-density-{$density}">
 
-                    <xh:div class="row{'-fluid'[$is-page-layout-fluid]}">
-                        <xh:div class="span12">
+                    <xh:div class="row">
+                        <xh:div class="col-12">
 
                         <!--
                             Form content. Set context on form instance and define this group as `#fr-form-group` as observers will refer to it.

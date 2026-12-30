@@ -106,10 +106,6 @@
         .popover-header {
             margin: 0; // Bootstrap 5 only resets margin-bottom, so the host's left and right margins would remain
         }
-        .row > .span12 {
-            float: none;
-            margin-left: 0;
-        }
         .btn, .btn:hover, .btn:focus, .btn:active {
             box-shadow: none;
             background-image: none;
@@ -129,14 +125,6 @@
         ul, ol {
             margin-left: 0;
         }
-        .caret {
-            display: inline;
-            border: 0;
-        }
-    }
-
-    .well {
-        box-shadow: none; // Bootstrap override
     }
 
     .fa::before {
@@ -144,123 +132,9 @@
     }
 
     .navbar {
-
-        &.navbar-fixed-top {
-            margin: 0;
-        }
-
-        // Historically here so it applied to both Bootstrap versions
         .navbar-brand {
             img {
                 max-height: 20px;
-            }
-        }
-
-        .navbar-inner {
-            padding-top: .5em;
-            padding-bottom: .5em;
-            min-height: 0;
-            .container {
-
-                display: flex;
-                align-items: center;
-                padding-left: .75em;
-                padding-right: .75em;
-                line-height: normal;
-                column-gap: 5px;
-
-                .fr-language-choice {
-                    margin-left: auto;   // so this and what follows aligned to the left
-                    white-space: nowrap; // so that the menu arrow doesn't move under the language in narrow layout
-                }
-
-                .fr-workflow-stage {
-                    padding-left: 5px;
-                    padding-right: 5px;
-                    display: flex;
-                    align-items: baseline;
-                    label, output {
-                        color: var(--orbeon-navbar-color);
-                    }
-                    label:after {
-                        content: ":"
-                    }
-                    label {
-                        margin: 0 .5em 0 0;
-                    }
-                }
-
-                .fr-navbar-attachment-quota {
-                    padding-left: 5px;
-                    padding-right: 5px;
-
-                    .fr-navbar-attachment-quota-inner {
-                        display: inline-flex;
-                        align-items: center;
-                        column-gap: 6px;
-                        white-space: nowrap;
-                        color: var(--orbeon-navbar-color);
-                        font-size: 0.92em;
-                    }
-
-                    .fr-navbar-attachment-quota-text output {
-                        color: var(--orbeon-navbar-color);
-                    }
-
-                    .fr-navbar-attachment-quota-bar {
-                        display: inline-block;
-                        width: 44px;
-                        height: 6px;
-                        border-radius: 9999px;
-                        overflow: hidden;
-                        background-color: var(--orbeon-navbar-progress-background-color);
-                    }
-
-                    .fr-navbar-attachment-quota-fill {
-                        display: block;
-                        height: 100%;
-                        border-radius: 9999px;
-                        background-color: var(--orbeon-navbar-progress-bar-background-color);
-                    }
-
-                    .fr-navbar-attachment-quota-exhausted .fr-navbar-attachment-quota-fill {
-                        background-color: var(--orbeon-warning-color);
-                    }
-                }
-
-                .fr-share-button {
-                    display: block;
-                    padding-top: 2px;
-                    i { margin-left: 5px; }
-                }
-
-                .badge { margin-left: 5px; }
-
-                .navbar-brand {
-                    flex-shrink: 0; // avoid logo shrinking if title is long
-                    margin-right: 15px;
-                    img {
-                        vertical-align: middle;
-                    }
-                }
-                h1 {
-                    flex-grow: 1;
-                    margin-left: 0;
-                    line-height: normal;
-                    .text-overflow(); // especially so that when in narrow mode, the title doesn't wrap
-                }
-
-                .nav {
-                    margin: 0;
-                    &> li {
-                        padding-top: 0.25em;
-                        padding-bottom: 0.25em;
-                        &> a {
-                            padding-top: 0.375em;
-                            padding-bottom: 0.375em;
-                        }
-                    }
-                }
             }
         }
     }
@@ -519,13 +393,6 @@
 
     // Language and mode selectors
     .fr-status-icons, .fr-revision-history {
-
-        .navbar-inverse & {
-            .btn-link .fa {
-                color: var(--orbeon-navbar-color);
-            }
-        }
-
         .xforms-label {
             display: inline;
             margin-right: 5px;
@@ -595,7 +462,7 @@
             color  : var(--orbeon-alert-success-icon-color);
         }
 
-        &.alert-error::before {
+        &.alert-danger::before {
             content: "\f06a";
             color  : var(--orbeon-alert-error-icon-color);
         }
@@ -1325,7 +1192,7 @@
         .row {
             margin-left: 0;
             margin-right: 0;
-            > .span12 {
+            > .col-12 {
                 padding-left: 0;
                 padding-right: 0;
             }

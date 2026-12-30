@@ -54,7 +54,7 @@ class OutlineContainerScrollTest extends AnyFunSpecLike {
 
     it("snaps to 0 when targeting the first section right below the form title bar") {
       // First section sits ~58px from top of .fb-main when scrollTop = 0, so rawScrollTop = 38 < 60 -> snaps to 0
-      // rather than leaving a sliced sliver of .navbar-inverse at the top.
+      // rather than leaving a sliced sliver of the form title bar at the top.
       val fromTop = OutlineContainerScroll.computeTargetScrollTop(
         currentScrollTop   = 0.0,
         scrollHeight       = 3825.0,

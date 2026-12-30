@@ -147,7 +147,7 @@
                                         class="fr-search-results"
                                         role="region"
                                         aria-label="{string(xxf:instance('fr-state-instance')/@card-label)}">
-                                        <xh:table class="table table-condensed">
+                                        <xh:table class="table table-sm">
                                             <xh:thead>
                                                 <xh:tr id="fr-summary-header-row"/>
                                             </xh:thead>

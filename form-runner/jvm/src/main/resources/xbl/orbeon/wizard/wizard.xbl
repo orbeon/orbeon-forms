@@ -1251,7 +1251,7 @@
                                 </xh:div>
 
                                 <xh:div class="fr-wizard-navigation{{if ($fr-wizard-local/separate-toc/data(.)) then ' xforms-hidden' else ''}}">
-                                    <xh:div class="pagination pagination-centered">
+                                    <xh:div class="pagination text-center">
                                         <xh:ul>
                                             <xh:li class="{{if ($fr-wizard-prev-button-ref instance of xs:string) then 'disabled' else ''}}">
                                                 <xf:trigger id="fr-wizard-prev"  ref="$fr-wizard-prev-button-ref" appearance="minimal" class="fr-wizard-prev">

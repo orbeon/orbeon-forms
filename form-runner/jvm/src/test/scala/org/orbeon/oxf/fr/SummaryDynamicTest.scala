@@ -1546,7 +1546,7 @@ class SummaryDynamicTest
           <xh:body>
             <xh:div class="fr-search-results-wrap">
               <xh:div class="fr-search-results">
-                <xh:table class="table table-condensed">
+                <xh:table class="table table-sm">
                   <xh:thead><xh:tr id="fr-summary-header-row"/></xh:thead>
                   <xh:tbody>
                     <xf:repeat bind="fr-document-bind" id="documents-repeat">

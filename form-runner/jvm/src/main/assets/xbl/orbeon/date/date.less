@@ -29,6 +29,10 @@
 
 // #8022: we have to override this outside of .xbl-fr-date, as the datepicker is inserted under the closest .orbeon or dialog
 .orbeon .datepicker {
+    td, th {
+        padding: 4px 5px;
+    }
+
     &.datepicker-dropdown {
         &::before {
             border-bottom-color: var(--orbeon-dropdown-menu-border-color);

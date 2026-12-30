@@ -1034,7 +1034,7 @@
                     </fr:error-summary>
 
                     <xh:div class="fr-dialog-buttons">
-                        <xh:div class="pull-left">
+                        <xh:div class="float-start">
                             <xf:trigger id="prev-button" ref="$i/prev-control-id">
                                 <xf:label ref="xxf:r('buttons.previous', '|fr-fr-resources|')"/>
                             </xf:trigger>

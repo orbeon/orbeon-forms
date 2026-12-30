@@ -52,7 +52,7 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
       """<form class="xforms-form">
         |  <div class="fr-dynamic">
         |    <div class="fr-search-results fr-table-frame" tabindex="0" role="region" aria-label="Summary">
-        |      <table class="table table-condensed">
+        |      <table class="table table-sm">
         |        <thead>
         |          <tr>
         |            <th class="fr-repeat-selection-checkbox" scope="col"></th>
@@ -168,7 +168,7 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
     val spanClass = if (linked) "xforms-hidden" else ""
     val newClass  = if (showNewBtn) "fr-row-action fr-row-action-new" else "fr-row-action fr-row-action-new xforms-hidden"
     s"""<div class="fr-search-results fr-table-frame" role="region" aria-label="Published Forms">
-       |  <table class="fr-forms-table table table-condensed">
+       |  <table class="fr-forms-table table table-sm">
        |    <thead>
        |      <tr>
        |        <th id="th-title" class="fr-title" scope="col">
@@ -559,7 +559,7 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
         """<form class="xforms-form">
           |  <div class="fr-forms-admin">
           |    <div class="fr-search-results fr-table-frame" role="region" aria-label="Forms Admin">
-          |      <table class="fr-forms-table table table-condensed">
+          |      <table class="fr-forms-table table table-sm">
           |        <thead>
           |          <tr class="header-groups">
           |            <th></th>
@@ -683,7 +683,7 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
         """<form class="xforms-form">
           |  <div class="fr-dynamic">
           |    <div class="fr-search-results fr-table-frame">
-          |      <table class="table table-condensed">
+          |      <table class="table table-sm">
           |        <thead>
           |          <tr>
           |            <th id="th-form" scope="col">
@@ -731,7 +731,7 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
         """<form class="xforms-form">
           |  <div class="fr-dynamic">
           |    <div class="fr-search-results fr-table-frame" role="region" aria-label="Form Builder Summary">
-          |      <table class="table table-condensed">
+          |      <table class="table table-sm">
           |        <thead>
           |          <tr>
           |            <th id="th-app" scope="col">
@@ -924,7 +924,7 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
         """<form class="xforms-form">
           |  <div class="fr-forms-admin">
           |    <div class="fr-search-results fr-table-frame" role="region" aria-label="Forms Admin">
-          |      <table class="fr-forms-table table table-condensed">
+          |      <table class="fr-forms-table table table-sm">
           |        <thead>
           |          <tr>
           |            <th id="th-status" class="fr-status" scope="col">
@@ -1044,7 +1044,7 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
         s"""<form class="xforms-form">
            |  <div class="fr-dynamic">
            |    <div class="fr-search-results fr-table-frame">
-           |      <table class="table table-condensed">
+           |      <table class="table table-sm">
            |        <thead>
            |          <tr>
            |            <th id="th-app" scope="col"><span><button class="btn-link" type="button"><span class="xforms-output">App</span></button></span></th>
@@ -1139,7 +1139,7 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
           |    <div class="fr-card-table-slot fr-dynamic">
           |      <div class="fr-search-results-wrap">
           |        <div class="fr-search-results" role="region" aria-label="Bookshelf">
-          |          <table class="table table-condensed">
+          |          <table class="table table-sm">
           |            <thead>
           |              <tr>
           |                <th id="th-title" class="fr-col-primary" scope="col">
@@ -1237,7 +1237,7 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
         """<form class="xforms-form">
           |  <div class="fr-search-results-wrap">
           |    <div class="fr-search-results">
-          |      <table class="table table-condensed">
+          |      <table class="table table-sm">
           |        <thead>
           |          <tr>
           |            <th id="th-app" scope="col"><span class="fr-sortable-th"><button class="btn-link" type="button">App</button></span></th>
@@ -1341,7 +1341,7 @@ class SearchResultsTableSupportTest extends AnyFunSpecLike with CleanDocumentBod
         """<form class="xforms-form">
           |  <div class="fr-search-results-wrap">
           |    <div class="fr-search-results">
-          |      <table class="table table-condensed">
+          |      <table class="table table-sm">
           |        <thead>
           |          <tr>
           |            <th id="th-app" scope="col"><span class="fr-sortable-th"><button class="btn-link" type="button">App</button></span></th>

@@ -39,7 +39,7 @@ class FormRunnerMessagesTest
         assert(!html.contains("fr-messages-toast-container"))
         assert(!html.contains("data-orbeon-bs-dismiss=\"toast\""))
         assert(html.contains("alert alert-success"))
-        assert(html.contains("alert alert-error"))
+        assert(html.contains("alert alert-danger"))
         assert(html.contains("alert alert-info"))
       }
     }

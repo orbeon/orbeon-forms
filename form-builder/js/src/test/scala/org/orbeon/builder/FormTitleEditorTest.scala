@@ -40,13 +40,11 @@ class FormTitleEditorTest extends AnyFunSpecLike {
          |</div>
          |<div class="fb-main">
          |  <div class="fb-main-inner">
-         |    <div class="navbar navbar-inverse">
-         |      <div class="navbar-inner">
-         |        <div class="container">
-         |          <h1 id="form-area-title" class="fr-navbar-title">
-         |            <span class="xforms-control xforms-output"><span class="xforms-output-output">$initialTitle</span></span>
-         |          </h1>
-         |        </div>
+         |    <div class="navbar">
+         |      <div class="container">
+         |        <h1 id="form-area-title" class="fr-navbar-title">
+         |          <span class="xforms-control xforms-output"><span class="xforms-output-output">$initialTitle</span></span>
+         |        </h1>
          |      </div>
          |    </div>
          |  </div>

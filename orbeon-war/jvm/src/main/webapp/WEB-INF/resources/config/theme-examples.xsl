@@ -46,14 +46,12 @@
             <xsl:apply-templates select="@* except @class"/>
             <xsl:attribute name="class" select="string-join(('orbeon', @class), ' ')"/>
             <xh:div class="container">
-                <xh:div class="navbar navbar-inverse">
-                    <xh:div class="navbar-inner">
-                        <xh:div class="container">
-                            <xh:div class="navbar-brand">
-                                <xh:img src="/apps/fr/style/orbeon-navbar-logo.png" alt="Orbeon Forms"/>
-                            </xh:div>
-                            <xh:h1><xsl:value-of select="$title"/></xh:h1>
+                <xh:div class="navbar">
+                    <xh:div class="container">
+                        <xh:div class="navbar-brand">
+                            <xh:img src="/apps/fr/style/orbeon-navbar-logo.png" alt="Orbeon Forms"/>
                         </xh:div>
+                        <xh:h1><xsl:value-of select="$title"/></xh:h1>
                     </xh:div>
                 </xh:div>
                 <xsl:apply-templates select="node()"/>

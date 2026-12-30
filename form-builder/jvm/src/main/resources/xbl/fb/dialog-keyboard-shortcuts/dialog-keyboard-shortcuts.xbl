@@ -67,7 +67,7 @@
                                             else ()
                                     "/>
                             <xh:div class="fr-table-frame">
-                                <xh:table class="table table-condensed">
+                                <xh:table class="table table-sm">
                                     <xh:tbody>
                                         <xh:tr>
                                             <xh:td rowspan="2"><xf:output ref="xxf:r('dialog-keyboard-shortcuts.actions', '|fr-form-resources|')"/></xh:td>
@@ -235,7 +235,7 @@
                                 </xh:table>
                             </xh:div>
                             <xh:div class="fr-table-frame">
-                                <xh:table class="table table-condensed">
+                                <xh:table class="table table-sm">
                                     <xh:tbody>
                                         <xh:tr>
                                             <xh:td rowspan="2"><xf:output ref="xxf:r('dialog-keyboard-shortcuts.control-settings-dialog', '|fr-form-resources|')"/></xh:td>

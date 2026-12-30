@@ -100,7 +100,7 @@
                             </xh:tr>
                         </fr:grid>
 
-                        <xh:table class="table table-condensed">
+                        <xh:table class="table table-sm">
                             <xh:colgroup>
                               <xh:col class="fb-original-name"/>
                               <xh:col class="fb-new-name"/>

@@ -3009,7 +3009,7 @@
 
                     <!-- See https://github.com/orbeon/orbeon-forms/issues/2337 -->
                     <xh:div class="fr-dialog-buttons" xml:space="preserve">
-                        <xh:div class="pull-left">
+                        <xh:div class="float-start">
                             <xf:trigger id="prev-button" ref="$i/prev-control-id" class="fb-prev-button">
                                 <xf:label ref="xxf:r('buttons.previous', '|fr-fr-resources|')"/>
                             </xf:trigger>

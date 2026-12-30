@@ -141,8 +141,8 @@
     </xsl:variable>
 
     <xsl:template match="fr:row">
-        <xh:div class="row{if ($fluid) then '-fluid' else '', @class}">
-            <xh:div class="span12">
+        <xh:div class="{'row', @class}">
+            <xh:div class="col-12">
                 <xsl:apply-templates select="node()"/>
             </xh:div>
         </xh:div>
@@ -783,9 +783,9 @@
     </xsl:template>
 
     <xsl:template match="fr:config-check" name="fr-config-check">
-        <xh:div class="row{if ($fluid) then '-fluid' else ''}">
+        <xh:div class="row">
             <xf:var name="config-check" value="frf:configCheckJava()"/>
-            <xh:div class="span12">
+            <xh:div class="col-12">
                 <xf:group
                     xxf:element="div"
                     ref=".[$config-check = ('password.general', 'database.configuration')]"
@@ -808,8 +808,8 @@
     <!-- Description in chosen language or first one if not found -->
     <xsl:template match="fr:description" name="fr-description">
         <xsl:if test="not($view-appearance-opt = 'fr:formula-debugger')">
-            <xh:div class="row{if ($fluid) then '-fluid' else ''}">
-                <xh:div class="span12">
+            <xh:div class="row">
+                <xh:div class="col-12">
 
                     <xf:var
                         name="description"
@@ -1811,7 +1811,7 @@
                         <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-success alert alert-success"/>
                     </xf:case>
                     <xf:case id="fr-message-error">
-                        <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-error alert alert-error"/>
+                        <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-error alert alert-danger"/>
                     </xf:case>
                     <xf:case id="fr-message-info">
                         <xf:output value="instance('fr-persistence-instance')/message" mediatype="text/html" class="fr-message-info alert alert-info"/>

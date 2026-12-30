@@ -113,11 +113,9 @@ body.orbeon {
     background-color: var(--orbeon-fb-background-color);
 
     // Reset general embedding styles
-    .navbar.navbar-fixed-top {
+    .navbar.fixed-top {
         position: absolute;
-        .navbar-inner {
-            border-radius: 0;
-        }
+        border-radius: 0;
     }
 
     .fr-summary-button, .fr-new-button {
@@ -2978,7 +2976,7 @@ body.orbeon {
             grid-template-rows: auto auto minmax(0, 1fr) auto;
 
             &> .fb-ie-warning,
-            &> .alert-error {
+            &> .alert-danger {
                 grid-row-start: 1;
                 grid-column-start: 1;
             }
@@ -7241,133 +7239,130 @@ body.orbeon {
 
     .fr-container { top: 10px } // Override 40px in form-runner-base.css as we don't leave as much as space at the top since the navbar isn't fixed
 
-    // Both navbars
-    .navbar .navbar-inner {
-        box-shadow: none;
-    }
-
     // Top Form Builder navbar only. .fb-navbar.navbar so these win the specificity tie against .orbeon .navbar.
     .fb-navbar.navbar {
         position: absolute;
-        top: 0;                                                              // pin full-width to the top (Bootstrap 5 has no .navbar-fixed-top)
+        top: 0;
         left: 0;
         right: 0;
+        display: flex;
+        align-items: center;
         height: @fbNavbarHeight;
         box-sizing: border-box;
-        margin-bottom: 0;                                                    // the content below (.fr-top) has its own padding
-        padding: 0;                                                          // the inner carries our padding
+        margin: 0;                                                           // the content below (.fr-top) has its own padding
+        padding: 0 15px;
         border-radius: 0;                                                    // override Bootstrap rounded corners
         border-bottom: var(--orbeon-navbar-border-bottom);
         background-color: var(--orbeon-navbar-background-color);
-        .navbar-inner {
+        > .container {
             display: flex;
+            flex-wrap: nowrap;
             align-items: center;
             width: 100%;
-            height: 100%;
-            padding: 0 15px;
-            background-color: transparent;
-            .container {
-                display: flex;
+            max-width: none; // override Bootstrap 5 .container responsive max-widths
+            padding-left: 0;
+            padding-right: 0;
+            line-height: normal;
+            column-gap: 0;
+            .navbar-brand {
+                flex-shrink: 0;
+                margin-right: 20px;
+                img {
+                    vertical-align: middle;
+                }
+            }
+            &> :not(h1) {
+                flex-shrink: 0;
+            }
+            h1 {
+                flex-grow: 1;
+                min-width: 0;
+                color: var(--orbeon-navbar-title-color);
+                margin: 0; // so align-items: center actually centers it
+                line-height: normal;
+                .text-overflow();
+            }
+            .nav {
                 flex-wrap: nowrap;
+                white-space: nowrap;
+                margin-left: auto; // show at the end of the line in flex layout
+                margin-right: 0;   // override excessive margin set by Bootstrap
+                margin-bottom: 0;
+                gap: 0;
                 align-items: center;
-                width: 100%;
-                max-width: none; // override Bootstrap 5 .container responsive max-widths
-                padding-left: 0;
-                padding-right: 0;
-                column-gap: 0;
-                .navbar-brand {
-                    margin-right: 20px;
-                }
-                &> :not(h1) {
-                    flex-shrink: 0;
-                }
-                h1 {
-                    min-width: 0;
-                    color: var(--orbeon-navbar-title-color);
-                    margin: 0; // so align-items: center actually centers it
-                }
-                .nav {
-                    flex-wrap: nowrap;
-                    white-space: nowrap;
-                    margin-left: auto; // show at the end of the line in flex layout
-                    margin-right: 0;   // override excessive margin set by Bootstrap
-                    margin-bottom: 0;
-                    gap: 0;
-                    align-items: center;
-                    &> li {
-                        padding-top: 0;
-                        padding-bottom: 0;
-                        &:not(:has(> :not(.xforms-disabled))) {
-                            display: none;
-                        }
-                        &> a {
-                            display: inline-block;
-                            padding: 5px 15px;
-                            border-radius: var(--orbeon-button-border-radius);
-                            line-height: 1.5;
-                            &:hover {
-                                background-color: var(--orbeon-navbar-hover-background-color);
-                            }
+                &> li {
+                    padding-top: 0;
+                    padding-bottom: 0;
+                    &:not(:has(> :not(.xforms-disabled))) {
+                        display: none;
+                    }
+                    &> a {
+                        display: inline-block;
+                        padding: 5px 15px;
+                        border-radius: var(--orbeon-button-border-radius);
+                        line-height: 1.5;
+                        &:hover {
+                            background-color: var(--orbeon-navbar-hover-background-color);
                         }
                     }
                 }
-                // Bootstrap 2's navbar-link look (Bootstrap 5 leaves default blue underlined anchors)
-                .nav > li > a,
-                .fr-navbar-home-link a {
+            }
+            // Bootstrap 2's navbar-link look (Bootstrap 5 leaves default blue underlined anchors)
+            .nav > li > a,
+            .fr-navbar-home-link a {
+                color: var(--orbeon-navbar-color);
+                text-decoration: none;
+                &:hover,
+                &:focus {
                     color: var(--orbeon-navbar-color);
                     text-decoration: none;
-                    &:hover,
-                    &:focus {
-                        color: var(--orbeon-navbar-color);
-                        text-decoration: none;
-                    }
                 }
-                .fr-navbar-home-link a i {
+            }
+            .fr-navbar-home-link a i {
+                color: inherit;
+            }
+            &> .xforms-trigger .btn-link,
+            .fr-revision-history .btn-link {
+                display      : inline-block;
+                padding      : 5px 15px;
+                border       : 0;
+                border-radius: var(--orbeon-button-border-radius);
+                line-height  : 1.5;
+                color        : var(--orbeon-navbar-color);
+                &:hover,
+                &:focus {
+                    color: var(--orbeon-navbar-color);
+                }
+                &:hover {
+                    background-color: var(--orbeon-navbar-hover-background-color);
+                }
+                .fa {
                     color: inherit;
                 }
-                &> .xforms-trigger .btn-link,
-                .fr-revision-history .btn-link {
-                    display      : inline-block;
-                    padding      : 5px 15px;
-                    border       : 0;
-                    border-radius: var(--orbeon-button-border-radius);
-                    line-height  : 1.5;
-                    color        : var(--orbeon-navbar-color);
+            }
+            .fr-status-icons {
+                display: inline-flex;
+                align-items: center;
+                .fr-validity-icon {
+                    display: none; // Don't show "No errors on form" icon, as Form Builder forms are typically valid
+                }
+                i {
+                    color: var(--orbeon-navbar-color);
                     &:hover,
                     &:focus {
                         color: var(--orbeon-navbar-color);
                     }
-                    &:hover {
-                        background-color: var(--orbeon-navbar-hover-background-color);
-                    }
-                    .fa {
-                        color: inherit;
-                    }
                 }
-                .fr-status-icons {
-                    display: inline-flex;
-                    align-items: center;
-                    .fr-validity-icon {
-                        display: none; // Don't show "No errors on form" icon, as Form Builder forms are typically valid
-                    }
-                    i {
-                        color: var(--orbeon-navbar-color);
-                        &:hover,
-                        &:focus {
+                .fr-data-icon {
+                    &:hover,
+                    &:focus-within,
+                    &.show {
+                        i {
                             color: var(--orbeon-navbar-color);
                         }
                     }
-                    .fr-data-icon {
-                        &:hover,
-                        &:focus-within,
-                        &.show {
-                            i {
-                                color: var(--orbeon-navbar-color);
-                            }
-                        }
-                        &.show {
-                            background-color: var(--orbeon-navbar-dropdown-open-toggle-background-color);
-                        }
+                    &.show {
+                        background-color: var(--orbeon-navbar-dropdown-open-toggle-background-color);
                     }
                 }
             }
@@ -7376,24 +7371,42 @@ body.orbeon {
 
     // Form navbar only
     .fb-main .navbar {
+        display: flex;
+        align-items: center;
         margin-top: 0;       // this navbar is not at the top of the page
         margin-bottom: 10px; // Bootstrap 2's gap between the title bar and the editing area
-        padding-top: 0;      // .navbar-inner carries the padding, keeping Bootstrap 2's bar height
-        padding-bottom: 0;
+        padding: 0.5em 20px;
         border-radius: 0;
 
         // Fill the width so the form title can push the language selector to the right edge
-        .navbar-inner {
+        > .container {
             display: flex;
             align-items: center;
             width: 100%;
-            padding-left: 20px; // Bootstrap 2's .navbar-inner content inset
-            padding-right: 20px;
-            .container {
-                display: flex;
-                align-items: center;
-                width: 100%;
-                max-width: none; // override Bootstrap 5 .container responsive max-widths
+            max-width: none; // override Bootstrap 5 .container responsive max-widths
+            padding-left: 0.75em;
+            padding-right: 0.75em;
+            line-height: normal;
+            column-gap: 5px;
+
+            .navbar-brand {
+                flex-shrink: 0;
+                margin-right: 15px;
+                img {
+                    vertical-align: middle;
+                }
+            }
+
+            h1 {
+                flex-grow: 1;
+                margin-left: 0;
+                line-height: normal;
+                .text-overflow();
+            }
+
+            .fr-language-choice {
+                margin-left: auto;
+                white-space: nowrap;
             }
         }
 
@@ -7498,7 +7511,7 @@ body.orbeon {
     }
 
     // Top navbar admin, language, and color scheme selectors: match the summary navbar clickable zone and highlight
-    .fb-navbar.navbar .navbar-inner .container {
+    .fb-navbar.navbar > .container {
         .fr-admin-nav,
         .fr-language-choice,
         .fr-color-scheme-nav {

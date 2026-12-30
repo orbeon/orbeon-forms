@@ -56,12 +56,10 @@
               <!-- data-orbeon-bs-reference="parent" anchors the menu to the whole .btn-group; without it Popper aligns it
                    with the narrow caret button -->
               <xh:button
-                  class="btn dropdown-toggle"
+                  class="btn dropdown-toggle dropdown-toggle-split"
                   data-orbeon-bs-toggle="dropdown"
                   data-orbeon-bs-reference="parent"
-                  aria-label="{xxf:r('components.grid.menu', '|fr-fr-resources|')}">
-                  <xh:span class="caret"/>
-              </xh:button>
+                  aria-label="{xxf:r('components.grid.menu', '|fr-fr-resources|')}"/>
               <xh:ul class="dropdown-menu">
                   <xf:repeat ref="$items[position() gt 1]">
                       <xh:li>

@@ -1,12 +1,28 @@
 .orbeon {
 
-    .navbar-inner .container {
-        display: flex;
-        align-items: center;
+    .navbar {
+        padding: 0.5em 0;
 
-        .navbar-brand {
-            img {
-                max-height: 28px;
+        > .container {
+            display: flex;
+            align-items: center;
+            column-gap: 5px;
+            line-height: normal;
+
+            .navbar-brand {
+                flex-shrink: 0;
+                margin-right: 15px;
+
+                img {
+                    max-height: 28px;
+                    vertical-align: middle;
+                }
+            }
+
+            h1 {
+                flex-grow: 1;
+                margin: 0;
+                line-height: normal;
             }
         }
     }

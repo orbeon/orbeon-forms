@@ -1188,7 +1188,6 @@
                                         <xh:span class="badge badge-info" title="Documents Selected">
                                             <xf:output value="count($selection)"/>
                                         </xh:span>
-                                        <xh:span class="caret"/>
                                     </button>
                                     <ul class="dropdown-menu" role="menu" aria-labelledBy="select-button">
                                         <li role="presentation" class="{if (xxf:readonly(all-select)) then 'disabled' else ()}">
@@ -1216,7 +1215,7 @@
                                             </xf:trigger>
                                         </li>
 
-                                        <li role="presentation" class="divider"/>
+                                        <li role="presentation" class="dropdown-divider"/>
                                         <li role="presentation" class="{if (xxf:readonly(local-unpublish-select)) then 'disabled' else ()}">
                                             <xf:trigger appearance="minimal" role="menuitem" ref="local-unpublish-select">
                                                 <xf:label ref="$fr-resources/home/buttons/unpublished-local"/>
@@ -1253,7 +1252,7 @@
                                                         )"/>
                                             </xf:trigger>
                                         </li>
-                                        <li role="presentation" class="divider"/>
+                                        <li role="presentation" class="dropdown-divider"/>
                                         <li role="presentation" class="{if (xxf:readonly(remote-unpublish-select)) then 'disabled' else ()}">
                                             <xf:trigger appearance="minimal" role="menuitem" ref="remote-unpublish-select">
                                                 <xf:label ref="$fr-resources/home/buttons/unpublished-remote"/>
@@ -1290,7 +1289,7 @@
                                                         )"/>
                                             </xf:trigger>
                                         </li>
-                                        <li role="presentation" class="divider"/>
+                                        <li role="presentation" class="dropdown-divider"/>
                                         <li role="presentation" class="{if (xxf:readonly(local-newer-select)) then 'disabled' else ()}">
                                             <xf:trigger appearance="minimal" role="menuitem" ref="local-newer-select">
                                                 <xf:label ref="$fr-resources/home/buttons/newer-local"/>
@@ -1334,7 +1333,6 @@
 
                                     <button id="operations-button" class="btn dropdown-toggle" data-orbeon-bs-toggle="dropdown" aria-expanded="false">
                                         <xf:output value="$fr-resources/home/buttons/operation"/>
-                                        <span class="caret"/>
                                     </button>
                                     <ul class="dropdown-menu" role="menu" aria-labelledBy="operations-button">
                                         <li role="presentation" class="{if (xxf:readonly(local-publish-action)) then 'disabled' else ()}">
@@ -1347,7 +1345,7 @@
                                                 <xf:label ref="$fr-resources/home/buttons/unpublish-local"/>
                                             </xf:trigger>
                                         </li>
-                                        <li role="presentation" class="divider"/>
+                                        <li role="presentation" class="dropdown-divider"/>
                                         <li role="presentation" class="{if (xxf:readonly(remote-publish-action)) then 'disabled' else ()}">
                                             <xf:trigger appearance="minimal" role="menuitem" ref="remote-publish-action" id="fr-publish-remote-button">
                                                 <xf:label ref="$fr-resources/home/buttons/publish-remote"/>
@@ -1358,7 +1356,7 @@
                                                 <xf:label ref="$fr-resources/home/buttons/unpublish-remote"/>
                                             </xf:trigger>
                                         </li>
-                                        <li role="presentation" class="divider"/>
+                                        <li role="presentation" class="dropdown-divider"/>
                                         <li role="presentation" class="{if (xxf:readonly(local-to-remote-action)) then 'disabled' else ()}">
                                             <xf:trigger appearance="minimal" role="menuitem" ref="local-to-remote-action" id="fr-local-to-remote-button">
                                                 <xf:label ref="$fr-resources/home/buttons/push-to-remote"/>
@@ -1369,7 +1367,7 @@
                                                 <xf:label ref="$fr-resources/home/buttons/pull-from-remote"/>
                                             </xf:trigger>
                                         </li>
-                                        <li role="presentation" class="divider"/>
+                                        <li role="presentation" class="dropdown-divider"/>
                                         <li role="presentation" class="{if (xxf:readonly(summary-action)) then 'disabled' else ()}">
                                             <xf:trigger appearance="minimal" role="menuitem" ref="summary-action" id="fr-summary-button">
                                                 <xf:label ref="$fr-resources/home/buttons/navigate-summary"/>
@@ -1396,7 +1394,7 @@
                                                 </xf:action>
                                             </xf:trigger>
                                         </li>
-                                        <li role="presentation" class="divider"/>
+                                        <li role="presentation" class="dropdown-divider"/>
                                         <li role="presentation" class="{if (xxf:readonly(local-upgrade-action)) then 'disabled' else ()}">
                                             <xf:trigger appearance="minimal" role="menuitem" ref="local-upgrade-action" id="fr-upgrade-local-button">
                                                 <xf:label ref="$fr-resources/home/buttons/upgrade-local"/>
@@ -1407,7 +1405,7 @@
                                                 <xf:label ref="$fr-resources/home/buttons/upgrade-remote"/>
                                             </xf:trigger>
                                         </li>
-                                        <li role="presentation" class="divider"/>
+                                        <li role="presentation" class="dropdown-divider"/>
                                         <li role="presentation" class="{if (xxf:readonly(local-upgrade-action)) then 'disabled' else ()}">
                                             <xf:trigger appearance="minimal" role="menuitem" ref="local-upgrade-action" id="fr-reload-resources-button">
                                                 <xf:label ref="$fr-resources/home/buttons/reload-resources"/>
@@ -1420,7 +1418,7 @@
                                                 </xf:action>
                                             </xf:trigger>
                                         </li>
-                                        <li role="presentation" class="divider"/>
+                                        <li role="presentation" class="dropdown-divider"/>
                                         <li role="presentation" class="{if (xxf:readonly(local-delete-action)) then 'disabled' else ()}">
                                             <xf:trigger appearance="minimal" role="menuitem" ref="local-delete-action" id="fr-delete-local-button">
                                                 <xf:label ref="$fr-resources/home/buttons/delete-local"/>
@@ -2060,7 +2058,7 @@
                         class="fr-search-results fr-table-frame"
                         role="region"
                         aria-label="{if ($is-admin) then $fr-resources/admin/title else $fr-resources/home/title}">
-                        <xh:table class="fr-forms-table table table-condensed {'fr-table-no-form-data'[empty($forms)]}">
+                        <xh:table class="fr-forms-table table table-sm {'fr-table-no-form-data'[empty($forms)]}">
                             <xh:thead>
                                 <xf:group ref=".[$is-admin and $show-remote]">
                                     <xh:tr class="header-groups">

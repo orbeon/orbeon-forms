@@ -32,7 +32,7 @@
         </help>
         <alert>Use a maximum of 255 ASCII letters, digits, "-" or "_"</alert>
         <no-form-alert>
-            No form with this specific application and form name in this system have been found in this system.
+            No form with this application and form name has been found in this system.
         </no-form-alert>
         <form-published-alert>
             {0,choice,1#One form|1&lt;{0,number,integer} forms}

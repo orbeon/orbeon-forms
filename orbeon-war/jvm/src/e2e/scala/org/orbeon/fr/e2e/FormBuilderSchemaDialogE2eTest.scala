@@ -278,10 +278,31 @@ trait FormBuilderSchemaDialogTests {
 
         // 3. Remove both PDF attachments and Apply -> badge hides again
         fb.openPdfDialog()
-        while (pdfDialog.locator(".fr-attachment-remove button").count() > 0) {
-          pdfDialog.locator(".fr-attachment-remove button").first().click()
+
+        // Removing only row 2's file leaves an invalid row (`#7628`), so Apply keeps the dialog open
+        pdfDialog.locator(".fr-attachment-remove button").nth(1).click()
+        ajaxServer.waitForAllEventsProcessed()
+        pdfDialog.locator("[id$='save-trigger'] button").click()
+        ajaxServer.waitForAllEventsProcessed()
+        assert(pdfDialog.isVisible)
+
+        // Delete row 2 via the repeated-grid row menu so only the `min="1"` row remains
+        pdfDialog.locator(".fr-grid-dropdown-button").nth(1).click()
+        waitForVisible(page.locator(".fr-grid-dropdown-menu .dropdown-menu.show .fr-remove a").first()).click()
+        ajaxServer.waitForAllEventsProcessed()
+        assert(pdfDialog.locator(".fr-grid-repeat-iteration").count() == 1)
+
+        // Remove row 1's attachment (and clear Name if testing an external build prior to `@name`/`@lang` auto-clear)
+        pdfDialog.locator(".fr-attachment-remove button").first().click()
+        ajaxServer.waitForAllEventsProcessed()
+        val remainingNameInput =
+          pdfDialog.locator("tbody [id*='attachment-name-control'] input, .fr-grid-tr [id*='attachment-name-control'] input").first()
+        if (remainingNameInput.inputValue().nonEmpty) {
+          remainingNameInput.fill("")
+          remainingNameInput.blur()
           ajaxServer.waitForAllEventsProcessed()
         }
+
         pdfDialog.locator("[id$='save-trigger'] button").click()
         ajaxServer.waitForAllEventsProcessed()
         waitForHidden(pdfDialog)

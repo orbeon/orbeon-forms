@@ -357,10 +357,11 @@
         as="xs:boolean"
         name="oxf.fr.persistence.sqlite-unversioned.lease"
         value="true"/>
+    <!-- `sqlite-unversioned` shares the `sqlite` datasource (`/fr/service/sqlite`), so keep global reindex on `sqlite` only -->
     <property
         as="xs:boolean"
         name="oxf.fr.persistence.sqlite-unversioned.reindex"
-        value="true"/>
+        value="false"/>
 
     <property
         as="xs:string"

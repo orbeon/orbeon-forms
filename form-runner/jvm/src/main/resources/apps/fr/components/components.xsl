@@ -936,6 +936,7 @@
                         if ($copy-custom-model) then p:doc($custom-model)/*/@xxf:external-events else (),
                         'fr-rpc-request',
                         'fr-test-validate',
+                        'fr-clear-message',
                         'fb-test-pdf-prepare-data'
                     ),
                     ' '

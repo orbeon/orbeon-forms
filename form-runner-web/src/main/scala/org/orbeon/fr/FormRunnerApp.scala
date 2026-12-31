@@ -115,9 +115,48 @@ object FormRunnerApp extends App {
       DomSupport.onElementFoundOrAdded(document.body, ".orbeon .fr-landing-grid"                            , initLandingCardExtraRows)
       DropdownMenuKeys.init()
       SearchResultsTableSupport.init()
+      initNavbarDropdownToastDismiss()
       initSummaryCellTooltipClickForwarding()
     }
   }
+
+  private def dismissVisibleToasts(): Unit = {
+    val visibleToasts =
+      document.querySelectorAllT(
+        ".orbeon .fr-messages:not(.xforms-disabled) .fr-messages-toast-container.xforms-case-selected .toast.show"
+      )
+    if (visibleToasts.nonEmpty) {
+      visibleToasts.foreach { toastElem =>
+        toastElem.classList.remove("show")
+        toastElem.classList.remove("showing")
+      }
+      visibleToasts
+        .flatMap(_.closestOpt("form"))
+        .collect { case formElem: html.Form if Page.findXFormsFormFromNamespacedId(formElem.id).isDefined => formElem }
+        .distinct
+        .foreach { formElem =>
+          AjaxClient.fireEvent(
+            AjaxEvent(
+              eventName    = "fr-clear-message",
+              targetId     = "fr-persistence-model",
+              form         = Some(formElem),
+              showProgress = false
+            )
+          )
+        }
+    }
+  }
+
+  private def initNavbarDropdownToastDismiss(): Unit =
+    document.addEventListener(
+      "show.bs.dropdown",
+      (event: dom.Event) =>
+        event.target match {
+          case elem: html.Element if elem.closestOpt(".orbeon .navbar.fixed-top").isDefined =>
+            dismissVisibleToasts()
+          case _ =>
+        }
+    )
 
   private def initSummaryCellTooltipClickForwarding(): Unit =
     document.body.addEventListener(
@@ -206,6 +245,8 @@ object FormRunnerApp extends App {
       } else {
         hidePopover()
         activePopoverStateOpt.foreach { case state @ (_, title, content) =>
+          if (toggleIfShown)
+            dismissVisibleToasts()
           val popoverConfig = js.Dynamic.literal(
             placement = "bottom",
             trigger   = "manual",

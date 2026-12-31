@@ -19,17 +19,22 @@ import org.apache.logging.log4j.core.layout.PatternLayout
 import org.apache.logging.log4j.message.SimpleMessage
 import org.apache.logging.log4j.util.SortedArrayStringMap
 import org.mockito.Mockito
+import org.orbeon.io.IOUtils
 import org.orbeon.oxf.externalcontext.*
 import org.orbeon.oxf.fr.process.SimpleProcess
 import org.orbeon.oxf.http.HttpMethod.{GET, POST, PUT}
 import org.orbeon.oxf.http.HttpMethod
 import org.orbeon.oxf.logging.{LifecycleLogger, LoggingContextConfig, LoggingContextSupport, MdcConnectionContextProvider, RequestLoggingContextSupport}
+import org.orbeon.oxf.pipeline.api.PipelineContext
 import org.orbeon.oxf.servlet.*
 import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport, XFormsSupport}
+import org.orbeon.oxf.util.{ContentTypes, JvmUrlEncoderDecoder, PathUtils}
 import org.scalatest.funspec.AnyFunSpecLike
 import org.slf4j.MDC
 
+import java.io.{ByteArrayInputStream, InputStream}
 import java.net.URI
+import java.nio.charset.StandardCharsets
 import java.util as ju
 import scala.collection.mutable
 import scala.jdk.CollectionConverters.*
@@ -197,6 +202,93 @@ class LoggingContextTest
 
       assert(Option(MDC.getCopyOfContextMap).forall(_.isEmpty))
     }
+
+    it("must extract query parameters without reading `multipart/form-data` or `application/x-www-form-urlencoded` request bodies") {
+      MDC.clear()
+
+      val multipartBoundary = "----OrbeonTestBoundary7801"
+      val multipartContentType = s"${ContentTypes.MultipartFormDataContentType}; boundary=$multipartBoundary"
+      val multipartPayload =
+        s"--$multipartBoundary\r\n" +
+        "Content-Disposition: form-data; name=\"$uuid\"\r\n\r\n" +
+        "test-uuid\r\n" +
+        s"--$multipartBoundary\r\n" +
+        "Content-Disposition: form-data; name=\"upload-1\"; filename=\"test.txt\"\r\n" +
+        "Content-Type: text/plain\r\n\r\n" +
+        "Hello World\r\n" +
+        s"--$multipartBoundary--\r\n"
+
+      // 1. `/xforms-server/upload` multipart upload must leave `getInputStream` untouched for `UploaderServer`
+      withTestExternalContext { baseEc =>
+        val servletEc = new ServletExternalContext(
+          pipelineContext = new PipelineContext("LoggingContextTest-upload"),
+          webAppContext   = baseEc.getWebAppContext,
+          nativeRequest   = newBodyGuardedServletRequest(
+            path         = "/xforms-server/upload",
+            queryString  = null,
+            method       = "POST",
+            contentType  = multipartContentType,
+            bodyUtf8     = multipartPayload
+          ),
+          nativeResponse  = Mockito.mock(classOf[HttpServletResponse])
+        )
+
+        RequestLoggingContextSupport.withRequest(servletEc.getRequest) {
+          assert(MDC.get("orbeon.path") == "/xforms-server/upload")
+          assert(MDC.get("orbeon.method") == "POST")
+          assert(
+            new String(IOUtils.useAndClose(servletEc.getRequest.getInputStream)(_.readAllBytes()), StandardCharsets.UTF_8) ==
+              multipartPayload
+          )
+        }
+      }
+
+      // 2. `/fr/...` multipart and form-urlencoded `POST` requests extract URL query params without touching body or `getParameter*`
+      for {
+        (contentType, payload) <- List(
+          multipartContentType                         -> multipartPayload,
+          ContentTypes.ApplicationXWwwFormUrlencoded   -> "field1=value1&draft=false"
+        )
+      } locally {
+        withTestExternalContext { baseEc =>
+          val servletEc = new ServletExternalContext(
+            pipelineContext = new PipelineContext("LoggingContextTest-fr-post"),
+            webAppContext   = baseEc.getWebAppContext,
+            nativeRequest   = newBodyGuardedServletRequest(
+              path        = "/fr/acme/order/new",
+              queryString = "form-version=2&draft=true",
+              method      = "POST",
+              contentType = contentType,
+              bodyUtf8    = payload
+            ),
+            nativeResponse  = Mockito.mock(classOf[HttpServletResponse])
+          )
+
+          RequestLoggingContextSupport.withRequest(servletEc.getRequest) {
+            assert(MDC.get("orbeon.app") == "acme")
+            assert(MDC.get("orbeon.form") == "order")
+            assert(MDC.get("orbeon.version") == "2")
+            assert(MDC.get("orbeon.draft") == "true")
+            assert(MDC.get("orbeon.mode") == "new")
+            assert(
+              new String(IOUtils.useAndClose(servletEc.getRequest.getInputStream)(_.readAllBytes()), StandardCharsets.UTF_8) ==
+                payload
+            )
+          }
+        }
+      }
+
+      // 3. Malformed `%` escapes in query string do not prevent path-based MDC extraction
+      val malformedQueryReq = newTestRequest("/fr/acme/order/edit/doc-123", GET, rawQueryStringOpt = Some("bad=%ZZ&draft=true"))
+      RequestLoggingContextSupport.withRequest(malformedQueryReq) {
+        assert(MDC.get("orbeon.app") == "acme")
+        assert(MDC.get("orbeon.form") == "order")
+        assert(MDC.get("orbeon.mode") == "edit")
+        assert(MDC.get("orbeon.document") == "doc-123")
+      }
+
+      assert(Option(MDC.getCopyOfContextMap).forall(_.isEmpty))
+    }
   }
 
   describe("Form Runner XForms document consistency with #7907 and property controls (#7801)") {
@@ -338,12 +430,13 @@ class LoggingContextTest
   private object Private {
 
     def newTestRequest(
-      path          : String,
-      method        : HttpMethod,
-      headers       : Map[String, Array[String]] = Map.empty,
-      params        : Map[String, List[String]]  = Map.empty,
-      sessionIdOpt  : Option[String]             = None,
-      credentialsOpt: Option[Credentials]        = None
+      path             : String,
+      method           : HttpMethod,
+      headers          : Map[String, Array[String]] = Map.empty,
+      params           : Map[String, List[String]]  = Map.empty,
+      rawQueryStringOpt: Option[String]             = None,
+      sessionIdOpt     : Option[String]             = None,
+      credentialsOpt   : Option[Credentials]        = None
     ): ExternalContext.Request = {
       val attrs = new ju.HashMap[String, AnyRef]()
       val sessOpt =
@@ -352,18 +445,71 @@ class LoggingContextTest
           Mockito.when(mockSess.getId).thenReturn(sid)
           mockSess
         }
+      val encodedQueryString =
+        rawQueryStringOpt.orElse {
+          val pairs =
+            for {
+              (k, values) <- params.toList
+              v           <- values
+            } yield k -> v
+          Option.when(pairs.nonEmpty)(PathUtils.encodeSimpleQuery(pairs))
+        }.orNull
 
       new RequestAdapter {
         override def getRequestPath              : String                         = path
+        override def getQueryString              : String                         = encodedQueryString
         override def getMethod                   : HttpMethod                     = method
         override def getAttributesMap            : ju.Map[String, AnyRef]         = attrs
         override def getHeaderValuesMap          : ju.Map[String, Array[String]]  = headers.asJava
-        override def getParameterMap             : ju.Map[String, Array[AnyRef]]  = params.view.mapValues(_.toArray[AnyRef]).toMap.asJava
+        override def getInputStream              : InputStream                    =
+          throw new AssertionError("Logging context must never read request input stream")
         override def credentials                 : Option[Credentials]            = credentialsOpt
         override def getSession(create: Boolean) : ExternalContext.Session        = {
           assert(! create, "Logging context must never force session creation")
           sessOpt.orNull
         }
+      }
+    }
+
+    def newBodyGuardedServletRequest(
+      path       : String,
+      queryString: String,
+      method     : String,
+      contentType: String,
+      bodyUtf8   : String
+    ): HttpServletRequest = {
+      val requestAttributes = mutable.Map[String, AnyRef]()
+      val bodyBytes         = bodyUtf8.getBytes(StandardCharsets.UTF_8)
+      var streamOpened      = false
+
+      new HttpServletRequestWrapper(Mockito.mock(classOf[HttpServletRequest])) {
+        override def getAttribute(name: String)            : AnyRef                      = requestAttributes.get(name).orNull
+        override def setAttribute(name: String, o: AnyRef) : Unit                        = requestAttributes += (name -> o)
+        override def removeAttribute(name: String)         : Unit                        = requestAttributes -= name
+        override def getHeader(name: String)               : String                      =
+          if (name.equalsIgnoreCase("Content-Type")) contentType else null
+        override def getHeaders(name: String)              : ju.Enumeration[String]      =
+          (if (name.equalsIgnoreCase("Content-Type")) Iterator.single(contentType) else Iterator.empty).asJavaEnumeration
+        override def getHeaderNames                        : ju.Enumeration[String]      =
+          Iterator.single("Content-Type").asJavaEnumeration
+        override def getPathInfo                           : String                      = path
+        override def getRequestPathInfo                    : String                      = path
+        override def getQueryString                        : String                      = queryString
+        override def getMethod                             : String                      = method
+        override def getContentType                        : String                      = contentType
+        override def getContentLength                      : Int                         = bodyBytes.length
+        override def getCharacterEncoding                  : String                      = StandardCharsets.UTF_8.name
+        override def getInputStream                        : InputStream                 = {
+          assert(! streamOpened, "Request input stream must only be opened once by the actual handler")
+          streamOpened = true
+          new ByteArrayInputStream(bodyBytes)
+        }
+        override def getParameterNames                     : ju.Enumeration[String]      =
+          throw new AssertionError("Logging context must never call `HttpServletRequest.getParameterNames`")
+        override def getParameterValues(name: String)      : Array[String]               =
+          throw new AssertionError("Logging context must never call `HttpServletRequest.getParameterValues`")
+        override def getParameterMap                       : ju.Map[String, Array[String]] =
+          throw new AssertionError("Logging context must never call `HttpServletRequest.getParameterMap`")
       }
     }
 

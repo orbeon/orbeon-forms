@@ -58,7 +58,8 @@ object HistoryDiff {
     resourceRootElem   : NodeInfo,
     selectedLang       : String,
     formOps            : FormDefinitionWithSectionTemplatesOps,
-    showEncryptedValues: Boolean = false
+    showEncryptedValues: Boolean                   = false,
+    findBindingDatatype: NodeInfo => Option[QName] = _ => None
   ) {
     private lazy val sectionResourceRootElemsByName: Map[String, NodeInfo] =
       formOps.sectionScopesByName.flatMap { case (sectionName, scope) =>
@@ -188,7 +189,23 @@ object HistoryDiff {
         }
       }
     }
+
+    def isValueHTML(target: DiffBindTarget): Boolean =
+      effectiveCtxOpt(target).exists { implicit ctx =>
+        val controls = findControlByName(target.name).toList
+        FormRunner.hasHTMLMediatype(controls) ||
+          FormRunner.findBindByName(target.name).exists { bind =>
+            FormRunner.findDatatype(bind).exists(isHtmlFragmentQName) ||
+              (bind / XFormsNames.XFORMS_TYPE_QNAME).exists { typeElem =>
+                typeElem.stringValue.trimAllToOpt.map(typeElem.resolveQName).exists(isHtmlFragmentQName)
+              }
+          } ||
+          controls.exists(findBindingDatatype(_).exists(isHtmlFragmentQName))
+      }
   }
+
+  private def isHtmlFragmentQName(qName: QName): Boolean =
+    qName.namespace.uri == XFormsNames.XFORMS_NAMESPACE_URI && qName.localName == "HTMLFragment"
   case class MigratedDataWithStage(rootElem: NodeInfo, stageOpt: Option[String])
 
   case class HttpStatusCodeWithDescription(code: Int, error: String) extends HttpStatusCode
@@ -223,6 +240,18 @@ object HistoryDiff {
                   default = false
                 )
 
+              lazy val bindingIndex: BindingIndex[IndexableBinding] =
+                BindingLoader
+                  .getUpToDateLibraryAndBaseline(GlobalBindingIndex.currentIndex, checkUpToDate = true)
+                  ._1
+
+              def findBindingDatatype(controlElem: NodeInfo): Option[QName] =
+                BindingDescriptor.findMostSpecificBinding(
+                  qName         = QName(controlElem.localname, "", controlElem.namespaceURI),
+                  datatypeMatch = DatatypeMatch.Exclude,
+                  atts          = BindingDescriptor.getAtts(controlElem)
+                )(bindingIndex).flatMap(_._1.datatypeOpt)
+
               Success(
                 FormDefinition(
                   formDefinition      = formDefinition,
@@ -230,7 +259,8 @@ object HistoryDiff {
                   resourceRootElem    = resourceRootElem,
                   selectedLang        = selectedLang,
                   formOps             = formOps,
-                  showEncryptedValues = showEncryptedValues
+                  showEncryptedValues = showEncryptedValues,
+                  findBindingDatatype = findBindingDatatype
                 )
               )
 
@@ -482,10 +512,23 @@ object Diffs {
           formDiffs.distinct.foreach { formDiff =>
             import FormDiff.*
 
+            val isValueHTML = formDiff.bind.exists(formDefinition.isValueHTML)
+
+            def prepareValue(value: String): (String, List[(String, String)]) =
+              truncationSizeOpt match {
+                case Some(truncationSize) =>
+                  val text =
+                    if (isValueHTML) FormRunner.removeHtmlTags(value).trimAllToEmpty
+                    else             value
+                  (StringUtils.truncateWithEllipsis(text, truncationSize, 1), Nil)
+                case None =>
+                  (value, isValueHTML.list("mediatype" -> ContentTypes.HtmlContentType))
+              }
+
             // Determine difference type, as well as specific attributes and sub-elements
             val (diffType, atts, subElems) =
               formDiff match {
-                case ValueChanged             (_, from, to) => ("value-changed"    , Nil                            , List("from" -> truncate(from), "to" -> truncate(to)))
+                case ValueChanged             (_, from, to) => ("value-changed"    , Nil                            , List("from" -> prepareValue(from), "to" -> prepareValue(to)))
                 case ValueChangedWithoutValues(_)           => ("value-changed"    , Nil                            , Nil)
                 case IterationAdded           (_, count)    => ("iteration-added"  , List("count" -> count.toString), Nil)
                 case IterationRemoved         (_, count)    => ("iteration-removed", List("count" -> count.toString), Nil)
@@ -506,8 +549,8 @@ object Diffs {
                 element("label", text = label, atts = formDefinition.isHTML(target).list("mediatype" -> ContentTypes.HtmlContentType))
               }
 
-              subElems.foreach { case (localName, text) =>
-                element(localName, text = text)
+              subElems.foreach { case (localName, (text, elemAtts)) =>
+                element(localName, text = text, atts = elemAtts)
               }
             }
           }

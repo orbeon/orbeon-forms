@@ -33,6 +33,7 @@
         id="fr-tinymce"
         element="fr|tinymce, xf|textarea[mediatype = 'text/html'], xf|textarea:xxf-type('xf:HTMLFragment')"
         xxbl:mode="lhha binding value external-value focus javascript-lifecycle"
+        xxbl:type="xf:HTMLFragment"
         xxbl:serialize-external-value="frf:sanitizeHtml(.)"
         xxbl:deserialize-external-value="frf:sanitizeHtml(.)"
     >
@@ -143,6 +144,7 @@
             xf|textarea[appearance ~= character-counter][mediatype = 'text/html'][fr|static-readonly = true],
             xf|textarea[appearance ~= character-counter][mediatype = 'text/html'][fr|pdf-template = true]"
         xxbl:mode="lhha binding value"
+        xxbl:type="xf:HTMLFragment"
         xxbl:label-for="output"
     >
         <xbl:template>

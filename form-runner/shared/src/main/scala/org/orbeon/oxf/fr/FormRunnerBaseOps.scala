@@ -980,17 +980,42 @@ trait FormRunnerBaseOps extends FormRunnerPlatform {
     (baseUrlFromProperty getOrElse baseUrlFromContext).appendSlash
   }
 
+  private val BlockElements: Set[String] = Set(
+    "p", "div", "br", "hr",
+    "ul", "ol", "li",
+    "h1", "h2", "h3", "h4", "h5", "h6",
+    "blockquote", "pre",
+    "table", "tbody", "thead", "tfoot", "tr", "td", "th"
+  )
+
   //@XPathFunction
   def removeHtmlTags(html: String): String = {
     val sb = new java.lang.StringBuilder
+    var pendingSpace = false
     HtmlParsing.sanitizeHtmlStringToReceiver(
-      value           = html,
-      xhtmlPrefix     = "",
-      extraElemFilter = _ => ElemFilter.Remove
+      value       = html,
+      xhtmlPrefix = ""
     )(
       new XMLReceiverAdapter {
+        override def startElement(uri: String, localname: String, qName: String, attributes: Attributes): Unit =
+          if (sb.length > 0 && BlockElements(localname.toLowerCase))
+            pendingSpace = true
+
+        override def endElement(uri: String, localname: String, qName: String): Unit =
+          if (sb.length > 0 && BlockElements(localname.toLowerCase))
+            pendingSpace = true
+
         override def characters(chars: Array[Char], start: Int, length: Int): Unit =
-          sb.append(chars, start, length)
+          if (length > 0) {
+            if (pendingSpace) {
+              val prevIsWhitespace = Character.isWhitespace(sb.charAt(sb.length - 1))
+              val nextIsWhitespace = Character.isWhitespace(chars(start))
+              if (! prevIsWhitespace && ! nextIsWhitespace)
+                sb.append(' ')
+              pendingSpace = false
+            }
+            sb.append(chars, start, length)
+          }
       }
     )
     sb.toString

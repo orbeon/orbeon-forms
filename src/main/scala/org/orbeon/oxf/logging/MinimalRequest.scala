@@ -47,6 +47,7 @@ private class MinimalRequest(req: HttpServletRequest) extends RequestAdapter {
 
   override lazy val getAttributesMap: util.Map[String, AnyRef] = new InitUtils.RequestMap(req)
   override def getRequestPath       : String                   = req.getRequestPathInfo
+  override def getQueryString       : String                   = req.getQueryString
   override def getMethod            : HttpMethod               = HttpMethod.withNameInsensitive(req.getMethod)
 
   private lazy val sessionWrapper = new MinimalSession(req.getSession(true))

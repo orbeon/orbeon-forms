@@ -16,11 +16,13 @@ package org.orbeon.oxf.fr
 import org.orbeon.oxf.externalcontext.ExternalContext
 import org.orbeon.oxf.http.Headers
 import org.orbeon.oxf.logging.{LoggingContextSupport, RequestLoggingContextProvider}
+import org.orbeon.oxf.util.{JvmUrlEncoderDecoder, PathUtils}
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xforms.logging.DocumentLoggingContextProvider
 import org.orbeon.oxf.xforms.{XFormsContainingDocument, XFormsStaticStateImpl}
 
 import scala.jdk.CollectionConverters.*
+import scala.util.control.NonFatal
 
 
 class FormRunnerLoggingContextProvider
@@ -74,7 +76,7 @@ object FormRunnerLoggingContextProvider {
 
   def extractFromRequest(request: ExternalContext.Request): (List[(String, String)], List[String]) = {
 
-    val headerVersionOpt =
+    lazy val headerVersionOpt =
       Option(request.getHeaderValuesMap)
         .flatMap(m => Headers.firstItemIgnoreCase(m.asScala, Version.OrbeonFormDefinitionVersion))
         .flatMap(_.trimAllToOpt)
@@ -82,21 +84,35 @@ object FormRunnerLoggingContextProvider {
         .filter(_ > 0)
         .map(_.toString)
 
-    def paramOpt(name: String): Option[String] =
-      Option(request.getParameterMap)
-        .flatMap(_ => request.getFirstParamAsString(name))
+    // Read parameters from the raw URL query string only (`getQueryString`), never `getParameterMap`: calling
+    // `getParameterMap` before the request handler runs consumes the request body stream on `multipart/form-data`
+    // (breaking `/xforms-server/upload` and other multipart endpoints) and on `application/x-www-form-urlencoded`
+    // `POST` requests (SRV.3.1.1).
+    lazy val queryParams: List[(String, String)] =
+      try
+        request.queryStringOpt
+          .flatMap(_.trimAllToOpt)
+          .map(PathUtils.decodeSimpleQuery)
+          .getOrElse(Nil)
+      catch {
+        case NonFatal(_) => Nil
+      }
+
+    def queryParamOpt(name: String): Option[String] =
+      queryParams
+        .collectFirst { case (`name`, value) => value }
         .flatMap(_.trimAllToOpt)
 
-    val paramVersionOpt =
-      paramOpt("form-version")
-        .flatMap(_.toIntOption)
-        .filter(_ > 0)
-        .map(_.toString)
+    lazy val versionOpt =
+      headerVersionOpt.orElse(
+        queryParamOpt("form-version")
+          .flatMap(_.toIntOption)
+          .filter(_ > 0)
+          .map(_.toString)
+      )
 
-    val versionOpt = headerVersionOpt.orElse(paramVersionOpt)
-
-    val paramDraftOpt =
-      paramOpt("draft").collect {
+    lazy val paramDraftOpt =
+      queryParamOpt("draft").collect {
         case "true"  => "true"
         case "false" => "false"
       }
@@ -185,7 +201,7 @@ object FormRunnerLoggingContextProvider {
       app       : String,
       form      : String,
       tail      : List[String],
-      versionOpt: Option[String]
+      versionOpt: => Option[String]
     ): Option[List[(String, String)]] =
       Option.when(isValidSegment(app) && isValidSegment(form)) {
         val docAndDraft =
@@ -202,8 +218,8 @@ object FormRunnerLoggingContextProvider {
 
     def extractFromServiceSegments(
       rest      : List[String],
-      versionOpt: Option[String],
-      draftOpt  : Option[String]
+      versionOpt: => Option[String],
+      draftOpt  : => Option[String]
     ): Option[List[(String, String)]] =
       rest match {
         case "custom" :: _ :: "crud" :: app :: form :: tail =>
@@ -273,8 +289,8 @@ object FormRunnerLoggingContextProvider {
 
     def extractFromPageSegments(
       rest      : List[String],
-      versionOpt: Option[String],
-      draftOpt  : Option[String]
+      versionOpt: => Option[String],
+      draftOpt  : => Option[String]
     ): Option[List[(String, String)]] =
       rest match {
         case Nil =>

@@ -192,6 +192,10 @@
                                     <xf:label ref="$resources/dialog-pdf/pdf-upload/label"/>
                                     <xf:hint ref="$resources/dialog-pdf/pdf-upload/hint"/>
                                     <xf:alert ref="xxf:r('detail.labels.alert', '|fr-fr-resources|')"/>
+                                    <xf:action event="xforms-value-changed" if="count(../*) = 1 and xxf:is-blank()">
+                                        <xf:setvalue ref="@name"/>
+                                        <xf:setvalue ref="@lang"/>
+                                    </xf:action>
                                 </fr:attachment>
                             </fr:c>
                             <fr:c x="7" y="1" w="3" h="1">

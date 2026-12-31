@@ -193,6 +193,24 @@ object SectionGridEditor {
     else
       false
 
+  private def setSectionGridHoverHighlight(active: Boolean): Unit =
+    currentSectionGridOpt.foreach { block =>
+      if (block.el.matches(BlockCache.GridSelector))
+        block.el.childrenT(".fr-grid").foreach(_.classList.toggle("fb-grid-dnd-hover", active))
+      else if (block.el.matches(BlockCache.SectionSelector))
+        block.el.childrenT(".fr-section-container").foreach(_.classList.toggle("fb-section-dnd-hover", active))
+    }
+
+  def hideEditors(): Unit = {
+    setSectionGridHoverHighlight(active = false)
+    currentSectionGridOpt
+      .filter(_.el.matches(BlockCache.GridSelector))
+      .foreach(_.el.childrenT(".fr-grid").foreach(_.classList.remove("fb-hover")))
+    sectionGridEditorContainerOpt.foreach(_.hide())
+    gridMoveHandleContainerOpt.foreach(_.hide())
+    currentSectionGridOpt = None
+  }
+
   private def allIcons: collection.Seq[html.Element] =
     sectionGridEditorContainerOpt.toList.flatMap(_.querySelectorAllT(".fa"))
 
@@ -333,14 +351,6 @@ object SectionGridEditor {
       }
     )
 
-    def setSectionGridHoverHighlight(active: Boolean): Unit =
-      currentSectionGridOpt.foreach { block =>
-        if (block.el.matches(BlockCache.GridSelector))
-          block.el.childrenT(".fr-grid").foreach(_.classList.toggle("fb-grid-dnd-hover", active))
-        else if (block.el.matches(BlockCache.SectionSelector))
-          block.el.childrenT(".fr-section-container").foreach(_.classList.toggle("fb-section-dnd-hover", active))
-      }
-
     List(
       gridMoveHandleContainerOpt,
       sectionGridEditorContainerOpt.flatMap(_.childrenT("div").headOption)
@@ -349,19 +359,12 @@ object SectionGridEditor {
       el.addEventListener("mouseleave", (_: dom.Event) => setSectionGridHoverHighlight(active = false))
     }
 
-    def hideSectionGridEditors(): Unit = {
-      setSectionGridHoverHighlight(active = false)
-      sectionGridEditorContainerOpt.foreach(_.hide())
-      gridMoveHandleContainerOpt.foreach(_.hide())
-      currentSectionGridOpt = None
-    }
-
     Position.onOffsetMayHaveChanged(() =>
       if (! sectionGridUnderPointer)
-        hideSectionGridEditors()
+        hideEditors()
     )
 
-    BlockCache.onExitFbMain(() => hideSectionGridEditors())
+    BlockCache.onExitFbMain(() => hideEditors())
 
     // Register listener on editor icons
     ContainerEditor.values foreach { editor =>

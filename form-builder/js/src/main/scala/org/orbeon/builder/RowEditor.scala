@@ -405,7 +405,7 @@ object RowEditor {
   // Prepares the standalone row editor DOM during `ControlEditor.showEditors` (non-leftmost cells)
   // without forcing layout; returns `(editor, gridBodyLeft, rowTop)` if the caller should position it.
   private[builder] def prepareStandaloneRowEditorForCell(): Option[(html.Element, Double, Double)] = {
-    if (masked || isDragging || ContainerDnD.isDragging) {
+    if (masked || isDragging || ContainerDnD.isDragging || ControlDnD.isDragging) {
       hideStandaloneRowEditor()
       return None
     }
@@ -458,7 +458,7 @@ object RowEditor {
       standalonePreparedInFrame = false
       return
     }
-    if (masked || isDragging || ContainerDnD.isDragging) {
+    if (masked || isDragging || ContainerDnD.isDragging || ControlDnD.isDragging) {
       hideStandaloneRowEditor()
       return
     }
@@ -666,7 +666,7 @@ object RowEditor {
     dom.document.addEventListener(
       "pointerdown",
       (event: dom.PointerEvent) => {
-        if (event.button == 0 && ! controller.isActiveOrPending && ! ContainerDnD.isDragging) {
+        if (event.button == 0 && ! controller.isActiveOrPending && ! ContainerDnD.isDragging && ! ControlDnD.isDragging) {
           for {
             handleEl  <- Option(event.target).collect { case el: dom.Element => el }.flatMap(_.closestOpt(".fb-row-handle")).collect { case el: html.Element => el }
             state     <- resolveDragContextOpt(handleEl)
@@ -781,6 +781,7 @@ object RowEditor {
         RowEditor.mask()
         SectionGridEditor.sectionGridEditorContainerOpt.foreach(_.hide())
         SectionGridEditor.gridMoveHandleContainerOpt.foreach(_.hide())
+        QuickInsert.hideCellButton()
 
         val draggedBand = currentBands(draggedBandIdx)
         ctx.frGridEl.classList.add("fb-row-dnd-dragging")

@@ -35,6 +35,9 @@ object GridWallDnD {
 
   private val DatasetIndexKey = "index"
 
+  private var hideWallsFn: () => Unit = () => ()
+  def hideWalls(): Unit = hideWallsFn()
+
   private implicit class CellBlockOps(private val cell: Block) extends AnyVal {
     def x          : Int          = cell.el.dataset.get("frX").get.toInt
     def y          : Int          = cell.el.dataset.get("frY").get.toInt
@@ -235,6 +238,8 @@ object GridWallDnD {
         if (unmaskControlEditor && ! DndShadow.isDragging)
           ControlEditor.unmask()
       }
+
+      hideWallsFn = () => hideAll(unmaskControlEditor = false)
 
       def wallOrientation(direction: Direction): Orientation =
         direction match {

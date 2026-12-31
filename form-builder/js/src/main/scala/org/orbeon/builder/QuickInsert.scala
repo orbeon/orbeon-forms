@@ -194,6 +194,8 @@ object QuickInsert {
 
   def isOpen: Boolean = activeModeOpt.isDefined
 
+  def hideCellButton(): Unit = Private.hideCellButton()
+
   def activePaletteTabOpt: Option[PaletteTab] =
     activeModeOpt.collect { case Palette(tab, _) => tab }
 
@@ -548,7 +550,7 @@ object QuickInsert {
     }
 
     def updateCellButton(): Unit = {
-      if (isOpen || isBlockedByDialogOrViewMode()) {
+      if (isOpen || isBlockedByDialogOrViewMode() || ControlDnD.isDragging || RowEditor.isDragging || ContainerDnD.isDragging) {
         hideCellButton()
         return
       }

@@ -13,6 +13,7 @@
         xxbl:mode="lhha binding value"
         xxbl:label-for="input"
         xxbl:type="xs:string"
+        fr:revision-history-values="false"
         xxbl:constraint="
             let $s := string(.)
             return

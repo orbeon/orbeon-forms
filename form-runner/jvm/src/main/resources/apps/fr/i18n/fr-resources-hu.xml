@@ -164,6 +164,7 @@
             <value-entered>"{0}" megadva</value-entered>
             <value-cleared>"{0}" törölve</value-cleared>
             <value-changed>"{0}"-ról/ről "{1}"-ra/re módosítva</value-changed>
+            <value-changed-without-values>érték módosítva</value-changed-without-values>
             <iteration-added>{0,number,integer} {0,choice,1#ismétlés|1&lt;ismétlés} hozzáadva</iteration-added>
             <iteration-removed>{0,number,integer} {0,choice,1#ismétlés|1&lt;ismétlés} eltávolítva</iteration-removed>
             <other-changed>belső információ módosítva</other-changed>

@@ -164,6 +164,7 @@
             <value-entered>تم إدخال "{0}"</value-entered>
             <value-cleared>تم مسح "{0}"</value-cleared>
             <value-changed>تغير من "{0}" إلى "{1}"</value-changed>
+            <value-changed-without-values>تم تغيير القيمة</value-changed-without-values>
             <iteration-added>تمت إضافة {0,number,integer} {0,choice,1#تكرار|1&lt;تكرارات}</iteration-added>
             <iteration-removed>تمت إزالة {0,number,integer} {0,choice,1#تكرار|1&lt;تكرارات}</iteration-removed>
             <other-changed>تم تغيير معلومات داخلية</other-changed>

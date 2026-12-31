@@ -164,6 +164,7 @@
             <value-entered>inserito "{0}"</value-entered>
             <value-cleared>cancellato "{0}"</value-cleared>
             <value-changed>modificato da "{0}" a "{1}"</value-changed>
+            <value-changed-without-values>valore modificato</value-changed-without-values>
             <iteration-added>{0,number,integer} {0,choice,1#ripetizione|1&lt;ripetizioni} aggiunte</iteration-added>
             <iteration-removed>{0,number,integer} {0,choice,1#ripetizione|1&lt;ripetizioni} rimosse</iteration-removed>
             <other-changed>informazioni interne modificate</other-changed>

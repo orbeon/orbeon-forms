@@ -12,7 +12,8 @@
         element="fr|video-attachment"
         xxbl:mode="binding lhha value"
         xxbl:container="span"
-        xxbl:label-for="fr-video-attachment-elem">
+        xxbl:label-for="fr-video-attachment-elem"
+        fr:revision-history-values="false">
 
         <!-- Orbeon Form Builder Component Metadata -->
         <metadata xmlns="http://orbeon.org/oxf/xml/form-builder">

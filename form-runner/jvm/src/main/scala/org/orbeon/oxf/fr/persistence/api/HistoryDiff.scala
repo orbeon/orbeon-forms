@@ -14,8 +14,9 @@
 package org.orbeon.oxf.fr.persistence.api
 
 import cats.implicits.catsSyntaxOptionId
+import org.orbeon.dom.QName
 import org.orbeon.oxf.fr.*
-import org.orbeon.oxf.fr.FormRunner.findControlByName
+import org.orbeon.oxf.fr.FormRunner.{findBindByName, findControlByName}
 import org.orbeon.oxf.fr.FormRunnerParams.AppFormVersion
 import org.orbeon.oxf.fr.SimpleDataMigration.{FormDiff, diffSimilarXmlData}
 import org.orbeon.oxf.fr.datamigration.MigrationSupport
@@ -27,28 +28,37 @@ import org.orbeon.oxf.util.StaticXPath.DocumentNodeInfoType
 import org.orbeon.oxf.util.{ContentTypes, CoreCrossPlatformSupportTrait, IndentedLogger, StaticXPath, StringUtils}
 import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.xforms.function.xxforms.XXFormsResourceSupport
+import org.orbeon.oxf.xforms.xbl.BindingIndex.DatatypeMatch
+import org.orbeon.oxf.xforms.xbl.{AbstractBinding, BindingDescriptor, BindingIndex, BindingLoader, GlobalBindingIndex, IndexableBinding}
 import org.orbeon.oxf.xml.XMLReceiverSupport.*
-import org.orbeon.oxf.xml.{SaxonUtils, XMLReceiver}
+import org.orbeon.oxf.xml.{SaxonUtils, TransformerUtils, XMLConstants, XMLReceiver}
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.SimplePath.*
+import org.orbeon.xforms.XFormsNames
+import org.xml.sax.helpers.AttributesImpl
 
 import java.time.Instant
 import scala.annotation.tailrec
+import scala.collection.mutable
 import scala.util.{Failure, Success, Try}
 
 
 object HistoryDiff {
 
-  val IncludeDiffsParam   = "include-diffs"
-  val LanguageParam       = "lang"
-  val TruncationSizeParam = "truncation-size"
+  import Private.*
+
+  val IncludeDiffsParam                 = "include-diffs"
+  val LanguageParam                     = "lang"
+  val TruncationSizeParam               = "truncation-size"
+  val ShowEncryptedValuesPropertyPrefix = "oxf.fr.revision-history.show-encrypted-values"
 
   case class FormDefinition(
-    formDefinition  : NodeInfo,
-    metadataRootElem: NodeInfo,
-    resourceRootElem: NodeInfo,
-    selectedLang    : String,
-    formOps         : FormDefinitionWithSectionTemplatesOps
+    formDefinition     : NodeInfo,
+    metadataRootElem   : NodeInfo,
+    resourceRootElem   : NodeInfo,
+    selectedLang       : String,
+    formOps            : FormDefinitionWithSectionTemplatesOps,
+    showEncryptedValues: Boolean = false
   ) {
     private lazy val sectionResourceRootElemsByName: Map[String, NodeInfo] =
       formOps.sectionScopesByName.flatMap { case (sectionName, scope) =>
@@ -58,6 +68,29 @@ object HistoryDiff {
               .orElse((xblResourcesRootElem / "resource").headOption)
           }
           .map(sectionName -> _)
+      }
+
+    private lazy val inlineXblIndex: BindingIndex[IndexableBinding] = {
+      val inlineXblElems =
+        formOps.topLevelCtx.formDefinitionRootElem
+          .firstChildOpt(XMLNames.XHHeadTest)
+          .toList
+          .flatMap(_ / XMLNames.XBLXBLTest)
+          .map(TransformerUtils.tinyTreeToOrbeonDom(_).getRootElement)
+      if (inlineXblElems.isEmpty)
+        GlobalBindingIndex.Empty
+      else
+        BindingLoader.extractAndIndexFromElements(GlobalBindingIndex.Empty, inlineXblElems)._1
+    }
+
+    private var loaderInitialized = false
+    private var loaderStateOpt: Option[(BindingIndex[IndexableBinding], Set[String])] = None
+    private val hideDiffValuesCache = mutable.HashMap.empty[DiffBindTarget, Boolean]
+
+    private def effectiveCtxOpt(target: DiffBindTarget): Option[InDocFormRunnerDocContext] =
+      target.sectionNameOpt match {
+        case Some(sectionName) => formOps.sectionScopesByName.get(sectionName).map(_.xblCtx)
+        case None              => Some(formOps.topLevelCtx)
       }
 
     def labelOpt(target: DiffBindTarget): Option[String] = {
@@ -73,16 +106,86 @@ object HistoryDiff {
         .map(_.stringValue)
     }
 
-    def isHTML(target: DiffBindTarget): Boolean = {
-      val effectiveCtxOpt =
-        target.sectionNameOpt match {
-          case Some(sectionName) => formOps.sectionScopesByName.get(sectionName).map(_.xblCtx)
-          case None              => Some(formOps.topLevelCtx)
-        }
-      effectiveCtxOpt.exists { implicit ctx =>
+    def isHTML(target: DiffBindTarget): Boolean =
+      effectiveCtxOpt(target).exists { implicit ctx =>
         FormRunner.hasHTMLMediatype(
           findControlByName(target.name).toList.flatMap(FormRunner.findControlOrSeparateLabelElem)
         )
+      }
+
+    def hideDiffValues(target: DiffBindTarget)(implicit indentedLogger: IndentedLogger): Boolean =
+      hideDiffValuesCache.getOrElseUpdate(target, computeHideDiffValues(target))
+
+    private def computeHideDiffValues(target: DiffBindTarget)(implicit indentedLogger: IndentedLogger): Boolean =
+      effectiveCtxOpt(target).exists { implicit ctx =>
+        val controlOpt = findControlByName(target.name)
+        val bindOpt    = findBindByName(target.name)
+
+        def isBinaryBindType: Boolean =
+          bindOpt.exists { bindElem =>
+            bindElem.attValueOpt("type")
+              .flatMap(t => Try(bindElem.resolveQName(t)).toOption)
+              .exists(BinaryDatatypeQNames)
+          }
+
+        controlOpt match {
+          case Some(controlElem) =>
+            controlElem.attValueOpt(XMLNames.FRRevisionHistoryValuesQName) match {
+              case Some("false") => true
+              case Some("true")  => false
+              case _ =>
+                HideValuesControlQNames(controlElem.qName) ||
+                  FormRunner.hasAnyClassPredicate(FormRunner.StandardCassNames)(controlElem) ||
+                  (! showEncryptedValues && isEncryptedControl(controlElem)) ||
+                  isBinaryBindType ||
+                  findXblBinding(controlElem).exists(
+                    _.bindingElement.attributeValueOpt(XMLNames.FRRevisionHistoryValuesQName).contains("false")
+                  )
+            }
+          case None =>
+            isBinaryBindType
+        }
+      }
+
+    private def findXblBinding(
+      controlElem   : NodeInfo
+    )(implicit
+      indentedLogger: IndentedLogger
+    ): Option[AbstractBinding] = {
+      val qName = controlElem.qName
+      val atts  = BindingDescriptor.getAtts(controlElem)
+
+      val fromInlineOpt =
+        BindingDescriptor
+          .findMostSpecificBinding(qName, DatatypeMatch.Exclude, atts)(inlineXblIndex)
+          .collect { case (b: AbstractBinding, _) => b }
+
+      fromInlineOpt.orElse {
+        if (! loaderInitialized) {
+          loaderInitialized = true
+          loaderStateOpt =
+            Try {
+              val (idx, checkedPaths, _) =
+                BindingLoader.getUpToDateLibraryAndBaseline(GlobalBindingIndex.currentIndex, checkUpToDate = true)
+              (idx, checkedPaths)
+            }.toOption
+        }
+        loaderStateOpt.flatMap { case (idx, checkedPaths) =>
+          Try {
+            val saxAtts = new AttributesImpl
+            for (att <- controlElem /@ @*)
+              saxAtts.addAttribute(att.namespaceURI, att.localname, att.name, "CDATA", att.stringValue)
+            val (newIdx, newCheckedPaths, bindingOpt) =
+              BindingLoader.findMostSpecificBinding(
+                checkedPaths = Some(checkedPaths),
+                uri          = controlElem.namespaceURI,
+                localname    = controlElem.localname,
+                atts         = saxAtts
+              )(idx, indentedLogger)
+            loaderStateOpt = Some((newIdx, newCheckedPaths))
+            bindingOpt.collect { case b: AbstractBinding => b }
+          }.toOption.flatten
+        }
       }
     }
   }
@@ -114,13 +217,20 @@ object HistoryDiff {
         case Some(selectedLang) =>
           XXFormsResourceSupport.findResourceElementForLang(resourcesRootElem, selectedLang) match {
             case Some(resourceRootElem) =>
+              val showEncryptedValues =
+                coreCrossPlatformSupport.properties.getBoolean(
+                  s"$ShowEncryptedValuesPropertyPrefix.${appFormVersion._1.app}.${appFormVersion._1.form}",
+                  default = false
+                )
+
               Success(
                 FormDefinition(
-                  formDefinition   = formDefinition,
-                  metadataRootElem = metadataRootElem,
-                  resourceRootElem = resourceRootElem,
-                  selectedLang     = selectedLang,
-                  formOps          = formOps
+                  formDefinition      = formDefinition,
+                  metadataRootElem    = metadataRootElem,
+                  resourceRootElem    = resourceRootElem,
+                  selectedLang        = selectedLang,
+                  formOps             = formOps,
+                  showEncryptedValues = showEncryptedValues
                 )
               )
 
@@ -190,7 +300,7 @@ object HistoryDiff {
 
     def computeDiffs(olderDataMigrated: MigratedDataWithStage, newerDataMigrated: MigratedDataWithStage): Option[Diffs] =
       if (isFormBuilder) formDefinitionDiffs(olderDataMigrated.rootElem, newerDataMigrated.rootElem)
-      else               formDataDiffs      (olderDataMigrated,            newerDataMigrated,            formDefinition.formOps)
+      else               formDataDiffs      (olderDataMigrated,            newerDataMigrated,            formDefinition)
 
     val sortedModifiedTimes = modifiedTimes.sorted
 
@@ -257,11 +367,15 @@ object HistoryDiff {
     if (same) None else Some(OtherDiffs)
   }
 
-  private def formDataDiffs(
-    olderData: MigratedDataWithStage,
-    newerData: MigratedDataWithStage,
-    formOps  : FormDefinitionWithSectionTemplatesOps
+  private[api] def formDataDiffs(
+    olderData     : MigratedDataWithStage,
+    newerData     : MigratedDataWithStage,
+    formDefinition: FormDefinition
+  )(implicit
+    indentedLogger: IndentedLogger
   ): Option[Diffs] = {
+
+    val formOps = formDefinition.formOps
 
     val formDiffs =
       diffSimilarXmlData(
@@ -277,7 +391,12 @@ object HistoryDiff {
               sectionNameOpt = scopedBind.sectionOpt.map(_.sectionName)
             )
           }
-      )
+      ).map {
+        case FormDiff.ValueChanged(targetOpt, _, _) if targetOpt.exists(formDefinition.hideDiffValues) =>
+          FormDiff.ValueChangedWithoutValues(targetOpt)
+        case other =>
+          other
+      }
 
     val stageDiffOpt =
       if (olderData.stageOpt != newerData.stageOpt)
@@ -287,6 +406,26 @@ object HistoryDiff {
 
     if (formDiffs.isEmpty && stageDiffOpt.isEmpty) None
     else FormDataDiffs(formDiffs, stageDiffOpt).some
+  }
+
+  private object Private {
+
+    val EncryptClassName = "fr-encrypt"
+
+    val HideValuesControlQNames: Set[QName] = Set(
+      XFormsNames.XFORMS_SECRET_QNAME,
+      XFormsNames.XFORMS_UPLOAD_QNAME
+    )
+
+    val BinaryDatatypeQNames: Set[QName] = Set(
+      XMLConstants.XS_BASE64BINARY_QNAME,
+      XFormsNames.XFORMS_BASE64BINARY_QNAME,
+      QName("hexBinary", XMLConstants.XSD_NAMESPACE),
+      QName("hexBinary", XFormsNames.XFORMS_NAMESPACE)
+    )
+
+    def isEncryptedControl(controlElem: NodeInfo): Boolean =
+      (controlElem / XMLNames.FREncryptTest).nonEmpty || controlElem.attClasses(EncryptClassName)
   }
 }
 
@@ -346,11 +485,12 @@ object Diffs {
             // Determine difference type, as well as specific attributes and sub-elements
             val (diffType, atts, subElems) =
               formDiff match {
-                case ValueChanged    (_, from, to) => ("value-changed"    , Nil                            , List("from" -> truncate(from), "to" -> truncate(to)))
-                case IterationAdded  (_, count)    => ("iteration-added"  , List("count" -> count.toString), Nil)
-                case IterationRemoved(_, count)    => ("iteration-removed", List("count" -> count.toString), Nil)
-                case ElementAdded    (_)           => ("element-added"    , Nil                            , Nil)
-                case ElementRemoved  (_)           => ("element-removed"  , Nil                            , Nil)
+                case ValueChanged             (_, from, to) => ("value-changed"    , Nil                            , List("from" -> truncate(from), "to" -> truncate(to)))
+                case ValueChangedWithoutValues(_)           => ("value-changed"    , Nil                            , Nil)
+                case IterationAdded           (_, count)    => ("iteration-added"  , List("count" -> count.toString), Nil)
+                case IterationRemoved         (_, count)    => ("iteration-removed", List("count" -> count.toString), Nil)
+                case ElementAdded             (_)           => ("element-added"    , Nil                            , Nil)
+                case ElementRemoved           (_)           => ("element-removed"  , Nil                            , Nil)
               }
 
             val targetAtts =

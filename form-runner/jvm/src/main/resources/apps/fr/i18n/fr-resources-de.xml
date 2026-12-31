@@ -164,6 +164,7 @@
             <value-entered>"{0}" eingegeben</value-entered>
             <value-cleared>"{0}" gelöscht</value-cleared>
             <value-changed>von "{0}" in "{1}" geändert</value-changed>
+            <value-changed-without-values>Wert geändert</value-changed-without-values>
             <iteration-added>{0,number,integer} {0,choice,1#Wiederholung|1&lt; Wiederholungen} hinzugefügt</iteration-added>
             <iteration-removed>{0,number,integer} {0,choice,1#Wiederholung|1&lt; Wiederholungen} entfernt</iteration-removed>
             <other-changed>interne Informationen geändert</other-changed>

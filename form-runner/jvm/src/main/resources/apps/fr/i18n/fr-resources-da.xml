@@ -164,6 +164,7 @@
             <value-entered>"{0}" indtastet</value-entered>
             <value-cleared>"{0}" slettet</value-cleared>
             <value-changed>ændret fra "{0}" til "{1}"</value-changed>
+            <value-changed-without-values>værdi ændret</value-changed-without-values>
             <iteration-added>{0,number,integer} {0,choice,1#gentagelse|1&lt;gentagelser} tilføjet</iteration-added>
             <iteration-removed>{0,number,integer} {0,choice,1#gentagelse|1&lt;gentagelser} fjernet</iteration-removed>
             <other-changed>intern information ændret</other-changed>

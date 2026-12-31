@@ -160,6 +160,7 @@
             <value-entered>输入了"{0}"</value-entered>
             <value-cleared>清除了"{0}"</value-cleared>
             <value-changed>从"{0}"更改为"{1}"</value-changed>
+            <value-changed-without-values>值已更改</value-changed-without-values>
             <iteration-added>添加了{0,number,integer}个{0,choice,1#重复|1&lt;重复}</iteration-added>
             <iteration-removed>删除了{0,number,integer}个{0,choice,1#重复|1&lt;重复}</iteration-removed>
             <other-changed>内部信息已更改</other-changed>

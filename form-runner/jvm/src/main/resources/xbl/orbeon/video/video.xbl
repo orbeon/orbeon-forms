@@ -19,7 +19,7 @@
          xmlns:xbl="http://www.w3.org/ns/xbl"
          xmlns:xxbl="http://orbeon.org/oxf/xml/xbl">
 
-    <xbl:binding id="fr-video" element="fr|video" xxbl:mode="binding lhha" xxbl:container="span" class="fb-upload">
+    <xbl:binding id="fr-video" element="fr|video" xxbl:mode="binding lhha" xxbl:container="span" class="fb-upload" fr:revision-history-values="false">
 
         <xbl:resources>
             <xbl:style src="/xbl/orbeon/video/video.css"/>

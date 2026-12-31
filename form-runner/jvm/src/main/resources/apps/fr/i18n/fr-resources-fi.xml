@@ -164,6 +164,7 @@
             <value-entered>"{0}" syötetty</value-entered>
             <value-cleared>"{0}" poistettu</value-cleared>
             <value-changed>muutettu arvosta "{0}" arvoon "{1}"</value-changed>
+            <value-changed-without-values>arvo muuttui</value-changed-without-values>
             <iteration-added>{0,number,integer} {0,choice,1#toisto|1&lt;toistoa} lisätty</iteration-added>
             <iteration-removed>{0,number,integer} {0,choice,1#toisto|1&lt;toistoa} poistettu</iteration-removed>
             <other-changed>sisäiset tiedot muuttuivat</other-changed>

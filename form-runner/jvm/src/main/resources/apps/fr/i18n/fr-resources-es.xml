@@ -168,6 +168,7 @@
             <value-entered>"{0}" entrado</value-entered>
             <value-cleared>"{0}" eliminado</value-cleared>
             <value-changed>cambiado de "{0}" a "{1}"</value-changed>
+            <value-changed-without-values>valor cambiado</value-changed-without-values>
             <iteration-added>{0,number,integer} {0,choice,1#repetición|1&lt;repeticiones}
                 añadida/s</iteration-added>
             <iteration-removed>{0,number,integer}

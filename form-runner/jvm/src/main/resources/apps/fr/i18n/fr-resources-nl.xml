@@ -164,6 +164,7 @@
             <value-entered>"{0}" ingevoerd</value-entered>
             <value-cleared>"{0}" gewist</value-cleared>
             <value-changed>gewijzigd van "{0}" naar "{1}"</value-changed>
+            <value-changed-without-values>waarde gewijzigd</value-changed-without-values>
             <iteration-added>{0,number,integer} {0,choice,1#herhaling|1&lt;herhalingen} toegevoegd</iteration-added>
             <iteration-removed>{0,number,integer} {0,choice,1#herhaling|1&lt;herhalingen} verwijderd</iteration-removed>
             <other-changed>interne informatie gewijzigd</other-changed>

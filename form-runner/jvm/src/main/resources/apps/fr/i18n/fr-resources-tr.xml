@@ -164,6 +164,7 @@
             <value-entered>"{0}" girildi</value-entered>
             <value-cleared>"{0}" temizlendi</value-cleared>
             <value-changed>"{0}" değerinden "{1}" değerine değiştirildi</value-changed>
+            <value-changed-without-values>değer değiştirildi</value-changed-without-values>
             <iteration-added>{0,number,integer} {0,choice,1#tekrar|1&lt;tekrar} eklendi</iteration-added>
             <iteration-removed>{0,number,integer} {0,choice,1#tekrar|1&lt;tekrar} kaldırıldı</iteration-removed>
             <other-changed>dahili bilgiler değiştirildi</other-changed>

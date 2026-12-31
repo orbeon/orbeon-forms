@@ -22,7 +22,8 @@
     <xbl:binding
         id="fr-hidden"
         element="fr|hidden"
-        xxbl:mode="lhha binding value custom-lhha">
+        xxbl:mode="lhha binding value custom-lhha"
+        fr:revision-history-values="false">
 
         <metadata xmlns="http://orbeon.org/oxf/xml/form-builder">
                     <display-name lang="en">Hidden Field</display-name>

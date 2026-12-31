@@ -790,5 +790,197 @@ class RevisionHistoryTest
         }
       }
     }
+
+    it("must omit values in diffs for confidential, graphical, hidden, and attachment controls (#7356)") {
+      withTestSafeRequestContext { implicit safeRequestCtx =>
+        Connect.withOrbeonTables("form definition") { (_, provider) =>
+
+          val appForm    = AppForm(provider.entryName, "redacted-diffs-form")
+          val version    = Specific(1)
+          val documentId = "test-doc-redacted"
+
+          val formDef =
+            <xh:html
+              xmlns:xh="http://www.w3.org/1999/xhtml"
+              xmlns:xf="http://www.w3.org/2002/xforms"
+              xmlns:xs="http://www.w3.org/2001/XMLSchema"
+              xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+              xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+              <xh:head>
+                <xf:model id="fr-form-model" xxf:expose-xpath-types="true">
+                  <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                    <form>
+                      <section-1>
+                        <grid-1>
+                          <name/>
+                          <password/>
+                          <ssn/>
+                          <hidden/>
+                          <signature/>
+                          <attachment filename="" mediatype="" size=""/>
+                          <attachments/>
+                        </grid-1>
+                      </section-1>
+                    </form>
+                  </xf:instance>
+                  <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                    <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                      <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                        <xf:bind id="name-bind"        name="name"        ref="name"/>
+                        <xf:bind id="password-bind"    name="password"    ref="password"/>
+                        <xf:bind id="ssn-bind"         name="ssn"         ref="ssn"/>
+                        <xf:bind id="hidden-bind"      name="hidden"      ref="hidden"/>
+                        <xf:bind id="signature-bind"   name="signature"   ref="signature"   type="xf:anyURI"/>
+                        <xf:bind id="attachment-bind"  name="attachment"  ref="attachment"  type="xf:anyURI"/>
+                        <xf:bind id="attachments-bind" name="attachments" ref="attachments"/>
+                      </xf:bind>
+                    </xf:bind>
+                  </xf:bind>
+                  <xf:instance id="fr-form-metadata" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                    <metadata>
+                      <application-name>{appForm.app}</application-name>
+                      <form-name>{appForm.form}</form-name>
+                      <title xml:lang="en">Redacted Diffs Form</title>
+                      <migration version="2019.1.0">{"""{"migrations":[{"containerPath":[{"value":"section-1"}],"newGridElem":{"value":"grid-1"},"afterElem":null,"content":[{"value":"name"},{"value":"password"},{"value":"ssn"},{"value":"hidden"},{"value":"signature"},{"value":"attachment"},{"value":"attachments"}],"topLevel":true}]}"""}</migration>
+                    </metadata>
+                  </xf:instance>
+                  <xf:instance id="fr-form-resources" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
+                    <resources>
+                      <resource xml:lang="en">
+                        <section-1><label>Section 1</label></section-1>
+                        <name><label>Name</label></name>
+                        <password><label>Password</label></password>
+                        <ssn><label>SSN</label></ssn>
+                        <hidden><label>Hidden</label></hidden>
+                        <signature><label>Signature</label></signature>
+                        <attachment><label>Attachment</label></attachment>
+                        <attachments><label>Attachments</label></attachments>
+                      </resource>
+                    </resources>
+                  </xf:instance>
+                </xf:model>
+              </xh:head>
+              <xh:body>
+                <fr:view>
+                  <fr:body>
+                    <fr:section id="section-1-section" bind="section-1-bind">
+                      <xf:label ref="$form-resources/section-1/label"/>
+                      <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                        <fr:c x="1" y="1" w="12">
+                          <xf:input id="name-control" bind="name-bind">
+                            <xf:label ref="$form-resources/name/label"/>
+                          </xf:input>
+                          <xf:secret id="password-control" bind="password-bind">
+                            <xf:label ref="$form-resources/password/label"/>
+                          </xf:secret>
+                          <fr:us-ssn id="ssn-control" bind="ssn-bind">
+                            <xf:label ref="$form-resources/ssn/label"/>
+                          </fr:us-ssn>
+                          <fr:hidden id="hidden-control" bind="hidden-bind">
+                            <xf:label ref="$form-resources/hidden/label"/>
+                          </fr:hidden>
+                          <fr:handwritten-signature id="signature-control" bind="signature-bind">
+                            <xf:label ref="$form-resources/signature/label"/>
+                          </fr:handwritten-signature>
+                          <fr:attachment id="attachment-control" bind="attachment-bind" class="fr-attachment">
+                            <xf:label ref="$form-resources/attachment/label"/>
+                          </fr:attachment>
+                          <fr:attachment id="attachments-control" bind="attachments-bind" multiple="true" class="fr-attachment">
+                            <xf:label ref="$form-resources/attachments/label"/>
+                          </fr:attachment>
+                        </fr:c>
+                      </fr:grid>
+                    </fr:section>
+                  </fr:body>
+                </fr:view>
+              </xh:body>
+            </xh:html>
+
+          HttpAssert.put(
+            url          = HttpCall.crudURLPrefix(appForm) + s"form/$FormXhtml",
+            version      = version,
+            body         = HttpCall.XML(formDef.toDocument),
+            expectedCode = StatusCode.Created
+          )
+
+          val credentials = TestForm.credentials("john@example.org")
+          val dataUrl     = HttpCall.crudURLPrefix(appForm) + s"data/$documentId/$DataXml"
+
+          val rev1Data =
+            <form>
+              <section-1>
+                <name>Alice</name>
+                <password>secret-1</password>
+                <ssn>123-45-6789</ssn>
+                <hidden>tok-1</hidden>
+                <signature>data:image/png;base64,AAA</signature>
+                <attachment filename="a.pdf" mediatype="application/pdf" size="10">/fr/service/persistence/crud/a/b/data/1/a.bin</attachment>
+                <attachments/>
+              </section-1>
+            </form>
+
+          val rev2Data =
+            <form>
+              <section-1>
+                <name>Bob</name>
+                <password>secret-2</password>
+                <ssn>987-65-4321</ssn>
+                <hidden>tok-2</hidden>
+                <signature>data:image/png;base64,BBB</signature>
+                <attachment filename="b.pdf" mediatype="application/pdf" size="20">/fr/service/persistence/crud/a/b/data/1/b.bin</attachment>
+                <attachments>
+                  <_ filename="c.pdf" mediatype="application/pdf" size="30">/fr/service/persistence/crud/a/b/data/1/c.bin</_>
+                </attachments>
+              </section-1>
+            </form>
+
+          HttpAssert.put(
+            url          = dataUrl,
+            version      = version,
+            body         = HttpCall.XML(rev1Data.toDocument),
+            expectedCode = StatusCode.Created,
+            credentials  = credentials.some
+          )
+          HttpAssert.put(
+            url          = dataUrl,
+            version      = version,
+            body         = HttpCall.XML(rev2Data.toDocument),
+            expectedCode = StatusCode.NoContent,
+            credentials  = credentials.some
+          )
+
+          val historyUrl = s"history/${appForm.app}/${appForm.form}/$documentId"
+
+          val historyResponse = HttpCall.get(
+            url     = historyUrl + "?page-number=1&page-size=10&include-diffs=true&lang=en",
+            version = version
+          )
+          assert(historyResponse._1 == StatusCode.Ok)
+
+          val historyDoc = XFormsCrossPlatformSupport.stringToTinyTree(
+            configuration  = XPath.GlobalConfiguration,
+            string         = new String(historyResponse._3.get, StandardCharsets.UTF_8),
+            handleXInclude = false,
+            handleLexical  = false
+          )
+
+          val documents = historyDoc.rootElement / "document"
+          assert(documents.size == 2)
+
+          val diffsByName = (documents.head / "diffs" / "diff").map(d => d.attValue("name") -> d).toMap
+          assert(diffsByName.keySet == Set("name", "password", "ssn", "hidden", "signature", "attachment", "attachments"))
+
+          assert((diffsByName("name") / "from").headOption.map(_.stringValue).contains("Alice"))
+          assert((diffsByName("name") / "to"  ).headOption.map(_.stringValue).contains("Bob"))
+
+          for (redactedName <- List("password", "ssn", "hidden", "signature", "attachment", "attachments")) {
+            val diff = diffsByName(redactedName)
+            assert(diff.attValue("type") == "value-changed")
+            assert((diff / "from").isEmpty, s"Expected <from> omitted for $redactedName")
+            assert((diff / "to"  ).isEmpty, s"Expected <to> omitted for $redactedName")
+          }
+        }
+      }
+    }
   }
 }

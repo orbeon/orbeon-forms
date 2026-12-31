@@ -164,6 +164,7 @@
             <value-entered>"{0}" angavs</value-entered>
             <value-cleared>"{0}" rensades</value-cleared>
             <value-changed>ändrades från "{0}" till "{1}"</value-changed>
+            <value-changed-without-values>värde ändrat</value-changed-without-values>
             <iteration-added>{0,number,integer} {0,choice,1#upprepning|1&lt;upprepningar} lades till</iteration-added>
             <iteration-removed>{0,number,integer} {0,choice,1#upprepning|1&lt;upprepningar} togs bort</iteration-removed>
             <other-changed>intern information ändrad</other-changed>

@@ -22,11 +22,12 @@ import org.orbeon.oxf.fr.datamigration.MigrationSupport
 import org.orbeon.oxf.fr.library.FRComponentParamSupport.fromMetadataAndPropertiesEvaluateAvt
 import org.orbeon.oxf.http.StatusCode
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory}
+import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory, XPath}
 import org.orbeon.oxf.xforms.XFormsContainingDocument
 import org.orbeon.oxf.xforms.action.XFormsAPI.{delete, inScopeContainingDocument, insert}
 import org.orbeon.oxf.xforms.analysis.model.{MipName, StaticBind}
 import org.orbeon.oxf.xforms.model.{DataModel, XFormsModel}
+import org.orbeon.oxf.xml.SaxonUtils
 import org.orbeon.saxon.expr.StringLiteral
 import org.orbeon.saxon.om
 import org.orbeon.saxon.om.NodeInfo
@@ -118,11 +119,12 @@ object SimpleDataMigration {
 
   sealed trait FormDiff[BindType] { val bind: BindType }
   object FormDiff {
-    case class ValueChanged    [BindType](bind: BindType, from: String, to: String) extends FormDiff[BindType]
-    case class IterationAdded  [BindType](bind: BindType, count: Int)               extends FormDiff[BindType]
-    case class IterationRemoved[BindType](bind: BindType, count: Int)               extends FormDiff[BindType]
-    case class ElementAdded    [BindType](bind: BindType)                           extends FormDiff[BindType]
-    case class ElementRemoved  [BindType](bind: BindType)                           extends FormDiff[BindType]
+    case class ValueChanged             [BindType](bind: BindType, from: String, to: String) extends FormDiff[BindType]
+    case class ValueChangedWithoutValues[BindType](bind: BindType)                           extends FormDiff[BindType]
+    case class IterationAdded           [BindType](bind: BindType, count: Int)               extends FormDiff[BindType]
+    case class IterationRemoved         [BindType](bind: BindType, count: Int)               extends FormDiff[BindType]
+    case class ElementAdded             [BindType](bind: BindType)                           extends FormDiff[BindType]
+    case class ElementRemoved           [BindType](bind: BindType)                           extends FormDiff[BindType]
   }
 
   // Attempt to fill/remove holes in an instance given:
@@ -476,7 +478,6 @@ object SimpleDataMigration {
     (allValuesCount, setValuesCount)
   }
 
-  // TODO: multiple attachments support
   def diffSimilarXmlData[T](
     srcDocRootElem   : om.NodeInfo,
     dstDocRootElem   : om.NodeInfo,
@@ -498,15 +499,22 @@ object SimpleDataMigration {
         case Nil =>
           // Leaf node
 
-          // Data can be copied if there are no nested element. Specific case are:
-          //
-          // - section template content
-          // - multiple attachment using nested array (`<_>`)
           if (! rightElem.hasChildElement && ! leftElem.hasChildElement) {
             val leftValue  = leftElem.getStringValue
             val rightValue = rightElem.getStringValue
             if (leftValue != rightValue)
               changes += FormDiff.ValueChanged(mapBind(parentBind), leftValue, rightValue)
+          } else {
+            // Composite leaf element (e.g. multiple attachments with `<_>` children, or `fr:wpaint` with `<image>`/`<annotation>`)
+            val same =
+              SaxonUtils.deepCompare(
+                XPath.GlobalConfiguration,
+                Iterator(leftElem),
+                Iterator(rightElem),
+                excludeWhitespaceTextNodes = false
+              )
+            if (! same)
+              changes += FormDiff.ValueChangedWithoutValues(mapBind(parentBind))
           }
 
         case childrenBinds =>

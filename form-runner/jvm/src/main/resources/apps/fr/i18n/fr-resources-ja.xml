@@ -164,6 +164,7 @@
             <value-entered>「{0}」を入力</value-entered>
             <value-cleared>「{0}」をクリア</value-cleared>
             <value-changed>「{0}」から「{1}」に変更</value-changed>
+            <value-changed-without-values>値を変更</value-changed-without-values>
             <iteration-added>{0,number,integer}件の繰り返しを追加</iteration-added>
             <iteration-removed>{0,number,integer}件の繰り返しを削除</iteration-removed>
             <other-changed>内部情報を変更</other-changed>

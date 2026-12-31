@@ -82,6 +82,7 @@ object XMLNames {
   val FRListenerTest           : Test      = FR -> "listener"
   val FRActionTest             : Test      = FR -> "action"
   val FRServiceCallTest        : Test      = FR -> "service-call"
+  val FREncryptTest            : Test      = FR -> "encrypt"
 
   val FRNumberTest             : Test      = FR -> "number"
   val FRCurrencyTest           : Test      = FR -> "currency"
@@ -134,4 +135,5 @@ object XMLNames {
 
   val FRPdfAutomaticQName           : QName  = QName("pdf-automatic",           FRNamespace)
   val FRPdfTemplateQName            : QName  = QName("pdf-template",            FRNamespace)
+  val FRRevisionHistoryValuesQName  : QName  = QName("revision-history-values", FRNamespace)
 }

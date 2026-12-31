@@ -23,7 +23,8 @@
         id="fr-wpaint"
         element="fr|wpaint"
         xxbl:mode="lhha binding javascript-lifecycle"
-        xxf:external-events="fr-update-annotation">
+        xxf:external-events="fr-update-annotation"
+        fr:revision-history-values="false">
 
         <xbl:resources>
             <xbl:style src="/xbl/orbeon/wpaint/wpaint.css"/>

@@ -164,6 +164,7 @@
             <value-entered>輸入了 "{0}"</value-entered>
             <value-cleared>清除了 "{0}"</value-cleared>
             <value-changed>從 "{0}" 更改為 "{1}"</value-changed>
+            <value-changed-without-values>值已更改</value-changed-without-values>
             <iteration-added>添加了 {0,number,integer} {0,choice,1#重複|1&lt;重複}</iteration-added>
             <iteration-removed>刪除了 {0,number,integer} {0,choice,1#重複|1&lt;重複}</iteration-removed>
             <other-changed>內部信息已更改</other-changed>

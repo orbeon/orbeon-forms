@@ -934,6 +934,157 @@ class SimpleDataMigrationTest
 
       assert(Expected == diffs)
     }
+
+    it("must detect changes on composite leaf elements without exposing values") {
+
+      val FormWithCompositeControls: NodeInfo =
+        <xh:html
+            xmlns:xh="http://www.w3.org/1999/xhtml"
+            xmlns:xf="http://www.w3.org/2002/xforms"
+            xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+            <xh:head>
+                <xf:model id="fr-form-model">
+                    <xf:instance id="fr-form-instance">
+                        <form>
+                            <section-1>
+                                <files/>
+                                <unchanged-files/>
+                                <diagram>
+                                    <image filename="" mediatype="" size=""/>
+                                    <annotation/>
+                                </diagram>
+                                <unchanged-diagram>
+                                    <image filename="" mediatype="" size=""/>
+                                    <annotation/>
+                                </unchanged-diagram>
+                            </section-1>
+                        </form>
+                    </xf:instance>
+                    <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                        <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                            <xf:bind id="files-bind" name="files" ref="files"/>
+                            <xf:bind id="unchanged-files-bind" name="unchanged-files" ref="unchanged-files"/>
+                            <xf:bind id="diagram-bind" name="diagram" ref="diagram"/>
+                            <xf:bind id="unchanged-diagram-bind" name="unchanged-diagram" ref="unchanged-diagram"/>
+                        </xf:bind>
+                    </xf:bind>
+                </xf:model>
+            </xh:head>
+            <xh:body/>
+        </xh:html>
+
+      val Rev1: NodeInfo =
+        <form>
+            <section-1>
+                <files/>
+                <unchanged-files>
+                    <_ filename="same.pdf" mediatype="application/pdf" size="10">/fr/service/persistence/crud/a/b/data/1/same.bin</_>
+                </unchanged-files>
+                <diagram>
+                    <image filename="" mediatype="" size=""/>
+                    <annotation/>
+                </diagram>
+                <unchanged-diagram>
+                    <image filename="bg.png" mediatype="image/png" size="20">/fr/service/persistence/crud/a/b/data/1/bg.bin</image>
+                    <annotation>data:image/png;base64,AAA</annotation>
+                </unchanged-diagram>
+            </section-1>
+        </form>
+
+      val Rev2: NodeInfo =
+        <form>
+            <section-1>
+                <files>
+                    <_ filename="a.pdf" mediatype="application/pdf" size="100">/fr/service/persistence/crud/a/b/data/1/aaa.bin</_>
+                </files>
+                <unchanged-files>
+                    <_ filename="same.pdf" mediatype="application/pdf" size="10">/fr/service/persistence/crud/a/b/data/1/same.bin</_>
+                </unchanged-files>
+                <diagram>
+                    <image filename="img.png" mediatype="image/png" size="50">/fr/service/persistence/crud/a/b/data/1/img.bin</image>
+                    <annotation>data:image/png;base64,BBB</annotation>
+                </diagram>
+                <unchanged-diagram>
+                    <image filename="bg.png" mediatype="image/png" size="20">/fr/service/persistence/crud/a/b/data/1/bg.bin</image>
+                    <annotation>data:image/png;base64,AAA</annotation>
+                </unchanged-diagram>
+            </section-1>
+        </form>
+
+      val Rev3: NodeInfo =
+        <form>
+            <section-1>
+                <files>
+                    <_ filename="a.pdf" mediatype="application/pdf" size="100">/fr/service/persistence/crud/a/b/data/1/aaa.bin</_>
+                    <_ filename="b.pdf" mediatype="application/pdf" size="200">/fr/service/persistence/crud/a/b/data/1/bbb.bin</_>
+                </files>
+                <unchanged-files>
+                    <_ filename="same.pdf" mediatype="application/pdf" size="10">/fr/service/persistence/crud/a/b/data/1/same.bin</_>
+                </unchanged-files>
+                <diagram>
+                    <image filename="img.png" mediatype="image/png" size="50">/fr/service/persistence/crud/a/b/data/1/img.bin</image>
+                    <annotation>data:image/png;base64,CCC</annotation>
+                </diagram>
+                <unchanged-diagram>
+                    <image filename="bg.png" mediatype="image/png" size="20">/fr/service/persistence/crud/a/b/data/1/bg.bin</image>
+                    <annotation>data:image/png;base64,AAA</annotation>
+                </unchanged-diagram>
+            </section-1>
+        </form>
+
+      val formOps = new FormDefinitionOps(FormWithCompositeControls)
+
+      val diffs1To2 =
+        SimpleDataMigration.diffSimilarXmlData(
+          srcDocRootElem    = Rev1.rootElement,
+          dstDocRootElem    = Rev2.rootElement,
+          isElementReadonly = _ => false,
+          formOps           = formOps
+        )(
+          mapBind           = formOps.bindNameOpt(_).getOrElse("[unknown]")
+        )
+
+      assert(
+        diffs1To2 == List(
+          FormDiff.ValueChangedWithoutValues("files"),
+          FormDiff.ValueChangedWithoutValues("diagram")
+        )
+      )
+
+      val diffs2To3 =
+        SimpleDataMigration.diffSimilarXmlData(
+          srcDocRootElem    = Rev2.rootElement,
+          dstDocRootElem    = Rev3.rootElement,
+          isElementReadonly = _ => false,
+          formOps           = formOps
+        )(
+          mapBind           = formOps.bindNameOpt(_).getOrElse("[unknown]")
+        )
+
+      assert(
+        diffs2To3 == List(
+          FormDiff.ValueChangedWithoutValues("files"),
+          FormDiff.ValueChangedWithoutValues("diagram")
+        )
+      )
+
+      val diffs2To1 =
+        SimpleDataMigration.diffSimilarXmlData(
+          srcDocRootElem    = Rev2.rootElement,
+          dstDocRootElem    = Rev1.rootElement,
+          isElementReadonly = _ => false,
+          formOps           = formOps
+        )(
+          mapBind           = formOps.bindNameOpt(_).getOrElse("[unknown]")
+        )
+
+      assert(
+        diffs2To1 == List(
+          FormDiff.ValueChangedWithoutValues("files"),
+          FormDiff.ValueChangedWithoutValues("diagram")
+        )
+      )
+    }
   }
 
   describe("Pruning `fr:*` and `fr:tmp-file` metadata") {

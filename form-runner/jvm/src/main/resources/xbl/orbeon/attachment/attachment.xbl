@@ -25,7 +25,8 @@
         element="fr|attachment"
         xxbl:mode="binding lhha javascript-lifecycle nonrelevant-removes-children"
         xxbl:container="span"
-        xxbl:label-for="fr-attachment-elem">
+        xxbl:label-for="fr-attachment-elem"
+        fr:revision-history-values="false">
 
         <metadata xmlns="http://orbeon.org/oxf/xml/form-builder">
             <display-name lang="en">Single File Attachment</display-name>

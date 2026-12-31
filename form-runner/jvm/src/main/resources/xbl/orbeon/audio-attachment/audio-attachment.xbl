@@ -25,7 +25,8 @@
         element="fr|audio-attachment"
         xxbl:mode="binding lhha value"
         xxbl:container="span"
-        xxbl:label-for="fr-audio-attachment-elem">
+        xxbl:label-for="fr-audio-attachment-elem"
+        fr:revision-history-values="false">
 
         <!-- Orbeon Form Builder Component Metadata -->
         <metadata xmlns="http://orbeon.org/oxf/xml/form-builder">

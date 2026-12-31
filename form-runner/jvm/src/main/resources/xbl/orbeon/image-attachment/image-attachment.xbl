@@ -25,7 +25,8 @@
         element="fr|image-attachment"
         xxbl:mode="binding lhha javascript-lifecycle nonrelevant-removes-children"
         xxbl:container="span"
-        xxbl:label-for="fr-image-attachment-elem">
+        xxbl:label-for="fr-image-attachment-elem"
+        fr:revision-history-values="false">
 
         <!-- Orbeon Form Builder Component Metadata -->
         <metadata xmlns="http://orbeon.org/oxf/xml/form-builder">

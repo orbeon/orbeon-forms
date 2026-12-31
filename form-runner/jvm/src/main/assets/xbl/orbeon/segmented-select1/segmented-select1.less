@@ -170,30 +170,48 @@
     @media print {
         .xbl-component.xbl-fr-segmented-select1 .xforms-control.xforms-select1-appearance-full.xforms-static {
             .xforms-items {
-                display         : inline-block;
+                display         : inline-table;
+                box-sizing      : border-box;
+                width           : auto;
+                max-width       : 100%;
+                border-collapse : separate;
+                border-spacing  : 0;
                 float           : none;
                 clear           : none;
                 border          : 1px solid var(--orbeon-control-border-color);
                 border-radius   : var(--orbeon-control-border-radius);
                 background-color: var(--orbeon-control-background-color);
+
+                > span:first-child {
+                    border-left              : none;
+                    border-top-left-radius   : var(--orbeon-control-border-radius);
+                    border-bottom-left-radius: var(--orbeon-control-border-radius);
+                }
+
+                > span:last-child {
+                    border-top-right-radius   : var(--orbeon-control-border-radius);
+                    border-bottom-right-radius: var(--orbeon-control-border-radius);
+                }
             }
 
             .xforms-selected,
             .xforms-deselected {
-                display         : inline-block;
-                float           : none;
-                clear           : none;
-                min-height      : 0;
-                margin          : 0;
-                padding         : 0;
-                background-image: none !important;
+                display            : table-cell;
+                float              : none;
+                clear              : none;
+                vertical-align     : top;
+                min-height         : 0;
+                margin             : 0;
+                padding            : 4px 10px 4px 8px;
+                line-height        : @fixedLineHeight;
+                border-left        : 1px solid var(--orbeon-control-border-color);
+                background-position: 8px 7px !important;
 
                 > .radio {
-                    display      : inline-block;
-                    margin       : 0;
-                    padding      : 2px 8px;
-                    border       : 1px solid transparent;
-                    border-radius: var(--orbeon-control-border-radius);
+                    display     : inline-block;
+                    margin      : 0;
+                    padding-left: 19px;
+                    line-height : @fixedLineHeight;
 
                     > span {
                         display    : inline;
@@ -202,18 +220,17 @@
                 }
             }
 
-            .xforms-selected > .radio {
+            .xforms-selected {
                 background-color          : var(--orbeon-base-strong-background-color);
-                border-color              : var(--orbeon-control-border-color);
-                color                     : var(--orbeon-control-color);
                 -webkit-print-color-adjust: exact;
                 print-color-adjust        : exact;
             }
         }
 
-        .fr-pdf-color-mode-black-and-white .xbl-component.xbl-fr-segmented-select1 .xforms-control.xforms-select1-appearance-full.xforms-static .xforms-selected > .radio {
-            border-color: black;
-            font-weight : bold;
+        .fr-grid .fr-grid-td.fr-horizontal-align-full > .xbl-component.xbl-fr-segmented-select1 .xforms-control.xforms-select1-appearance-full.xforms-static {
+            .xforms-items {
+                width: 100%;
+            }
         }
     }
 }

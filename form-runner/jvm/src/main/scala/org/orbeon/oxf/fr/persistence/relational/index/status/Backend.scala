@@ -26,19 +26,22 @@ object Backend {
     indentedLogger: IndentedLogger
   ): Unit = {
     StatusStore.setStatus(Status.Starting(providers))
-    providers
-      .zipWithIndex
-      .foreach { case (provider, index) =>
-        if (StatusStore.getStatus != Status.Stopping) {
-          StatusStore.setStatus(Status.Indexing(
-            provider      = provider,
-            providerCount = Count(current = index + 1, total = providers.length),
-            documentCount = None
-          ))
-          indexProvider(provider)
+    try {
+      providers
+        .zipWithIndex
+        .foreach { case (provider, index) =>
+          if (StatusStore.getStatus != Status.Stopping) {
+            StatusStore.setStatus(Status.Indexing(
+              provider      = provider,
+              providerCount = Count(current = index + 1, total = providers.length),
+              documentCount = None
+            ))
+            indexProvider(provider)
+          }
         }
-      }
-    StatusStore.setStatus(Status.Stopped)
+    } finally {
+      StatusStore.setStatus(Status.Stopped)
+    }
   }
 
   def setProviderDocumentTotal(total: Int)(implicit indentedLogger: IndentedLogger): Unit =

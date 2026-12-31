@@ -175,7 +175,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
                         <image-attachment-controls>
                             <grid-16>
                                 <static-image filename="Carina Nebula (1024).jpg" mediatype="image/jpeg" size="217457">/fr/service/persistence/crud/orbeon-features/controls/form/e416dcdfab2201c4a592cb576c3d025869d87e2a.bin</static-image>
-                                <image-attachment filename="Earth Eastern Hemisphere (210).jpg" mediatype="image/jpeg" size="14922">/fr/service/persistence/crud/orbeon-features/controls/form/6f1316d8814259731d74fbdfe99039f604927180.bin</image-attachment>
+                                <image-attachment filename="Earth Eastern Hemisphere (1024).jpg" mediatype="image/jpeg" size="218652">/fr/service/persistence/crud/orbeon-features/controls/form/2a3bd8bb935c54280948a5874c47e2994359d01b.bin</image-attachment>
                                 <multiple-image-attachment>
                                     <_ filename="Pillars of Creation (1024).jpg" mediatype="image/jpeg" size="130592">/fr/service/persistence/crud/orbeon-features/controls/form/801c247a5d737058620043886749294927a54c5e.bin</_>
                                     <_ filename="Southern Ring Nebula (1024).jpg" mediatype="image/jpeg" size="106027">/fr/service/persistence/crud/orbeon-features/controls/form/cdc9c43b2ad81b47c805f37ad585a6eae2d110dc.bin</_>
@@ -584,7 +584,7 @@ From Wikipedia (https://en.wikipedia.org/wiki/Music).</textarea-clipboard>
 
                     
                     
-                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><content-hash>6b227341028b45d7cf46ab56c1156dcf</content-hash></metadata>
+                <email><templates><template name="default"><headers></headers><exclude-from-all-control-values></exclude-from-all-control-values></template></templates><parameters></parameters></email><content-hash>237d82e06f348b9e59209c075b4305b2</content-hash></metadata>
             </xf:instance>
             <xf:instance id="fr-form-attachments">
                 <attachments>

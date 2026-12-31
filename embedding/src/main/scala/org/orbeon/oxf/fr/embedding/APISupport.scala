@@ -111,7 +111,7 @@ object APISupport {
               url     = url,
               path    = sanitizedResourcePath,
               headers = browserHeadersToForward(req),
-              params  = Nil,
+              params  = Option(req.getQueryString).map(decodeSimpleQuery).getOrElse(Nil),
               canUpdateRemoteSession = false
             )
           )

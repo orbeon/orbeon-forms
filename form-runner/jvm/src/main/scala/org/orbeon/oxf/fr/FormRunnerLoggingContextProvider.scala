@@ -83,9 +83,8 @@ object FormRunnerLoggingContextProvider {
         .map(_.toString)
 
     def paramOpt(name: String): Option[String] =
-      Option(request.parametersMap)
-        .flatMap(_.get(name))
-        .flatMap(_.headOption)
+      Option(request.getParameterMap)
+        .flatMap(_ => request.getFirstParamAsString(name))
         .flatMap(_.trimAllToOpt)
 
     val paramVersionOpt =

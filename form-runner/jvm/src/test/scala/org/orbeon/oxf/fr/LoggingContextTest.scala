@@ -358,7 +358,7 @@ class LoggingContextTest
         override def getMethod                   : HttpMethod                     = method
         override def getAttributesMap            : ju.Map[String, AnyRef]         = attrs
         override def getHeaderValuesMap          : ju.Map[String, Array[String]]  = headers.asJava
-        override def parametersMap               : Map[String, List[String]]      = params
+        override def getParameterMap             : ju.Map[String, Array[AnyRef]]  = params.view.mapValues(_.toArray[AnyRef]).toMap.asJava
         override def credentials                 : Option[Credentials]            = credentialsOpt
         override def getSession(create: Boolean) : ExternalContext.Session        = {
           assert(! create, "Logging context must never force session creation")

@@ -2,8 +2,11 @@ package org.orbeon.xforms
 
 import cats.implicits.*
 import org.orbeon.oxf.util.CollectionUtils.fromIteratorExt
+import org.orbeon.oxf.util.CoreUtils.*
+import org.orbeon.web.DomSupport
 import org.orbeon.web.DomSupport.*
 import org.orbeon.xforms.XFormsUI.ClassNameToId
+import org.orbeon.xforms.facade.BootstrapTip
 import org.scalajs.dom
 import org.scalajs.dom.html.Element
 import org.scalajs.dom.{KeyboardEvent, MouseEvent, UIEvent, html}
@@ -12,6 +15,8 @@ import scala.scalajs.js
 
 
 object XFormsUiEventHandlers {
+
+  import Private.*
 
   def input(event: UIEvent): Unit =
     if (XFormsUI.modalProgressPanelShown)
@@ -370,74 +375,206 @@ object XFormsUiEventHandlers {
 
   def mouseover(event: MouseEvent): Unit =
     event.targetOpt.foreach { target =>
-
-      val controlOpt = XFormsUiEvents.findParentXFormsControl(target)
-
-      if (target.hasAllClasses("xforms-alert", "xforms-active"))
-        // Alert tooltip
-        // NOTE: control may be `null` if we have `<div for="">`. Using `control.getAttribute("for")` returns a proper
-        // for, but then tooltips sometimes fail later with Ajax portlets in particular. So for now, just don't
-        // do anything if there is no control found.
-        getControlForLHHA(target, "alert").foreach { formField =>
-          if (! isTooltipDisabled(target, "alert")) {
-            // The 'for' typically points to a form field which is inside the element representing the control
-            XFormsUiEvents.findParentXFormsControl(formField).foreach { control2 =>
-              val message = XFormsUI.getAlertMessage(control2)
-              XFormsUiEvents.showToolTip(Globals.alertTooltipForControl, control2, target, message)
+      target.closestOpt(".xforms-alert.xforms-active") match {
+        case Some(alertElem) =>
+          // Alert tooltip
+          hideShownTooltips(Globals.hintTooltipForControl)
+          // NOTE: control may be `null` if we have `<div for="">`. Using `control.getAttribute("for")` returns a proper
+          // for, but then tooltips sometimes fail later with Ajax portlets in particular. So for now, just don't
+          // do anything if there is no control found.
+          getControlForLHHA(alertElem, "alert").foreach { formField =>
+            if (! isTooltipDisabled(alertElem, "alert")) {
+              // The 'for' typically points to a form field which is inside the element representing the control
+              XFormsUiEvents.findParentXFormsControl(formField).foreach { control2 =>
+                val message = XFormsUI.getAlertMessage(control2)
+                XFormsUiEvents.showToolTip(
+                  tooltipForControl = Globals.alertTooltipForControl,
+                  control           = control2,
+                  target            = alertElem,
+                  message           = message,
+                  placement         = TooltipPlacement.TopCentered
+                )
+              }
             }
           }
-        }
-      else if (target.hasClass("xforms-help"))
-        // Help tooltip
-        controlOpt.foreach { control =>
-          if (Page.getXFormsFormFromHtmlElemOrThrow(control).helpTooltip)
-            XFormsUiEvents.showToolTip(
-              tooltipForControl = Globals.helpTooltipForControl,
-              control           = control,
-              target            = target,
-              message           = XFormsUI.getHelpMessage(control)
-            )
-        }
-      else
-        // Hint tooltip
-        controlOpt.foreach { control =>
 
-          // Only show hint if the mouse is over a child of the control, so we don't show both the hint and the alert or help
-          if (! isTooltipDisabled(control, "hint") && control != target) {
+        case None =>
+          target.closestOpt(".xforms-help") match {
+            case Some(helpElem) =>
+              // Help tooltip
+              hideShownTooltips(Globals.hintTooltipForControl)
+              XFormsUiEvents.findParentXFormsControl(helpElem).foreach { control =>
+                if (Page.getXFormsFormFromHtmlElemOrThrow(control).helpTooltip)
+                  XFormsUiEvents.showToolTip(
+                    tooltipForControl = Globals.helpTooltipForControl,
+                    control           = control,
+                    target            = helpElem,
+                    message           = XFormsUI.getHelpMessage(control),
+                    placement         = TooltipPlacement.TopCentered
+                  )
+              }
 
-            // Find closest ancestor-or-self control with a non-empty hint, for compound control like the datetime
-            val candidateMessage =
-              Iterator
-                .iterateOpt(control)(c => XFormsUiEvents.findParentXFormsControl(c.parentElement))
-                .collectFirst {
-                  case c if XFormsUI.findNonAllBlankHintMessage(c).isDefined => XFormsUI.getNonAllBlankHintMessage(c)
+            case None =>
+              // Item-level hint tooltips take precedence over control-level hint tooltips
+              if (ItemHint.findItemHintTarget(target).isDefined) {
+                hideShownTooltips(Globals.hintTooltipForControl)
+              } else {
+                resolveActiveHintTarget(target) match {
+                  case Some((hintControl, message)) =>
+                    hideShownTooltipsExcept(Globals.hintTooltipForControl, keepControlId = hintControl.id)
+
+                    // Clear any `title`, to avoid having both the tooltip and the browser tooltip based on the title showing up
+                    if (hintControl.hasAnyClass("xforms-trigger", "xforms-submit"))
+                      hintControl.querySelectorAllT("a, button").foreach(XFormsUI.clearTriggerNativeTitleForTooltip)
+
+                    val (anchorElem, placement) = resolveHintAnchorAndPlacement(hintControl)
+                    XFormsUiEvents.showToolTip(
+                      tooltipForControl = Globals.hintTooltipForControl,
+                      control           = hintControl,
+                      target            = anchorElem,
+                      message           = message,
+                      placement         = placement
+                    )
+
+                  case None =>
+                    hideShownTooltips(Globals.hintTooltipForControl)
                 }
-                .getOrElse("")
-
-            // Clear any `title`, to avoid having both the tooltip and the browser tooltip based on the title showing up
-            if (control.hasAnyClass("xforms-trigger", "xforms-submit"))
-              control.querySelectorAllT("a, button").foreach(XFormsUI.clearTriggerNativeTitleForTooltip)
-
-            XFormsUiEvents.showToolTip(
-              tooltipForControl = Globals.hintTooltipForControl,
-              control           = control,
-              target            = target,
-              message           = candidateMessage
-            )
+              }
           }
-        }
+      }
     }
 
   def mouseout(event: MouseEvent): Unit =
-    event.targetOpt.foreach { target =>
-      XFormsUiEvents.findParentXFormsControl(target).foreach { control =>
-        Globals.hintTooltipForControl.get(control.id).filter(_ != null).foreach { tooltip =>
-          if (! isTooltipDisabled(control, "hint")) {
-            val relatedTarget = Option(event.relatedTarget).collect { case node: dom.Node => node }
-            if (! relatedTarget.exists(tooltip.target.contains))
-              tooltip.hide()
-          }
-        }
+    event.targetOpt.foreach { _ =>
+      val relatedNodeOpt = Option(event.relatedTarget).collect { case node: dom.Node => node }
+      val relatedElemOpt = Option(event.relatedTarget).collect { case elem: html.Element => elem }
+
+      hideIfPointerLeftTarget(Globals.alertTooltipForControl, relatedNodeOpt)
+      hideIfPointerLeftTarget(Globals.helpTooltipForControl,  relatedNodeOpt)
+
+      val nextHintControlIdOpt =
+        relatedElemOpt
+          .filter(el => el.closestOpt(".xforms-alert.xforms-active, .xforms-help").isEmpty && ItemHint.findItemHintTarget(el).isEmpty)
+          .flatMap(resolveActiveHintTarget)
+          .map(_._1.id)
+
+      Globals.hintTooltipForControl.foreach { case (controlId, tip) =>
+        if (tip != null && ! nextHintControlIdOpt.contains(controlId))
+          tip.hide()
       }
     }
+
+  private object Private {
+
+    val WidgetTriggerSelector: String =
+      "input:not([type='hidden']), textarea, select, button, a, output, .xforms-output-output, .xforms-field, " +
+      ".xforms-upload-info, .input-append, .input-prepend, .xforms-help-popover-control:not(.xforms-items), " +
+      "iframe, [contenteditable='true'], [role='textbox'], [role='combobox'], [role='listbox'], " +
+      "[role='slider'], [role='spinbutton'], [role='radio'], [role='checkbox'], " +
+      "[tabindex]:not([tabindex='-1']):not(.xforms-items)"
+
+    val SelectionItemChoiceSelector: String =
+      "label.radio, label.checkbox, span.radio, span.checkbox, input[type='radio'], input[type='checkbox']"
+
+    def isDisplayed(el: html.Element): Boolean =
+      ! el.matches("input[type='hidden']") && (
+        if (dom.document.body != null && dom.document.body.isVisible)
+          el.isVisible
+        else
+          el.ancestorOrSelfElem(includeSelf = true).forall { ancestor =>
+            ! ancestor.hasAttribute("hidden") &&
+            ! ancestor.hasAnyClass("xforms-disabled", "xforms-hidden", "xforms-case-deselected") &&
+            dom.window.getComputedStyle(ancestor).display != "none"
+          }
+      )
+
+    def findHintOwnerControl(target: html.Element): Option[(html.Element, String)] =
+      if (isTooltipDisabled(target, "hint"))
+        None
+      else
+        XFormsUiEvents.findParentXFormsControl(target).flatMap { innerControl =>
+          Iterator
+            .iterateOpt(innerControl)(c => Option(c.parentElement).flatMap(XFormsUiEvents.findParentXFormsControl))
+            .collectFirst {
+              case c if ! isTooltipDisabled(c, "hint") && XFormsUI.findNonAllBlankHintMessage(c).isDefined =>
+                c -> XFormsUI.getNonAllBlankHintMessage(c)
+            }
+        }
+
+    def isValidHintTriggerRegion(target: html.Element, hintControl: html.Element): Boolean =
+      (target ne hintControl) && (
+        target.closestOpt(".xforms-label").exists(hintControl.contains) || (
+          target.closestOpt(".xforms-items").filter(hintControl.contains) match {
+            case Some(itemsEl) =>
+              target.closestOpt(SelectionItemChoiceSelector).exists(itemsEl.contains)
+            case None =>
+              target.closestOpt(WidgetTriggerSelector).exists(hintControl.contains)
+          }
+        )
+      )
+
+    def resolveActiveHintTarget(target: html.Element): Option[(html.Element, String)] =
+      findHintOwnerControl(target).filter { case (hintControl, _) =>
+        isDisplayed(hintControl) && isValidHintTriggerRegion(target, hintControl)
+      }
+
+    def resolveHintAnchorAndPlacement(hintControl: html.Element): (html.Element, TooltipPlacement) =
+      if (hintControl.hasAnyClass("xforms-trigger", "xforms-submit")) {
+        val buttonOrLink =
+          hintControl
+            .queryNestedElems[html.Element]("button, a")
+            .find(isDisplayed)
+            .getOrElse(hintControl)
+        buttonOrLink -> TooltipPlacement.TopCentered
+      } else {
+        def fieldUnitsCommonAncestorOpt: Option[html.Element] =
+          if (hintControl.matches(".xforms-help-popover-control") && isDisplayed(hintControl)) {
+            Some(hintControl)
+          } else {
+            val rawUnits =
+              hintControl
+                .queryNestedElems[html.Element](
+                  ".xforms-help-popover-control, .input-prepend, .input-append, input, textarea, select, button, output, .xforms-field"
+                )
+                .filter(isDisplayed)
+                .filterNot(_.hasClass("xforms-help"))
+                .toList
+
+            // Keep only top-level units within `hintControl` so no unit is nested inside another (e.g. `<input>` inside
+            // `.input-prepend` or `<input type="radio">` inside `.xforms-items`).
+            val topUnits =
+              rawUnits.filterNot(u => rawUnits.exists(other => (other ne u) && other.contains(u)))
+
+            DomSupport.findCommonAncestor(topUnits).filter(isDisplayed)
+          }
+
+        def labelElementOpt: Option[html.Element] =
+          XFormsUI.findControlLHHA(hintControl, "label").filter(isDisplayed)
+
+        val anchorElem =
+          fieldUnitsCommonAncestorOpt
+            .orElse(labelElementOpt)
+            .getOrElse(hintControl)
+
+        anchorElem -> TooltipPlacement.BottomStart
+      }
+
+    def hideShownTooltips(dict: js.Dictionary[BootstrapTip]): Unit =
+      dict.values.foreach { tip =>
+        if (tip != null)
+          tip.hide()
+      }
+
+    def hideShownTooltipsExcept(dict: js.Dictionary[BootstrapTip], keepControlId: String): Unit =
+      dict.foreach { case (id, tip) =>
+        if (tip != null && id != keepControlId)
+          tip.hide()
+      }
+
+    def hideIfPointerLeftTarget(dict: js.Dictionary[BootstrapTip], relatedNodeOpt: Option[dom.Node]): Unit =
+      dict.values.foreach { tip =>
+        if (tip != null && ! relatedNodeOpt.exists(tip.target.contains))
+          tip.hide()
+      }
+  }
 }

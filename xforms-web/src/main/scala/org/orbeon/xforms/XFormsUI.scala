@@ -575,6 +575,9 @@ object XFormsUI {
       elementsToUpdate.foreach { element =>
         element.toggleClass("xforms-disabled", ! isRelevant)
       }
+
+      if (! isRelevant)
+        hideTooltipsIn(control)
     }
 
   def findRepeatDelimiter(formId: String, repeatId: String, iteration: Int): html.Element = {
@@ -953,8 +956,29 @@ object XFormsUI {
     dialogElem.removeEventListener("cancel" , dialogCancelListener )
     dialogElem.removeEventListener("keydown", dialogKeydownListener)
     Help.hideHelpPopoversIn(dialogElem)
+    hideTooltipsIn(dialogElem)
     dialogElem.close()
     moveInspectorOutOf(dialogElem, dom.document.getElementByIdOpt(formId))
+  }
+
+  def hideTooltipsIn(container: dom.Element): Unit = {
+    List(
+      Globals.hintTooltipForControl,
+      Globals.alertTooltipForControl,
+      Globals.helpTooltipForControl
+    ).foreach { dict =>
+      dict.foreach { case (controlId, tip) =>
+        if (
+          tip != null && (
+            controlId == container.id          ||
+            (container eq tip.target)          ||
+            container.contains(tip.target)
+          )
+        )
+          tip.hide()
+      }
+    }
+    ItemHint.hideActiveIn(container)
   }
 
   // Nothing of the page shows above a modal dialog. So the inspector moves into a dialog when it opens, and back to its

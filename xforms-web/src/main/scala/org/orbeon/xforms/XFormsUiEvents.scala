@@ -8,7 +8,16 @@ import org.scalajs.dom.html
 import scala.scalajs.js
 
 
+sealed trait TooltipPlacement
+
+object TooltipPlacement {
+  case object TopCentered extends TooltipPlacement
+  case object BottomStart extends TooltipPlacement
+}
+
 object XFormsUiEvents {
+
+  import Private.*
 
   // Public API
   @deprecated("Use `orbeon:form-loaded` custom DOM event instead", "Orbeon Forms 2026.1")
@@ -51,13 +60,20 @@ object XFormsUiEvents {
         None
     }
 
+  def isRtlElement(elem: dom.Element): Boolean =
+    elem
+      .closestOpt("[dir]")
+      .flatMap(_.attValueOpt("dir"))
+      .orElse(Option(dom.document.documentElement).flatMap(_.attValueOpt("dir")))
+      .exists(_.equalsIgnoreCase("rtl"))
+
   def showToolTip(
     tooltipForControl: js.Dictionary[BootstrapTip],
     control          : html.Element,
     target           : html.Element,
-    message          : String
-  ): Unit = {
-
+    message          : String,
+    placement        : TooltipPlacement = TooltipPlacement.TopCentered
+  ): Unit =
     if (message == "") {
       tooltipForControl.get(control.id).filter(_ != null).foreach(_.destroy())
       tooltipForControl(control.id) = null
@@ -75,19 +91,53 @@ object XFormsUiEvents {
       }
 
       if (tooltipForControl.getOrElse(control.id, null) == null) {
-        val placement: js.Function = () => {
-          val p = Placement.getPlacement(Placement.getPositionDetails(target))
-          if (p == Placement.Over) "bottom" else p.entryName
-        }
-        val tip = Bootstrap.newTooltip(target, js.Dynamic.literal(
-          title     = message,
-          html      = true,
-          animation = false,
-          placement = placement
-        ))
+        val tip = Bootstrap.newTooltip(target, buildTooltipConfig(target, message, placement))
         tooltipForControl(control.id) = tip
         tip.show()
       }
     }
+
+  private object Private {
+
+    def buildTooltipConfig(
+      target   : html.Element,
+      message  : String,
+      placement: TooltipPlacement
+    ): js.Object =
+      placement match {
+        case TooltipPlacement.TopCentered =>
+          js.Dynamic.literal(
+            title              = message,
+            html               = true,
+            animation          = false,
+            trigger            = "manual",
+            placement          = "top",
+            fallbackPlacements = js.Array("bottom", "right", "left")
+          )
+        case TooltipPlacement.BottomStart =>
+          // Bootstrap 5's `AttachmentMap` only maps bare cardinal placements on `config.placement`, while its
+          // `.bs-tooltip-auto[data-popper-placement^=...]` CSS supports `-start`/`-end` variations set via `popperConfig`.
+          val popperConfigFn: js.Function1[js.Dynamic, js.Dynamic] = (defaultBsConfig: js.Dynamic) => {
+            val rtl          = isRtlElement(target)
+            val startVariant = if (rtl) "end" else "start"
+            defaultBsConfig.placement = s"bottom-$startVariant"
+            val modifiers = defaultBsConfig.modifiers.asInstanceOf[js.UndefOr[js.Array[js.Dynamic]]]
+            modifiers.foreach { mods =>
+              mods.find(_.name.asInstanceOf[String] == "flip").foreach { flipMod =>
+                flipMod.options.fallbackPlacements = js.Array(s"top-$startVariant", "bottom", "top")
+              }
+            }
+            defaultBsConfig
+          }
+          js.Dynamic.literal(
+            title              = message,
+            html               = true,
+            animation          = false,
+            trigger            = "manual",
+            placement          = "bottom",
+            fallbackPlacements = js.Array(if (isRtlElement(target)) "top-end" else "top-start", "bottom", "top"),
+            popperConfig       = popperConfigFn
+          )
+      }
   }
 }

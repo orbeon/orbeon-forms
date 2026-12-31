@@ -114,8 +114,10 @@ object Bootstrap {
       element.closestOpt("dialog")
         .orElse(element.closestOpt(".orbeon"))
         .foreach(containerEl => dynConfig.container = containerEl)
-    val tipCtor = ctor(bootstrapGlobal)
-    val _ = tipCtor.getOrCreateInstance(element, configuration)
+    val tipCtor  = ctor(bootstrapGlobal)
+    val instance = tipCtor.getOrCreateInstance(element, configuration).asInstanceOf[js.Dynamic]
+    if (! js.isUndefined(dynConfig.title) && js.isUndefined(instance.__orbeonLastTitle))
+      instance.__orbeonLastTitle = dynConfig.title
     new BootstrapTip(tipCtor, element, titleSelector)
   }
 
@@ -141,7 +143,13 @@ class BootstrapTip private[facade] (ctor: js.Dynamic, val target: Element, title
     if (instance == null || js.isUndefined(instance)) None else Some(instance.asInstanceOf[js.Dynamic])
   }
 
-  def show()   : Unit = instanceOpt.foreach(_.show())
+  def isShown: Boolean =
+    tipElementOpt.exists(_.classList.contains("show"))
+
+  def show(): Unit =
+    if (! isShown)
+      instanceOpt.foreach(_.show())
+
   def hide()   : Unit = instanceOpt.foreach(_.hide())
   def enable() : Unit = instanceOpt.foreach(_.enable())
   def disable(): Unit = instanceOpt.foreach(_.disable())
@@ -149,7 +157,12 @@ class BootstrapTip private[facade] (ctor: js.Dynamic, val target: Element, title
 
   // The config title wins over data-orbeon-bs-original-title, so updates must go through setContent()
   def updateTitle(title: js.Any): Unit =
-    instanceOpt.foreach(_.setContent(js.Dictionary(titleSelector -> title)))
+    instanceOpt.foreach { inst =>
+      if (inst.__orbeonLastTitle != title) {
+        inst.__orbeonLastTitle = title
+        inst.setContent(js.Dictionary(titleSelector -> title))
+      }
+    }
 
   // The tip element in the DOM, once shown: Bootstrap links the trigger to its tip via aria-describedby.
   def tipElementOpt: Option[Element] =

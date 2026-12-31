@@ -31,14 +31,17 @@ object LifecycleLogger {
   private val globalRequestCounter = new AtomicInteger(0)
 
   private def getRequestId(req: Request): String =
-    req.getAttributesMap.get(LoggerName + ".request-id").asInstanceOf[String]
+    Option(req.getAttributesMap).flatMap(m => Option(m.get(LoggerName + ".request-id").asInstanceOf[String])).orNull
 
   private def requestIdSetIfNeeded(req: Request): (String, Boolean) =
     Option(getRequestId(req)) map (_ -> true) getOrElse {
       val requestId = globalRequestCounter.incrementAndGet().toString
-      req.getAttributesMap.put(LoggerName + ".request-id", requestId)
+      Option(req.getAttributesMap).foreach(_.put(LoggerName + ".request-id", requestId))
       requestId -> false
     }
+
+  def getOrSetRequestId(req: Request): String =
+    requestIdSetIfNeeded(req)._1
 
   private def findSessionId(req: Request): Option[String] =
     req.sessionOpt map (_.getId)

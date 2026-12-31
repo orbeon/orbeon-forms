@@ -13,7 +13,7 @@
  */
 package org.orbeon.oxf.servlet
 
-import org.orbeon.oxf.logging.{LifecycleLogger, MinimalRequest}
+import org.orbeon.oxf.logging.{LifecycleLogger, MinimalRequest, RequestLoggingContextSupport}
 import org.orbeon.oxf.util.StringUtils.*
 import org.slf4j.LoggerFactory
 
@@ -77,24 +77,26 @@ class LimiterFilterImpl extends Filter {
 
       val httpReq = MinimalRequest(req.asInstanceOf[HttpServletRequest])
 
-      httpReq.getRequestPath match {
-        case path if include.pattern.matcher(path).matches && ! exclude.pattern.matcher(path).matches =>
-          LifecycleLogger.withEvent(httpReq, "limiter", "filter", Nil) {
-            val timestamp = System.currentTimeMillis
-            semaphore.acquire()
-            try {
-              // Log request details again in case wait takes a while
-              val logParams = LifecycleLogger.basicRequestDetails(httpReq) ::: List("wait" -> LifecycleLogger.formatDelay(timestamp))
-              LifecycleLogger.withEvent(httpReq, "limiter", "chain", logParams) {
-                chain.doFilter(req, res)
-              }
-            } finally
-              semaphore.release()
-          }
-        case path =>
-          LifecycleLogger.withEvent(httpReq, "limiter", "nofilter", Nil) {
-            chain.doFilter(req, res)
-          }
+      RequestLoggingContextSupport.withRequest(httpReq, cachePropertiesOnRequest = false) {
+        httpReq.getRequestPath match {
+          case path if include.pattern.matcher(path).matches && ! exclude.pattern.matcher(path).matches =>
+            LifecycleLogger.withEvent(httpReq, "limiter", "filter", Nil) {
+              val timestamp = System.currentTimeMillis
+              semaphore.acquire()
+              try {
+                // Log request details again in case wait takes a while
+                val logParams = LifecycleLogger.basicRequestDetails(httpReq) ::: List("wait" -> LifecycleLogger.formatDelay(timestamp))
+                LifecycleLogger.withEvent(httpReq, "limiter", "chain", logParams) {
+                  chain.doFilter(req, res)
+                }
+              } finally
+                semaphore.release()
+            }
+          case path =>
+            LifecycleLogger.withEvent(httpReq, "limiter", "nofilter", Nil) {
+              chain.doFilter(req, res)
+            }
+        }
       }
     }
 

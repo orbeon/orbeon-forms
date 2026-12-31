@@ -18,6 +18,7 @@ import org.mockito.{ArgumentMatchers, Mockito}
 import org.orbeon.io.IOUtils
 import org.orbeon.oxf.externalcontext.{ExternalContext, LocalResponse, ServletURLRewriter, TestExternalContext}
 import org.orbeon.oxf.http.StatusCode
+import org.orbeon.oxf.logging.LoggingContextSupport
 import org.orbeon.oxf.test.{DocumentTestBase, PipelineSupport, ResourceManagerSupport}
 import org.orbeon.oxf.util.{ContentTypes, CoreCrossPlatformSupport}
 import org.orbeon.oxf.webapp.ProcessorService
@@ -29,6 +30,7 @@ import org.orbeon.oxf.xforms.event.{Dispatch, EventCollector}
 import org.orbeon.oxf.xforms.state.XFormsStateManager
 import org.orbeon.oxf.xml.dom.Converter.*
 import org.scalatest.funspec.AnyFunSpecLike
+import org.slf4j.MDC
 
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
@@ -45,12 +47,14 @@ class RegularSubmissionAsyncContextTest
 
     it("must propagate ProcessorService to Cats Effect worker threads for deferred replace=\"all\" and xxf:async submissions") {
 
-      // Warm up Cats Effect worker threads while `ProcessorService.currentProcessorService` is empty so worker
-      // threads do not accidentally inherit a `ProcessorService` via `InheritableThreadLocal`.
+      // Warm up Cats Effect worker threads while `ProcessorService.currentProcessorService` and `MDC` are empty so
+      // worker threads do not accidentally inherit state via `InheritableThreadLocal`.
+      MDC.clear()
       assert(ProcessorService.currentProcessorService.value.isEmpty)
       IO.cede.replicateA_(32).unsafeRunSync()(CoreCrossPlatformSupport.runtime)
 
       val recordedCalls = new ConcurrentLinkedQueue[(String, SubmissionCategory, Boolean)]()
+      val recordedMdc   = new ConcurrentLinkedQueue[(String, String, String)]()
       val prevListener  = XFormsAnalyticsSupport.listenerOpt
 
       val testListener = new XFormsAnalyticsListener {
@@ -79,6 +83,7 @@ class RegularSubmissionAsyncContextTest
         val res = ec.getResponse
 
         assert(ProcessorService.currentProcessorService.value.contains(mockProcessorService))
+        recordedMdc.add((req.getRequestPath, MDC.get("orbeon.uuid"), MDC.get("orbeon.app")))
 
         req.getRequestPath match {
           case "/fr/orbeon/bookshelf/view/123" =>
@@ -141,10 +146,12 @@ class RegularSubmissionAsyncContextTest
             ec.asInstanceOf[TestExternalContext].requestDocument.getRootElement.element("method").setText("POST")
             try {
               // 1. Asynchronous internal submission (`mode="asynchronous"`)
-              XFormsAPI.withContainingDocument(xfcd) {
-                xfcd.withExternalEvents(ec.getResponse, submissionIdOpt = None) {
-                  val subAsync = xfcd.getObjectByEffectiveId("sub-async").asInstanceOf[XFormsModelSubmission]
-                  Dispatch.dispatchEvent(new XFormsSubmitEvent(subAsync), EventCollector.Throw)
+              LoggingContextSupport.withOrbeonContext(List("app" -> "bookshelf-app")) {
+                XFormsAPI.withContainingDocument(xfcd) {
+                  xfcd.withExternalEvents(ec.getResponse, submissionIdOpt = None) {
+                    val subAsync = xfcd.getObjectByEffectiveId("sub-async").asInstanceOf[XFormsModelSubmission]
+                    Dispatch.dispatchEvent(new XFormsSubmitEvent(subAsync), EventCollector.Throw)
+                  }
                 }
               }
               assert(xfcd.findInstance("async-res").get.rootElement.getStringValue == "async-ok")
@@ -164,11 +171,14 @@ class RegularSubmissionAsyncContextTest
                   .getOrElse(fail("Expected two-pass submit event to be queued on first pass"))
 
               val pass2Response = new LocalResponse(new ServletURLRewriter(ec.getRequest))
-              XFormsAPI.withContainingDocument(xfcd) {
-                xfcd.withExternalEvents(pass2Response, submissionIdOpt = Some(twoPassSubmissionId))(())
-              }
+              val replaceAllIo =
+                LoggingContextSupport.withOrbeonContext(List("app" -> "bookshelf-app")) {
+                  XFormsAPI.withContainingDocument(xfcd) {
+                    xfcd.withExternalEvents(pass2Response, submissionIdOpt = Some(twoPassSubmissionId))(())
+                  }
+                  xfcd.getReplaceAllFuture.getOrElse(fail("Expected `replaceAllFuture` to be set on second pass"))
+                }
 
-              val replaceAllIo = xfcd.getReplaceAllFuture.getOrElse(fail("Expected `replaceAllFuture` to be set on second pass"))
               XFormsModelSubmissionSupport.runDeferredSubmissionForUpdate(replaceAllIo, pass2Response)
 
               val out = new ByteArrayOutputStream
@@ -180,6 +190,12 @@ class RegularSubmissionAsyncContextTest
               val recorded = recordedCalls.asScala.toList
               assert(recorded.exists { case (uri, cat, ok) => uri.endsWith("/fr/service/custom/echo") && cat == SubmissionCategory.Service && ok })
               assert(recorded.exists { case (uri, cat, ok) => uri.endsWith("/fr/orbeon/bookshelf/view/123") && cat == SubmissionCategory.Service && ok })
+
+              val mdcEntries = recordedMdc.asScala.toList
+              assert(mdcEntries.contains(("/fr/service/custom/echo", xfcd.uuid, "bookshelf-app")))
+              assert(mdcEntries.contains(("/fr/orbeon/bookshelf/view/123", xfcd.uuid, "bookshelf-app")))
+              assert(MDC.get("orbeon.uuid") == null)
+              assert(MDC.get("orbeon.app") == null)
             } finally {
               disposeDocument()
             }

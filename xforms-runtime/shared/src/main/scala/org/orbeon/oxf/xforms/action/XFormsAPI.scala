@@ -28,6 +28,7 @@ import org.orbeon.oxf.xforms.event.XFormsEvent.*
 import org.orbeon.oxf.xforms.event.XFormsEvents.{XFORMS_SUBMIT_DONE, XFORMS_SUBMIT_ERROR}
 import org.orbeon.oxf.xforms.event.events.{XFormsSubmitDoneEvent, XFormsSubmitErrorEvent, XFormsSubmitEvent}
 import org.orbeon.oxf.xforms.event.{Dispatch, EventCollector, XFormsEvent, XFormsEventTarget}
+import org.orbeon.oxf.xforms.logging.XFormsLoggingContextSupport
 import org.orbeon.oxf.xforms.model.{DataModel, XFormsInstance, XFormsModel}
 import org.orbeon.oxf.xforms.submission.XFormsModelSubmission
 import org.orbeon.saxon.om
@@ -57,7 +58,9 @@ object XFormsAPI {
 
   def withContainingDocument[T](containingDocument: XFormsContainingDocument)(body: => T): T =
     containingDocumentDyn.withValue(containingDocument) {
-      body
+      XFormsLoggingContextSupport.withDocument(containingDocument) {
+        body
+      }
     }
 
   // Return the action interpreter

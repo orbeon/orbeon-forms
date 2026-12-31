@@ -18,7 +18,7 @@ import javax.naming.InitialContext
 import org.orbeon.exception.OrbeonFormatter
 import org.orbeon.oxf.externalcontext.ExternalContext
 import org.orbeon.oxf.http.StatusCode
-import org.orbeon.oxf.logging.LifecycleLogger
+import org.orbeon.oxf.logging.{LifecycleLogger, RequestLoggingContextSupport}
 import org.orbeon.oxf.pipeline.InitUtils
 import org.orbeon.oxf.pipeline.api.{PipelineContext, ProcessorDefinition}
 import org.orbeon.oxf.properties.Properties
@@ -35,31 +35,31 @@ class ProcessorService(mainProcessorDefinition: ProcessorDefinition, errorProces
   val errorProcessor = errorProcessorDefinition map InitUtils.createProcessor
 
   // Run
-  def service(pipelineContext: PipelineContext, externalContext: ExternalContext): Unit = {
+  def service(pipelineContext: PipelineContext, externalContext: ExternalContext): Unit =
+    RequestLoggingContextSupport.withRequest(externalContext.getRequest) {
+      LifecycleLogger.withEventAssumingRequest("service", "handle", Nil) {
 
-    LifecycleLogger.withEventAssumingRequest("service", "handle", Nil) {
+        // Q: Should this just be available from the `ExternalContext`?
+        pipelineContext.setAttribute(JNDIContext, jndiContext)
 
-      // Q: Should this just be available from the `ExternalContext`?
-      pipelineContext.setAttribute(JNDIContext, jndiContext)
+        try
+          InitUtils.runProcessor(mainProcessor, externalContext, pipelineContext)(Logger)
+        catch {
+          case NonFatal(t) =>
+            // Log first
+            Logger.error(OrbeonFormatter.format(t))
 
-      try
-        InitUtils.runProcessor(mainProcessor, externalContext, pipelineContext)(Logger)
-      catch {
-        case NonFatal(t) =>
-          // Log first
-          Logger.error(OrbeonFormatter.format(t))
-
-          // Try to start the error pipeline if the response has not been committed yet
-          Option(externalContext.getResponse).foreach  { response =>
-            if (! response.isCommitted) {
-              response.reset()
-              serviceError(externalContext, t)
-            } else
-              serviceStaticError(externalContext, t)
-          }
-      }
-    }(externalContext)
-  }
+            // Try to start the error pipeline if the response has not been committed yet
+            Option(externalContext.getResponse).foreach  { response =>
+              if (! response.isCommitted) {
+                response.reset()
+                serviceError(externalContext, t)
+              } else
+                serviceStaticError(externalContext, t)
+            }
+        }
+      }(externalContext)
+    }
 
   private def serviceError(externalContext: ExternalContext, throwable: Throwable): Unit = errorProcessor match {
     case Some(processor) =>

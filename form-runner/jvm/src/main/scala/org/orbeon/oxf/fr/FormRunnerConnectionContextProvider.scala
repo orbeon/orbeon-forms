@@ -14,6 +14,7 @@
 package org.orbeon.oxf.fr
 
 import org.orbeon.connection.ConnectionContextProvider
+import org.orbeon.oxf.logging.{LoggingContextConfig, LoggingContextSupport}
 
 import java.net.URI
 import java.util as ju
@@ -57,9 +58,12 @@ object FormRunnerConnectionContextProvider {
 
   def withAppForm[T](appForm: AppForm)(body: => T): T = {
     pushAppForm(appForm)
-    try
-      body
-    finally
+    try {
+      if (appForm.isSpecificAppForm && LoggingContextConfig.isContextEnabled(LoggingContextConfig.findPropertySet()))
+        LoggingContextSupport.withOrbeonContext(List("app" -> appForm.app, "form" -> appForm.form))(body)
+      else
+        body
+    } finally
       popAppForm()
   }
 

@@ -1,1 +1,2 @@
 org.orbeon.oxf.http.OutboundHttpRestrictionConnectionContextProvider
+org.orbeon.oxf.logging.MdcConnectionContextProvider

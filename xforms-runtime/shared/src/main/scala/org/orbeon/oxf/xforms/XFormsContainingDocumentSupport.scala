@@ -39,6 +39,7 @@ import org.orbeon.oxf.xforms.event.EventCollector.ErrorEventCollector
 import org.orbeon.oxf.xforms.event.XFormsEvent.*
 import org.orbeon.oxf.xforms.event.XFormsEvents.*
 import org.orbeon.oxf.xforms.function.xxforms.ValidationFunctionNames
+import org.orbeon.oxf.xforms.logging.XFormsLoggingContextSupport
 import org.orbeon.oxf.xforms.model.{InstanceData, XFormsModel}
 import org.orbeon.oxf.xforms.processor.ScriptBuilder
 import org.orbeon.oxf.xforms.state.{LockResponse, RequestParameters, XFormsStateManager}
@@ -71,61 +72,64 @@ object XFormsContainingDocumentSupport {
         throw new IllegalStateException
     }
 
-  def withLock[T](params: RequestParameters, timeout: Long)(block: Option[XFormsContainingDocument] => T): Try[T] = {
+  def withLock[T](params: RequestParameters, timeout: Long)(block: Option[XFormsContainingDocument] => T): Try[T] =
+    XFormsLoggingContextSupport.withUuid(params.uuid) {
 
-    implicit val ec: ExternalContext = XFormsCrossPlatformSupport.externalContext
+      implicit val ec: ExternalContext = XFormsCrossPlatformSupport.externalContext
 
-    LifecycleLogger.eventAssumingRequest("xforms", "before document lock", List("uuid" -> params.uuid, "sequence" -> params.sequenceOpt.toString))
+      LifecycleLogger.eventAssumingRequest("xforms", "before document lock", List("uuid" -> params.uuid, "sequence" -> params.sequenceOpt.toString))
 
-    XFormsStateManager.acquireDocumentLock(params.uuid, timeout) match {
-      case LockResponse.Success(lock) =>
+      XFormsStateManager.acquireDocumentLock(params.uuid, timeout) match {
+        case LockResponse.Success(lock) =>
 
-        LifecycleLogger.eventAssumingRequest(
-          "xforms",
-          "got document lock",
-          LifecycleLogger.basicRequestDetailsAssumingRequest(
-            List(
-              "uuid"     -> params.uuid,
-              "sequence" -> params.sequenceOpt.toString,
-              "wait"     -> LifecycleLogger.formatDelay(System.currentTimeMillis)
+          LifecycleLogger.eventAssumingRequest(
+            "xforms",
+            "got document lock",
+            LifecycleLogger.basicRequestDetailsAssumingRequest(
+              List(
+                "uuid"     -> params.uuid,
+                "sequence" -> params.sequenceOpt.toString,
+                "wait"     -> LifecycleLogger.formatDelay(System.currentTimeMillis)
+              )
             )
           )
-        )
 
-        XFormsStateManager.beforeUpdate(params, disableDocumentCache = false) match {
-          case some @ Some(containingDocument) =>
-            try {
-              def afterUpdate(keepDocument: Boolean): Unit =
-                XFormsStateManager.afterUpdate(containingDocument, keepDocument, disableDocumentCache = false)
-              try {
-                val result = block(some)
-                afterUpdate(keepDocument = true)
-                Success(result)
-              } catch {
-                // On failure, remove document from the session unless caused by an unexpected sequence number
-                // For UnexpectedSequenceNumberException, we keep the document's sequence number unchanged
-                // but still need to call afterUpdate to put the document back in the cache
-                case e: UnexpectedSequenceNumberException => afterUpdate(keepDocument = true) ; Failure(e)
-                case t: Throwable                         => afterUpdate(keepDocument = false); Failure(t)
+          XFormsStateManager.beforeUpdate(params, disableDocumentCache = false) match {
+            case some @ Some(containingDocument) =>
+              XFormsLoggingContextSupport.withDocument(containingDocument) {
+                try {
+                  def afterUpdate(keepDocument: Boolean): Unit =
+                    XFormsStateManager.afterUpdate(containingDocument, keepDocument, disableDocumentCache = false)
+                  try {
+                    val result = block(some)
+                    afterUpdate(keepDocument = true)
+                    Success(result)
+                  } catch {
+                    // On failure, remove document from the session unless caused by an unexpected sequence number
+                    // For UnexpectedSequenceNumberException, we keep the document's sequence number unchanged
+                    // but still need to call afterUpdate to put the document back in the cache
+                    case e: UnexpectedSequenceNumberException => afterUpdate(keepDocument = true) ; Failure(e)
+                    case t: Throwable                         => afterUpdate(keepDocument = false); Failure(t)
+                  }
+                } finally {
+                  XFormsStateManager.unregisterInFlightDocument(containingDocument.uuid)
+                  XFormsStateManager.releaseDocumentLock(lock)
+                }
               }
-            } finally {
-              XFormsStateManager.unregisterInFlightDocument(containingDocument.uuid)
-              XFormsStateManager.releaseDocumentLock(lock)
-            }
-          case None =>
-            // https://github.com/orbeon/orbeon-forms/issues/5402
-            Failure(SessionExpiredException("Document not found in store. Unable to process incoming request."))
-        }
-      case LockResponse.Busy =>
-        LifecycleLogger.eventAssumingRequest("xforms", "document lock busy (zero timeout)", List("uuid" -> params.uuid, "sequence" -> params.sequenceOpt.toString))
-        Success(block(None))
-      case LockResponse.Timeout =>
-        LifecycleLogger.eventAssumingRequest("xforms", "document lock timeout", List("uuid" -> params.uuid, "sequence" -> params.sequenceOpt.toString))
-        Success(block(None))
-      case LockResponse.Failure(t) =>
-        Failure(t)
+            case None =>
+              // https://github.com/orbeon/orbeon-forms/issues/5402
+              Failure(SessionExpiredException("Document not found in store. Unable to process incoming request."))
+          }
+        case LockResponse.Busy =>
+          LifecycleLogger.eventAssumingRequest("xforms", "document lock busy (zero timeout)", List("uuid" -> params.uuid, "sequence" -> params.sequenceOpt.toString))
+          Success(block(None))
+        case LockResponse.Timeout =>
+          LifecycleLogger.eventAssumingRequest("xforms", "document lock timeout", List("uuid" -> params.uuid, "sequence" -> params.sequenceOpt.toString))
+          Success(block(None))
+        case LockResponse.Failure(t) =>
+          Failure(t)
+      }
     }
-  }
 
   def withUpdateResponse[T](containingDocument: XFormsContainingDocument, ignoreSequence: Boolean)(block: => T): T = {
     XFormsStateManager.beforeUpdateResponse(containingDocument, ignoreSequence = ignoreSequence)
@@ -356,14 +360,12 @@ trait ContainingDocumentMisc {
 
   self: XBLContainer =>
 
-  protected def initializeModels(): Unit =
-    initializeModels(
-      List(
-        XFORMS_MODEL_CONSTRUCT,
-        XFORMS_MODEL_CONSTRUCT_DONE,
-        XFORMS_READY
-      )
-    )
+  protected def initializeModels(): Unit = {
+    initializeModels(List(XFORMS_MODEL_CONSTRUCT))
+    XFormsLoggingContextSupport.refreshDocumentContext(containingDocument)
+    initializeModels(List(XFORMS_MODEL_CONSTRUCT_DONE, XFORMS_READY))
+    XFormsLoggingContextSupport.refreshDocumentContext(containingDocument)
+  }
 
   // A sequence number used for dependencies
   // This doesn't need to be serialized/deserialized as it's only used internally

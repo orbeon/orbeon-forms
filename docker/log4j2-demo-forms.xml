@@ -1,6 +1,9 @@
 <Configuration status="error" dest="err" name="OrbeonWebAppConfig">
 
     <Appenders>
+        <!-- Example pattern including request, XForms, and Form Runner MDC context (`orbeon.*` keys):
+        <PatternLayout pattern="%date{ISO8601} - %tid - %-5level %logger{1}%notEmpty{ - [req=%X{orbeon.request}]}%notEmpty{ [%X{orbeon.method} %X{orbeon.path}]}%notEmpty{ [%X{orbeon.app}%notEmpty{/%X{orbeon.form}}%notEmpty{ v%X{orbeon.version}}]}%notEmpty{ [mode=%X{orbeon.mode}]}%notEmpty{ [doc=%X{orbeon.document}]}%notEmpty{ [uuid=%X{orbeon.uuid}]} - %message%n"/>
+        -->
         <Console name="ConsoleAppender" target="SYSTEM_OUT">
             <PatternLayout pattern="%date{ISO8601} - %tid - %-5level %logger{1} - %message%n"/>
         </Console>

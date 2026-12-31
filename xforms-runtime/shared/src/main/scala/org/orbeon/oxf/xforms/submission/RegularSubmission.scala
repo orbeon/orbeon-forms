@@ -21,6 +21,7 @@ import org.orbeon.oxf.externalcontext.SafeRequestContext
 import org.orbeon.oxf.http.Headers.{ContentType, firstItemIgnoreCase}
 import org.orbeon.oxf.http.HttpMethod.HttpMethodsWithRequestBody
 import org.orbeon.oxf.http.{OutboundHttpRestriction, StatusCode}
+import org.orbeon.oxf.logging.LoggingContextSupport
 import org.orbeon.oxf.util.Logging.*
 import org.orbeon.oxf.util.{AllowedInternalPaths, Connection, IndentedLogger}
 import org.orbeon.oxf.xforms.analytics.{SubmissionCategory, XFormsAnalyticsSupport}
@@ -172,6 +173,7 @@ class RegularSubmission(submission: XFormsModelSubmission)
         // operation stacks or indentation levels.
         val asyncIndentedLogger = IndentedLogger.withNewIndentation(indentedLogger)
         val asyncDetailsLogger  = IndentedLogger.withNewIndentation(detailsLogger)
+        val loggingCtxSnapshot  = LoggingContextSupport.snapshotContext()
 
         val connectIo =
           OutboundHttpRestriction.withPolicyOpt(outboundHttpPolicyOpt) {
@@ -196,18 +198,23 @@ class RegularSubmission(submission: XFormsModelSubmission)
             val startNs = System.nanoTime()
             connectIo.attempt.flatMap {
               case Right(cxr) =>
-                val res = createConnectResult(cxr)(asyncIndentedLogger)
+                val res =
+                  LoggingContextSupport.withContextSnapshot(loggingCtxSnapshot) {
+                    createConnectResult(cxr)(asyncIndentedLogger)
+                  }
                 recordAnalytics(startNs, isSuccessResult(res, cxr))
                 IO.pure(res)
               case Left(t) =>
                 recordAnalytics(startNs, succeeded = false)
                 IO.raiseError(
-                  BaseSubmission.mapOutboundBlockedException(
-                    submission           = submission,
-                    submissionParameters = submissionParameters,
-                    fallbackUri          = absoluteResolvedURL,
-                    throwable            = t
-                  )(asyncIndentedLogger)
+                  LoggingContextSupport.withContextSnapshot(loggingCtxSnapshot) {
+                    BaseSubmission.mapOutboundBlockedException(
+                      submission           = submission,
+                      submissionParameters = submissionParameters,
+                      fallbackUri          = absoluteResolvedURL,
+                      throwable            = t
+                    )(asyncIndentedLogger)
+                  }
                 )
             }
           }

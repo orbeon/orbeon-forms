@@ -13,10 +13,10 @@
  */
 package org.orbeon.oxf.servlet
 
-import org.apache.logging.log4j.ThreadContext
 import org.orbeon.oxf.externalcontext.CredentialsSupport
 import org.orbeon.oxf.fr.{FormRunner, FormRunnerAuth}
 import org.orbeon.oxf.http.Headers
+import org.orbeon.oxf.logging.{LoggingContextConfig, LoggingContextSupport}
 import org.orbeon.oxf.properties.{PropertyLoader, PropertySet}
 import org.orbeon.oxf.util.*
 import org.orbeon.oxf.util.PathUtils.splitQueryDecodeParams
@@ -62,17 +62,20 @@ class FormRunnerAuthFilterImpl extends Filter {
     val httpReq = req.asInstanceOf[HttpServletRequest]
     val httpRes = res.asInstanceOf[HttpServletResponse]
 
-    val addHttpHeadersToThreadContext =
-      propertySet.getBoolean("oxf.log4j.thread-context.http-headers", default = false)
+    val headerEntries =
+      if (LoggingContextConfig.isHttpHeadersEnabled(propertySet))
+        httpReq
+          .headerNamesWithValues
+          .map { case (name, values) =>
+            s"orbeon-incoming-http-header-${name.toLowerCase}" -> values.head
+          }
+          .toList
+      else
+        Nil
 
-    if (addHttpHeadersToThreadContext)
-      httpReq
-        .headerNamesWithValues
-        .foreach { case (name, values) =>
-          ThreadContext.put(s"orbeon-incoming-http-header-${name.toLowerCase}", values.head)
-        }
-
-    chain.doFilter(amendRequest(httpReq), amendResponse(httpReq, httpRes))
+    LoggingContextSupport.withMdc(headerEntries) {
+      chain.doFilter(amendRequest(httpReq), amendResponse(httpReq, httpRes))
+    }
   }
 }
 

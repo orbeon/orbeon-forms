@@ -36,6 +36,10 @@
 
     <property as="xs:anyURI"  name="oxf.log4j-config"                                value="oxf:/config/log4j.xml"/>
     <property as="xs:anyURI"  name="oxf.log4j2-config"                               value="oxf:/config/log4j2.xml"/>
+    <property as="xs:boolean" name="oxf.logging.context.enable"                      value="true"/>
+    <property as="xs:boolean" name="oxf.logging.context.sensitive"                   value="false"/>
+    <property as="xs:boolean" name="oxf.logging.context.http-headers"                value="false"/>
+    <!-- Deprecated: use `oxf.logging.context.http-headers` instead -->
     <property as="xs:boolean" name="oxf.log4j.thread-context.http-headers"           value="false"/>
     <property as="xs:integer" name="oxf.core.cache.pipelines.size"                   value="2000"/>
     <property as="xs:string"  name="oxf.core.cache.pipelines.max-size-bytes"         value="10%"/>

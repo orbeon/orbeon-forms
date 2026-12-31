@@ -26,6 +26,7 @@ import org.orbeon.oxf.util.StringUtils.*
 import org.orbeon.oxf.util.{CoreCrossPlatformSupport, IndentedLogger, PathMatcher, StringConversions}
 import org.orbeon.oxf.xforms.XFormsProperties.{NoUpdates, UploadSupportProperty}
 import org.orbeon.oxf.xforms.analysis.{Metadata, StaticStateDocument}
+import org.orbeon.oxf.xforms.logging.XFormsLoggingContextSupport
 import org.orbeon.oxf.xforms.processor.XFormsURIResolver
 import org.orbeon.oxf.xforms.state.{AnnotatedTemplateBuilder, XFormsState, XFormsStateStore, XFormsStaticStateCache}
 import org.orbeon.oxf.xforms.upload.UploadSupport
@@ -65,19 +66,21 @@ object XFormsContainingDocumentBuilder {
 
       val uuid = CoreCrossPlatformSupport.randomHexId
 
-      // attempt to ignore `oxf:xforms-submission`
-      if (staticState.propertyMaybeAsExpression(NoUpdates).fold(_.toString != "true" , _ => true))
-        LifecycleLogger.eventAssumingRequest("xforms", "new form session", List("uuid" -> uuid))
+      XFormsLoggingContextSupport.withUuid(uuid) {
+        // attempt to ignore `oxf:xforms-submission`
+        if (staticState.propertyMaybeAsExpression(NoUpdates).fold(_.toString != "true" , _ => true))
+          LifecycleLogger.eventAssumingRequest("xforms", "new form session", List("uuid" -> uuid))
 
-      val doc = new XFormsContainingDocument(staticState, uploadSupportFromProperty(staticState), uuid, disableUpdates = false)
-      withDebug("initialization: creating new ContainingDocument (static state object provided).", List("uuid" -> uuid)) {
+        val doc = new XFormsContainingDocument(staticState, uploadSupportFromProperty(staticState), uuid, disableUpdates = false)
+        withDebug("initialization: creating new ContainingDocument (static state object provided).", List("uuid" -> uuid)) {
 
-        doc.setRequestInformation(createInitialRequestInformation)
+          doc.setRequestInformation(createInitialRequestInformation)
 
-        if (mustInitialize)
-          doc.initialize(uriResolver, response)
+          if (mustInitialize)
+            doc.initialize(uriResolver, response)
+        }
+        doc
       }
-      doc
     } catch {
       case NonFatal(t) =>
         throw OrbeonLocationException.wrapException(t, XmlExtendedLocationData(null, "initializing XForms containing document".some))

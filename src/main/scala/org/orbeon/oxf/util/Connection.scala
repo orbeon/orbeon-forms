@@ -537,90 +537,85 @@ object Connection extends ConnectionTrait {
               combineValues[String, String, List](capitalizedHeaders).toMap
             }
 
-            val (clientType, effectiveConnectionUrlString, response) =
+            val (clientType, effectiveConnectionUrlString) =
               findInternalUrl(normalizedUrl, safeRequestCtx.servicePrefix) match {
-                case Some(internalPath) =>
-                  (
-                    "internal",
-                    internalPath,
-                    ConnectionContextSupport.maybeWithContext(URI.create(internalPath), method, headers, Map.empty, isAsync) {
-                      InternalHttpClient.connect(
-                        url         = internalPath,
-                        credentials = credentials,
-                        cookieStore = cookieStore,
-                        method      = method,
-                        headers     = cleanCapitalizedHeaders,
-                        content     = content
-                      )(
-                        requestCtx  = Some(safeRequestCtx)
-                      )
-                    }
-                  )
-                case _ =>
-                  (
-                    "Apache",
-                    normalizedUrlString,
-                    ConnectionContextSupport.maybeWithContext(normalizedUrl, method, headers, Map.empty, isAsync) {
-                      PropertiesApacheHttpClient.connect(
-                        url         = normalizedUrlString,
-                        credentials = credentials,
-                        cookieStore = cookieStore,
-                        method      = method,
-                        headers     = cleanCapitalizedHeaders,
-                        contentOpt  = content
-                      )(
-                        requestCtx  = None
-                      )
-                    }
-                  )
+                case Some(internalPath) => ("internal", internalPath)
+                case None               => ("Apache",   normalizedUrlString)
               }
 
-            ifDebug {
+            val effectiveConnectionUrl = URI.create(effectiveConnectionUrlString)
 
-              def replacePassword(s: String) = {
-                val colonIndex = s.indexOf(':')
-                if (colonIndex != -1)
-                  s.substring(0, colonIndex + 1) + Headers.PasswordPlaceholder
+            ConnectionContextSupport.maybeWithContext(effectiveConnectionUrl, method, headers, Map.empty, isAsync) {
+
+              val response =
+                if (clientType == "internal")
+                  InternalHttpClient.connect(
+                    url         = effectiveConnectionUrlString,
+                    credentials = credentials,
+                    cookieStore = cookieStore,
+                    method      = method,
+                    headers     = cleanCapitalizedHeaders,
+                    content     = content
+                  )(
+                    requestCtx  = Some(safeRequestCtx)
+                  )
                 else
-                  s
+                  PropertiesApacheHttpClient.connect(
+                    url         = effectiveConnectionUrlString,
+                    credentials = credentials,
+                    cookieStore = cookieStore,
+                    method      = method,
+                    headers     = cleanCapitalizedHeaders,
+                    contentOpt  = content
+                  )(
+                    requestCtx  = None
+                  )
+
+              ifDebug {
+
+                def replacePassword(s: String) = {
+                  val colonIndex = s.indexOf(':')
+                  if (colonIndex != -1)
+                    s.substring(0, colonIndex + 1) + Headers.PasswordPlaceholder
+                  else
+                    s
+                }
+
+                val effectiveConnectionUriNoPassword =
+                  new URI(
+                    effectiveConnectionUrl.getScheme,
+                    Option(effectiveConnectionUrl.getUserInfo) map replacePassword orNull,
+                    effectiveConnectionUrl.getHost,
+                    effectiveConnectionUrl.getPort,
+                    effectiveConnectionUrl.getPath,
+                    effectiveConnectionUrl.getQuery,
+                    effectiveConnectionUrl.getFragment
+                  )
+
+                debug("opened connection",
+                  List(
+                    "client"        -> clientType,
+                    "effective URL" -> effectiveConnectionUriNoPassword.toString,
+                    "method"        -> method.entryName
+                  ) ++ sanitizeHeadersForDebug(cleanCapitalizedHeaders)
+                )
               }
 
-              val effectiveConnectionUrl = URI.create(effectiveConnectionUrlString)
-
-              val effectiveConnectionUriNoPassword =
-                new URI(
-                  effectiveConnectionUrl.getScheme,
-                  Option(effectiveConnectionUrl.getUserInfo) map replacePassword orNull,
-                  effectiveConnectionUrl.getHost,
-                  effectiveConnectionUrl.getPort,
-                  effectiveConnectionUrl.getPath,
-                  effectiveConnectionUrl.getQuery,
-                  effectiveConnectionUrl.getFragment
-                )
-
-              debug("opened connection",
-                List(
-                  "client"        -> clientType,
-                  "effective URL" -> effectiveConnectionUriNoPassword.toString,
-                  "method"        -> method.entryName
-                ) ++ sanitizeHeadersForDebug(cleanCapitalizedHeaders)
+              // Create result
+              val connectionResult = ConnectionResult(
+                url        = normalizedUrlString,
+                statusCode = response.statusCode,
+                headers    = response.headers,
+                content    = response.content
               )
+
+              ifDebug {
+                connectionResult.logResponseDetailsOnce(log4s.Debug)
+                connectionResult.logResponseBody(log4s.Debug, logBody)
+              }
+
+              connectionResult
             }
-
-            // Create result
-            val connectionResult = ConnectionResult(
-              url        = normalizedUrlString,
-              statusCode = response.statusCode,
-              headers    = response.headers,
-              content    = response.content
-            )
-
-            ifDebug {
-              connectionResult.logResponseDetailsOnce(log4s.Debug)
-              connectionResult.logResponseBody(log4s.Debug, logBody)
-            }
-
-            connectionResult
 
           case scheme =>
             throw new OXFException(s"URL scheme `$scheme` not supported for method `$method`")

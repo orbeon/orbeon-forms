@@ -38,6 +38,7 @@ import java.io.*
 import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import scala.collection.immutable.ListSet
+import scala.jdk.CollectionConverters.*
 import scala.util.control.NonFatal
 import scala.util.{Failure, Success, Try}
 
@@ -67,16 +68,20 @@ object XFormsAssetServerRoute extends NativeRoute {
 
         def redirect(path: String): Unit = {
 
-          val pathWithContext =
-            response.rewriteRenderURL(
-              // https://github.com/orbeon/orbeon-forms/issues/6170
-              if (ec.getRequest.getFirstParamAsString(Constants.UrlRewriteParameter).contains("noprefix"))
-                PathUtils.recombineQuery(path, List(Constants.UrlRewriteParameter -> "noprefix"))
-              else
-                path
-            )
+          val pathWithParams =
+            // https://github.com/orbeon/orbeon-forms/issues/6170
+            if (ec.getRequest.getFirstParamAsString(Constants.UrlRewriteParameter).contains("noprefix"))
+              PathUtils.recombineQuery(path, List(Constants.UrlRewriteParameter -> "noprefix"))
+            else
+              path
 
-          response.sendRedirect(pathWithContext, isServerSide = false, isExitPortal = false)
+          val location =
+            if (Headers.isEmbeddedFromHeaders(ec.getRequest.getHeaderValuesMap.asScala))
+              pathWithParams
+            else
+              response.rewriteRenderURL(pathWithParams)
+
+          response.sendRedirect(location, isServerSide = false, isExitPortal = false)
         }
 
         val updatesPropOpt =

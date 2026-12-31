@@ -311,7 +311,7 @@ object SectionLabelEditor {
                 "mouseover",
                 (e: dom.Event) => {
                   val isViewMode = FormRunnerUtils.isViewMode(e.targetT)
-                  if (! isViewMode && ! ContainerDnD.isDragging) {
+                  if (! isViewMode && ! ContainerDnD.isDragging && ! RowEditor.isDragging && ! ControlDnD.isDragging) {
                     updateHighlight(
                       (cssClass: String, el: html.Element) => el.classList.add(cssClass),
                       e.targetT
@@ -346,7 +346,7 @@ object SectionLabelEditor {
               handle.addEventListener(
                 "mouseenter",
                 (_: dom.Event) => {
-                  if (! FormRunnerUtils.isViewMode(handle) && ! ContainerDnD.isDragging) {
+                  if (! FormRunnerUtils.isViewMode(handle) && ! ContainerDnD.isDragging && ! RowEditor.isDragging && ! ControlDnD.isDragging) {
                     handle.classList.add("hover")
                     handle.dataset.get("orbeonContainerId")
                       .flatMap(dom.document.getElementByIdOpt)
@@ -391,7 +391,7 @@ object SectionLabelEditor {
 
           val sectionTitle = section.querySelectorT(SectionTitleSelector)
           val sectionLabel = section.querySelectorT(SectionLabelSelector)
-          val canMove      = ! ContainerDnD.isDragging && SectionGridEditor.canSectionOrGridMove(section)
+          val canMove      = ! ContainerDnD.isDragging && ! RowEditor.isDragging && ! ControlDnD.isDragging && SectionGridEditor.canSectionOrGridMove(section)
 
           interceptor.dataset("orbeonContainerId") = section.id
           moveHandle.dataset("orbeonContainerId")  = section.id

@@ -221,6 +221,9 @@ object Position {
       case None      => measure()()
     }
 
+  private[builder] def notifyUnderPointerChange(): Unit =
+    dispatchUnderPointerChange()
+
   private def dispatchUnderPointerChange(): Unit = {
     val sLeft = scrollLeft
     val sTop  = scrollTop
@@ -232,7 +235,7 @@ object Position {
       top           = pointerPos.top  + sTop,
       left          = pointerPos.left + sLeft,
       dialogVisible = dom.document.querySelectorAll("dialog[open]").length > 0,
-      isDragging    = ContainerDnD.isDragging || RowEditor.isDragging
+      isDragging    = ContainerDnD.isDragging || RowEditor.isDragging || ControlDnD.isDragging
     )
     activeFrameContextOpt = Some(ctx)
     try {
@@ -488,7 +491,7 @@ object Position {
             val top  = pointerPos.top  + Position.scrollTop
             val left = pointerPos.left + Position.scrollLeft
             val dialogVisible = dom.document.querySelectorAll("dialog[open]").length > 0
-            if (dialogVisible || ContainerDnD.isDragging || RowEditor.isDragging)
+            if (dialogVisible || ContainerDnD.isDragging || RowEditor.isDragging || ControlDnD.isDragging)
               // Ignore container under the pointer if a dialog is visible or a container/row is being dragged
               None
             else

@@ -156,7 +156,7 @@ object ControlEditor {
         if (! editorEl.isConnected || currentCellOpt.exists(! _.el.isConnected)) {
           pendingRestoreAfterFullUpdateOpt = None
           val dialogVisible = dom.document.querySelectorAll("dialog[open]").length > 0
-          if (! dialogVisible && ! ContainerDnD.isDragging && ! RowEditor.isDragging)
+          if (! dialogVisible && ! ContainerDnD.isDragging && ! RowEditor.isDragging && ! ControlDnD.isDragging)
             BlockCache.cellCache.elems
               .find(_.el.id == cellId)
               .foreach { newCell =>

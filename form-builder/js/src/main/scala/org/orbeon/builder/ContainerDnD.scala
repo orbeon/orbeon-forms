@@ -551,6 +551,7 @@ object ContainerDnD {
         SectionGridEditor.sectionGridEditorContainer.hide()
         SectionGridEditor.gridMoveHandleContainer.hide()
         SectionLabelEditor.cancelHoverAndHint()
+        QuickInsert.hideCellButton()
         dom.document.querySelectorOpt(".fb-row-editor").foreach(_.hide())
 
         val (iconClass, labelText) =

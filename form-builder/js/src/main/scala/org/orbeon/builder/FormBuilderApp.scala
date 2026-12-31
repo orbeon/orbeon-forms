@@ -58,7 +58,7 @@ object FormBuilderApp extends App {
 
     DialogItemset
     DialogPublish
-    ControlDnD
+    ControlDnD.init()
     ContainerDnD
     SectionGridEditor
     RowEditor

@@ -3557,5 +3557,60 @@ class ConfigurationUiE2eTest
         }
       }
     }
+
+    it("must keep non-relevant settings intact when global oxf.fr.detail.nonrelevant is set to empty (#2760)") {
+      withTempSQLite { _ =>
+        DynamicTestPropertyProvider.withOverrides(
+          FormBuilderPermissionsOps.ConfigurationRolesPropertyName -> ("string", "*"),
+          "oxf.fr.persistence.sqlite.active"                       -> ("boolean", "true"),
+          "oxf.fr.detail.nonrelevant.*.*"                          -> ("string", "empty")
+        ) {
+          assert(Properties.instance.getPropertySet.getString("oxf.fr.detail.nonrelevant.*.*").contains("empty"))
+          assert(Properties.instance.getPropertySet.getString("oxf.fr.detail.nonrelevant.orbeon.configuration").contains("keep"))
+          assert(Properties.instance.getPropertySet.getString("oxf.fr.detail.nonrelevant.orbeon.builder").contains("keep"))
+
+          val (processorService, docOpt, _) =
+            runFormRunner(
+              app  = "orbeon",
+              form = "configuration",
+              mode = "new"
+            )
+
+          assert(docOpt.isDefined)
+          val doc = docOpt.get
+
+          withTestExternalContext { implicit ec =>
+            withFormRunnerDocument(processorService, doc) {
+              val filterInput = resolveObject[XFormsValueControl]("filter-settings-control").get
+              setControlValueWithEventSearchNested(filterInput.effectiveId, "database")
+
+              val configRoot = instance("fr-configuration-instance").get.rootElement
+              val dbEnable   = (configRoot / "curated" / "security" / "database-services-enable").head
+              val fbDbMenu   = (configRoot / "curated" / "form-builder" / "fb-menu-services-database").head
+
+              assert(resolveObject[XFormsControl]("database-services-enable-value-control").exists(_.isRelevant))
+              assert(resolveObject[XFormsControl]("fb-menu-services-database-value-control").exists(_.isRelevant))
+
+              // Narrow filter to `datasource` so both segmented controls transition from relevant to non-relevant
+              setControlValueWithEventSearchNested(filterInput.effectiveId, "datasource")
+              assert(! resolveObject[XFormsControl]("database-services-enable-value-control").exists(_.isRelevant))
+              assert(! resolveObject[XFormsControl]("fb-menu-services-database-value-control").exists(_.isRelevant))
+              assert(resolveObject[XFormsControl]("database-services-datasources-value-control").exists(_.isRelevant))
+
+              assert((dbEnable /@ "name").stringValue == "oxf.fr.service.database.enable.*.*")
+              assert((dbEnable /@ "override").stringValue == "false")
+              assert((dbEnable /@ "value").stringValue == "false")
+              assert((dbEnable /@ "selection").stringValue == "__default__")
+              assert((fbDbMenu /@ "override").stringValue == "false")
+              assert((fbDbMenu /@ "value").stringValue == "true")
+              assert((fbDbMenu /@ "selection").stringValue == "__default__")
+              assert(FormRunner.countValidationsByLevel(org.orbeon.xforms.analysis.model.ValidationLevel.ErrorLevel) == 0)
+            }
+          }
+          PersistencePropertyProvider.invalidateCache()
+        }
+      }
+    }
+
   }
 }

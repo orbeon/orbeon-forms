@@ -33,6 +33,7 @@
         fb-rpc-request"
     xxf:xpath-analysis="false"
     xxf:expose-xpath-types="true"
+    xxf:nonrelevant="keep"
 
     id="fr-form-model">
 

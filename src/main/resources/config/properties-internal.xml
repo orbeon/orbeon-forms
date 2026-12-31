@@ -760,6 +760,7 @@
     <property as="xs:string"  name="oxf.fr.detail.hint.appearance.orbeon.builder"         value="full"/>
     <property as="xs:string"  name="oxf.fr.persistence.provider.orbeon.builder.form"      value="resource"/>
     <property as="xs:string"  name="oxf.fr.detail.captcha.component.orbeon.builder"       value=""/>
+    <property as="xs:string"  name="oxf.fr.detail.nonrelevant.orbeon.builder"             value="keep"/>
 
     <!-- Form Builder baseline updates, which add to the Form Runner baseline updates -->
     <property as="xs:string"  name="oxf.xforms.assets.baseline.updates.fb">
@@ -790,6 +791,7 @@
     <!-- No autosave: a draft of the configuration is never applied, and saving one runs the actions of a real save -->
     <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon.configuration"          value="0"/>
     <property as="xs:string"  name="oxf.fr.detail.captcha.component.orbeon.configuration"       value=""/>
+    <property as="xs:string"  name="oxf.fr.detail.nonrelevant.orbeon.configuration"             value="keep"/>
     <property as="xs:boolean" name="oxf.fr.navbar.revision-history.enable.orbeon.configuration" value="false"/>
     <property as="xs:boolean" name="oxf.fr.navbar.workflow-stage.enable.orbeon.configuration"   value="false"/>
     <property as="xs:boolean" name="oxf.fr.navbar.attachment-quota.enable.orbeon.configuration" value="false"/>
@@ -809,6 +811,7 @@
     <property as="xs:integer" name="oxf.fr.detail.autosave-delay.orbeon.theme-preview"          value="0"/>
     <property as="xs:string"  name="oxf.fr.detail.warn-when-data-unsafe.orbeon.theme-preview"   value="false"/>
     <property as="xs:string"  name="oxf.fr.detail.captcha.component.orbeon.theme-preview"       value=""/>
+    <property as="xs:string"  name="oxf.fr.detail.nonrelevant.orbeon.theme-preview"             value="keep"/>
     <property as="xs:boolean" name="oxf.fr.navbar.revision-history.enable.orbeon.theme-preview" value="false"/>
     <property as="xs:boolean" name="oxf.fr.navbar.workflow-stage.enable.orbeon.theme-preview"   value="false"/>
     <property as="xs:boolean" name="oxf.fr.detail.ai.enable.orbeon.theme-preview"               value="false"/>

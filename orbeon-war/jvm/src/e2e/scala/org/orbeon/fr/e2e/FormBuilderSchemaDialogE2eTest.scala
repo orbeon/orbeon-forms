@@ -4,7 +4,6 @@ import com.microsoft.playwright.Locator
 import com.microsoft.playwright.options.{FilePayload, SelectOption}
 import org.orbeon.fr.PlaywrightLocatorSupport.{assertNoXFormsErrorDialog, hasClass, switchTabbableTab, uploadMultipartPayload, waitForHidden, waitForVisible}
 import org.orbeon.fr.{AjaxServer, ClientTestSupport, FormBuilderPage, FormRunnerWindow}
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.util.StringUtils.*
 import org.scalatest.funspec.FixtureAnyFunSpecLike
 
@@ -19,7 +18,7 @@ trait FormBuilderSchemaDialogTests {
   describe("Form Builder XML Schema dialog") {
 
     it("must validate uploads, stage changes safely, and discard staged schema on Cancel") { _ =>
-      assume(Version.isPE)
+      assume(isTargetPE)
 
       withNewFormBuilderForm { window =>
         val fb         = FormBuilderPage(window)
@@ -90,7 +89,7 @@ trait FormBuilderSchemaDialogTests {
     }
 
     it("must track control type usage, warn on dangling schema types, report in Check Form, and optionally reset to String") { _ =>
-      assume(Version.isPE)
+      assume(isTargetPE)
 
       withNewFormBuilderForm { window =>
         val fb         = FormBuilderPage(window)
@@ -229,7 +228,7 @@ trait FormBuilderSchemaDialogTests {
     }
 
     it("must show and update the attached PDF Templates count badge in the toolbox") { _ =>
-      assume(Version.isPE)
+      assume(isTargetPE)
 
       withNewFormBuilderForm { window =>
         val fb         = FormBuilderPage(window)

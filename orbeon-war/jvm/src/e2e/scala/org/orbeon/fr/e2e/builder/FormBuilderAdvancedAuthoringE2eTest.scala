@@ -26,7 +26,6 @@ import org.orbeon.fr.DockerSupport.eventually
 import org.orbeon.fr.PlaywrightLocatorSupport.{assertNoXFormsErrorDialog, switchTabbableTab, waitForHidden, waitForVisible}
 import org.orbeon.fr.*
 import org.orbeon.fr.e2e.{E2eEnvironment, E2eFunSpec}
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.util.StringUtils.*
 
 import java.awt.Color
@@ -535,7 +534,7 @@ class FormBuilderAdvancedAuthoringE2eTest extends E2eFunSpec {
         fb.insertControlByTitle("Text Field")
         renameControlAndLabel(fb, cellIdx = 0, name = "trip-city", label = "Destination City")
 
-        if (Version.isPE) {
+        if (isTargetPE) {
           addFormLanguage(page, ajax, "Français")
           val fsFr = fb.openFormSettingsDialog()
           fillAndBlur(fsFr.locator("[id*='fb-title-input'] input").first(), s"Note de frais $uniqueSlug", ajax)
@@ -571,7 +570,7 @@ class FormBuilderAdvancedAuthoringE2eTest extends E2eFunSpec {
           assert(summary.rows.count() == 2, s"Expected 2 Form Builder summary rows after Duplicate, got ${summary.rows.count()}")
         }
 
-        if (Version.isPE) {
+        if (isTargetPE) {
           val (resFr, _) = navigateToXFormsPage(page, "/fr/orbeon/builder/summary?fr-language=fr")
           assert(resFr.status() == 200)
           val summaryFr = SummaryPage(FormRunnerWindow(page))

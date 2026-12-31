@@ -19,7 +19,6 @@ import org.orbeon.fr.DockerSupport.eventually
 import org.orbeon.fr.PlaywrightLocatorSupport.{assertNoXFormsErrorDialog, switchTabbableTab, waitForHidden, waitForVisible}
 import org.orbeon.fr.*
 import org.orbeon.fr.e2e.E2eFunSpec
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.util.StringUtils.*
 
 import scala.concurrent.duration.*
@@ -42,7 +41,7 @@ class FormBuilderDatabaseServiceE2eTest extends E2eFunSpec {
   describe("Form Builder Database Services & SQL Action parameter bindings") {
 
     it("authors a parameterized `sqlite` Database Service, binds form-load & value-change SQL Actions, handles rename/delete-in-use, and runs live in Form Runner") {
-      assume(Version.isPE, "Form Builder Database Services and Actions are PE features")
+      assume(isTargetPE, "Form Builder Database Services and Actions are PE features")
 
       withNewFormBuilderForm(
         appNameOpt  = Some("e2e-fb-db"),

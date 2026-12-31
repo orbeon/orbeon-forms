@@ -28,7 +28,6 @@ import org.orbeon.fr.PlaywrightLocatorSupport.{assertNoXFormsErrorDialog, waitFo
 import org.orbeon.fr.*
 import org.orbeon.fr.e2e.E2eFunSpec
 import org.orbeon.io.IOUtils.useAndClose
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.util.StringUtils.*
 
 import java.io.{ByteArrayInputStream, ByteArrayOutputStream}
@@ -179,7 +178,7 @@ class PdfAndExcelIntegrationE2eTest extends E2eFunSpec {
         assertNoXFormsErrorDialog(page)
       }
 
-      if (Version.isPE) {
+      if (isTargetPE) {
         withBrowserPage(
           credentialsOpt = Some(TestCredentials.Admin),
           viewportOpt    = Some((1440, 900)),
@@ -240,7 +239,7 @@ class PdfAndExcelIntegrationE2eTest extends E2eFunSpec {
         )
       )
 
-      if (! Version.isPE) {
+      if (! isTargetPE) {
         withBrowserPage(credentialsOpt = Some(TestCredentials.Admin), label = "excel-import-ce-404") { page =>
           val res = page.navigate(resolvedOrbeonServerUrl + "/fr/e2e-excel/allow-invalid/import")
           assert(res.status() == 404, s"Expected `/import` to return 404 on CE, got ${res.status()}")

@@ -3,21 +3,25 @@ package org.orbeon.fr
 import com.microsoft.playwright.*
 import com.microsoft.playwright.options.{ColorScheme, Cookie, SelectOption, WaitForSelectorState}
 import org.orbeon.fr.DockerSupport.{BaseDirectory, eventually, eventuallyAsTry, removeContainerByName, runContainer}
+import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.externalcontext.Credentials
 import org.orbeon.oxf.util.StringUtils.*
 import org.scalatest.Suite
 
-import java.io.File
-import java.net.{HttpCookie, URI}
+import java.io.{BufferedInputStream, File, InputStream}
+import java.net.{HttpCookie, URI, URLClassLoader}
 import java.net.http.{HttpClient, HttpRequest, HttpResponse}
 import java.nio.file.{Files, Path, Paths, StandardCopyOption}
 import java.nio.file.attribute.PosixFilePermissions
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Comparator
+import java.util.zip.{ZipException, ZipFile, ZipInputStream}
+import scala.collection.mutable
 import scala.concurrent.duration.*
 import scala.jdk.CollectionConverters.*
 import scala.jdk.OptionConverters.*
-import scala.util.Try
+import scala.util.{Try, Using}
 import scala.util.control.NonFatal
 
 
@@ -178,8 +182,26 @@ object PlaywrightRuntimeConfig {
 
   import Private.*
 
+  case class ResolvedWebapp(
+    webappDir       : Path,
+    temporaryRootOpt: Option[Path],
+    buildInfoOpt    : Option[(String, String)]
+  )
+
+  val DefaultLocalWebappDir: Path =
+    Paths.get(BaseDirectory, "orbeon-war", "jvm", "target", "webapp")
+
   def externalServerUrlOpt: Option[String] =
     propOrEnv("orbeon.test.external-url", "ORBEON_TEST_EXTERNAL_URL")
+
+  def externalWarPathOpt: Option[String] =
+    propOrEnv("orbeon.test.war", "ORBEON_TEST_WAR")
+
+  def validateTargetConfig(): Unit =
+    if (externalServerUrlOpt.isDefined && externalWarPathOpt.isDefined)
+      throw new IllegalArgumentException(
+        "Cannot set both `orbeon.test.external-url` (`ORBEON_TEST_EXTERNAL_URL`) and `orbeon.test.war` (`ORBEON_TEST_WAR`)"
+      )
 
   def browserName: String =
     propOrEnv("orbeon.test.browser", "ORBEON_TEST_BROWSER").map(_.toLowerCase).getOrElse("chromium")
@@ -226,8 +248,206 @@ object PlaywrightRuntimeConfig {
     }
   }
 
-  def createIsolatedSqliteCopyIfPresent(): Option[Path] = {
-    val sourceSqlite = Paths.get(BaseDirectory, "orbeon-war", "jvm", "target", "webapp", "WEB-INF", "orbeon-demo.sqlite")
+  def acquireResolvedWebapp(): ResolvedWebapp = synchronized {
+    validateTargetConfig()
+
+    externalWarPathOpt match {
+      case None =>
+        ResolvedWebapp(
+          webappDir        = DefaultLocalWebappDir,
+          temporaryRootOpt = None,
+          buildInfoOpt     = None
+        )
+      case Some(rawPath) =>
+        val inputPath   = resolveInputPath(rawPath)
+        val fingerprint = pathFingerprint(inputPath)
+        cachedExternalWebappOpt match {
+          case Some((cachedKey, resolved))
+              if cachedKey == (inputPath -> fingerprint) && Files.isDirectory(resolved.webappDir) =>
+            resolved
+          case _ =>
+            cleanupExtractedWebapp()
+            registerShutdownHookOnce()
+            val resolved    = resolveOrExtractWebapp(inputPath)
+            val versionDesc =
+              resolved.buildInfoOpt
+                .map { case (ver, ed) => s"Orbeon Forms $ver $ed" }
+                .getOrElse("unknown version/edition")
+            println(
+              s"[Playwright E2E] Using external webapp from `$inputPath` -> `${resolved.webappDir}` ($versionDesc)"
+            )
+            cachedExternalWebappOpt = Some((inputPath -> fingerprint) -> resolved)
+            resolved
+        }
+    }
+  }
+
+  def acquireWebappDir(): Path =
+    acquireResolvedWebapp().webappDir
+
+  def cleanupExtractedWebapp(): Unit = synchronized {
+    cachedExternalWebappOpt =
+      cachedExternalWebappOpt.flatMap { case entry @ (_, resolved) =>
+        resolved.temporaryRootOpt match {
+          case Some(tempRoot) =>
+            deleteRecursivelyQuietly(tempRoot)
+            Option.when(Files.exists(tempRoot))(entry)
+          case None =>
+            None
+        }
+      }
+    cachedExternalUrlEditionByUrl.clear()
+  }
+
+  def isTargetPE(serverUrl: String): Boolean = synchronized {
+    validateTargetConfig()
+
+    if (externalWarPathOpt.isDefined)
+      acquireResolvedWebapp().buildInfoOpt.map(_._2.equalsIgnoreCase("PE")).getOrElse(Version.isPE)
+    else if (externalServerUrlOpt.isDefined)
+      cachedExternalUrlEditionByUrl.getOrElseUpdate(serverUrl, probeServerIsPe(serverUrl))
+    else
+      Version.isPE
+  }
+
+  def resolveOrExtractWebapp(inputPath: Path): ResolvedWebapp = {
+    if (! Files.exists(inputPath))
+      throw new IllegalArgumentException(
+        s"Configured `orbeon.test.war` (`ORBEON_TEST_WAR`) path does not exist: `$inputPath`"
+      )
+
+    if (Files.isDirectory(inputPath)) {
+      val normalizedDir = inputPath.toAbsolutePath.normalize()
+      val webXml        = normalizedDir.resolve("WEB-INF").resolve("web.xml")
+      if (! Files.isRegularFile(webXml))
+        throw new IllegalArgumentException(
+          s"Directory `$normalizedDir` is not an exploded Orbeon WAR (`WEB-INF/web.xml` not found)"
+        )
+      if (normalizedDir.toString.exists(_.isWhitespace))
+        throw new IllegalArgumentException(
+          s"Exploded webapp directory path `$normalizedDir` must not contain whitespace (pass a `.war` or `.zip` archive instead, or move the directory to a path without spaces)"
+        )
+      ensureTestResourceMountDirs(normalizedDir)
+      ResolvedWebapp(
+        webappDir        = normalizedDir,
+        temporaryRootOpt = None,
+        buildInfoOpt     = detectWebappBuildInfoOpt(normalizedDir)
+      )
+    } else if (Files.isRegularFile(inputPath)) {
+      try {
+        Using.resource(new ZipFile(inputPath.toFile)) { zipFile =>
+          val entries = zipFile.entries().asScala.toList
+          val hasRootWebXml =
+            entries.exists(e => ! e.isDirectory && e.getName.replace('\\', '/') == "WEB-INF/web.xml")
+
+          if (hasRootWebXml) {
+            extractIntoTempWebappDir { tempDir =>
+              entries.foreach { entry =>
+                extractZipEntry(tempDir, entry.getName, entry.isDirectory)(zipFile.getInputStream(entry))
+              }
+            }
+          } else {
+            val nestedWarEntryOpt =
+              entries.find { e =>
+                ! e.isDirectory && {
+                  val normalized = e.getName.replace('\\', '/')
+                  normalized == "orbeon.war" || normalized.endsWith("/orbeon.war")
+                }
+              }
+
+            nestedWarEntryOpt match {
+              case Some(warEntry) =>
+                extractIntoTempWebappDir { tempDir =>
+                  Using.resource(new ZipInputStream(new BufferedInputStream(zipFile.getInputStream(warEntry)))) { zis =>
+                    Iterator.continually(zis.getNextEntry).takeWhile(_ ne null).foreach { innerEntry =>
+                      try {
+                        extractZipStreamEntry(tempDir, innerEntry.getName, innerEntry.isDirectory, zis)
+                      } finally {
+                        zis.closeEntry()
+                      }
+                    }
+                  }
+                }
+              case None =>
+                throw new IllegalArgumentException(
+                  s"Archive `$inputPath` is neither an Orbeon WAR (`WEB-INF/web.xml` missing) nor a distribution ZIP containing `orbeon.war`"
+                )
+            }
+          }
+        }
+      } catch {
+        case e: ZipException =>
+          throw new IllegalArgumentException(s"File `$inputPath` is not a valid `.war` or `.zip` archive", e)
+      }
+    } else {
+      throw new IllegalArgumentException(
+        s"Configured `orbeon.test.war` (`ORBEON_TEST_WAR`) path is neither a regular file nor a directory: `$inputPath`"
+      )
+    }
+  }
+
+  def detectWebappBuildInfoOpt(webappDir: Path): Option[(String, String)] = {
+    val libDir = webappDir.resolve("WEB-INF").resolve("lib")
+    if (! Files.isDirectory(libDir))
+      None
+    else {
+      val directCoreJar = libDir.resolve("orbeon-core.jar")
+      val coreJarOpt =
+        if (Files.isRegularFile(directCoreJar))
+          Some(directCoreJar)
+        else
+          Try {
+            Using.resource(Files.list(libDir)) { stream =>
+              stream.iterator().asScala.find { p =>
+                val name = p.getFileName.toString
+                Files.isRegularFile(p) && name.startsWith("orbeon-core_") && name.endsWith(".jar")
+              }
+            }
+          }.toOption.flatten
+
+      coreJarOpt.flatMap { coreJar =>
+        val fromBuildInfoOpt =
+          Try {
+            Using.resource(
+              new URLClassLoader(Array(coreJar.toUri.toURL), getClass.getClassLoader) {
+                override protected def loadClass(name: String, resolve: Boolean): Class[?] =
+                  if (name == "org.orbeon.oxf.common.BuildInfo" || name.startsWith("org.orbeon.oxf.common.BuildInfo$"))
+                    getClassLoadingLock(name).synchronized {
+                      val c = Option(findLoadedClass(name)).getOrElse(findClass(name))
+                      if (resolve)
+                        resolveClass(c)
+                      c
+                    }
+                  else
+                    super.loadClass(name, resolve)
+              }
+            ) { cl =>
+              val cls     = cl.loadClass("org.orbeon.oxf.common.BuildInfo$")
+              val module  = cls.getField("MODULE$").get(null)
+              val version = cls.getMethod("orbeonVersion").invoke(module).asInstanceOf[String]
+              val edition = cls.getMethod("orbeonEdition").invoke(module).asInstanceOf[String]
+              (version, edition)
+            }
+          }.toOption
+
+        fromBuildInfoOpt.orElse {
+          Try {
+            Using.resource(new ZipFile(coreJar.toFile)) { jarZip =>
+              if (jarZip.getEntry("org/orbeon/oxf/common/PEVersion.class") ne null)
+                Some(("unknown", "PE"))
+              else if (jarZip.getEntry("org/orbeon/oxf/common/CEVersion.class") ne null)
+                Some(("unknown", "CE"))
+              else
+                None
+            }
+          }.toOption.flatten
+        }
+      }
+    }
+  }
+
+  def createIsolatedSqliteCopyIfPresent(webappDir: Path = acquireWebappDir()): Option[Path] = {
+    val sourceSqlite = webappDir.resolve("WEB-INF").resolve("orbeon-demo.sqlite")
     if (Files.exists(sourceSqlite)) {
       val tempDir    = Files.createTempDirectory("orbeon-playwright-sqlite-")
       val tempSqlite = tempDir.resolve("orbeon-demo.sqlite")
@@ -246,9 +466,161 @@ object PlaywrightRuntimeConfig {
       Option(sqlitePath.getParent).foreach(dir => Try(Files.deleteIfExists(dir)))
     }
 
+  // Retry briefly because Docker Desktop's virtiofs can hold child bind-mount directories
+  // (`WEB-INF/test-resources/{forms,config}`) busy for ~50-200 ms after `docker rm -f` completes.
+  private[fr] def deleteRecursivelyQuietly(root: Path): Unit =
+    if (root ne null) {
+      var remainingAttempts = 30
+      while (remainingAttempts > 0 && Files.exists(root)) {
+        Try {
+          Using.resource(Files.walk(root)) { stream =>
+            stream
+              .sorted(Comparator.reverseOrder[Path]())
+              .iterator()
+              .asScala
+              .foreach(p => Try(Files.deleteIfExists(p)))
+          }
+        }
+        remainingAttempts -= 1
+        if (remainingAttempts > 0 && Files.exists(root))
+          Try(Thread.sleep(100L))
+      }
+    }
+
   private object Private {
+
+    var shutdownHookRegistered  = false
+    var cachedExternalWebappOpt : Option[((Path, (Long, Long)), ResolvedWebapp)] = None
+    val cachedExternalUrlEditionByUrl: mutable.Map[String, Boolean]              = mutable.Map.empty
+
     def propOrEnv(propName: String, envName: String): Option[String] =
       sys.props.get(propName).orElse(sys.env.get(envName)).flatMap(_.trimAllToOpt)
+
+    def registerShutdownHookOnce(): Unit =
+      if (! shutdownHookRegistered) {
+        Runtime.getRuntime.addShutdownHook(
+          new Thread(() => cleanupExtractedWebapp(), "orbeon-playwright-webapp-cleanup")
+        )
+        shutdownHookRegistered = true
+      }
+
+    def resolveInputPath(rawPath: String): Path = {
+      val expanded =
+        if (rawPath == "~")
+          Paths.get(System.getProperty("user.home"))
+        else if (rawPath.startsWith("~/") || rawPath.startsWith("~\\"))
+          Paths.get(System.getProperty("user.home")).resolve(rawPath.substring(2))
+        else
+          Paths.get(rawPath)
+
+      if (expanded.isAbsolute)
+        expanded.normalize()
+      else {
+        val fromBase = Paths.get(BaseDirectory).resolve(expanded).normalize()
+        if (Files.exists(fromBase))
+          fromBase
+        else
+          expanded.toAbsolutePath.normalize()
+      }
+    }
+
+    def pathFingerprint(path: Path): (Long, Long) =
+      if (Files.isRegularFile(path)) {
+        val mtime = Try(Files.getLastModifiedTime(path).toMillis).getOrElse(0L)
+        val size  = Try(Files.size(path)).getOrElse(0L)
+        (mtime, size)
+      } else {
+        val webXmlMtime  = Try(Files.getLastModifiedTime(path.resolve("WEB-INF").resolve("web.xml")).toMillis).getOrElse(0L)
+        val coreJarMtime = Try(Files.getLastModifiedTime(path.resolve("WEB-INF").resolve("lib").resolve("orbeon-core.jar")).toMillis).getOrElse(0L)
+        (webXmlMtime, coreJarMtime)
+      }
+
+    def resolveZipEntryTarget(destRoot: Path, rawEntryName: String): Path = {
+      val sanitized = rawEntryName.replace('\\', '/')
+      val target    = destRoot.resolve(sanitized).normalize()
+      if (! target.startsWith(destRoot))
+        throw new IllegalArgumentException(s"Refusing to extract zip entry outside target directory: `$rawEntryName`")
+      target
+    }
+
+    def extractZipEntry(destRoot: Path, rawEntryName: String, isDirectory: Boolean)(openStream: => InputStream): Unit =
+      if (rawEntryName.nonEmpty) {
+        val target = resolveZipEntryTarget(destRoot, rawEntryName)
+        if (isDirectory)
+          Files.createDirectories(target)
+        else {
+          Option(target.getParent).foreach(p => Files.createDirectories(p))
+          Using.resource(openStream) { in =>
+            Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING)
+          }
+        }
+      }
+
+    def extractZipStreamEntry(destRoot: Path, rawEntryName: String, isDirectory: Boolean, zis: ZipInputStream): Unit =
+      if (rawEntryName.nonEmpty) {
+        val target = resolveZipEntryTarget(destRoot, rawEntryName)
+        if (isDirectory)
+          Files.createDirectories(target)
+        else {
+          Option(target.getParent).foreach(p => Files.createDirectories(p))
+          Files.copy(zis, target, StandardCopyOption.REPLACE_EXISTING)
+        }
+      }
+
+    def ensureTestResourceMountDirs(webappDir: Path): Unit = {
+      Try(Files.createDirectories(webappDir.resolve("WEB-INF").resolve("test-resources").resolve("forms")))
+      Try(Files.createDirectories(webappDir.resolve("WEB-INF").resolve("test-resources").resolve("config")))
+    }
+
+    def applyReadablePermissionsRecursively(root: Path): Unit = {
+      val dirPerms  = PosixFilePermissions.fromString("rwxr-xr-x")
+      val filePerms = PosixFilePermissions.fromString("rw-r--r--")
+      Try {
+        Using.resource(Files.walk(root)) { stream =>
+          stream.iterator().asScala.foreach { p =>
+            if (Files.isDirectory(p))
+              Try(Files.setPosixFilePermissions(p, dirPerms))
+            else if (Files.isRegularFile(p))
+              Try(Files.setPosixFilePermissions(p, filePerms))
+          }
+        }
+      }
+      Try(Files.setPosixFilePermissions(root, PosixFilePermissions.fromString("rwxrwxrwx")))
+    }
+
+    def extractIntoTempWebappDir(extract: Path => Unit): ResolvedWebapp = {
+      val tempDir = Files.createTempDirectory("orbeon-playwright-webapp-").toAbsolutePath.normalize()
+      try {
+        extract(tempDir)
+        if (! Files.isRegularFile(tempDir.resolve("WEB-INF").resolve("web.xml")))
+          throw new IllegalArgumentException(s"Extracted archive did not contain `WEB-INF/web.xml`")
+        ensureTestResourceMountDirs(tempDir)
+        applyReadablePermissionsRecursively(tempDir)
+        ResolvedWebapp(
+          webappDir        = tempDir,
+          temporaryRootOpt = Some(tempDir),
+          buildInfoOpt     = detectWebappBuildInfoOpt(tempDir)
+        )
+      } catch {
+        case NonFatal(t) =>
+          deleteRecursivelyQuietly(tempDir)
+          throw t
+      }
+    }
+
+    def probeServerIsPe(serverUrl: String): Boolean =
+      Try {
+        val client = HttpClient.newBuilder()
+          .connectTimeout(java.time.Duration.ofSeconds(15))
+          .build()
+        val request = HttpRequest.newBuilder()
+          .uri(URI.create(s"$serverUrl/fr/console"))
+          .timeout(java.time.Duration.ofSeconds(15))
+          .GET()
+          .build()
+        val response = client.send(request, HttpResponse.BodyHandlers.discarding())
+        response.statusCode() != 404
+      }.getOrElse(Version.isPE)
   }
 }
 
@@ -279,6 +651,9 @@ trait ClientTestSupport {
 
   def resolvedOrbeonServerUrl: String =
     externalServerUrlOpt.getOrElse(s"http://localhost:$defaultLocalServerPort/orbeon")
+
+  def isTargetPE: Boolean =
+    PlaywrightRuntimeConfig.isTargetPE(resolvedOrbeonServerUrl)
 
   protected def sharedBrowserOpt: Option[Browser] = None
 
@@ -517,10 +892,11 @@ trait ClientTestSupport {
     configDirectory  : String,
     isolateSqlite    : Boolean = true
   ): Try[List[String]] = {
+    val webappDir = PlaywrightRuntimeConfig.acquireWebappDir()
 
     val sqliteMountList =
       if (isolateSqlite) {
-        val copiedOpt = PlaywrightRuntimeConfig.createIsolatedSqliteCopyIfPresent()
+        val copiedOpt = PlaywrightRuntimeConfig.createIsolatedSqliteCopyIfPresent(webappDir)
         copiedOpt.foreach(p => isolatedSqlitePaths = p :: isolatedSqlitePaths)
         copiedOpt.toList.map { tempSqlite =>
           mount(tempSqlite.toAbsolutePath.toString, s"$ImageTomcatDir/webapps/orbeon/WEB-INF/orbeon-demo.sqlite", ro = false)
@@ -531,7 +907,7 @@ trait ClientTestSupport {
 
     val mounts =
       List(
-        mount(s"$$BASE_DIRECTORY/orbeon-war/jvm/target/webapp"                       , s"$ImageTomcatDir/webapps/orbeon", ro = false),
+        mount(webappDir.toAbsolutePath.toString                                      , s"$ImageTomcatDir/webapps/orbeon", ro = false),
         mount(s"$$BASE_DIRECTORY/orbeon-war/jvm/src/test/resources/tomcat/orbeon.xml", s"$ImageTomcatDir/conf/Catalina/localhost/orbeon.xml"),
         mount(s"$LocalOrbeonResourcesDir/forms"                                      , s"$ImageTomcatDir/webapps/orbeon/WEB-INF/test-resources/forms"),
         mount(s"$LocalOrbeonResourcesDir/$configDirectory"                           , s"$ImageTomcatDir/webapps/orbeon/WEB-INF/test-resources/config"),

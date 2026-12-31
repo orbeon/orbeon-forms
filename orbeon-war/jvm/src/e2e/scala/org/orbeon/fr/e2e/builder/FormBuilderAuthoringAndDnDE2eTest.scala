@@ -19,7 +19,6 @@ import org.orbeon.fr.DockerSupport.eventually
 import org.orbeon.fr.PlaywrightLocatorSupport.{assertNoXFormsErrorDialog, hasClass, switchTabbableTab, waitForHidden, waitForVisible}
 import org.orbeon.fr.{FormBuilderPage, PlaywrightLocatorSupport, SelectPickerSupport}
 import org.orbeon.fr.e2e.E2eFunSpec
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.util.StringUtils.*
 
 import scala.concurrent.duration.*
@@ -338,7 +337,7 @@ class FormBuilderAuthoringAndDnDE2eTest extends E2eFunSpec {
         }
 
         // 4. Control Overview dialog (#4573): PE opens `dialog.fb-dialog-controls`, CE opens `#fb-pe-dialog`
-        if (Version.isPE) {
+        if (isTargetPE) {
           val overviewDialog = fb.openControlOverviewDialog()
 
           // Filter to `Unnamed` (`control-2` has label "Internal Notes" and default name `control-2`)

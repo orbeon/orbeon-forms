@@ -19,7 +19,6 @@ import org.orbeon.fr.DockerSupport.eventually
 import org.orbeon.fr.PlaywrightLocatorSupport.{assertNoXFormsErrorDialog, switchTabbableTab, waitForHidden, waitForVisible}
 import org.orbeon.fr.{AjaxServer, FormBuilderPage, FormRunnerPage, FormRunnerWindow, PlaywrightLocatorSupport, SelectPickerSupport}
 import org.orbeon.fr.e2e.{E2eEnvironment, E2eFunSpec}
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.util.StringUtils.*
 
 import scala.concurrent.duration.*
@@ -161,7 +160,7 @@ class FormBuilderCopyPasteAndI18nE2eTest extends E2eFunSpec {
     }
 
     it("adds, switches, and removes form languages in Form Builder and falls back cleanly for a non-standard single-language form (#1223)") {
-      if (! Version.isPE) {
+      if (! isTargetPE) {
         withNewFormBuilderForm(
           appNameOpt  = Some("e2e-fb-i18n"),
           formNameOpt = Some("ce-lang-gating"),

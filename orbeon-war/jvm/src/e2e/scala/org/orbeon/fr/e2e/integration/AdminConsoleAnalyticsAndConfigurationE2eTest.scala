@@ -19,7 +19,6 @@ import org.orbeon.fr.DockerSupport.eventually
 import org.orbeon.fr.PlaywrightLocatorSupport.{assertNoXFormsErrorDialog, hasClass, waitForHidden, waitForVisible}
 import org.orbeon.fr.*
 import org.orbeon.fr.e2e.E2eFunSpec
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.externalcontext.Credentials
 import org.orbeon.oxf.util.StringUtils.*
 
@@ -183,7 +182,7 @@ class AdminConsoleAnalyticsAndConfigurationE2eTest extends E2eFunSpec {
     }
 
     it("tracks live submissions on `/fr/analytics`, filters by app & form via `:popover-open` pickers, and enforces app-scoped analytics roles") {
-      if (Version.isPE) {
+      if (isTargetPE) {
         RestSeedSupport.publishFormDefinition(
           serverUrl = resolvedOrbeonServerUrl,
           app       = "e2e-analytics",
@@ -431,7 +430,7 @@ class AdminConsoleAnalyticsAndConfigurationE2eTest extends E2eFunSpec {
         ("GET", "/fr/orbeon/configuration/new"),
         ("GET", "/fr/orbeon/theme-preview/new"),
         ("GET", "/fr/admin")
-      ) ++ (if (Version.isPE) List(("GET", "/fr/console"), ("GET", "/fr/analytics")) else Nil)
+      ) ++ (if (isTargetPE) List(("GET", "/fr/console"), ("GET", "/fr/analytics")) else Nil)
 
       for ((method, path) <- protectedPages) {
         val status = httpStatus(method, path, credentialsOpt = None)
@@ -442,7 +441,7 @@ class AdminConsoleAnalyticsAndConfigurationE2eTest extends E2eFunSpec {
       //    denied on Forms Admin / Console / Analytics, and exposes only Configuration in `.fr-admin-nav` on `/fr/forms`
       val configOnlyCreds = TestCredentials(username = "alice-config", roles = List("orbeon-configuration"))
       assert(httpStatus("GET", "/fr/admin", Some(configOnlyCreds)) == 403)
-      if (Version.isPE) {
+      if (isTargetPE) {
         assert(httpStatus("GET", "/fr/analytics", Some(configOnlyCreds)) == 403)
         assert(httpStatus("GET", "/fr/console",   Some(configOnlyCreds)) == 403)
       }
@@ -472,7 +471,7 @@ class AdminConsoleAnalyticsAndConfigurationE2eTest extends E2eFunSpec {
       //    and exposes only Forms Admin in `.fr-admin-nav` on `/fr/forms`
       val formsAdminOnlyCreds = TestCredentials(username = "bob-forms-admin", roles = List("orbeon-forms-admin"))
       assert(httpStatus("GET", "/fr/orbeon/configuration/new", Some(formsAdminOnlyCreds)) == 403)
-      if (Version.isPE) {
+      if (isTargetPE) {
         assert(httpStatus("GET", "/fr/analytics", Some(formsAdminOnlyCreds)) == 403)
         assert(httpStatus("GET", "/fr/console",   Some(formsAdminOnlyCreds)) == 403)
       }
@@ -494,7 +493,7 @@ class AdminConsoleAnalyticsAndConfigurationE2eTest extends E2eFunSpec {
       }
 
       // 4. Console-only role (`oxf.fr.console.roles`, PE) exposes only System Console in `.fr-admin-nav` on `/fr/forms`
-      if (Version.isPE) {
+      if (isTargetPE) {
         val consoleOnlyCreds = TestCredentials(username = "ops-console-only", roles = List("orbeon-console"))
         assert(httpStatus("GET", "/fr/analytics", Some(consoleOnlyCreds)) == 403)
         withBrowserPage(
@@ -527,7 +526,7 @@ class AdminConsoleAnalyticsAndConfigurationE2eTest extends E2eFunSpec {
       }
 
       val (singleRoleCreds, expectedHref) =
-        if (Version.isPE)
+        if (isTargetPE)
           (TestCredentials(username = "dana-analyst", roles = List("orbeon-analytics")), "/fr/analytics")
         else
           (formsAdminOnlyCreds, "/fr/admin")
@@ -639,7 +638,7 @@ class AdminConsoleAnalyticsAndConfigurationE2eTest extends E2eFunSpec {
 
     private val AllAdminNavHrefs: List[String] =
       List("/fr/admin", "/fr/orbeon/configuration/new") ++
-        (if (Version.isPE) List("/fr/analytics", "/fr/console") else Nil)
+        (if (isTargetPE) List("/fr/analytics", "/fr/console") else Nil)
 
     def assertAdminNavVisibleItems(page: Page, expectedHrefSubstrings: Set[String]): Unit = {
       val nav = page.locator(".fr-admin-nav").first()

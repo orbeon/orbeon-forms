@@ -18,7 +18,6 @@ import org.orbeon.fr.DockerSupport.eventually
 import org.orbeon.fr.PlaywrightLocatorSupport.{assertNoXFormsErrorDialog, hasClass, waitForVisible}
 import org.orbeon.fr.*
 import org.orbeon.fr.e2e.E2eFunSpec
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.util.StringUtils.*
 
 import java.net.URI
@@ -48,7 +47,7 @@ class AdminPagesModernControlsAndEmbeddingE2eTest extends E2eFunSpec {
       withBrowserPage(credentialsOpt = Some(TestCredentials.User), label = "admin-uis-denied-user") { userPage =>
         assert(userPage.navigate(resolvedOrbeonServerUrl + "/fr/console").status() == 403)
         assert(userPage.navigate(resolvedOrbeonServerUrl + "/fr/orbeon/configuration/new").status() == 403)
-        if (Version.isPE)
+        if (isTargetPE)
           assert(userPage.navigate(resolvedOrbeonServerUrl + "/fr/analytics").status() == 403)
       }
 
@@ -97,7 +96,7 @@ class AdminPagesModernControlsAndEmbeddingE2eTest extends E2eFunSpec {
       }
 
       // 3. `/fr/analytics` on PE with dedicated `orbeon-analytics` role (blocked on `/fr/console` & `/fr/admin`)
-      if (Version.isPE) {
+      if (isTargetPE) {
         val analyticsCreds = TestCredentials(username = "bi-analyst", roles = List("orbeon-analytics"))
         withBrowserPage(
           credentialsOpt = Some(analyticsCreds),
@@ -330,7 +329,7 @@ class AdminPagesModernControlsAndEmbeddingE2eTest extends E2eFunSpec {
         frPage.clickProcessButtonByClass("fr-save-final-button")
         xf.ajaxServer.waitForAllEventsProcessed()
 
-        if (Version.isPE) {
+        if (isTargetPE) {
           // Dismiss any transient top-right save toast so it does not overlap the Revision History drawer
           val toastClose = page.locator(".fr-messages .toast button:visible, .fr-messages button.btn-close:visible")
           if (toastClose.count() > 0)

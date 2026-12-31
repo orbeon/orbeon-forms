@@ -10,6 +10,14 @@ object DemoSqliteDatabaseGenerator extends CachedGenerator {
 
   override val generateOnlyWhenPackaging: Boolean = false
 
+  override def skipGeneration(state: State): Boolean =
+    List(
+      "orbeon.test.external-url" -> "ORBEON_TEST_EXTERNAL_URL",
+      "orbeon.test.war"          -> "ORBEON_TEST_WAR"
+    ).exists { case (prop, env) =>
+      sys.props.get(prop).orElse(sys.env.get(env)).exists(_.trim.nonEmpty)
+    }
+
   override val runnerProject: ProjectReference = LocalProject("demoSqliteDatabase")
 
   override def inputFiles(generatorContext: GeneratorContext): Set[File] =

@@ -40,7 +40,6 @@ import org.orbeon.fr.PlaywrightLocatorSupport.{
 import org.orbeon.fr.*
 import org.orbeon.fr.e2e.{E2eEnvironment, E2eFunSpec}
 import org.orbeon.io.IOUtils.useAndClose
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.util.StringUtils.*
 
 import java.io.{ByteArrayInputStream, ByteArrayOutputStream, InputStream}
@@ -78,7 +77,7 @@ class RenderedFormatsAndExcelVariantsE2eTest extends E2eFunSpec {
         xhtml     = AutoTiffEmailFormXhtml
       )
 
-      if (! Version.isPE) {
+      if (! isTargetPE) {
         withBrowserPage(credentialsOpt = Some(TestCredentials.Admin), label = "tiff-hidden-on-ce") { page =>
           val (res, _) = navigateToXFormsPage(page, "/fr/e2e-tiff/auto-tiff/new")
           assert(res.status() == 200)
@@ -202,7 +201,7 @@ class RenderedFormatsAndExcelVariantsE2eTest extends E2eFunSpec {
     }
 
     it("selects named/localized PDF templates (`en`/`fr` & `send(content = 'pdf', pdf-template-name = 'advanced')`), renders PDF from Summary, and switches Summary form versions") {
-      assume(Version.isPE, "PDF templates and form-definition versioning require PE")
+      assume(isTargetPE, "PDF templates and form-definition versioning require PE")
 
       val standardEnBytes = createAcroFormPdfTemplateBytes("PDF_MARKER_STANDARD_EN", "main-section$applicant-name", landscape = false)
       val standardFrBytes = createAcroFormPdfTemplateBytes("PDF_MARKER_STANDARD_FR", "main-section$applicant-name", landscape = false)
@@ -531,7 +530,7 @@ class RenderedFormatsAndExcelVariantsE2eTest extends E2eFunSpec {
         assertNoXFormsErrorDialog(page)
       }
 
-      if (Version.isPE) {
+      if (isTargetPE) {
         // 3a. Named Ranges `.xlsx` round-trip Import (`?allowed-formats=excel-named-ranges` -> Validate -> Review Data -> Save)
         val populatedNamedRangesXlsx = populateNamedRangesWorkbook(
           templateBytes = blankTemplateXlsxBytes,

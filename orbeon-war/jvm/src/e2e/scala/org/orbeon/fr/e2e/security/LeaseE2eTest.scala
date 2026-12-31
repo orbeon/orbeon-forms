@@ -17,7 +17,6 @@ import org.orbeon.fr.DockerSupport.eventually
 import org.orbeon.fr.RestSeedSupport.{SeedField, SeedSection}
 import org.orbeon.fr.{FormRunnerPage, FormRunnerWindow, PlaywrightLocatorSupport, RestSeedSupport, TestCredentials}
 import org.orbeon.fr.e2e.E2eFunSpec
-import org.orbeon.oxf.common.Version
 
 import java.time.Instant
 import scala.concurrent.duration.*
@@ -30,7 +29,7 @@ class LeaseE2eTest extends E2eFunSpec {
   describe("Form Runner edit leases (PE)") {
 
     it("enforces multi-user lease contention, `manager` role duration override, relinquish/acquire handoff, and read-only view fallback") {
-      assume(Version.isPE, "Edit leases require Orbeon Forms PE")
+      assume(isTargetPE, "Edit leases require Orbeon Forms PE")
 
       RestSeedSupport.publishFormDefinition(
         serverUrl = resolvedOrbeonServerUrl,
@@ -137,7 +136,7 @@ class LeaseE2eTest extends E2eFunSpec {
     }
 
     it("auto-renews the lease upon field edits past `renew-threshold` and prompts with the renewal dialog on expiring leases") {
-      assume(Version.isPE, "Edit leases require Orbeon Forms PE")
+      assume(isTargetPE, "Edit leases require Orbeon Forms PE")
 
       RestSeedSupport.publishFormDefinition(
         serverUrl = resolvedOrbeonServerUrl,

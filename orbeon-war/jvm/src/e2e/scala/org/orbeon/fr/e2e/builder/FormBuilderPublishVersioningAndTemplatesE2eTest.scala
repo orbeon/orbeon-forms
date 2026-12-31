@@ -19,7 +19,6 @@ import org.orbeon.fr.DockerSupport.eventually
 import org.orbeon.fr.PlaywrightLocatorSupport.{assertNoXFormsErrorDialog, switchTabbableTab, uploadMultipartPayload, waitForHidden, waitForVisible}
 import org.orbeon.fr.{AjaxServer, FormBuilderPage, FormRunnerPage, FormRunnerWindow, PlaywrightLocatorSupport, SelectPickerSupport, TestCredentials}
 import org.orbeon.fr.e2e.E2eFunSpec
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.util.StringUtils.*
 
 import java.net.URI
@@ -51,7 +50,7 @@ class FormBuilderPublishVersioningAndTemplatesE2eTest extends E2eFunSpec {
         val ajax = fb.ajaxServer
         PlaywrightLocatorSupport.suppressBeforeUnload(page)
 
-        if (Version.isPE) {
+        if (isTargetPE) {
           fb.switchToolboxTab("Advanced")
           val schemaDialog = fb.openSchemaDialog()
           val payload      = new FilePayload("order.xsd", "application/xml", OrderSchemaXml.getBytes(StandardCharsets.UTF_8))
@@ -81,7 +80,7 @@ class FormBuilderPublishVersioningAndTemplatesE2eTest extends E2eFunSpec {
           .click()
         ajax.waitForAllEventsProcessed()
 
-        if (Version.isPE) {
+        if (isTargetPE) {
           val schemaSelect = waitForVisible(csOrder.locator("select:has(option:has-text('ord:order-code'))").first())
           schemaSelect.focus()
           schemaSelect.selectOption(new SelectOption().setLabel("ord:order-code"))
@@ -106,7 +105,7 @@ class FormBuilderPublishVersioningAndTemplatesE2eTest extends E2eFunSpec {
         val frPage = new FormRunnerPage(FormRunnerWindow(page))
         PlaywrightLocatorSupport.suppressBeforeUnload(page)
 
-        if (Version.isPE) {
+        if (isTargetPE) {
           frPage.fillInput("order-code", "invalid-format")
           frPage.clickProcessButtonByClass("fr-save-final-button")
           val blockedDlg = waitForVisible(page.locator("dialog#fr-validation-dialog[open]"))
@@ -170,7 +169,7 @@ class FormBuilderPublishVersioningAndTemplatesE2eTest extends E2eFunSpec {
 
       // 5. Simple Data Migration on overwrite: overwrite version 1 with the expanded definition (containing `v2-notes`)
       //    and verify existing `v1DocId` loads, migrates `v2-notes` into its data, and saves cleanly!
-      if (Version.isPE) {
+      if (isTargetPE) {
         withBrowserPage(
           credentialsOpt = Some(TestCredentials.Admin),
           viewportOpt    = Some((1440, 900)),
@@ -204,7 +203,7 @@ class FormBuilderPublishVersioningAndTemplatesE2eTest extends E2eFunSpec {
     }
 
     it("creates and tests an HTTP Service, binds request/response & dynamic itemset in Actions, renames the service, warns on delete-in-use, and runs in Form Runner") {
-      assume(Version.isPE)
+      assume(isTargetPE)
 
       withNewFormBuilderForm(
         appNameOpt  = Some("e2e-fb-services"),
@@ -423,7 +422,7 @@ class FormBuilderPublishVersioningAndTemplatesE2eTest extends E2eFunSpec {
         fb.insertControlByTitle("Text Field")
         renameControlAndLabel(fb, cellIdx = repeatCellIdx, name = "phone-number", label = "Phone Number")
 
-        if (Version.isPE) {
+        if (isTargetPE) {
           page.locator("#fb-add-language button").first().click()
           ajax.waitForAllEventsProcessed()
           val addLangDlg = waitForVisible(page.locator("dialog#fb-add-language-dialog[open]"))
@@ -462,7 +461,7 @@ class FormBuilderPublishVersioningAndTemplatesE2eTest extends E2eFunSpec {
         val ajax = fb.ajaxServer
         PlaywrightLocatorSupport.suppressBeforeUnload(page)
 
-        if (Version.isPE) {
+        if (isTargetPE) {
           page.locator("#fb-add-language button").first().click()
           ajax.waitForAllEventsProcessed()
           val addLangDlg = waitForVisible(page.locator("dialog#fb-add-language-dialog[open]"))
@@ -538,7 +537,7 @@ class FormBuilderPublishVersioningAndTemplatesE2eTest extends E2eFunSpec {
         streetInput.blur()
         frPage.ajaxServer.waitForAllEventsProcessed()
 
-        if (Version.isPE) {
+        if (isTargetPE) {
           val langContainer = page.locator(".fr-language-choice").first()
           langContainer.locator(".dropdown-toggle").first().click()
           langContainer.locator(".dropdown-menu .dropdown-item button")

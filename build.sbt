@@ -385,20 +385,36 @@ def forkedEndToEndTestOptions =
     DebugEndToEndTest / javaOptions     += "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005"
   )
 
+val PlaywrightRuntimeOptionPairs: List[(String, String)] = List(
+  "orbeon.test.browser"      -> "ORBEON_TEST_BROWSER",
+  "orbeon.test.headless"     -> "ORBEON_TEST_HEADLESS",
+  "orbeon.test.slowmo"       -> "ORBEON_TEST_SLOWMO",
+  "orbeon.test.trace"        -> "ORBEON_TEST_TRACE",
+  "orbeon.test.video"        -> "ORBEON_TEST_VIDEO",
+  "orbeon.test.external-url" -> "ORBEON_TEST_EXTERNAL_URL",
+  "orbeon.test.war"          -> "ORBEON_TEST_WAR"
+)
+
+def externalPlaywrightTargetDefined(): Boolean =
+  List(
+    "orbeon.test.external-url" -> "ORBEON_TEST_EXTERNAL_URL",
+    "orbeon.test.war"          -> "ORBEON_TEST_WAR"
+  ).exists { case (prop, env) =>
+    sys.props.get(prop).orElse(sys.env.get(env)).exists(_.trim.nonEmpty)
+  }
+
 def playwrightRuntimeTestOption(): Tests.Argument = {
-  val pairs = List(
-    "orbeon.test.browser"      -> "ORBEON_TEST_BROWSER",
-    "orbeon.test.headless"     -> "ORBEON_TEST_HEADLESS",
-    "orbeon.test.slowmo"       -> "ORBEON_TEST_SLOWMO",
-    "orbeon.test.trace"        -> "ORBEON_TEST_TRACE",
-    "orbeon.test.video"        -> "ORBEON_TEST_VIDEO",
-    "orbeon.test.external-url" -> "ORBEON_TEST_EXTERNAL_URL"
-  ).map { case (p, e) => sys.props.get(p).orElse(sys.env.get(e)).map(_.trim).filter(_.nonEmpty).getOrElse("") }
+  val pairs =
+    PlaywrightRuntimeOptionPairs.map { case (p, e) =>
+      sys.props.get(p).orElse(sys.env.get(e)).map(_.trim).filter(_.nonEmpty).getOrElse("")
+    }
   val forceReplay =
-    pairs(1).equalsIgnoreCase("false") ||
+    pairs(1).equalsIgnoreCase("false")  ||
       pairs(4).equalsIgnoreCase("always") ||
       pairs(4).equalsIgnoreCase("true")   ||
-      pairs(3).equalsIgnoreCase("always")
+      pairs(3).equalsIgnoreCase("always") ||
+      pairs(5).nonEmpty                   ||
+      pairs(6).nonEmpty
   val nonce = if (forceReplay) s"-${System.currentTimeMillis()}" else ""
   Tests.Argument(TestFrameworks.ScalaTest, s"-Dorbeon.playwright.opts=${pairs.mkString("|")}$nonce")
 }
@@ -1584,12 +1600,7 @@ lazy val orbeonWarJVM = (project in file("orbeon-war/jvm"))
     }.taskValue,
 
     maybePackageWarForTests := Def.taskDyn {
-      val externalUrlOpt =
-        sys.props.get("orbeon.test.external-url")
-          .orElse(sys.env.get("ORBEON_TEST_EXTERNAL_URL"))
-          .map(_.trim)
-          .filter(_.nonEmpty)
-      if (externalUrlOpt.isDefined)
+      if (externalPlaywrightTargetDefined())
         Def.task(Def.uncached(()))
       else
         Def.task(Def.uncached { val _ = (Keys.`package`).value })

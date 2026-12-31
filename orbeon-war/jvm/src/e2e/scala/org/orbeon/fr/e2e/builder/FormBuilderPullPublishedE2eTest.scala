@@ -19,7 +19,6 @@ import org.orbeon.fr.DockerSupport.eventually
 import org.orbeon.fr.PlaywrightLocatorSupport.{assertNoXFormsErrorDialog, switchTabbableTab, waitForHidden, waitForVisible}
 import org.orbeon.fr.e2e.E2eFunSpec
 import org.orbeon.fr.{AjaxServer, FormBuilderPage, FormRunnerWindow, PlaywrightLocatorSupport, RestSeedSupport, SummaryPage, TestCredentials}
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.util.StringUtils.*
 
 import java.util.function.Consumer
@@ -93,7 +92,7 @@ class FormBuilderPullPublishedE2eTest extends E2eFunSpec {
         sourceIntakeDocId = extractIdAfter(PlaywrightLocatorSupport.waitForUrlContaining(page, "/fr/orbeon/builder/edit/"), "/edit/")
         publishCurrentForm(fb, versionLabelSubstringOpt = None, commentOpt = Some("Intake v1 with Contact Card"))
 
-        if (Version.isPE) {
+        if (isTargetPE) {
           // Add a v2-only field and publish as version 2 so multi-version pull can be exercised
           fb.selectGridCell(1)
           fb.insertControlByTitle("Text Field")
@@ -195,7 +194,7 @@ class FormBuilderPullPublishedE2eTest extends E2eFunSpec {
           assert(bodyText.contains("Applicant Name"))
           assert(bodyText.contains("Contact Email"))
         }
-        if (Version.isPE) {
+        if (isTargetPE) {
           // Pulled v1 specifically, so v2-only `Reviewer Note` must not be present
           assert(! page.locator(".fb-main-inner").innerText().contains("Reviewer Note"))
         }
@@ -278,7 +277,7 @@ class FormBuilderPullPublishedE2eTest extends E2eFunSpec {
           assert(! preselectedDialog.locator("[id$='fr-pull-confirm-button'] button").first().isDisabled)
         }
 
-        if (Version.isPE) {
+        if (isTargetPE) {
           val verSelect = waitForVisible(preselectedDialog.locator(".fr-pull-version-select select").first())
           val verLabels = verSelect.locator("option").allInnerTexts().asScala.toList.map(_.trimAllToEmpty)
           assert(verLabels.exists(_.startsWith("v2")) && verLabels.exists(_.startsWith("v1")), s"Expected v2 and v1 options, got $verLabels")
@@ -295,7 +294,7 @@ class FormBuilderPullPublishedE2eTest extends E2eFunSpec {
           val bodyText = page.locator(".fb-main-inner").innerText()
           assert(bodyText.contains("Applicant Name"))
           assert(bodyText.contains("Contact Email"))
-          if (Version.isPE)
+          if (isTargetPE)
             assert(bodyText.contains("Reviewer Note"))
         }
         assertNoXFormsErrorDialog(page)

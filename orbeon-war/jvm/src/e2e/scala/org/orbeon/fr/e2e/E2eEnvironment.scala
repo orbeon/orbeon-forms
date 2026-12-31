@@ -68,11 +68,13 @@ object E2eEnvironment {
     )
 
   def ensureStarted(): Unit = synchronized {
+    PlaywrightRuntimeConfig.validateTargetConfig()
     registerShutdownHookOnce()
 
     if (! containerReady) {
       if (PlaywrightRuntimeConfig.externalServerUrlOpt.isEmpty) {
-        val tempSqliteOpt = PlaywrightRuntimeConfig.createIsolatedSqliteCopyIfPresent()
+        val webappDir     = PlaywrightRuntimeConfig.acquireWebappDir()
+        val tempSqliteOpt = PlaywrightRuntimeConfig.createIsolatedSqliteCopyIfPresent(webappDir)
         isolatedSqliteOpt = tempSqliteOpt
 
         val sqliteMount = tempSqliteOpt.toList.map { p =>
@@ -81,7 +83,7 @@ object E2eEnvironment {
 
         val mounts =
           List(
-            mount(s"$$BASE_DIRECTORY/orbeon-war/jvm/target/webapp"                       , s"$ImageTomcatDir/webapps/orbeon", ro = false),
+            mount(webappDir.toAbsolutePath.toString                                      , s"$ImageTomcatDir/webapps/orbeon", ro = false),
             mount(s"$$BASE_DIRECTORY/orbeon-war/jvm/src/test/resources/tomcat/orbeon.xml", s"$ImageTomcatDir/conf/Catalina/localhost/orbeon.xml"),
             mount(s"$LocalOrbeonResourcesDir/forms"                                      , s"$ImageTomcatDir/webapps/orbeon/WEB-INF/test-resources/forms"),
             mount(s"$LocalOrbeonResourcesDir/config-e2e"                                 , s"$ImageTomcatDir/webapps/orbeon/WEB-INF/test-resources/config"),
@@ -132,6 +134,7 @@ object E2eEnvironment {
 
     PlaywrightRuntimeConfig.deleteIsolatedSqliteCopy(isolatedSqliteOpt)
     isolatedSqliteOpt = None
+    PlaywrightRuntimeConfig.cleanupExtractedWebapp()
     containerReady    = false
   }
 

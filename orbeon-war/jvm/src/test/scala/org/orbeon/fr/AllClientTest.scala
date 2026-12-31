@@ -40,6 +40,7 @@ class AllClientTest
       closePlaywright()
       if (externalServerUrlOpt.isEmpty)
         removeContainerByName(ContainerName)
+      PlaywrightRuntimeConfig.cleanupExtractedWebapp()
     } finally {
       super.afterAll()
     }

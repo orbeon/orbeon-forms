@@ -21,7 +21,6 @@ import org.orbeon.fr.PlaywrightLocatorSupport.assertNoXFormsErrorDialog
 import org.orbeon.fr.*
 import org.orbeon.fr.e2e.E2eFunSpec
 import org.orbeon.io.IOUtils.useAndClose
-import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.util.StringUtils.*
 import org.w3c.dom.Element
 
@@ -63,7 +62,7 @@ class AllDemoFormsViewAndPdfE2eTest extends E2eFunSpec {
 
     it("renders `/view` with zero JS/XForms errors and produces a valid PDFBox-verified PDF for every `orbeon-demos/*` form") {
       val demoForms            = discoverPublishedForms("orbeon-demos")
-      val minExpectedDemoForms = if (Version.isPE) 24 else 17
+      val minExpectedDemoForms = if (isTargetPE) 24 else 17
       assert(
         demoForms.size >= minExpectedDemoForms,
         s"Expected at least $minExpectedDemoForms published `orbeon-demos` forms in `orbeon-demo.sqlite`, found ${demoForms.size}: $demoForms"

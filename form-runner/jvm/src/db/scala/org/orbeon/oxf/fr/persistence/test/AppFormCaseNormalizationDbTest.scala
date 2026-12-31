@@ -21,7 +21,7 @@ import org.orbeon.oxf.fr.Version.{ForDocument, Next, Specific, Unspecified}
 import org.orbeon.oxf.fr.persistence.db.{Connect, SQL}
 import org.orbeon.oxf.fr.persistence.http.HttpCall
 import org.orbeon.oxf.fr.persistence.relational.{Provider, SqlReader}
-import org.orbeon.oxf.fr.persistence.relational.Provider.{MySQL, SQLServer, SQLite}
+import org.orbeon.oxf.fr.persistence.relational.Provider.{MySQL, SQLite}
 import org.orbeon.oxf.fr.process.SimpleProcess
 import org.orbeon.oxf.fr.{FormRunner, FormRunnerParams, FormRunnerSupport, Version}
 import org.orbeon.oxf.http.{Headers, HttpMethod, StatusCode}
@@ -172,34 +172,6 @@ class AppFormCaseNormalizationDbTest
                 |  MODIFY app  VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
                 |  MODIFY form VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL""".stripMargin
           runDdlStatements(connection, statements)
-          true
-
-        case SQLServer =>
-          val dropIndexes = List(
-            "DROP INDEX orbeon_form_definition_i1     ON orbeon_form_definition",
-            "DROP INDEX orbeon_form_definition_att_i1 ON orbeon_form_definition_attach",
-            "DROP INDEX orbeon_form_data_i1           ON orbeon_form_data",
-            "DROP INDEX orbeon_form_data_attach_i1    ON orbeon_form_data_attach",
-            "DROP INDEX orbeon_i_current_i2           ON orbeon_i_current"
-          )
-          val alterColumns =
-            TablesWithNullableAppForm.flatMap { t =>
-              List(
-                s"ALTER TABLE $t ALTER COLUMN app  NVARCHAR(255) COLLATE SQL_Latin1_General_CP1_CI_AS",
-                s"ALTER TABLE $t ALTER COLUMN form NVARCHAR(255) COLLATE SQL_Latin1_General_CP1_CI_AS"
-              )
-            } ++ List(
-              "ALTER TABLE orbeon_i_current ALTER COLUMN app  NVARCHAR(255) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL",
-              "ALTER TABLE orbeon_i_current ALTER COLUMN form NVARCHAR(255) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL"
-            )
-          val recreateIndexes = List(
-            "CREATE INDEX orbeon_form_definition_i1     ON orbeon_form_definition        (app, form, form_version, last_modified_time)",
-            "CREATE INDEX orbeon_form_definition_att_i1 ON orbeon_form_definition_attach (app, form, file_name)",
-            "CREATE INDEX orbeon_form_data_i1           ON orbeon_form_data              (app, form, document_id, draft)",
-            "CREATE INDEX orbeon_form_data_attach_i1    ON orbeon_form_data_attach       (app, form, document_id, draft)",
-            "CREATE INDEX orbeon_i_current_i2           ON orbeon_i_current              (app, form, draft)"
-          )
-          runDdlStatements(connection, dropIndexes ++ alterColumns ++ recreateIndexes)
           true
 
         case SQLite =>

@@ -5878,6 +5878,58 @@ body.orbeon {
             }
         }
 
+        .fb-publish-latest-version {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            column-gap: 0.45em;
+            row-gap: 0.25em;
+
+            .fb-publish-version-status {
+                color: var(--orbeon-base-muted-color);
+            }
+
+            .fb-publish-version-links:not(.xforms-disabled) {
+                display: inline-flex;
+                align-items: baseline;
+                flex-wrap: wrap;
+
+                &::before {
+                    content: "—";
+                    margin-right: 0.45em;
+                    color: var(--orbeon-base-muted-color);
+                }
+            }
+
+            .fb-publish-version-link-item:not(.xforms-disabled) {
+                display: inline-flex;
+                align-items: baseline;
+
+                ~ .fb-publish-version-link-item:not(.xforms-disabled)::before {
+                    content: "·";
+                    margin: 0 0.45em;
+                    color: var(--orbeon-base-muted-color);
+                }
+            }
+
+            .fb-publish-open-link {
+                color: var(--orbeon-link-color);
+                text-decoration: none;
+                white-space: nowrap;
+
+                &:hover {
+                    color: var(--orbeon-link-hover-color);
+                    text-decoration: underline;
+                }
+
+                &:focus-visible {
+                    outline: var(--orbeon-link-focus-outline);
+                    outline-offset: 2px;
+                    border-radius: 2px;
+                }
+            }
+        }
+
         .fb-publish-validation-stack {
             display: flex;
             flex-direction: column;

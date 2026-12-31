@@ -100,13 +100,87 @@
                                 <xf:output value="$form"/>
                             </xh:td>
                         </xh:tr>
-                        <xf:group ref=".[$versioning-supported]">
+                        <xf:group ref=".[$versioning-supported or $latest-version gt 0]">
                             <xh:tr>
                                 <xh:th>
-                                    <xf:output value="$form-resources/dialog-publish/latest-published-version"/>
+                                    <xf:output
+                                        value="
+                                            if ($versioning-supported)
+                                            then $form-resources/dialog-publish/latest-published-version
+                                            else $form-resources/published-version/label"/>
                                 </xh:th>
-                                <xh:td>
-                                    <xf:output value="if ($latest-version gt 0) then $latest-version else '-'"/>
+                                <xh:td class="fb-publish-latest-version-cell">
+                                    <xh:div class="fb-publish-latest-version">
+                                        <xf:output
+                                            id="fb-publish-latest-version-output"
+                                            value="
+                                                if ($latest-version le 0) then
+                                                    '-'
+                                                else if ($versioning-supported) then
+                                                    string($latest-version)
+                                                else if ($latest-available) then
+                                                    xxf:r('home.labels.available', '|fr-fr-resources|')
+                                                else
+                                                    xxf:r('home.labels.unavailable', '|fr-fr-resources|')"/>
+                                        <xf:group
+                                            id="fb-publish-latest-version-status"
+                                            ref=".[$versioning-supported and $latest-version gt 0 and not($latest-available)]"
+                                            xxf:element="span"
+                                            class="fb-publish-version-status">
+                                            <xf:output value="concat('(', xxf:r('home.labels.unavailable', '|fr-fr-resources|'), ')')"/>
+                                        </xf:group>
+                                        <xf:group
+                                            id="fb-publish-version-links"
+                                            ref=".[$latest-version gt 0 and ($can-open-latest-new or $can-open-latest-summary or $can-open-admin)]"
+                                            xxf:element="span"
+                                            class="fb-publish-version-links">
+                                            <xf:group
+                                                id="fb-publish-link-new-group"
+                                                ref=".[$can-open-latest-new]"
+                                                xxf:element="span"
+                                                class="fb-publish-version-link-item">
+                                                <xh:a
+                                                    id="fb-publish-pre-open-new"
+                                                    class="fb-publish-open-link"
+                                                    href="/fr/{encode-for-uri($app)}/{encode-for-uri($form)}/new"
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                    title="{$form-resources/dialog-publish/open-new}">
+                                                    <xf:output value="xxf:r('landing.buttons.new', '|fr-fr-resources|')"/>
+                                                </xh:a>
+                                            </xf:group>
+                                            <xf:group
+                                                id="fb-publish-link-summary-group"
+                                                ref=".[$can-open-latest-summary]"
+                                                xxf:element="span"
+                                                class="fb-publish-version-link-item">
+                                                <xh:a
+                                                    id="fb-publish-pre-open-summary"
+                                                    class="fb-publish-open-link"
+                                                    href="/fr/{encode-for-uri($app)}/{encode-for-uri($form)}/summary{$latest-summary-version-param}"
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                    title="{$form-resources/dialog-publish/open-summary}">
+                                                    <xf:output value="xxf:r('landing.buttons.summary', '|fr-fr-resources|')"/>
+                                                </xh:a>
+                                            </xf:group>
+                                            <xf:group
+                                                id="fb-publish-link-admin-group"
+                                                ref=".[$can-open-admin]"
+                                                xxf:element="span"
+                                                class="fb-publish-version-link-item">
+                                                <xh:a
+                                                    id="fb-publish-pre-view-admin"
+                                                    class="fb-publish-open-link"
+                                                    href="/fr/admin?fr-search-app=exact:{encode-for-uri($app)}&amp;fr-search-form=exact:{encode-for-uri($form)}"
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                    title="{$form-resources/dialog-publish/view-admin}">
+                                                    <xf:output value="xxf:r('landing.titles.admin', '|fr-fr-resources|')"/>
+                                                </xh:a>
+                                            </xf:group>
+                                        </xf:group>
+                                    </xh:div>
                                 </xh:td>
                             </xh:tr>
                         </xf:group>
@@ -671,6 +745,37 @@
         <xf:var name="version-selection-enabled" value="instance()/version-selection-enabled = 'true'"/>
         <xf:var name="latest-version"            value="instance()/latest-version/data(.)"/>
         <xf:var name="versions"                  value="instance()/versions/version"/>
+        <xf:var
+            name="latest-available"
+            value="$latest-version gt 0 and $versions[. castable as xs:integer][xs:integer(.) = $latest-version]/@available = 'true'"/>
+        <xf:var
+            name="latest-form-metadata"
+            value="
+                (
+                    instance('fb-publish-forms-metadata-instance')/form[form-version[. castable as xs:integer]/xs:integer(.) = $latest-version],
+                    instance('fb-publish-forms-metadata-instance')/form[empty(form-version)]
+                )[1]"/>
+        <xf:var
+            name="latest-operations"
+            value="if (exists($latest-form-metadata)) then xxf:split($latest-form-metadata/@operations) else '*'"/>
+        <xf:var
+            name="can-open-latest-new"
+            value="$latest-available and $form != 'library' and $latest-operations = ('*', 'create')"/>
+        <xf:var
+            name="can-open-latest-summary"
+            value="$latest-available and $form != 'library' and $latest-operations = ('*', 'update', 'read', 'delete', 'list')"/>
+        <xf:var
+            name="can-open-admin"
+            value="$latest-version gt 0 and exists($latest-form-metadata) and xxf:non-blank($app) and xxf:non-blank($form) and frf:hasFormsAdminPermissionForAppForm($app, $form)"/>
+        <xf:var
+            name="latest-summary-version-param"
+            value="
+                if (
+                    $latest-version gt 1 and
+                    xxf:property(string-join(('oxf.fr.summary.show-version-selector', $app, $form), '.'))
+                )
+                then concat('?form-version=', $latest-version)
+                else ''"/>
 
         <xf:submission
             id="fb-read-form-definition"

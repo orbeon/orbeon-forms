@@ -21,8 +21,14 @@ import org.orbeon.oxf.fr.{FormRunnerSupport, NodeInfoCell, Version}
 import org.orbeon.oxf.http.{Headers, HttpMethod, StatusCode}
 import org.orbeon.oxf.processor.ProcessorUtils
 import org.orbeon.oxf.properties.PropertySet.PropertyParams
-import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, TestHttpClient}
+import org.orbeon.oxf.test.{DocumentTestBase, DynamicTestPropertyProvider, ResourceManagerSupport, TestHttpClient}
 import org.orbeon.oxf.util.{ContentTypes, XPath}
+import org.orbeon.oxf.xforms.action.XFormsAPI
+import org.orbeon.oxf.xforms.analysis.controls.AttributeControl
+import org.orbeon.oxf.xforms.control.Controls.ControlsIterator
+import org.orbeon.oxf.xforms.control.XFormsValueControl
+import org.orbeon.oxf.xforms.control.controls.{XFormsGroupControl, XXFormsAttributeControl}
+import org.orbeon.oxf.xforms.event.EventCollector
 import org.orbeon.oxf.xml.XMLConstants.XS_STRING_QNAME
 import org.orbeon.saxon.om.NodeInfo
 import org.orbeon.scaxon.SimplePath.*
@@ -254,6 +260,180 @@ class PublishTest
         val noUpgradePublished = readPublishedFormXmlString(app, formNoUpgrade)
         assert(noUpgradePublished.contains("<!--"))
         assert(noUpgradePublished.contains("\n"))
+      }
+    }
+  }
+
+  describe("Publish dialog pre-publish links (#7508)") {
+
+    def publishVersion(app: String, form: String, version: String, available: Boolean): Unit = {
+      val bytes = loadFormDefinitionBytes(app, form)
+      val (_, resp, _, _) =
+        TestHttpClient.connect(
+          url        = s"/fr/service/publish?form-definition-version=$version&available=$available",
+          method     = HttpMethod.POST,
+          headers    = Map(Headers.ContentType -> List(ContentTypes.XmlContentType)),
+          content    = Some(StreamedContent.fromBytes(bytes, Some(ContentTypes.XmlContentType))),
+          attributes = Map.empty
+        )
+      try {
+        assert(resp.statusCode == StatusCode.Ok)
+      } finally {
+        resp.disconnect()
+      }
+    }
+
+    it("renders normalized New, Summary, and Admin links depending on published state, availability, library, and permissions") {
+      withTempSQLite { _ =>
+        DynamicTestPropertyProvider.withOverrides(
+          "oxf.fr.persistence.provider.orbeon.builder.data"              -> ("string",  "sqlite"),
+          "oxf.fr.persistence.provider.sqlite.*.form"                    -> ("string",  "sqlite"),
+          "oxf.fr.persistence.provider._.library.form"                   -> ("string",  "sqlite"),
+          "oxf.fr.forms-admin.roles"                                     -> ("string",  "*"),
+          "oxf.fr.summary.show-version-selector.sqlite.multi-no-selector" -> ("boolean", "false")
+        ) {
+          org.orbeon.oxf.fr.persistence.PersistencePropertyProvider.invalidateCache()
+          try {
+            val docId     = "7508000000000000000000000000000000000001"
+            val seedBytes = loadFormDefinitionBytes("sqlite", "single-avail")
+            val (_, putResp, _, _) =
+              TestHttpClient.connect(
+                url        = s"/fr/service/persistence/crud/orbeon/builder/data/$docId/data.xml",
+                method     = HttpMethod.PUT,
+                headers    = Map(
+                  Headers.ContentType                 -> List(ContentTypes.XmlContentType),
+                  Version.OrbeonFormDefinitionVersion -> List("1")
+                ),
+                content    = Some(StreamedContent.fromBytes(seedBytes, Some(ContentTypes.XmlContentType))),
+                attributes = Map.empty
+              )
+            try {
+              assert(putResp.statusCode == StatusCode.Created || putResp.statusCode == StatusCode.NoContent)
+            } finally {
+              putResp.disconnect()
+            }
+
+            // Prepare published test forms:
+            // - `single-avail`: v1 available
+            // - `multi-avail`: v1 available, v2 available (version selector enabled by default)
+            // - `multi-no-selector`: v1 available, v2 available (version selector disabled)
+            // - `latest-unavail`: v1 available, v2 unavailable
+            // - `library`: v1 available (section template library)
+            publishVersion("sqlite", "single-avail",      version = "next", available = true)
+            publishVersion("sqlite", "multi-avail",       version = "next", available = true)
+            publishVersion("sqlite", "multi-avail",       version = "next", available = true)
+            publishVersion("sqlite", "multi-no-selector", version = "next", available = true)
+            publishVersion("sqlite", "multi-no-selector", version = "next", available = true)
+            publishVersion("sqlite", "latest-unavail",    version = "next", available = true)
+            publishVersion("sqlite", "latest-unavail",    version = "next", available = false)
+            publishVersion("sqlite", "library",           version = "next", available = true)
+
+            val (processorService, docOpt, _) =
+              runFormRunner(
+                app        = "orbeon",
+                form       = "builder",
+                mode       = "edit",
+                documentId = Some(docId),
+                attributes = Map.empty
+              )
+
+            withTestExternalContext { _ =>
+              val doc = docOpt.get
+              withFormRunnerDocument(processorService, doc) {
+
+                def findControl(staticId: String) =
+                  doc.controls.getCurrentControlTree.effectiveIdsToControls.values
+                    .find(_.getId == staticId)
+                    .getOrElse(fail(s"Control `$staticId` not found"))
+
+                def findGroup(staticId: String): XFormsGroupControl =
+                  findControl(staticId).asInstanceOf[XFormsGroupControl]
+
+                def findHref(anchorStaticId: String, parentGroupStaticId: String): Option[String] = {
+                  val group = findGroup(parentGroupStaticId)
+                  if (! group.isRelevant)
+                    None
+                  else
+                    ControlsIterator(group, includeSelf = false).collectFirst {
+                      case a: XXFormsAttributeControl
+                        if a.isRelevant &&
+                           a.staticControl.asInstanceOf[AttributeControl].forStaticId == anchorStaticId &&
+                           a.staticControl.asInstanceOf[AttributeControl].attributeName == "href" =>
+                        a.getValue(EventCollector.Throw)
+                    }
+                }
+
+                def openPublishDialogFor(app: String, form: String): Unit = {
+                  doc.withOutermostActionHandler {
+                    XFormsAPI.hide("fb-publish-dialog")
+                    XFormsAPI.show(
+                      dialogId   = "fb-publish-dialog",
+                      properties = Map("app" -> Some(app), "form" -> Some(form))
+                    )
+                  }
+                }
+
+                def latestVersionText(): String =
+                  findControl("fb-publish-latest-version-output")
+                    .asInstanceOf[XFormsValueControl]
+                    .getValue(EventCollector.Throw)
+
+                // 1. Unpublished form: "-" and no links
+                openPublishDialogFor("sqlite", "never-published")
+                assert(latestVersionText() == "-")
+                assert(! findGroup("fb-publish-latest-version-status").isRelevant)
+                assert(! findGroup("fb-publish-version-links").isRelevant)
+
+                // 2. Single published available version: v1, New + Summary (no `?form-version=1`) + Admin
+                openPublishDialogFor("sqlite", "single-avail")
+                assert(latestVersionText() == "1")
+                assert(! findGroup("fb-publish-latest-version-status").isRelevant)
+                assert(findHref("fb-publish-pre-open-new",     "fb-publish-link-new-group")    .exists(_.endsWith("/fr/sqlite/single-avail/new")))
+                assert(findHref("fb-publish-pre-open-summary", "fb-publish-link-summary-group").exists(_.endsWith("/fr/sqlite/single-avail/summary")))
+                assert(findHref("fb-publish-pre-view-admin",   "fb-publish-link-admin-group")  .exists(_.endsWith("/fr/admin?fr-search-app=exact:sqlite&fr-search-form=exact:single-avail")))
+
+                // 3. Multi-version available (v2) with version selector enabled: Summary passes `?form-version=2`, New does not
+                openPublishDialogFor("sqlite", "multi-avail")
+                assert(latestVersionText() == "2")
+                assert(findHref("fb-publish-pre-open-new",     "fb-publish-link-new-group")    .exists(_.endsWith("/fr/sqlite/multi-avail/new")))
+                assert(findHref("fb-publish-pre-open-summary", "fb-publish-link-summary-group").exists(_.endsWith("/fr/sqlite/multi-avail/summary?form-version=2")))
+
+                // 4. Multi-version available (v2) with version selector disabled: Summary omits `?form-version=2`
+                openPublishDialogFor("sqlite", "multi-no-selector")
+                assert(latestVersionText() == "2")
+                assert(findHref("fb-publish-pre-open-summary", "fb-publish-link-summary-group").exists(_.endsWith("/fr/sqlite/multi-no-selector/summary")))
+
+                // 5. Latest version unavailable (v2 unavailable): shows unavailable status, hides New and Summary, keeps Admin
+                openPublishDialogFor("sqlite", "latest-unavail")
+                assert(latestVersionText() == "2")
+                assert(findGroup("fb-publish-latest-version-status").isRelevant)
+                assert(findHref("fb-publish-pre-open-new",     "fb-publish-link-new-group")    .isEmpty)
+                assert(findHref("fb-publish-pre-open-summary", "fb-publish-link-summary-group").isEmpty)
+                assert(findHref("fb-publish-pre-view-admin",   "fb-publish-link-admin-group")  .exists(_.endsWith("/fr/admin?fr-search-app=exact:sqlite&fr-search-form=exact:latest-unavail")))
+
+                // 6. Section template library (`sqlite/library`): hides New and Summary, keeps Admin
+                openPublishDialogFor("sqlite", "library")
+                assert(latestVersionText() == "1")
+                assert(! findGroup("fb-publish-latest-version-status").isRelevant)
+                assert(findHref("fb-publish-pre-open-new",     "fb-publish-link-new-group")    .isEmpty)
+                assert(findHref("fb-publish-pre-open-summary", "fb-publish-link-summary-group").isEmpty)
+                assert(findHref("fb-publish-pre-view-admin",   "fb-publish-link-admin-group")  .exists(_.endsWith("/fr/admin?fr-search-app=exact:sqlite&fr-search-form=exact:library")))
+
+                // 7. Without Forms Admin authorization: hides Admin link while keeping New and Summary
+                DynamicTestPropertyProvider.withOverrides(
+                  "oxf.fr.forms-admin.roles" -> ("string", "dedicated-forms-admin")
+                ) {
+                  openPublishDialogFor("sqlite", "single-avail")
+                  assert(findHref("fb-publish-pre-open-new",     "fb-publish-link-new-group")    .isDefined)
+                  assert(findHref("fb-publish-pre-open-summary", "fb-publish-link-summary-group").isDefined)
+                  assert(findHref("fb-publish-pre-view-admin",   "fb-publish-link-admin-group")  .isEmpty)
+                }
+              }
+            }
+          } finally {
+            org.orbeon.oxf.fr.persistence.PersistencePropertyProvider.invalidateCache()
+          }
+        }
       }
     }
   }

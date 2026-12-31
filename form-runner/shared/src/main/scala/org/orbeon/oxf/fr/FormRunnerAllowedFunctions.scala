@@ -29,21 +29,24 @@ object FormRunnerAllowedFunctions {
     name              : String,
     appForm           : AppForm,
     propertyProfileOpt: Option[String],
+    useInScopeProfile : Boolean,
     propertySet       : PropertySet
   ): Option[Property] =
-    frc.formRunnerRawProperty(name, appForm, propertyProfileOpt, propertySet)
-      .orElse(propertySet.getPropertyOpt(name, propertyProfileOpt))
+    if (useInScopeProfile)
+      frc.formRunnerRawProperty(name, appForm, propertyProfileOpt, propertySet)
+        .orElse(propertySet.getPropertyOpt(name, propertyProfileOpt))
+    else
+      propertySet.getPropertyOpt(frc.buildPropertyName(name, appForm), propertyProfileOpt)
+        .orElse(propertySet.getPropertyOpt(name, propertyProfileOpt))
 
-  def allowedFunctions(
-    app               : String,
-    form              : String,
-    propertyProfileOpt: Option[String] = None,
-    propertySet       : PropertySet    = CoreCrossPlatformSupport.properties
+  private def resolveAllowedFunctions(
+    appForm           : AppForm,
+    propertyProfileOpt: Option[String],
+    useInScopeProfile : Boolean,
+    propertySet       : PropertySet
   ): AllowedFunctions = {
-    val appForm = AppForm(app, form)
-
     val base =
-      rawPropertyOpt(AllowedFunctionsPrivatePropertyName, appForm, propertyProfileOpt, propertySet) match {
+      rawPropertyOpt(AllowedFunctionsPrivatePropertyName, appForm, propertyProfileOpt, useInScopeProfile, propertySet) match {
         case Some(prop: Property) =>
           prop.associatedValue { _ =>
             AllowedFunctions.parse(prop.stringValue, prop.namespaceMapping)
@@ -52,7 +55,7 @@ object FormRunnerAllowedFunctions {
           AllowedFunctions.Default
       }
 
-    rawPropertyOpt(AllowedFunctionsPropertyName, appForm, propertyProfileOpt, propertySet) match {
+    rawPropertyOpt(AllowedFunctionsPropertyName, appForm, propertyProfileOpt, useInScopeProfile, propertySet) match {
       case Some(prop: Property) if prop.stringValue.nonAllBlank =>
         val parsed = AllowedFunctions.parse(prop.stringValue, prop.namespaceMapping, base = Some(base))
         if (prop.fromBootProvider)
@@ -70,8 +73,39 @@ object FormRunnerAllowedFunctions {
     }
   }
 
+  def allowedFunctions(
+    app               : String,
+    form              : String,
+    propertyProfileOpt: Option[String] = None,
+    propertySet       : PropertySet    = CoreCrossPlatformSupport.properties
+  ): AllowedFunctions =
+    resolveAllowedFunctions(
+      appForm            = AppForm(app, form),
+      propertyProfileOpt = propertyProfileOpt,
+      useInScopeProfile  = true,
+      propertySet        = propertySet
+    )
+
   def allowedFunctions(implicit p: FormRunnerParams): AllowedFunctions =
     allowedFunctions(p.app, p.form)
+
+  def allowedFunctionsForAuthoring(
+    appForm           : AppForm,
+    propertyProfileOpt: Option[String] = None,
+    propertySet       : PropertySet    = CoreCrossPlatformSupport.properties
+  ): AllowedFunctions = {
+    val lookupAppForm =
+      AppForm(
+        app  = Option(appForm.app).flatMap(_.trimAllToOpt).getOrElse(PropertySet.StarToken),
+        form = Option(appForm.form).flatMap(_.trimAllToOpt).getOrElse(PropertySet.StarToken)
+      )
+    resolveAllowedFunctions(
+      appForm            = lookupAppForm,
+      propertyProfileOpt = propertyProfileOpt,
+      useInScopeProfile  = false,
+      propertySet        = propertySet
+    )
+  }
 
   def allowedFunctionsPropertyAsUriQualifiedNames(
     app               : String,
@@ -83,7 +117,7 @@ object FormRunnerAllowedFunctions {
 
     val convertedParts =
       List(AllowedFunctionsPrivatePropertyName, AllowedFunctionsPropertyName).flatMap { propName =>
-        rawPropertyOpt(propName, appForm, propertyProfileOpt, propertySet).flatMap { property =>
+        rawPropertyOpt(propName, appForm, propertyProfileOpt, useInScopeProfile = true, propertySet).flatMap { property =>
           property.stringValue.trimAllToOpt.map { spec =>
             val converted = AllowedFunctions.convertToUriQualifiedNames(spec, property.namespaceMapping)
             if (propName == AllowedFunctionsPropertyName && ! property.fromBootProvider)

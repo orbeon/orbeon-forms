@@ -2510,6 +2510,7 @@
             <circular-dependency-calculate>Circulaire afhankelijkheid in formules voor Berekende waarde met de besturingselementen: {0}</circular-dependency-calculate>
             <circular-dependency-default>Circulaire afhankelijkheid in formules voor Initiële waarde met de besturingselementen: {0}</circular-dependency-default>
             <invalid-xpath>Ongeldige XPath-expressie in {0} ({1}): {2}</invalid-xpath>
+            <disallowed-xpath-function>XPath-expressie in {0} ({1}) roept niet-toegestane functie "{2}" aan</disallowed-xpath-function>
             <unresolved-variable>Verwijzing naar onbekende variabele "${2}" in {0} ({1})</unresolved-variable>
             <unresolved-control>Verwijzing naar onbekend besturingselement "{2}" in {0} ({1})</unresolved-control>
             <token-without-permissions>Link met token voor de modus "{2}" in {0} ({1}) vereist de machtiging "Vereist token" voor: {3}</token-without-permissions>

@@ -2521,6 +2521,7 @@
             <circular-dependency-calculate>Циклическая зависимость в формулах «Вычисляемое значение» для элементов управления: {0}</circular-dependency-calculate>
             <circular-dependency-default>Циклическая зависимость в формулах «Начальное значение» для элементов управления: {0}</circular-dependency-default>
             <invalid-xpath>Неверное выражение XPath в {0} ({1}): {2}</invalid-xpath>
+            <disallowed-xpath-function>Выражение XPath в {0} ({1}) вызывает запрещённую функцию «{2}»</disallowed-xpath-function>
             <unresolved-variable>Ссылка на неизвестную переменную «${2}» в {0} ({1})</unresolved-variable>
             <unresolved-control>Ссылка на неизвестный элемент управления «{2}» в {0} ({1})</unresolved-control>
             <token-without-permissions>Ссылка с токеном для режима «{2}» в {0} ({1}) требует разрешения «Требуется токен» для: {3}</token-without-permissions>

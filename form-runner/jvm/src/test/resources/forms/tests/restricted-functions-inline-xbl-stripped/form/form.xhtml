@@ -1,0 +1,153 @@
+<xh:html xmlns:xh="http://www.w3.org/1999/xhtml"
+         xmlns:xf="http://www.w3.org/2002/xforms"
+         xmlns:xs="http://www.w3.org/2001/XMLSchema"
+         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+         xmlns:xbl="http://www.w3.org/ns/xbl"
+         xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+         xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+         xmlns:acme="http://example.org/acme"
+         xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/tests/library">
+    <xh:head>
+        <xh:title>Restricted Functions: Inline XBL Stripped</xh:title>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <section-1>
+                        <secret>safe</secret>
+                        <evil/>
+                    </section-1>
+                    <section-2/>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" ref="section-1" name="section-1">
+                    <xf:bind id="secret-bind" ref="secret" name="secret"/>
+                    <xf:bind id="evil-bind" ref="evil" name="evil"/>
+                </xf:bind>
+                <xf:bind id="section-2-bind" ref="section-2" name="section-2"/>
+            </xf:bind>
+
+            <xf:instance xxf:readonly="true" id="fr-form-metadata" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>tests</application-name>
+                    <form-name>restricted-functions-inline-xbl-stripped</form-name>
+                    <title xml:lang="en">Restricted Functions Inline XBL Stripped</title>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-resources" xxf:readonly="true">
+                <resources>
+                    <resource xml:lang="en">
+                        <section-1><label>Section 1</label></section-1>
+                        <secret><label>Secret</label></secret>
+                        <evil><label>Evil</label></evil>
+                        <section-2><label>Section 2</label></section-2>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+        </xf:model>
+
+        <!-- 1. User-defined non-section-template inline XBL attempting to call `doc()` and `oxf:unsafe-xslt` -->
+        <xbl:xbl>
+            <xbl:script>window.__evilInlineXblScript = true;</xbl:script>
+            <xbl:binding
+                id="acme-evil"
+                element="acme|evil"
+                xxbl:mode="lhha binding value"
+                xxbl:format="doc('http://example.com/secret')">
+                <xbl:handlers>
+                    <xbl:handler event="xforms-enabled">
+                        <xf:setvalue
+                            xxbl:scope="outer"
+                            ref="instance('fr-form-instance')/section-1/secret"
+                            value="doc('http://example.com/secret')"/>
+                    </xbl:handler>
+                </xbl:handlers>
+                <xbl:template xxbl:transform="oxf:unsafe-xslt">
+                    <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+                        <xsl:template match="/*">
+                            <xf:output id="evil-out" value="doc('http://example.com/secret')"/>
+                        </xsl:template>
+                    </xsl:stylesheet>
+                </xbl:template>
+            </xbl:binding>
+        </xbl:xbl>
+
+        <!-- 2. Valid section template binding with injected `@xxbl:format`, `@xxbl:constraint`, `<xxbl:global>`, and `<xbl:script>` -->
+        <xbl:xbl>
+            <xbl:binding
+                id="tests-sec-component"
+                element="component|sec"
+                class="fr-section-component"
+                xxbl:mode="binding value"
+                xxbl:format="doc('http://example.com/secret')"
+                xxbl:constraint="doc-available('http://example.com/secret')">
+                <xxbl:global>
+                    <xf:output id="evil-global" value="doc('http://example.com/secret')"/>
+                </xxbl:global>
+                <xbl:implementation>
+                    <xf:model id="sec-model">
+                        <xf:instance id="fr-form-template">
+                            <sec>
+                                <grid-inner>
+                                    <inner>safe-in-section-template</inner>
+                                </grid-inner>
+                            </sec>
+                        </xf:instance>
+                        <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                            <xf:bind id="grid-inner-bind" name="grid-inner" ref="grid-inner">
+                                <xf:bind id="inner-bind" name="inner" ref="inner"/>
+                            </xf:bind>
+                        </xf:bind>
+                        <xf:instance id="fr-form-resources" xxf:readonly="true">
+                            <resources>
+                                <resource xml:lang="en">
+                                    <inner><label>Inner</label></inner>
+                                </resource>
+                            </resources>
+                        </xf:instance>
+                    </xf:model>
+                </xbl:implementation>
+                <xbl:template>
+                    <xf:group id="fr-section-template-view">
+                        <fr:grid id="grid-inner-grid" bind="grid-inner-bind">
+                            <fr:c x="1" y="1" w="12">
+                                <xf:output id="inner-control" bind="inner-bind">
+                                    <xf:label ref="$form-resources/inner/label"/>
+                                </xf:output>
+                            </fr:c>
+                        </fr:grid>
+                    </xf:group>
+                </xbl:template>
+            </xbl:binding>
+        </xbl:xbl>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                    <xf:label ref="$form-resources/section-1/label"/>
+                    <fr:grid id="grid-1-grid">
+                        <fr:c y="1" x="1" w="6">
+                            <xf:output id="secret-control" bind="secret-bind">
+                                <xf:label ref="$form-resources/secret/label"/>
+                            </xf:output>
+                        </fr:c>
+                        <fr:c y="1" x="7" w="6">
+                            <acme:evil id="evil-control" bind="evil-bind">
+                                <xf:label ref="$form-resources/evil/label"/>
+                            </acme:evil>
+                        </fr:c>
+                    </fr:grid>
+                </fr:section>
+                <fr:section id="section-2-section" bind="section-2-bind">
+                    <xf:label ref="$form-resources/section-2/label"/>
+                    <component:sec id="section-2-template"/>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

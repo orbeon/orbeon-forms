@@ -1,0 +1,100 @@
+<xh:html xmlns:xh="http://www.w3.org/1999/xhtml"
+         xmlns:xf="http://www.w3.org/2002/xforms"
+         xmlns:xs="http://www.w3.org/2001/XMLSchema"
+         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+         xmlns:xbl="http://www.w3.org/ns/xbl"
+         xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+         xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/tests/library">
+    <xh:head>
+        <xh:title>Restricted Functions: Inline XBL Handler Disallowed</xh:title>
+        <xf:model id="fr-form-model" xxf:expose-xpath-types="true">
+
+            <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+                <form>
+                    <section-1/>
+                </form>
+            </xf:instance>
+
+            <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" ref="section-1" name="section-1"/>
+            </xf:bind>
+
+            <xf:instance xxf:readonly="true" id="fr-form-metadata" xxf:exclude-result-prefixes="#all">
+                <metadata>
+                    <application-name>tests</application-name>
+                    <form-name>restricted-functions-inline-xbl-handler-disallowed</form-name>
+                    <title xml:lang="en">Restricted Functions Inline XBL Handler Disallowed</title>
+                </metadata>
+            </xf:instance>
+
+            <xf:instance id="fr-form-resources" xxf:readonly="true">
+                <resources>
+                    <resource xml:lang="en">
+                        <section-1><label>Section 1</label></section-1>
+                    </resource>
+                </resources>
+            </xf:instance>
+
+        </xf:model>
+
+        <!-- Spoofed `<xbl:handler>` inside `fr-section-component` attempting to evaluate `doc()` -->
+        <xbl:xbl>
+            <xbl:binding
+                id="tests-sec-component"
+                element="component|sec"
+                class="fr-section-component">
+                <xbl:handlers>
+                    <xbl:handler event="xforms-enabled">
+                        <xf:setvalue
+                            ref="instance('fr-form-instance')/grid-inner/inner"
+                            value="doc('http://example.com/secret')"/>
+                    </xbl:handler>
+                </xbl:handlers>
+                <xbl:implementation>
+                    <xf:model id="sec-model">
+                        <xf:instance id="fr-form-template">
+                            <sec>
+                                <grid-inner>
+                                    <inner/>
+                                </grid-inner>
+                            </sec>
+                        </xf:instance>
+                        <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                            <xf:bind id="grid-inner-bind" name="grid-inner" ref="grid-inner">
+                                <xf:bind id="inner-bind" name="inner" ref="inner"/>
+                            </xf:bind>
+                        </xf:bind>
+                        <xf:instance id="fr-form-resources" xxf:readonly="true">
+                            <resources>
+                                <resource xml:lang="en">
+                                    <inner><label>Inner</label></inner>
+                                </resource>
+                            </resources>
+                        </xf:instance>
+                    </xf:model>
+                </xbl:implementation>
+                <xbl:template>
+                    <xf:group id="fr-section-template-view">
+                        <fr:grid id="grid-inner-grid" bind="grid-inner-bind">
+                            <fr:c x="1" y="1" w="12">
+                                <xf:output id="inner-control" bind="inner-bind">
+                                    <xf:label ref="$form-resources/inner/label"/>
+                                </xf:output>
+                            </fr:c>
+                        </fr:grid>
+                    </xf:group>
+                </xbl:template>
+            </xbl:binding>
+        </xbl:xbl>
+    </xh:head>
+    <xh:body>
+        <fr:view>
+            <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                    <xf:label ref="$form-resources/section-1/label"/>
+                    <component:sec id="section-1-template"/>
+                </fr:section>
+            </fr:body>
+        </fr:view>
+    </xh:body>
+</xh:html>

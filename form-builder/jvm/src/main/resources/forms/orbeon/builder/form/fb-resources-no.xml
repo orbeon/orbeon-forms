@@ -2510,6 +2510,7 @@
             <circular-dependency-calculate>Sirkulær avhengighet i formler for Beregnet verdi med kontrollene: {0}</circular-dependency-calculate>
             <circular-dependency-default>Sirkulær avhengighet i formler for Startverdi med kontrollene: {0}</circular-dependency-default>
             <invalid-xpath>Ugyldig XPath-uttrykk i {0} ({1}): {2}</invalid-xpath>
+            <disallowed-xpath-function>XPath-uttrykk i {0} ({1}) kaller den ikke-tillatte funksjonen «{2}»</disallowed-xpath-function>
             <unresolved-variable>Referanse til ukjent variabel «${2}» i {0} ({1})</unresolved-variable>
             <unresolved-control>Referanse til ukjent kontroll «{2}» i {0} ({1})</unresolved-control>
             <token-without-permissions>Lenke med token for modusen «{2}» i {0} ({1}) krever tillatelsen «Krev token» for: {3}</token-without-permissions>

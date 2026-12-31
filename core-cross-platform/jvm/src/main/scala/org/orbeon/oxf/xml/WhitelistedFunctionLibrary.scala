@@ -17,6 +17,7 @@ import org.orbeon.saxon.expr.{Expression, StaticContext}
 import org.orbeon.saxon.functions.FunctionLibrary
 import org.orbeon.saxon.om.StructuredQName
 import org.orbeon.saxon.trans.XPathException
+import org.orbeon.xml.NamespaceMapping
 
 
 /**
@@ -55,4 +56,33 @@ case class WhitelistedFunctionLibrary(
 
   def copy(): FunctionLibrary =
     WhitelistedFunctionLibrary(if (delegate ne null) delegate.copy() else null, allowedFunctions)
+}
+
+object WhitelistedFunctionLibrary {
+
+  private val DisallowedMessageRegex =
+    """Function '([^']+)' is not allowed in user-defined form expressions""".r
+
+  // Saxon's `ExpressionParser.parseFunctionCall` catches `XPathException` from `FunctionLibrary.bind`
+  // and throws a new `XPathException` via `grumble(err.getMessage, ...)` without chaining `cause`.
+  def extractDisallowedFunctionNameOpt(
+    t               : Throwable,
+    namespaceMapping: NamespaceMapping
+  ): Option[String] =
+    Iterator.iterate[Throwable](t)(_.getCause)
+      .takeWhile(_ ne null)
+      .flatMap(ex => Option(ex.getMessage))
+      .flatMap(msg => DisallowedMessageRegex.findFirstMatchIn(msg).map(_.group(1)))
+      .nextOption()
+      .map { clarkName =>
+        val qn    = StructuredQName.fromClarkName(clarkName)
+        val uri   = Option(qn.getNamespaceURI).getOrElse("")
+        val local = qn.getLocalName
+        if (uri.isEmpty || uri == AllowedFunctions.DefaultFunctionNamespace)
+          local
+        else
+          Option(namespaceMapping)
+            .flatMap(_.mapping.collectFirst { case (prefix, u) if u == uri && prefix.nonEmpty => s"$prefix:$local" })
+            .getOrElse(clarkName)
+      }
 }

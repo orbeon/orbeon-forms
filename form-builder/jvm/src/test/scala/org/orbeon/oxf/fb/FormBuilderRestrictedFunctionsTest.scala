@@ -266,6 +266,80 @@ class FormBuilderRestrictedFunctionsTest
         }
       }
     }
+
+    it("must strip any user-injected inline xbl:xbl in <xh:head> when annotating a form in Form Builder (#5746)") {
+      val injectedFormDoc: Document =
+        NodeConversions.elemToOrbeonDom(
+          <xh:html
+            xmlns:xh="http://www.w3.org/1999/xhtml"
+            xmlns:xf="http://www.w3.org/2002/xforms"
+            xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+            xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+            xmlns:xbl="http://www.w3.org/ns/xbl"
+            xmlns:acme="http://example.org/acme"
+            xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+            <xh:head>
+              <xf:model id="fr-form-model">
+                <xf:instance id="fr-form-instance"><form><section-1><control-1/></section-1></form></xf:instance>
+                <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                  <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                    <xf:bind id="control-1-bind" name="control-1" ref="control-1"/>
+                  </xf:bind>
+                </xf:bind>
+                <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                  <metadata><application-name>acme</application-name><form-name>test</form-name></metadata>
+                </xf:instance>
+                <xf:instance id="fr-form-resources" xxf:readonly="false">
+                  <resources><resource xml:lang="en"><section-1><label>S1</label></section-1><control-1><label>C1</label></control-1></resource></resources>
+                </xf:instance>
+              </xf:model>
+              <xbl:xbl>
+                <xbl:binding id="acme-evil" element="acme|evil">
+                  <xbl:template><xf:output id="evil-out" value="doc('secret.xml')"/></xbl:template>
+                </xbl:binding>
+              </xbl:xbl>
+              <xbl:xbl>
+                <xbl:binding id="spoof-sec" element="component|sec" class="fr-section-component extra-class">
+                  <xbl:template><xf:output id="evil-sec-out" value="doc('secret.xml')"/></xbl:template>
+                </xbl:binding>
+              </xbl:xbl>
+            </xh:head>
+            <xh:body>
+              <fr:view>
+                <fr:body>
+                  <fr:section id="section-1-section" bind="section-1-bind">
+                    <xf:label ref="$form-resources/section-1/label"/>
+                    <fr:grid id="grid-1-grid">
+                      <fr:c x="1" y="1" w="12">
+                        <xf:input id="control-1-control" bind="control-1-bind">
+                          <xf:label ref="$form-resources/control-1/label"/>
+                        </xf:input>
+                      </fr:c>
+                    </fr:grid>
+                  </fr:section>
+                </fr:body>
+              </fr:view>
+            </xh:body>
+          </xh:html>
+        )
+
+      val fbDoc: Document = {
+        val doc          = formBuilderDoc(TemplateWithSingleControlDoc)
+        val modelElem    = doc.getRootElement.element("head").element("model")
+        val formInstElem = modelElem.elements("instance").find(_.attributeValue("id") == "fr-form-instance").get
+        Option(formInstElem.attribute("src")).foreach(formInstElem.remove)
+        formInstElem.add(injectedFormDoc.getRootElement.detach())
+        doc
+      }
+
+      withTestExternalContext { _ =>
+        withActionAndDoc(setupDocument(fbDoc)) {
+          val ctx     = FormBuilderDocContext()
+          val headXbl = (ctx.formDefinitionRootElem / "*:head" / "*:xbl").toList
+          assert(headXbl.isEmpty)
+        }
+      }
+    }
   }
 
   describe("Form Builder Cell Badges (#3109)") {

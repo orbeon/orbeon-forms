@@ -308,6 +308,32 @@ class FormRunnerRestrictedFunctionsTest
       assert(docOpt.isEmpty)
     }
 
+    it("must strip user-defined inline XBL components and disallowed xxbl:* attributes/elements in <xh:head> (#5746)") {
+      val (processorService, docOpt, _) =
+        runFormRunner("tests", "restricted-functions-inline-xbl-stripped", "new")
+
+      assert(docOpt.isDefined)
+      val doc = docOpt.get
+
+      withTestExternalContext { _ =>
+        withFormRunnerDocument(processorService, doc) {
+          val secretControl = resolveObject[XFormsValueControl]("secret-control").get
+          assert(secretControl.getValue(EventCollector.Throw) == "safe")
+
+          // Neither the user-defined `acme:evil` XBL component nor `<xxbl:global>` must have been instantiated
+          assert(resolveObject[XFormsValueControl]("evil-control").isEmpty)
+          assert(resolveObject[XFormsValueControl]("evil-global").isEmpty)
+        }
+      }
+    }
+
+    it("must reject disallowed functions in tampered <xbl:handler> inside a section-template binding (#5746)") {
+      val (_, docOpt, _) =
+        runFormRunner("tests", "restricted-functions-inline-xbl-handler-disallowed", "new")
+
+      assert(docOpt.isEmpty)
+    }
+
     it("must allow whitelisted functions in user actions") {
       val (processorService, docOpt, _) =
         runFormRunner("tests", "restricted-functions-action-allowed", "new")

@@ -2480,6 +2480,7 @@
             <circular-dependency-calculate>Zirkuläre Abhängigkeit in Formeln für berechnete Werte mit den Steuerelementen: {0}</circular-dependency-calculate>
             <circular-dependency-default>Zirkuläre Abhängigkeit in Formeln für Initialwerte mit den Steuerelementen: {0}</circular-dependency-default>
             <invalid-xpath>Ungültiger XPath-Ausdruck in {0} ({1}): {2}</invalid-xpath>
+            <disallowed-xpath-function>XPath-Ausdruck in {0} ({1}) ruft die nicht zulässige Funktion „{2}“ auf</disallowed-xpath-function>
             <unresolved-variable>Verweis auf unbekannte Variable „${2}“ in {0} ({1})</unresolved-variable>
             <unresolved-control>Verweis auf unbekanntes Steuerelement „{2}“ in {0} ({1})</unresolved-control>
             <token-without-permissions>Link mit Token für den Modus „{2}“ in {0} ({1}) erfordert die Berechtigung „Token erforderlich“ für: {3}</token-without-permissions>

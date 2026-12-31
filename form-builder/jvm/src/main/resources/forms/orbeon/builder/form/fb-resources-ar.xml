@@ -2529,6 +2529,7 @@
             <circular-dependency-calculate>تبعية دائرية في صيغ القيمة المحسوبة تشمل عناصر التحكم: {0}</circular-dependency-calculate>
             <circular-dependency-default>تبعية دائرية في صيغ القيمة الأولية تشمل عناصر التحكم: {0}</circular-dependency-default>
             <invalid-xpath>تعبير XPath غير صالح في {0} ({1}): {2}</invalid-xpath>
+            <disallowed-xpath-function>تعبير XPath في {0} ({1}) يستدعي الدالة "{2}" غير المسموح بها لهذا النموذج</disallowed-xpath-function>
             <unresolved-variable>مرجع إلى متغير غير معروف "${2}" في {0} ({1})</unresolved-variable>
             <unresolved-control>مرجع إلى عنصر تحكم غير معروف "{2}" في {0} ({1})</unresolved-control>
             <token-without-permissions>الرابط مع رمز مميز لوضع "{2}" في {0} ({1}) يتطلب إذن "يتطلب رمز" لـ: {3}</token-without-permissions>

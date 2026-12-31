@@ -2482,6 +2482,7 @@
             <circular-dependency-calculate>Dipendenza circolare nelle formule "Valore calcolato" che coinvolge i controlli: {0}</circular-dependency-calculate>
             <circular-dependency-default>Dipendenza circolare nelle formule "Valore iniziale" che coinvolge i controlli: {0}</circular-dependency-default>
             <invalid-xpath>Espressione XPath non valida in {0} ({1}): {2}</invalid-xpath>
+            <disallowed-xpath-function>L’espressione XPath in {0} ({1}) richiama la funzione non consentita "{2}"</disallowed-xpath-function>
             <unresolved-variable>Riferimento alla variabile sconosciuta "${2}" in {0} ({1})</unresolved-variable>
             <unresolved-control>Riferimento al controllo sconosciuto "{2}" in {0} ({1})</unresolved-control>
             <token-without-permissions>Il link con token per la modalità "{2}" in {0} ({1}) richiede l’autorizzazione "Richiede token" per: {3}</token-without-permissions>

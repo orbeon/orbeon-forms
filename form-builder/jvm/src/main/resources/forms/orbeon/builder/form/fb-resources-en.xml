@@ -2547,6 +2547,7 @@
             <circular-dependency-calculate>Circular dependency in Calculated Value formulas involving controls: {0}</circular-dependency-calculate>
             <circular-dependency-default>Circular dependency in Initial Value formulas involving controls: {0}</circular-dependency-default>
             <invalid-xpath>Invalid XPath expression in {0} ({1}): {2}</invalid-xpath>
+            <disallowed-xpath-function>XPath expression in {0} ({1}) calls disallowed function "{2}"</disallowed-xpath-function>
             <unresolved-variable>Reference to unknown variable "${2}" in {0} ({1})</unresolved-variable>
             <unresolved-control>Reference to unknown control "{2}" in {0} ({1})</unresolved-control>
             <token-without-permissions>Link with token for "{2}" mode in {0} ({1}) requires "Require token" permission for: {3}</token-without-permissions>

@@ -2548,6 +2548,7 @@
             <circular-dependency-calculate>Dépendance circulaire dans les formules de valeur calculée impliquant les contrôles : {0}</circular-dependency-calculate>
             <circular-dependency-default>Dépendance circulaire dans les formules de valeur initiale impliquant les contrôles : {0}</circular-dependency-default>
             <invalid-xpath>Expression XPath invalide dans {0} ({1}) : {2}</invalid-xpath>
+            <disallowed-xpath-function>L’expression XPath dans {0} ({1}) appelle la fonction non autorisée « {2} »</disallowed-xpath-function>
             <unresolved-variable>Référence à une variable inconnue « ${2} » dans {0} ({1})</unresolved-variable>
             <unresolved-control>Référence à un contrôle inconnu « {2} » dans {0} ({1})</unresolved-control>
             <token-without-permissions>Le lien avec jeton pour le mode « {2} » dans {0} ({1}) requiert la permission « Nécessiter un jeton » pour : {3}</token-without-permissions>

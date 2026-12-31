@@ -2521,6 +2521,7 @@
             <circular-dependency-calculate>計算値の式に循環依存があります。関係するコントロール：{0}</circular-dependency-calculate>
             <circular-dependency-default>初期値の式に循環依存があります。関係するコントロール：{0}</circular-dependency-default>
             <invalid-xpath>{0} ({1}) のXPath式が無効です：{2}</invalid-xpath>
+            <disallowed-xpath-function>{0} ({1}) のXPath式は許可されていない関数「{2}」を呼び出しています</disallowed-xpath-function>
             <unresolved-variable>{0} ({1}) が不明な変数「${2}」を参照しています</unresolved-variable>
             <unresolved-control>{0} ({1}) が不明なコントロール「{2}」を参照しています</unresolved-control>
             <token-without-permissions>{0} ({1}) の「{2}」モードのトークン付きリンクには、次に対する「トークン必須」権限が必要です：{3}</token-without-permissions>

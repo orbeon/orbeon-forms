@@ -68,8 +68,9 @@
                             resolve-QName(translate(@element, '|', ':'), .) = $possible-section-element-qnames
                         ]"/>
 
-                <!-- Remove XBL for section templates, which might be present if we load a published form -->
-                <xsl:template match="/*/xh:head/xbl:xbl[xbl:binding[@class = 'fr-section-component']]"/>
+                <!-- Remove any inline XBL in `<xh:head>`: section templates are re-injected from `input:bindings`,
+                     and user-defined inline XBL components are disallowed (#5746) -->
+                <xsl:template match="/*/xh:head/xbl:xbl"/>
 
                 <xsl:template match="/*/xh:head/xf:model[last()]">
                     <xsl:next-match/>

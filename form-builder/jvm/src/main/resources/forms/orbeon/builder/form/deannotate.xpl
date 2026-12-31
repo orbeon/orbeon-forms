@@ -155,8 +155,8 @@
                 <xsl:template match="xh:body//fr:grid/@id[starts-with(., 'tmp-') and ends-with(., '-tmp')]"/>
                 <xsl:template match="xh:body//fr:grid//*:c/@id[starts-with(., 'tmp-') and ends-with(., '-tmp')]"/>
 
-                <!-- Remove xbl:xbl containing section templates bindings -->
-                <xsl:template match="xbl:xbl[xbl:binding[p:has-class('fr-section-component')]]"/>
+                <!-- Remove inline xbl:xbl in <xh:head> (section templates and any stray inline XBL) -->
+                <xsl:template match="xh:head/xbl:xbl"/>
 
                 <!-- Restore fr:buttons -->
                 <xsl:template match="xf:group[p:has-class('fr-buttons')]">

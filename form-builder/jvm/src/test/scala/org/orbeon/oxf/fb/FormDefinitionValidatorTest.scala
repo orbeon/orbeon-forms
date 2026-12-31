@@ -2610,7 +2610,17 @@ class FormDefinitionValidatorTest
       assert(pubXml.attValue("blocking") == "true")
     }
 
-    it("must accept auto-loaded XBL components, inline XBL components, and fb:initial-iterations") {
+    it("must accept auto-loaded XBL components, toolbox-indexed XBL components, and fb:initial-iterations") {
+      val toolboxBinding = toRootElem(
+        <xbl:xbl xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:acme="http://example.org/acme">
+          <xbl:binding id="acme-widget" element="acme|widget"/>
+        </xbl:xbl>
+      )
+      val toolboxIndex =
+        org.orbeon.oxf.xforms.xbl.BindingDescriptor.buildIndexFromBindingDescriptors(
+          org.orbeon.oxf.xforms.xbl.BindingDescriptor.getAllRelevantDescriptors((toolboxBinding / (XBL -> "binding")).toList)
+        )
+
       val validCustomForm = toRootElem(
         <xh:html
           xmlns:xh="http://www.w3.org/1999/xhtml"
@@ -2618,12 +2628,8 @@ class FormDefinitionValidatorTest
           xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
           xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
           xmlns:fb="http://orbeon.org/oxf/xml/form-builder"
-          xmlns:xbl="http://www.w3.org/ns/xbl"
           xmlns:acme="http://example.org/acme">
           <xh:head>
-            <xbl:xbl>
-              <xbl:binding id="acme-widget" element="acme|widget"/>
-            </xbl:xbl>
             <xf:model id="fr-form-model">
               <xf:instance id="fr-form-instance">
                 <form>
@@ -2691,7 +2697,7 @@ class FormDefinitionValidatorTest
         </xh:html>
       )
 
-      assert((validateFormStructure(validCustomForm) ++ validateFormDefinition(validCustomForm)).isEmpty)
+      assert((validateFormStructure(validCustomForm, Some(toolboxIndex)) ++ validateFormDefinition(validCustomForm)).isEmpty)
     }
 
     it("must detect duplicate IDs/names, overlapping grid cells, bad repeat templates, view/bind hierarchy mismatch, and duplicate resource langs") {
@@ -4067,6 +4073,229 @@ class FormDefinitionValidatorTest
             DisallowedHttpServiceUrl("fetch-orders", "http://169.254.169.254/latest/meta-data/")
           )
         )
+      }
+    }
+  }
+
+  describe("Inline XBL rejection and allowed XPath functions validation (#5746 / #7266)") {
+
+    def formWithHeadXbl(xblNodes: scala.xml.NodeSeq, calculateExprOpt: Option[String] = None): NodeInfo =
+      toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:xbl="http://www.w3.org/ns/xbl"
+          xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:acme="http://example.org/acme"
+          xmlns:sys="java:java.lang.System"
+          xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:instance id="fr-form-instance">
+                <form>
+                  <section-1>
+                    <field-1/>
+                  </section-1>
+                </form>
+              </xf:instance>
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                  <xf:bind id="field-1-bind" name="field-1" ref="field-1" calculate={calculateExprOpt.orNull}/>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata" xxf:readonly="true">
+                <metadata>
+                  <application-name>acme</application-name>
+                  <form-name>inline-xbl-check</form-name>
+                </metadata>
+              </xf:instance>
+              <xf:instance id="fr-form-resources" xxf:readonly="false">
+                <resources>
+                  <resource xml:lang="en">
+                    <section-1><label>Section 1</label></section-1>
+                    <field-1><label>Field 1</label></field-1>
+                  </resource>
+                </resources>
+              </xf:instance>
+            </xf:model>
+            {xblNodes}
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="section-1-section" bind="section-1-bind">
+                  <xf:label ref="$form-resources/section-1/label"/>
+                  <fr:grid id="grid-1-grid">
+                    <fr:c x="1" y="1" w="12">
+                      <xf:input id="field-1-control" bind="field-1-bind">
+                        <xf:label ref="$form-resources/field-1/label"/>
+                      </xf:input>
+                    </fr:c>
+                  </fr:grid>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+    it("must reject user-defined inline XBL components and tampered section-template bindings as blocking structural errors") {
+      val disallowedCases: List[(String, scala.xml.NodeSeq)] = List(
+        "user-defined inline XBL component" ->
+          <xbl:xbl xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:acme="http://example.org/acme">
+            <xbl:binding id="acme-widget" element="acme|widget">
+              <xbl:template/>
+            </xbl:binding>
+          </xbl:xbl>,
+        "empty xbl:xbl" ->
+          <xbl:xbl xmlns:xbl="http://www.w3.org/ns/xbl"/>,
+        "xbl:script inside xbl:xbl" ->
+          <xbl:xbl xmlns:xbl="http://www.w3.org/ns/xbl">
+            <xbl:script>alert(1)</xbl:script>
+          </xbl:xbl>,
+        "fr-section-component outside section-template library namespace" ->
+          <xbl:xbl xmlns:xbl="http://www.w3.org/ns/xbl" xmlns:acme="http://example.org/acme">
+            <xbl:binding id="acme-sec-component" element="acme|sec" class="fr-section-component">
+              <xbl:implementation/>
+              <xbl:template/>
+            </xbl:binding>
+          </xbl:xbl>,
+        "multi-selector smuggling on fr-section-component" ->
+          <xbl:xbl
+            xmlns:xbl="http://www.w3.org/ns/xbl"
+            xmlns:acme="http://example.org/acme"
+            xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+            <xbl:binding id="acme-sec-component" element="component|sec, acme|evil" class="fr-section-component">
+              <xbl:implementation/>
+              <xbl:template/>
+            </xbl:binding>
+          </xbl:xbl>,
+        "xxbl:format on fr-section-component" ->
+          <xbl:xbl
+            xmlns:xbl="http://www.w3.org/ns/xbl"
+            xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+            xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+            <xbl:binding
+              id="acme-sec-component"
+              element="component|sec"
+              class="fr-section-component"
+              xxbl:format="doc('secret.xml')">
+              <xbl:implementation/>
+              <xbl:template/>
+            </xbl:binding>
+          </xbl:xbl>,
+        "xxbl:transform on fr-section-component xbl:template" ->
+          <xbl:xbl
+            xmlns:xbl="http://www.w3.org/ns/xbl"
+            xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+            xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+            <xbl:binding id="acme-sec-component" element="component|sec" class="fr-section-component">
+              <xbl:implementation/>
+              <xbl:template xxbl:transform="oxf:unsafe-xslt"/>
+            </xbl:binding>
+          </xbl:xbl>,
+        "xxbl:global inside fr-section-component" ->
+          <xbl:xbl
+            xmlns:xbl="http://www.w3.org/ns/xbl"
+            xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+            xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+            <xbl:binding id="acme-sec-component" element="component|sec" class="fr-section-component">
+              <xxbl:global/>
+              <xbl:implementation/>
+              <xbl:template/>
+            </xbl:binding>
+          </xbl:xbl>,
+        "custom xbl:handler action inside fr-section-component" ->
+          <xbl:xbl
+            xmlns:xbl="http://www.w3.org/ns/xbl"
+            xmlns:xf="http://www.w3.org/2002/xforms"
+            xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+            <xbl:binding id="acme-sec-component" element="component|sec" class="fr-section-component">
+              <xbl:handlers>
+                <xbl:handler event="xforms-enabled">
+                  <xf:setvalue ref="instance()" value="doc('secret.xml')"/>
+                </xbl:handler>
+              </xbl:handlers>
+              <xbl:implementation/>
+              <xbl:template/>
+            </xbl:binding>
+          </xbl:xbl>
+      )
+
+      for ((label, xblNode) <- disallowedCases) {
+        val form   = formWithHeadXbl(xblNode)
+        val issues = validateFormStructure(form)
+        assert(issues.exists(i => i.code == "disallowed-inline-xbl" && i.blocking), s"Expected blocking disallowed-inline-xbl for: $label (got: $issues)")
+
+        val editSourceXml = validateFormStructureAsXml(form)
+        assert(editSourceXml.attValue("blocking") == "true", s"Expected Edit Source blocking=true for: $label")
+
+        val checkFormXml = validateFormAsXml(form)
+        assert(checkFormXml.attValue("blocking") == "true", s"Expected Publish/Check Form blocking=true for: $label")
+      }
+    }
+
+    it("must accept untampered section-template xbl:binding elements with 2018.2 listeners and legacy action dispatches") {
+      val validSectionTemplateXbl =
+        <xbl:xbl
+          xmlns:xbl="http://www.w3.org/ns/xbl"
+          xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:frf="java:org.orbeon.oxf.fr.FormRunner"
+          xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+          <xbl:binding id="acme-sec-component" element="component|sec" class="fr-section-component">
+            <xbl:handlers>
+              <fr:listener version="2018.2" events="value-changed" controls="inner" actions="my-action"/>
+              <xbl:handler
+                xxbl:scope="outer"
+                xxf:phantom="true"
+                observer="fr-view-component"
+                event="xforms-value-changed"
+                if="frf:controlMatchesNameAndLibrary(event('xxf:absolute-targetid'), ('inner'), 'acme')">
+                <xf:dispatch xxbl:scope="inner" name="fr-call-user-legacy-action" targetid="sec-model">
+                  <xf:property name="action-source" value="event('xxf:absolute-targetid')"/>
+                </xf:dispatch>
+              </xbl:handler>
+            </xbl:handlers>
+            <xbl:implementation>
+              <xf:model id="sec-model"/>
+            </xbl:implementation>
+            <xbl:template>
+              <xf:group id="fr-section-template-view"/>
+            </xbl:template>
+          </xbl:binding>
+        </xbl:xbl>
+
+      assert(validateFormStructure(formWithHeadXbl(validSectionTemplateXbl)).isEmpty)
+    }
+
+    it("must report DisallowedXPathFunction on disallowed functions and honor per-form allowed-functions overrides") {
+      val docAttempt = formWithHeadXbl(scala.xml.NodeSeq.Empty, Some("doc('secret.xml')"))
+      assert(validateFormDefinition(docAttempt) == List(DisallowedXPathFunction(Some("field-1"), "calculate", "doc")))
+
+      val xxfInstanceAttempt = formWithHeadXbl(scala.xml.NodeSeq.Empty, Some("xxf:instance('fr-form-metadata')/*"))
+      assert(validateFormDefinition(xxfInstanceAttempt) == List(DisallowedXPathFunction(Some("field-1"), "calculate", "xxf:instance")))
+
+      val javaAttempt = formWithHeadXbl(scala.xml.NodeSeq.Empty, Some("sys:getenv('PATH')"))
+      assert(validateFormDefinition(javaAttempt) == List(DisallowedXPathFunction(Some("field-1"), "calculate", "sys:getenv")))
+
+      val envAttempt = formWithHeadXbl(scala.xml.NodeSeq.Empty, Some("environment-variable('ORBEON_APP_REGION')"))
+      assert(validateFormDefinition(envAttempt) == List(DisallowedXPathFunction(Some("field-1"), "calculate", "environment-variable")))
+
+      DynamicTestPropertyProvider.withDefinitionOverrides(
+        DynamicTestPropertyProvider.PropertyDef(
+          getName       = "oxf.fr.detail.formula.allowed-functions.acme.inline-xbl-check",
+          getValue      = "+fn:environment-variable",
+          getType       = "string",
+          getNamespaces = java.util.Collections.singletonMap("fn", org.orbeon.oxf.xml.AllowedFunctions.DefaultFunctionNamespace)
+        )
+      ) {
+        assert(validateFormDefinition(envAttempt).isEmpty)
+        assert(validateFormDefinition(docAttempt) == List(DisallowedXPathFunction(Some("field-1"), "calculate", "doc")))
       }
     }
   }

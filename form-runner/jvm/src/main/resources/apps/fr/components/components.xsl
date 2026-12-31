@@ -1429,9 +1429,74 @@
         </xsl:copy>
     </xsl:template>
 
-    <!-- Remove built-in XBL components which older versions of Orbeon Forms might inline by mistake (pre-4.0?). When
-         that happened, only simple bindings were supported. See https://github.com/orbeon/orbeon-forms/issues/2395 -->
-    <xsl:template match="/xh:html/xh:head/xbl:xbl/xbl:binding[starts-with(@element, 'fr|')]"/>
+    <xsl:function name="fr:is-valid-section-template-binding" as="xs:boolean">
+        <xsl:param name="binding" as="element(xbl:binding)"/>
+        <xsl:variable name="elem-att" select="normalize-space($binding/@element)"/>
+        <xsl:sequence select="
+            p:split($binding/@class) = 'fr-section-component' and
+            matches($elem-att, '^[A-Za-z_][A-Za-z0-9_.\-]*\|[A-Za-z_][A-Za-z0-9_.\-]*$') and
+            exists(frf:findAppFromSectionTemplateUri(namespace-uri-for-prefix(substring-before($elem-att, '|'), $binding))) and
+            count($binding/xbl:implementation) = 1 and
+            count($binding/xbl:template) = 1"/>
+    </xsl:function>
+
+    <xsl:function name="fr:is-legacy-section-template-dispatch-handler" as="xs:boolean">
+        <xsl:param name="handler" as="element(xbl:handler)"/>
+        <xsl:sequence select="
+            (
+                empty($handler/@if) or
+                matches(
+                    normalize-space($handler/@if),
+                    '^frf:controlMatchesNameAndLibrary\(event\(''xxf:absolute-targetid''\),\s*\((''[^'']*''(\s*,\s*''[^'']*'')*)?\),\s*''[^'']*''\)$'
+                )
+            ) and
+            empty($handler/(@while | @iterate | @ref | @bind | @context | @type)) and
+            exists($handler/*) and
+            (
+                every $d in $handler/* satisfies (
+                    $d/self::xf:dispatch and
+                    starts-with($d/@name, 'fr-call-user-') and
+                    ends-with($d/@name, '-action') and
+                    empty($d/(@if | @while | @iterate | @ref | @bind | @context | @targetref | @delay)) and
+                    (
+                        every $p in $d/* satisfies (
+                            $p/self::xf:property and
+                            empty($p/*) and
+                            empty($p/(@if | @while | @iterate | @ref | @bind | @context)) and (
+                                ($p/@name = 'action-source' and normalize-space($p/@value) = 'event(''xxf:absolute-targetid'')') or
+                                ($p/@name = 'fr-action-id'  and normalize-space($p/@value) = 'concat(''fr-action-'', secure:randomHexId())')
+                            )
+                        )
+                    )
+                )
+            )"/>
+    </xsl:function>
+
+    <!--
+        1. Remove built-in `fr|*` XBL components which older versions of Orbeon Forms might inline by mistake (pre-4.0, #2395).
+        2. On restricted forms (#5746), strip user-defined inline XBL components and any disallowed XBL children/attributes
+           so inline XBL in `<xh:head>` cannot be used to bypass XPath function allow-lists.
+    -->
+    <xsl:template
+        xmlns:xxbl="http://orbeon.org/oxf/xml/xbl"
+        match="
+            /xh:html/xh:head/xbl:xbl/xbl:binding[starts-with(@element, 'fr|')] |
+            /xh:html/xh:head/xbl:xbl[empty(xbl:binding[fr:is-valid-section-template-binding(.)])][$is-restricted-form] |
+            /xh:html/xh:head/xbl:xbl/*[not(self::xbl:binding[fr:is-valid-section-template-binding(.)])][$is-restricted-form] |
+            /xh:html/xh:head/xbl:xbl/xbl:binding/*[not(self::xbl:handlers | self::xbl:implementation | self::xbl:template)][$is-restricted-form] |
+            /xh:html/xh:head/xbl:xbl/xbl:binding/xbl:handlers/*[not(self::xbl:handler | self::fr:listener[@version = '2018.2'])][$is-restricted-form] |
+            /xh:html/xh:head/xbl:xbl/xbl:binding/@xxbl:*[$is-restricted-form] |
+            /xh:html/xh:head/xbl:xbl/xbl:binding/xbl:template/@xxbl:*[$is-restricted-form]"/>
+
+    <!-- Enforce function restrictions on any non-legacy-dispatch `<xbl:handler>` inside a section template binding -->
+    <xsl:template
+        match="/xh:html/xh:head/xbl:xbl/xbl:binding[fr:is-valid-section-template-binding(.)]/xbl:handlers/xbl:handler[$is-restricted-form and not(fr:is-legacy-section-template-dispatch-handler(.))]">
+        <xsl:copy>
+            <xsl:apply-templates select="@*"/>
+            <xsl:attribute name="xxf:functions" select="'restricted'"/>
+            <xsl:apply-templates select="node()"/>
+        </xsl:copy>
+    </xsl:template>
 
     <!-- Handle transformations of section template controls -->
     <xsl:template match="/xh:html/xh:head/xbl:xbl/xbl:binding[p:has-class('fr-section-component')]/xbl:template">

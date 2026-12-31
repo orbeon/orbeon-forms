@@ -27,7 +27,7 @@ import org.orbeon.oxf.fr.permission.*
 import org.orbeon.oxf.fr.process.{ProcessEditorParams, ProcessEditorUI, ProcessInterpreter, ProcessParser, SimpleProcessCommon}
 import org.orbeon.oxf.fr.process.ProcessEditorParams.*
 import org.orbeon.oxf.fr.process.ProcessParser.{ActionNode, ConditionNode, ExprNode, GroupNode}
-import org.orbeon.oxf.fr.{AppForm, ButtonsEditorUI, FormRunner, FormRunnerAllowedExternalUrls, FormRunnerAllowedInternalPaths, FormRunnerAllowedProcesses, FormRunnerDatabaseServiceAccess, FormRunnerDocContext, Names, NodeInfoCell, SchemaOps}
+import org.orbeon.oxf.fr.{AppForm, ButtonsEditorUI, FormRunner, FormRunnerAllowedExternalUrls, FormRunnerAllowedFunctions, FormRunnerAllowedInternalPaths, FormRunnerAllowedProcesses, FormRunnerDatabaseServiceAccess, FormRunnerDocContext, Names, NodeInfoCell, SchemaOps}
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.StringUtils.*
@@ -38,7 +38,7 @@ import org.orbeon.oxf.xforms.analysis.model.DependencyAnalyzer.BindNode
 import org.orbeon.oxf.xforms.model.XFormsModelSchemaValidator
 import org.orbeon.oxf.xforms.xbl.{BindingDescriptor, BindingIndex, BindingLoader, GlobalBindingIndex}
 import org.orbeon.oxf.xml.dom.Converter.*
-import org.orbeon.oxf.xml.{SaxonUtils, ShareableXPathStaticContext, TransformerUtils, XMLConstants}
+import org.orbeon.oxf.xml.{SaxonUtils, ShareableXPathStaticContext, TransformerUtils, WhitelistedFunctionLibrary, XMLConstants}
 import org.orbeon.saxon.expr.{Expression, Literal, StringLiteral}
 import org.orbeon.saxon.functions.FunctionLibrary
 import org.orbeon.saxon.om.{NodeInfo, StructuredQName}
@@ -119,6 +119,16 @@ object ValidationIssue {
     val severity: ValidationSeverity = ValidationSeverity.Error
     val blocking: Boolean            = false
     val code    : String             = "invalid-xpath"
+  }
+
+  case class DisallowedXPathFunction(
+    controlName : Option[String],
+    location    : String,
+    functionName: String
+  ) extends ValidationIssue {
+    val severity: ValidationSeverity = ValidationSeverity.Error
+    val blocking: Boolean            = false
+    val code    : String             = "disallowed-xpath-function"
   }
 
   case class UnresolvedVariableReference(
@@ -755,7 +765,11 @@ object FormDefinitionValidator {
 
   private def checkFormulasAndReferences(ctx: SafeFormDocContext): List[ValidationIssue] = {
 
-    val fnLibrary = currentFunctionLibrary
+    val formApp                = ctx.metadataRootElemOpt.flatMap(m => (m / "application-name").headOption).map(_.stringValue.trimAllToEmpty).getOrElse("")
+    val formName               = ctx.metadataRootElemOpt.flatMap(m => (m / "form-name").headOption).map(_.stringValue.trimAllToEmpty).getOrElse("")
+    val formPropertyProfileOpt = ctx.metadataRootElemOpt.flatMap(m => (m / "property-profile").headOption).flatMap(_.stringValue.trimAllToOpt)
+    val allowedFunctions       = FormRunnerAllowedFunctions.allowedFunctionsForAuthoring(AppForm(formApp, formName), formPropertyProfileOpt).withCompilerHelpers
+    val fnLibrary              = WhitelistedFunctionLibrary(currentFunctionLibrary, allowedFunctions)
 
     val validControlNames: Set[String] = {
       val namesFromBodyIds =
@@ -870,8 +884,11 @@ object FormDefinitionValidator {
               avt              = avt
             )
           ) match {
-            case Failure(_) =>
-              List(InvalidXPathExpression(controlNameOpt, location, xpathString))
+            case Failure(t) =>
+              WhitelistedFunctionLibrary.extractDisallowedFunctionNameOpt(t, namespaceMapping) match {
+                case Some(fnName) => List(DisallowedXPathFunction(controlNameOpt, location, fnName))
+                case None         => List(InvalidXPathExpression(controlNameOpt, location, xpathString))
+              }
             case Success(expr) =>
               val inScopeVars = validVariableNames ++ extraValidVars ++ localAncestorVars(contextElem)
 
@@ -2803,6 +2820,62 @@ object FormDefinitionValidator {
 
   private val StrictCheckedNamespaces: Set[String] = Set(XH, XF, FR, FB, XXF)
 
+  private val AllowedSectionTemplateBindingChildNames: Set[(String, String)] = Set(
+    XBL -> "handlers",
+    XBL -> "implementation",
+    XBL -> "template"
+  )
+
+  private val SectionTemplateElementSelectorRegex =
+    """^([A-Za-z_][A-Za-z0-9_.\-]*)\|([A-Za-z_][A-Za-z0-9_.\-]*)$""".r
+
+  private val LegacyHandlerControlMatchIfRegex =
+    """^frf:controlMatchesNameAndLibrary\(event\('xxf:absolute-targetid'\),\s*\((?:'[^']*'(?:\s*,\s*'[^']*')*)?\),\s*'[^']*'\)$""".r
+
+  private val DisallowedXblHandlerXPathAttNames: Set[String] = Set(
+    "while", "iterate", "ref", "bind", "context", "type"
+  )
+
+  private val DisallowedXblDispatchXPathAttNames: Set[String] = Set(
+    "if", "while", "iterate", "ref", "bind", "context", "targetref", "delay"
+  )
+
+  private def isLegacySectionTemplateDispatchHandler(handlerElem: NodeInfo): Boolean = {
+    val ifAllowed =
+      handlerElem.attValueOpt("if").flatMap(_.trimAllToOpt).forall(LegacyHandlerControlMatchIfRegex.matches)
+    val noDisallowedHandlerAtts =
+      ! (handlerElem /@ @*).exists(a => a.namespaceURI.isEmpty && DisallowedXblHandlerXPathAttNames(a.localname))
+    val handlerKids = (handlerElem / *).toList
+
+    ifAllowed &&
+      noDisallowedHandlerAtts &&
+      handlerKids.nonEmpty &&
+      handlerKids.forall { d =>
+        val dispatchName = d.attValue("name")
+        val noDisallowedDispatchAtts =
+          ! (d /@ @*).exists(a => a.namespaceURI.isEmpty && DisallowedXblDispatchXPathAttNames(a.localname))
+        val propKids = (d / *).toList
+        d.namespaceURI == XF &&
+          d.localname == "dispatch" &&
+          dispatchName.startsWith("fr-call-user-") &&
+          dispatchName.endsWith("-action") &&
+          noDisallowedDispatchAtts &&
+          propKids.forall { p =>
+            val pName = p.attValue("name")
+            val pVal  = p.attValue("value").trimAllToEmpty
+            val noDisallowedPropAtts =
+              ! (p /@ @*).exists(a => a.namespaceURI.isEmpty && DisallowedXblDispatchXPathAttNames(a.localname))
+            p.namespaceURI == XF &&
+              p.localname == "property" &&
+              (p / *).isEmpty &&
+              noDisallowedPropAtts && (
+                (pName == "action-source" && pVal == "event('xxf:absolute-targetid')") ||
+                (pName == "fr-action-id"  && pVal == "concat('fr-action-', secure:randomHexId())")
+              )
+          }
+      }
+  }
+
   def validateFormStructure(
     formDefinitionRootElem: NodeInfo,
     bindingIndexOpt       : Option[BindingIndex[BindingDescriptor]] = None
@@ -2812,17 +2885,7 @@ object FormDefinitionValidator {
     val root    = formDefinitionRootElem.rootElement
     val ctx     = new SafeFormDocContext(root)
 
-    // Lazy XBL component resolution (inline <xbl:xbl>, Form Builder BindingIndex, and BindingLoader)
-    lazy val inlineXblIndex: BindingIndex[BindingDescriptor] = {
-      val inlineBindings = (root / XHHeadTest / XBLXBLTest / XBLBindingTest).toList
-      if (inlineBindings.isEmpty)
-        BindingIndex[BindingDescriptor](Nil, Nil, Nil)
-      else
-        BindingDescriptor.buildIndexFromBindingDescriptors(
-          BindingDescriptor.getAllRelevantDescriptors(inlineBindings)
-        )
-    }
-
+    // Lazy XBL component resolution (Form Builder BindingIndex and BindingLoader; user-defined inline <xbl:xbl> is disallowed)
     var loaderStateOpt: Option[(BindingIndex[org.orbeon.oxf.xforms.xbl.IndexableBinding], Set[String])] = None
     var loaderInitialized = false
 
@@ -2846,8 +2909,7 @@ object FormDefinitionValidator {
     }
 
     def isKnownXblComponent(elem: NodeInfo): Boolean =
-      matchesDescriptorIndex(elem, inlineXblIndex) ||
-        bindingIndexOpt.exists(matchesDescriptorIndex(elem, _)) || {
+      bindingIndexOpt.exists(matchesDescriptorIndex(elem, _)) || {
           if (! loaderInitialized) {
             loaderInitialized = true
             loaderStateOpt =
@@ -2898,16 +2960,78 @@ object FormDefinitionValidator {
         code    = "missing-head"
       )
     else {
-      for {
-        headElem <- headElemOpt.toList
-        child    <- headElem / *
-        if StrictCheckedNamespaces.contains(child.namespaceURI) || child.namespaceURI.isEmpty
-        if ! AllowedHeadChildNames.contains(child.namespaceURI -> child.localname)
-      } locally {
-        errors += StructuralValidationError(
-          message = s"Unexpected element <${child.name}> inside <xh:head>.",
-          code    = "unexpected-element"
-        )
+      for (headElem <- headElemOpt.toList) {
+        for {
+          child <- headElem / *
+          if StrictCheckedNamespaces.contains(child.namespaceURI) || child.namespaceURI.isEmpty
+          if ! AllowedHeadChildNames.contains(child.namespaceURI -> child.localname)
+        } locally {
+          errors += StructuralValidationError(
+            message = s"Unexpected element <${child.name}> inside <xh:head>.",
+            code    = "unexpected-element"
+          )
+        }
+
+        // Prevent user-defined inline XBL components in <xh:head> (#5746): only untampered section-template
+        // `<xbl:binding class="fr-section-component">` elements from a section template library namespace are allowed.
+        for (xblElem <- headElem / (XBL -> "xbl")) {
+          val xblChildren = (xblElem / *).toList
+          if (xblChildren.isEmpty) {
+            errors += StructuralValidationError(
+              message = "Empty <xbl:xbl> element is not allowed in <xh:head>; user-defined inline XBL components are not permitted.",
+              code    = "disallowed-inline-xbl"
+            )
+          } else {
+            for (child <- xblChildren) {
+              if ((child.namespaceURI -> child.localname) != (XBL -> "binding")) {
+                errors += StructuralValidationError(
+                  message = s"Element <${child.name}> is not allowed inside <xbl:xbl> in <xh:head>; user-defined inline XBL components are not permitted.",
+                  code    = "disallowed-inline-xbl"
+                )
+              } else {
+                val isSectionComponent = child.attClasses("fr-section-component")
+                val hasValidSectionTemplateSelector =
+                  child.attValueOpt("element").map(_.trimAllToEmpty).exists {
+                    case SectionTemplateElementSelectorRegex(prefix, _) =>
+                      child.namespaceMappings.toMap.get(prefix).exists(uri => FormRunner.findAppFromSectionTemplateUri(uri).isDefined)
+                    case _ =>
+                      false
+                  }
+                val hasXxblAttOnBinding =
+                  (child /@ @*).exists(_.namespaceURI == XXBL_NAMESPACE_URI)
+                val bindingKids = (child / *).toList
+                val hasOnlyAllowedKids =
+                  bindingKids.forall(k => AllowedSectionTemplateBindingChildNames.contains(k.namespaceURI -> k.localname))
+                val implElems = (child / (XBL -> "implementation")).toList
+                val tmplElems = (child / (XBL -> "template")).toList
+                val hasXxblAttOnTemplate =
+                  tmplElems.exists(t => (t /@ @*).exists(_.namespaceURI == XXBL_NAMESPACE_URI))
+                val handlersValid =
+                  (child / (XBL -> "handlers") / *).forall { h =>
+                    ((h.namespaceURI -> h.localname) == (FR -> "listener") && h.attValue("version") == "2018.2") ||
+                    ((h.namespaceURI -> h.localname) == (XBL -> "handler") && isLegacySectionTemplateDispatchHandler(h))
+                  }
+
+                if (
+                  ! isSectionComponent          ||
+                  ! hasValidSectionTemplateSelector ||
+                  hasXxblAttOnBinding           ||
+                  ! hasOnlyAllowedKids          ||
+                  implElems.size != 1           ||
+                  tmplElems.size != 1           ||
+                  hasXxblAttOnTemplate          ||
+                  ! handlersValid
+                ) {
+                  val desc = child.attValueOpt("element").orElse(child.idOpt).map(v => s" \"$v\"").getOrElse("")
+                  errors += StructuralValidationError(
+                    message = s"User-defined inline XBL binding$desc in <xh:head> is not allowed.",
+                    code    = "disallowed-inline-xbl"
+                  )
+                }
+              }
+            }
+          }
+        }
       }
     }
 
@@ -3891,6 +4015,15 @@ object FormDefinitionValidator {
           controlNameOpt.getOrElse("-"),
           location,
           expression
+        )
+
+      case DisallowedXPathFunction(controlNameOpt, location, functionName) =>
+        formatWith(
+          "disallowed-xpath-function",
+          "XPath expression in {0} ({1}) calls disallowed function \"{2}\"",
+          controlNameOpt.getOrElse("-"),
+          location,
+          functionName
         )
 
       case UnresolvedVariableReference(controlNameOpt, location, variableName) =>

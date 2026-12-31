@@ -2557,6 +2557,7 @@
             <circular-dependency-calculate>Cirkulärt beroende i formler för Beräknat värde som omfattar kontrollerna: {0}</circular-dependency-calculate>
             <circular-dependency-default>Cirkulärt beroende i formler för Förvalt värde som omfattar kontrollerna: {0}</circular-dependency-default>
             <invalid-xpath>Ogiltigt XPath-uttryck i {0} ({1}): {2}</invalid-xpath>
+            <disallowed-xpath-function>XPath-uttrycket i {0} ({1}) anropar den otillåtna funktionen "{2}"</disallowed-xpath-function>
             <unresolved-variable>Referens till okänd variabel "${2}" i {0} ({1})</unresolved-variable>
             <unresolved-control>Referens till okänd kontroll "{2}" i {0} ({1})</unresolved-control>
             <token-without-permissions>Länk med token för läget "{2}" i {0} ({1}) kräver rättigheten "Kräv token" för: {3}</token-without-permissions>

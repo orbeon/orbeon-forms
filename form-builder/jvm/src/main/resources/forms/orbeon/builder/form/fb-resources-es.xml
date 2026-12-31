@@ -2523,6 +2523,7 @@
             <circular-dependency-calculate>Dependencia circular en las fórmulas de Valor calculado que involucra los controles: {0}</circular-dependency-calculate>
             <circular-dependency-default>Dependencia circular en las fórmulas de Valor inicial que involucra los controles: {0}</circular-dependency-default>
             <invalid-xpath>Expresión XPath no válida en {0} ({1}): {2}</invalid-xpath>
+            <disallowed-xpath-function>La expresión XPath en {0} ({1}) invoca la función no permitida "{2}"</disallowed-xpath-function>
             <unresolved-variable>Referencia a la variable desconocida "${2}" en {0} ({1})</unresolved-variable>
             <unresolved-control>Referencia al control desconocido "{2}" en {0} ({1})</unresolved-control>
             <token-without-permissions>El enlace con token para el modo "{2}" en {0} ({1}) requiere el permiso "Requerir token" para: {3}</token-without-permissions>

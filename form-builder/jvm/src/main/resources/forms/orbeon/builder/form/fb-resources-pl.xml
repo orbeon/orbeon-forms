@@ -2526,6 +2526,7 @@
             <circular-dependency-calculate>Zależność cykliczna w formułach Wartość obliczana, obejmująca kontrolki: {0}</circular-dependency-calculate>
             <circular-dependency-default>Zależność cykliczna w formułach Wartość początkowa, obejmująca kontrolki: {0}</circular-dependency-default>
             <invalid-xpath>Nieprawidłowe wyrażenie XPath w {0} ({1}): {2}</invalid-xpath>
+            <disallowed-xpath-function>Wyrażenie XPath w {0} ({1}) wywołuje niedozwoloną funkcję „{2}”</disallowed-xpath-function>
             <unresolved-variable>Odwołanie do nieznanej zmiennej „${2}” w {0} ({1})</unresolved-variable>
             <unresolved-control>Odwołanie do nieznanej kontrolki „{2}” w {0} ({1})</unresolved-control>
             <token-without-permissions>Link z tokenem dla trybu „{2}” w {0} ({1}) wymaga uprawnienia „Wymaga tokenu” dla: {3}</token-without-permissions>

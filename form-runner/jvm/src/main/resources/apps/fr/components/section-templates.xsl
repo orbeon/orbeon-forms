@@ -36,7 +36,7 @@
             select="concat($section-name, '-model')" as="xs:string"/>
         <xsl:variable
              name="xbl-model"
-             select="xf:model"/>
+             select="xf:model[1]"/>
         <xsl:copy>
             <xf:model id="{$model-id}">
                 <xsl:copy-of select="$xbl-model/(@schema | @xxf:custom-mips)"/>

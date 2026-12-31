@@ -3612,5 +3612,156 @@ class ConfigurationUiE2eTest
       }
     }
 
+    it("must guard blank @selection changes and block save when Quick Filter hides invalid settings (#8300)") {
+      withTempSQLite { connection =>
+        val (processorService1, docOpt1, _) =
+          runFormRunner(
+            app  = "orbeon",
+            form = "configuration",
+            mode = "new"
+          )
+
+        assert(docOpt1.isDefined)
+        val doc1 = docOpt1.get
+
+        withTestExternalContext { implicit ec =>
+          withFormRunnerDocument(processorService1, doc1) {
+            mountCategoryTabs(doc1)
+
+            val configRoot = instance("fr-configuration-instance").get.rootElement
+            val dbEnable   = (configRoot / "curated" / "security" / "database-services-enable").head
+
+            // Blanking `@selection` on a non-nullable segmented control must not turn on `@override = true`
+            doc1.withOutermostActionHandler {
+              XFormsAPI.setvalue(Seq((dbEnable /@ "selection").head), "")
+            }
+            assert((dbEnable /@ "override").stringValue == "false")
+            assert((dbEnable /@ "value").stringValue == "false")
+            assert((dbEnable /@ "selection").stringValue == "__default__")
+            assert(FormRunner.countValidationsByLevel(org.orbeon.xforms.analysis.model.ValidationLevel.ErrorLevel) == 0)
+
+            // Controls where `""` is an explicit `"None"` choice (`email-smtp-encryption`) must still allow selecting `""`
+            val smtpEncSelect = resolveSelect1("email-smtp-encryption-value-control")
+            val noneItem      = smtpEncSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("")).get._1
+            setControlValueWithEventSearchNested(smtpEncSelect.effectiveId, noneItem.externalValue(smtpEncSelect.mustEncodeValues))
+            val smtpEncNode   = (configRoot / "curated" / "email" / "email-smtp-encryption").head
+            assert((smtpEncNode /@ "override").stringValue == "true")
+            assert((smtpEncNode /@ "value").stringValue == "")
+
+            // Seed initial valid record, then overwrite SQLite XML with an empty boolean `oxf.fr.service.database.enable.*.*`
+            SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+            doc1.afterExternalEvents(None)
+          }
+        }
+
+        val InvalidBooleanXml =
+          """<properties xmlns:xs="http://www.w3.org/2001/XMLSchema">
+            |    <property as="xs:boolean" name="oxf.fr.service.database.enable.*.*" value=""/>
+            |    <property as="xs:string"  name="oxf.fr.service.database.datasources.*.*" value="orbeon"/>
+            |</properties>""".stripMargin
+        useAndClose(
+          connection.prepareStatement(
+            "UPDATE orbeon_form_data SET xml = ? WHERE app = 'orbeon' AND form = 'configuration' AND document_id = '_' AND draft = 'N'"
+          )
+        ) { ps =>
+          ps.setString(1, InvalidBooleanXml)
+          assert(ps.executeUpdate() == 1)
+        }
+        PersistencePropertyProvider.invalidateCache()
+
+        // Load `/fr/orbeon/configuration/edit/_`: invalid `database-services-enable` is mounted and visited on load,
+        // and filtering it out with Quick Filter (`datasource`) must still report the error and block `save-final`
+        val (processorService2, docOpt2, _) =
+          runFormRunner(
+            app        = "orbeon",
+            form       = "configuration",
+            mode       = "edit",
+            documentId = Some("_")
+          )
+
+        assert(docOpt2.isDefined)
+        val doc2 = docOpt2.get
+
+        withTestExternalContext { implicit ec =>
+          withFormRunnerDocument(processorService2, doc2) {
+            val dbEnableCtrl = resolveObject[XFormsSingleNodeControl]("database-services-enable-value-control").get
+            assert(dbEnableCtrl.isRelevant)
+            assert(! dbEnableCtrl.isValid)
+            assert(dbEnableCtrl.visited)
+            assert(FormRunner.countValidationsByLevel(org.orbeon.xforms.analysis.model.ValidationLevel.ErrorLevel) == 1)
+
+            val filterInput = resolveObject[XFormsValueControl]("filter-settings-control").get
+            setControlValueWithEventSearchNested(filterInput.effectiveId, "datasource")
+            assert(! resolveObject[XFormsControl]("database-services-enable-value-control").exists(_.isRelevant))
+            assert(FormRunner.countValidationsByLevel(org.orbeon.xforms.analysis.model.ValidationLevel.ErrorLevel) == 1)
+
+            val filteredSentinel = resolveObject[XFormsSingleNodeControl]("filtered-active-scope-value-validator").get
+            assert(filteredSentinel.isRelevant && ! filteredSentinel.isValid && filteredSentinel.visited)
+            assert(filteredSentinel.getLabel(EventCollector.Throw).contains("Global Settings — Enable Database Services"))
+
+            val configRoot      = instance("fr-configuration-instance").get.rootElement
+            val datasourcesNode = (configRoot / "curated" / "security" / "database-services-datasources").head
+            doc2.withOutermostActionHandler {
+              XFormsAPI.setvalue(Seq((datasourcesNode /@ "value").head), "orbeon hr")
+            }
+
+            // Attempting to save while Quick Filter hides the invalid setting must fail validation and not persist
+            SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+            doc2.afterExternalEvents(None)
+
+            useAndClose(
+              connection.prepareStatement(
+                "SELECT xml FROM orbeon_form_data WHERE app = 'orbeon' AND form = 'configuration' AND document_id = '_' AND draft = 'N' AND deleted = 'N' ORDER BY id DESC"
+              )
+            ) { ps =>
+              useAndClose(ps.executeQuery()) { rs =>
+                assert(rs.next())
+                assert(! rs.getString(1).contains("orbeon hr"))
+              }
+            }
+
+            // Add an app override scope and verify unselected-scope validation reports exactly 1 error (both when
+            // `@value` and `@selection` are invalid, and when only `@selection` is invalid)
+            val uiRoot = instance("fr-configuration-ui-instance").get.rootElement
+            activateControlWithEvent(resolveObject[XFormsControl]("add-override-button").get.effectiveId)
+            setOpenSelectOrInputValue("scope-dialog-app-select", "scope-dialog-app-input", "acme")
+            activateControlWithEvent(resolveObject[XFormsControl]("confirm-scope-dialog-button").get.effectiveId)
+            assert((uiRoot / "selected-scope").stringValue != "__global__")
+            assert(FormRunner.countValidationsByLevel(org.orbeon.xforms.analysis.model.ValidationLevel.ErrorLevel) == 1)
+
+            val dbEnableNode = (configRoot / "curated" / "security" / "database-services-enable").head
+            doc2.withOutermostActionHandler {
+              XFormsAPI.setvalue(Seq((dbEnableNode /@ "value").head), "false")
+            }
+            assert(FormRunner.countValidationsByLevel(org.orbeon.xforms.analysis.model.ValidationLevel.ErrorLevel) == 1)
+
+            // Switch back to Global, clear Quick Filter, reset `database-services-enable` to `Default (No)`, and save
+            activateControlWithEvent(resolveObject[XFormsControl]("select-global-scope-button").get.effectiveId)
+            setControlValueWithEventSearchNested(filterInput.effectiveId, "")
+            val dbEnableSelect = resolveSelect1("database-services-enable-value-control")
+            val defaultItem    = dbEnableSelect.getItemset(EventCollector.Throw).allItemsWithValueIterator(reverse = false).find(_._2 == Left("__default__")).get._1
+            setControlValueWithEventSearchNested(dbEnableSelect.effectiveId, defaultItem.externalValue(dbEnableSelect.mustEncodeValues))
+            assert(FormRunner.countValidationsByLevel(org.orbeon.xforms.analysis.model.ValidationLevel.ErrorLevel) == 0)
+
+            SimpleProcess.runProcessByName("oxf.fr.detail.process", "save-final")
+            doc2.afterExternalEvents(None)
+
+            useAndClose(
+              connection.prepareStatement(
+                "SELECT xml FROM orbeon_form_data WHERE app = 'orbeon' AND form = 'configuration' AND document_id = '_' AND draft = 'N' AND deleted = 'N' ORDER BY id DESC"
+              )
+            ) { ps =>
+              useAndClose(ps.executeQuery()) { rs =>
+                assert(rs.next())
+                val savedXml = rs.getString(1)
+                assert(savedXml.contains("orbeon hr"))
+                assert(! savedXml.contains("oxf.fr.service.database.enable"))
+              }
+            }
+          }
+        }
+        PersistencePropertyProvider.invalidateCache()
+      }
+    }
   }
 }

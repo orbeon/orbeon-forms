@@ -1336,7 +1336,7 @@
                             <xh:a class="btn-link">
                                 <xsl:attribute name="href">
                                     <xsl:choose>
-                                        <xsl:when test="$is-form-analytics">/fr/analytics?app={{encode-for-uri(fr:app-name())}}&amp;form={{encode-for-uri(fr:form-name())}}</xsl:when>
+                                        <xsl:when test="$is-form-analytics">/fr/analytics?app={encode-for-uri(fr:app-name())}&amp;form={encode-for-uri(fr:form-name())}</xsl:when>
                                         <xsl:otherwise>/fr/analytics</xsl:otherwise>
                                     </xsl:choose>
                                 </xsl:attribute>

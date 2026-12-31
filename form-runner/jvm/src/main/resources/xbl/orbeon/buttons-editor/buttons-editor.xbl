@@ -136,7 +136,6 @@
                             <add-standard-placeholder>Add standard button…</add-standard-placeholder>
                             <add-custom>Add custom button…</add-custom>
                             <clear-bar>Clear all</clear-bar>
-                            <reset-bar>Reset list</reset-bar>
                             <empty-bar>No buttons in this bar.</empty-bar>
                             <empty-bar-overridden>This bar is explicitly overridden to show no buttons.</empty-bar-overridden>
                             <cat-workflow>Save &amp; Workflow</cat-workflow>
@@ -250,7 +249,6 @@
                             <add-standard-placeholder>Ajouter un bouton standard…</add-standard-placeholder>
                             <add-custom>Ajouter un bouton personnalisé…</add-custom>
                             <clear-bar>Tout vider</clear-bar>
-                            <reset-bar>Réinitialiser la liste</reset-bar>
                             <empty-bar>Aucun bouton dans cette barre.</empty-bar>
                             <empty-bar-overridden>Cette barre est explicitement configurée sans aucun bouton.</empty-bar-overridden>
                             <cat-workflow>Enregistrement et flux</cat-workflow>
@@ -364,7 +362,6 @@
                             <add-standard-placeholder>إضافة زر قياسي…</add-standard-placeholder>
                             <add-custom>إضافة زر مخصص…</add-custom>
                             <clear-bar>مسح الكل</clear-bar>
-                            <reset-bar>إعادة تعيين القائمة</reset-bar>
                             <empty-bar>لا توجد أزرار في هذا الشريط.</empty-bar>
                             <empty-bar-overridden>تم تجاوز هذا الشريط صراحةً لعدم إظهار أي أزرار.</empty-bar-overridden>
                             <cat-workflow>الحفظ وسير العمل</cat-workflow>
@@ -478,7 +475,6 @@
                             <add-standard-placeholder>Afegir un botó estàndard…</add-standard-placeholder>
                             <add-custom>Afegir un botó personalitzat…</add-custom>
                             <clear-bar>Buidar-ho tot</clear-bar>
-                            <reset-bar>Restablir la llista</reset-bar>
                             <empty-bar>No hi ha cap botó en aquesta barra.</empty-bar>
                             <empty-bar-overridden>Aquesta barra està configurada explícitament per no mostrar cap botó.</empty-bar-overridden>
                             <cat-workflow>Desament i flux de treball</cat-workflow>
@@ -592,7 +588,6 @@
                             <add-standard-placeholder>Tilføj standardknap…</add-standard-placeholder>
                             <add-custom>Tilføj brugerdefineret knap…</add-custom>
                             <clear-bar>Ryd alle</clear-bar>
-                            <reset-bar>Nulstil liste</reset-bar>
                             <empty-bar>Ingen knapper på denne linje.</empty-bar>
                             <empty-bar-overridden>Denne linje er eksplicit tilsidesat til ikke at vise nogen knapper.</empty-bar-overridden>
                             <cat-workflow>Gem og arbejdsgang</cat-workflow>
@@ -706,7 +701,6 @@
                             <add-standard-placeholder>Standardschaltfläche hinzufügen…</add-standard-placeholder>
                             <add-custom>Benutzerdefinierte Schaltfläche hinzufügen…</add-custom>
                             <clear-bar>Alle entfernen</clear-bar>
-                            <reset-bar>Liste zurücksetzen</reset-bar>
                             <empty-bar>Keine Schaltflächen in dieser Leiste.</empty-bar>
                             <empty-bar-overridden>Diese Leiste ist explizit so überschrieben, dass keine Schaltflächen angezeigt werden.</empty-bar-overridden>
                             <cat-workflow>Speichern &amp; Workflow</cat-workflow>
@@ -820,7 +814,6 @@
                             <add-standard-placeholder>Añadir botón estándar…</add-standard-placeholder>
                             <add-custom>Añadir botón personalizado…</add-custom>
                             <clear-bar>Vaciar todo</clear-bar>
-                            <reset-bar>Restablecer lista</reset-bar>
                             <empty-bar>No hay botones en esta barra.</empty-bar>
                             <empty-bar-overridden>Esta barra está configurada explícitamente para no mostrar botones.</empty-bar-overridden>
                             <cat-workflow>Guardado y flujo de trabajo</cat-workflow>
@@ -934,7 +927,6 @@
                             <add-standard-placeholder>Lisää vakiopainike…</add-standard-placeholder>
                             <add-custom>Lisää mukautettu painike…</add-custom>
                             <clear-bar>Tyhjennä kaikki</clear-bar>
-                            <reset-bar>Palauta luettelo</reset-bar>
                             <empty-bar>Tässä palkissa ei ole painikkeita.</empty-bar>
                             <empty-bar-overridden>Tämä palkki on nimenomaisesti määritetty näyttämään tyhjänä ilman painikkeita.</empty-bar-overridden>
                             <cat-workflow>Tallennus ja työnkulku</cat-workflow>
@@ -1048,7 +1040,6 @@
                             <add-standard-placeholder>Szabványos gomb hozzáadása…</add-standard-placeholder>
                             <add-custom>Egyéni gomb hozzáadása…</add-custom>
                             <clear-bar>Összes törlése</clear-bar>
-                            <reset-bar>Lista visszaállítása</reset-bar>
                             <empty-bar>Nincs gomb ezen a sávon.</empty-bar>
                             <empty-bar-overridden>Ez a sáv kifejezetten úgy van felülbírálva, hogy ne jelenítsen meg gombokat.</empty-bar-overridden>
                             <cat-workflow>Mentés és munkafolyamat</cat-workflow>
@@ -1162,7 +1153,6 @@
                             <add-standard-placeholder>Aggiungi pulsante standard…</add-standard-placeholder>
                             <add-custom>Aggiungi pulsante personalizzato…</add-custom>
                             <clear-bar>Cancella tutto</clear-bar>
-                            <reset-bar>Ripristina elenco</reset-bar>
                             <empty-bar>Nessun pulsante in questa barra.</empty-bar>
                             <empty-bar-overridden>Questa barra è configurata esplicitamente per non mostrare alcun pulsante.</empty-bar-overridden>
                             <cat-workflow>Salvataggio e workflow</cat-workflow>
@@ -1276,7 +1266,6 @@
                             <add-standard-placeholder>標準ボタンを追加…</add-standard-placeholder>
                             <add-custom>カスタムボタンを追加…</add-custom>
                             <clear-bar>すべてクリア</clear-bar>
-                            <reset-bar>リストをリセット</reset-bar>
                             <empty-bar>このバーにはボタンがありません。</empty-bar>
                             <empty-bar-overridden>このバーはボタンを表示しないように明示的にオーバーライドされています。</empty-bar-overridden>
                             <cat-workflow>保存とワークフロー</cat-workflow>
@@ -1390,7 +1379,6 @@
                             <add-standard-placeholder>Standaardknop toevoegen…</add-standard-placeholder>
                             <add-custom>Aangepaste knop toevoegen…</add-custom>
                             <clear-bar>Alles wissen</clear-bar>
-                            <reset-bar>Lijst herstellen</reset-bar>
                             <empty-bar>Geen knoppen in deze balk.</empty-bar>
                             <empty-bar-overridden>Deze balk is expliciet overschreven om geen knoppen te tonen.</empty-bar-overridden>
                             <cat-workflow>Opslaan &amp; workflow</cat-workflow>
@@ -1504,7 +1492,6 @@
                             <add-standard-placeholder>Legg til standardknapp…</add-standard-placeholder>
                             <add-custom>Legg til tilpasset knapp…</add-custom>
                             <clear-bar>Tøm alle</clear-bar>
-                            <reset-bar>Tilbakestill liste</reset-bar>
                             <empty-bar>Ingen knapper på denne raden.</empty-bar>
                             <empty-bar-overridden>Denne raden er eksplisitt overstyrt til ikke å vise noen knapper.</empty-bar-overridden>
                             <cat-workflow>Lagring og arbeidsflyt</cat-workflow>
@@ -1618,7 +1605,6 @@
                             <add-standard-placeholder>Dodaj przycisk standardowy…</add-standard-placeholder>
                             <add-custom>Dodaj przycisk niestandardowy…</add-custom>
                             <clear-bar>Wyczyść wszystko</clear-bar>
-                            <reset-bar>Resetuj listę</reset-bar>
                             <empty-bar>Brak przycisków na tym pasku.</empty-bar>
                             <empty-bar-overridden>Ten pasek został jawnie nadpisany tak, aby nie wyświetlał żadnych przycisków.</empty-bar-overridden>
                             <cat-workflow>Zapisywanie i przepływ pracy</cat-workflow>
@@ -1732,7 +1718,6 @@
                             <add-standard-placeholder>Adicionar botão padrão…</add-standard-placeholder>
                             <add-custom>Adicionar botão personalizado…</add-custom>
                             <clear-bar>Limpar tudo</clear-bar>
-                            <reset-bar>Repor lista</reset-bar>
                             <empty-bar>Sem botões nesta barra.</empty-bar>
                             <empty-bar-overridden>Esta barra foi explicitamente redefinida para não apresentar botões.</empty-bar-overridden>
                             <cat-workflow>Gravação e fluxo de trabalho</cat-workflow>
@@ -1846,7 +1831,6 @@
                             <add-standard-placeholder>Добавить стандартную кнопку…</add-standard-placeholder>
                             <add-custom>Добавить пользовательскую кнопку…</add-custom>
                             <clear-bar>Очистить всё</clear-bar>
-                            <reset-bar>Сбросить список</reset-bar>
                             <empty-bar>На этой панели нет кнопок.</empty-bar>
                             <empty-bar-overridden>Для этой панели явно задано переопределение без кнопок.</empty-bar-overridden>
                             <cat-workflow>Сохранение и рабочий процесс</cat-workflow>
@@ -1960,7 +1944,6 @@
                             <add-standard-placeholder>Lägg till standardknapp…</add-standard-placeholder>
                             <add-custom>Lägg till anpassad knapp…</add-custom>
                             <clear-bar>Rensa alla</clear-bar>
-                            <reset-bar>Återställ lista</reset-bar>
                             <empty-bar>Inga knappar i detta fält.</empty-bar>
                             <empty-bar-overridden>Detta fält har uttryckligen åsidosatts till att inte visa några knappar.</empty-bar-overridden>
                             <cat-workflow>Spara och arbetsflöde</cat-workflow>
@@ -2074,7 +2057,6 @@
                             <add-standard-placeholder>Standart düğme ekle…</add-standard-placeholder>
                             <add-custom>Özel düğme ekle…</add-custom>
                             <clear-bar>Tümünü temizle</clear-bar>
-                            <reset-bar>Listeyi sıfırla</reset-bar>
                             <empty-bar>Bu çubukta düğme yok.</empty-bar>
                             <empty-bar-overridden>Bu çubuk, hiçbir düğme göstermeyecek şekilde açıkça geçersiz kılındı.</empty-bar-overridden>
                             <cat-workflow>Kaydetme ve İş Akışı</cat-workflow>
@@ -2188,7 +2170,6 @@
                             <add-standard-placeholder>添加标准按钮…</add-standard-placeholder>
                             <add-custom>添加自定义按钮…</add-custom>
                             <clear-bar>全部清空</clear-bar>
-                            <reset-bar>重置列表</reset-bar>
                             <empty-bar>此栏中没有按钮。</empty-bar>
                             <empty-bar-overridden>此栏已被显式覆盖为不显示任何按钮。</empty-bar-overridden>
                             <cat-workflow>保存与工作流</cat-workflow>
@@ -2302,7 +2283,6 @@
                             <add-standard-placeholder>新增標準按鈕…</add-standard-placeholder>
                             <add-custom>新增自訂按鈕…</add-custom>
                             <clear-bar>全部清空</clear-bar>
-                            <reset-bar>重設清單</reset-bar>
                             <empty-bar>此列中沒有按鈕。</empty-bar>
                             <empty-bar-overridden>此列已被明確覆寫為不顯示任何按鈕。</empty-bar-overridden>
                             <cat-workflow>保存與工作流</cat-workflow>
@@ -2571,7 +2551,7 @@
                     name="extra-rule-buttons"
                     value="
                         $i/button[
-                            (@visible-override = 'true' or @enabled-override = 'true' or @loading-override = 'true') and
+                            (string(@visible-override) = 'true' or string(@enabled-override) = 'true' or string(@loading-override) = 'true') and
                             not(@name = $active-bar-part-names)
                         ]"/>
 
@@ -2803,7 +2783,7 @@
 
                         <!-- 1. Coordinated rename across overridden bars, rules, resources, and processes in this scope -->
                         <xf:action if="$renamed">
-                            <xf:action iterate="$i/bar[@override = 'true']">
+                            <xf:action iterate="$i/bar[string(@override) = 'true']">
                                 <xf:setvalue ref="@value" value="beu:renameButtonInBarValue(string(@value), $old-name, $new-name)"/>
                             </xf:action>
                             <xf:action if="exists($i/button[@name = $old-name]) and empty($i/button[@name = $new-name])">
@@ -3190,21 +3170,6 @@
                                     </xf:label>
                                     <xf:action event="DOMActivate">
                                         <xf:delete ref="instance('bar-items')/item"/>
-                                    </xf:action>
-                                </xf:trigger>
-
-                                <xf:trigger
-                                    id="fr-be-reset-bar-btn"
-                                    appearance="minimal"
-                                    ref=".[@override = 'true']"
-                                    class="fr-be-utility-btn">
-                                    <xf:label>
-                                        <xh:i class="fa fa-fw fa-rotate-left" aria-hidden="true"/>
-                                        <xh:span><xf:output value="fr:r('reset-bar')"/></xh:span>
-                                    </xf:label>
-                                    <xf:action event="DOMActivate">
-                                        <xf:setvalue ref="@override" value="'false'"/>
-                                        <xf:setvalue ref="@value"    value="@default"/>
                                     </xf:action>
                                 </xf:trigger>
                             </xf:group>

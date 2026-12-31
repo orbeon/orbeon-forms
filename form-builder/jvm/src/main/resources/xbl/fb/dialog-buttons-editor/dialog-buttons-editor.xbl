@@ -325,7 +325,7 @@
 
                             <!-- Keep button bars, rules, and labels in sync if custom process was renamed -->
                             <xf:action if="xxf:non-blank($prev-name) and $prev-name != $new-name">
-                                <xf:action iterate="instance('fb-be-detail-buttons')/bar[@override = 'true']">
+                                <xf:action iterate="instance('fb-be-detail-buttons')/bar[string(@override) = 'true']">
                                     <xf:setvalue ref="@value" value="beu:renameButtonInBarValue(string(@value), $prev-name, $new-name)"/>
                                 </xf:action>
                                 <xf:action if="exists(instance('fb-be-detail-buttons')/button[@name = $prev-name]) and empty(instance('fb-be-detail-buttons')/button[@name = $new-name])">

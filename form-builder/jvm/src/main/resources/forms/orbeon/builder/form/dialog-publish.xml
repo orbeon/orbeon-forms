@@ -342,11 +342,35 @@
                                             </xh:div>
                                         </xh:div>
                                     </xf:group>
-                                    <xf:group ref=".[$compat = 'migration-required']">
+                                    <xf:group ref=".[$compat = 'migration-enabled']">
+                                        <xh:div class="fb-validation-callout fb-validation-success">
+                                            <xh:i class="fa fa-circle-check fb-validation-callout-icon" aria-hidden="true"/>
+                                            <xh:div class="fb-validation-callout-content">
+                                                <xf:output value="xxf:format-message($form-resources/dialog-check-form/compatibility/migration-enabled, $ver)"/>
+                                            </xh:div>
+                                        </xh:div>
+                                    </xf:group>
+                                    <xf:group ref=".[$compat = 'migration-data-loss']">
                                         <xh:div class="fb-validation-callout fb-validation-warning">
                                             <xh:i class="fa fa-triangle-exclamation fb-validation-callout-icon" aria-hidden="true"/>
                                             <xh:div class="fb-validation-callout-content">
-                                                <xf:output value="xxf:format-message($form-resources/dialog-check-form/compatibility/migration-required, $ver)"/>
+                                                <xf:output value="xxf:format-message($form-resources/dialog-check-form/compatibility/migration-data-loss, $ver)"/>
+                                            </xh:div>
+                                        </xh:div>
+                                    </xf:group>
+                                    <xf:group ref=".[$compat = 'migration-disabled']">
+                                        <xh:div class="fb-validation-callout fb-validation-warning">
+                                            <xh:i class="fa fa-triangle-exclamation fb-validation-callout-icon" aria-hidden="true"/>
+                                            <xh:div class="fb-validation-callout-content">
+                                                <xf:output value="xxf:format-message($form-resources/dialog-check-form/compatibility/migration-disabled, $ver)"/>
+                                            </xh:div>
+                                        </xh:div>
+                                    </xf:group>
+                                    <xf:group ref=".[$compat = 'migration-unavailable']">
+                                        <xh:div class="fb-validation-callout fb-validation-error">
+                                            <xh:i class="fa fa-circle-exclamation fb-validation-callout-icon" aria-hidden="true"/>
+                                            <xh:div class="fb-validation-callout-content">
+                                                <xf:output value="xxf:format-message($form-resources/dialog-check-form/compatibility/migration-unavailable, $ver)"/>
                                             </xh:div>
                                         </xh:div>
                                     </xf:group>

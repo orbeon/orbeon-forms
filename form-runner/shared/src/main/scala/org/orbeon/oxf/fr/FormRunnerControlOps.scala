@@ -73,6 +73,13 @@ trait FormRunnerControlOps extends FormRunnerBaseOps {
   def isMultipleAttachmentControl(staticControl: ElementAnalysis): Boolean =
     isAttachmentControl(staticControl) && staticControl.attributeValueOpt("multiple").contains("true")
 
+  def isAttachmentControl(controlElem: NodeInfo): Boolean =
+    controlElem.attClasses(AttachmentClassName) ||
+      (controlElem.namespaceURI == XFormsNames.XFORMS_NAMESPACE_URI && controlElem.localname == "upload")
+
+  def isMultipleAttachmentControl(controlElem: NodeInfo): Boolean =
+    isAttachmentControl(controlElem) && controlElem.attValueOpt("multiple").contains("true")
+
   def hasAllClassesPredicate(classNamesList: List[String])(control: NodeInfo): Boolean = {
     val controlClasses = control.attClasses
     classNamesList forall controlClasses.contains

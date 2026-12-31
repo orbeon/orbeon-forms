@@ -2547,8 +2547,11 @@
         <warnings>Varningar</warnings>
         <compatibility>
             <compatible>Datastrukturen i detta formulär är kompatibel med befintliga data för version {0,number,integer}.</compatible>
-            <migration-required>Strukturella ändringar upptäcktes jämfört med version {0,number,integer} (tillagda, borttagna eller flyttade kontroller). Se till att Enkel datamigrering är aktiverad om det finns befintliga data i databasen.</migration-required>
-            <incompatible>Inkompatibla ändringar av struktur eller datatyp upptäcktes jämfört med version {0,number,integer}. Att skriva över denna version kan orsaka problem med befintliga data i databasen.</incompatible>
+            <migration-enabled>Strukturella ändringar upptäcktes jämfört med version {0,number,integer} (tillagda eller flyttade kontroller), vilka migreras automatiskt utan dataförlust eftersom Enkel datamigrering är aktiverad för detta formulär.</migration-enabled>
+            <migration-data-loss>Kontroller eller avsnitt togs bort eller bytte namn jämfört med version {0,number,integer}. Enkel datamigrering är aktiverad så att befintliga data läses in, men sparade värden för borttagna eller omdöpta kontroller går förlorade när formuläret sparas. Publicera en ny version om du behöver bevara befintliga värden.</migration-data-loss>
+            <migration-disabled>Strukturella ändringar upptäcktes jämfört med version {0,number,integer}, och Enkel datamigrering är inte aktiverad för detta formulär. Aktivera Enkel datamigrering i formulärinställningarna eller publicera en ny version om det finns befintliga data i databasen.</migration-disabled>
+            <migration-unavailable>Strukturella ändringar upptäcktes jämfört med version {0,number,integer}, och Enkel datamigrering är inte tillgänglig i Orbeon Forms CE. Att skriva över denna version kan orsaka problem med befintliga data i databasen.</migration-unavailable>
+            <incompatible>Inkompatibla ändringar av struktur eller datatyp upptäcktes jämfört med version {0,number,integer}. Dessa ändringar kan inte migreras automatiskt och kan orsaka problem med befintliga data i databasen.</incompatible>
         </compatibility>
         <issue>
             <circular-dependency-calculate>Cirkulärt beroende i formler för Beräknat värde som omfattar kontrollerna: {0}</circular-dependency-calculate>
@@ -2558,8 +2561,13 @@
             <unresolved-control>Referens till okänd kontroll "{2}" i {0} ({1})</unresolved-control>
             <token-without-permissions>Länk med token för läget "{2}" i {0} ({1}) kräver rättigheten "Kräv token" för: {3}</token-without-permissions>
             <container-repeat-changed>Behållaren "{0}" ändrade upprepningsinställning ({1} till {2})</container-repeat-changed>
+            <container-repeat-ancestry-changed>Behållaren "{0}" flyttades över upprepningsgränser ({1} till {2})</container-repeat-ancestry-changed>
             <control-repeat-ancestry-changed>Kontrollen "{0}" flyttades över upprepningsgränser ({1} till {2})</control-repeat-ancestry-changed>
+            <control-storage-kind-changed>Elementet "{0}" ändrade struktur från "{1}" till "{2}"</control-storage-kind-changed>
             <incompatible-datatype-change>Kontrollen "{0}" ändrade datatyp från "{1}" till "{2}"</incompatible-datatype-change>
+            <section-template-binding-missing>Avsnittet "{0}" använder avsnittsmallen "{1}" vars biblioteksdefinition inte kunde läsas in</section-template-binding-missing>
+            <data-migration-info>Ändringar i datastrukturen som hanteras av Enkel datamigrering ({0})</data-migration-info>
+            <data-migration-data-loss>Ändringar i datastrukturen med borttagna eller omdöpta kontroller ({0})</data-migration-data-loss>
             <data-migration-required>Ändringar i datastrukturen jämfört med publicerad version ({0})</data-migration-required>
             <invalid-process>Ogiltig process "{0}": {1}</invalid-process>
             <unresolved-schema-type>Kontrollen "{0}" använder okänd XML-schematyp "{1}"</unresolved-schema-type>

@@ -2538,8 +2538,11 @@
         <warnings>Avertissements</warnings>
         <compatibility>
             <compatible>La structure des données de ce formulaire est compatible avec les données existantes pour la version {0,number,integer}.</compatible>
-            <migration-required>Des modifications structurelles ont été détectées par rapport à la version {0,number,integer} (contrôles ajoutés, supprimés ou déplacés). Assurez-vous que la migration simple des données est activée s'il existe des données dans la base de données.</migration-required>
-            <incompatible>Des modifications incompatibles de structure ou de type de données ont été détectées par rapport à la version {0,number,integer}. Écraser cette version peut poser problème avec les données existantes.</incompatible>
+            <migration-enabled>Des modifications structurelles ont été détectées par rapport à la version {0,number,integer} (contrôles ajoutés ou déplacés) ; elles seront migrées automatiquement sans perte de données car la migration simple des données est activée pour ce formulaire.</migration-enabled>
+            <migration-data-loss>Des contrôles ou sections ont été supprimés ou renommés par rapport à la version {0,number,integer}. La migration simple des données est activée, de sorte que les données existantes se chargeront, mais les valeurs enregistrées des contrôles supprimés ou renommés seront perdues lors de la sauvegarde. Publiez une nouvelle version si vous devez conserver ces valeurs.</migration-data-loss>
+            <migration-disabled>Des modifications structurelles ont été détectées par rapport à la version {0,number,integer}, et la migration simple des données n’est pas activée pour ce formulaire. Activez la migration simple des données dans les paramètres du formulaire ou publiez une nouvelle version s’il existe des données dans la base de données.</migration-disabled>
+            <migration-unavailable>Des modifications structurelles ont été détectées par rapport à la version {0,number,integer}, et la migration simple des données n’est pas disponible dans Orbeon Forms CE. Écraser cette version peut poser problème avec les données existantes dans la base de données.</migration-unavailable>
+            <incompatible>Des modifications incompatibles de structure ou de type de données ont été détectées par rapport à la version {0,number,integer}. Ces modifications ne peuvent pas être migrées automatiquement et peuvent poser problème avec les données existantes.</incompatible>
         </compatibility>
         <issue>
             <circular-dependency-calculate>Dépendance circulaire dans les formules de valeur calculée impliquant les contrôles : {0}</circular-dependency-calculate>
@@ -2549,8 +2552,13 @@
             <unresolved-control>Référence à un contrôle inconnu « {2} » dans {0} ({1})</unresolved-control>
             <token-without-permissions>Le lien avec jeton pour le mode « {2} » dans {0} ({1}) requiert la permission « Nécessiter un jeton » pour : {3}</token-without-permissions>
             <container-repeat-changed>Le conteneur « {0} » a changé de paramètre de répétition ({1} vers {2})</container-repeat-changed>
+            <container-repeat-ancestry-changed>Le conteneur « {0} » a été déplacé à travers une limite de répétition ({1} vers {2})</container-repeat-ancestry-changed>
             <control-repeat-ancestry-changed>Le contrôle « {0} » a été déplacé à travers une limite de répétition ({1} vers {2})</control-repeat-ancestry-changed>
+            <control-storage-kind-changed>L’élément « {0} » a changé de structure de « {1} » vers « {2} »</control-storage-kind-changed>
             <incompatible-datatype-change>Le contrôle « {0} » a changé de type de données de « {1} » vers « {2} »</incompatible-datatype-change>
+            <section-template-binding-missing>La section « {0} » utilise le modèle de section « {1} » dont la définition de bibliothèque n’a pas pu être chargée</section-template-binding-missing>
+            <data-migration-info>Modifications de la structure des données prises en charge par la migration simple des données ({0})</data-migration-info>
+            <data-migration-data-loss>Modifications de la structure des données avec des contrôles supprimés ou renommés ({0})</data-migration-data-loss>
             <data-migration-required>Modifications de la structure des données par rapport à la version publiée ({0})</data-migration-required>
             <invalid-process>Processus invalide « {0} » : {1}</invalid-process>
             <unresolved-schema-type>Le contrôle « {0} » utilise un type de schéma XML inconnu « {1} »</unresolved-schema-type>

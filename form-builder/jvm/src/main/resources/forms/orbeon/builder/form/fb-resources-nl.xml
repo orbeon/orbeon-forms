@@ -2500,8 +2500,11 @@
         <warnings>Waarschuwingen</warnings>
         <compatibility>
             <compatible>De gegevensstructuur van dit formulier is compatibel met de bestaande gegevens voor versie {0,number,integer}.</compatible>
-            <migration-required>Er zijn structurele wijzigingen gevonden ten opzichte van versie {0,number,integer} (toegevoegde, verwijderde of verplaatste besturingselementen). Zorg ervoor dat Eenvoudige gegevensmigratie is ingeschakeld als er bestaande gegevens in de database staan.</migration-required>
-            <incompatible>Er zijn incompatibele wijzigingen in structuur of gegevenstype gevonden ten opzichte van versie {0,number,integer}. Het overschrijven van deze versie kan problemen veroorzaken met bestaande gegevens in de database.</incompatible>
+            <migration-enabled>Er zijn structurele wijzigingen gevonden ten opzichte van versie {0,number,integer} (toegevoegde of verplaatste besturingselementen), die automatisch zonder gegevensverlies worden gemigreerd omdat Eenvoudige gegevensmigratie is ingeschakeld voor dit formulier.</migration-enabled>
+            <migration-data-loss>Besturingselementen of secties zijn verwijderd of hernoemd ten opzichte van versie {0,number,integer}. Eenvoudige gegevensmigratie is ingeschakeld zodat bestaande gegevens worden geladen, maar opgeslagen waarden voor verwijderde of hernoemde besturingselementen gaan bij het opslaan verloren. Publiceer een nieuwe versie als u bestaande waarden wilt behouden.</migration-data-loss>
+            <migration-disabled>Er zijn structurele wijzigingen gevonden ten opzichte van versie {0,number,integer}, en Eenvoudige gegevensmigratie is niet ingeschakeld voor dit formulier. Schakel Eenvoudige gegevensmigratie in bij de formulierinstellingen of publiceer een nieuwe versie als er bestaande gegevens in de database staan.</migration-disabled>
+            <migration-unavailable>Er zijn structurele wijzigingen gevonden ten opzichte van versie {0,number,integer}, en Eenvoudige gegevensmigratie is niet beschikbaar in Orbeon Forms CE. Het overschrijven van deze versie kan problemen veroorzaken met bestaande gegevens in de database.</migration-unavailable>
+            <incompatible>Er zijn incompatibele wijzigingen in structuur of gegevenstype gevonden ten opzichte van versie {0,number,integer}. Deze wijzigingen kunnen niet automatisch worden gemigreerd en kunnen problemen veroorzaken met bestaande gegevens in de database.</incompatible>
         </compatibility>
         <issue>
             <circular-dependency-calculate>Circulaire afhankelijkheid in formules voor Berekende waarde met de besturingselementen: {0}</circular-dependency-calculate>
@@ -2511,8 +2514,13 @@
             <unresolved-control>Verwijzing naar onbekend besturingselement "{2}" in {0} ({1})</unresolved-control>
             <token-without-permissions>Link met token voor de modus "{2}" in {0} ({1}) vereist de machtiging "Vereist token" voor: {3}</token-without-permissions>
             <container-repeat-changed>Container "{0}" heeft een gewijzigde herhalingsinstelling ({1} naar {2})</container-repeat-changed>
+            <container-repeat-ancestry-changed>Container "{0}" is over herhalingsgrenzen verplaatst ({1} naar {2})</container-repeat-ancestry-changed>
             <control-repeat-ancestry-changed>Besturingselement "{0}" is over herhalingsgrenzen verplaatst ({1} naar {2})</control-repeat-ancestry-changed>
+            <control-storage-kind-changed>Element "{0}" is van structuur gewijzigd van "{1}" naar "{2}"</control-storage-kind-changed>
             <incompatible-datatype-change>Besturingselement "{0}" heeft een ander gegevenstype: "{1}" naar "{2}"</incompatible-datatype-change>
+            <section-template-binding-missing>Sectie "{0}" gebruikt sectiesjabloon "{1}" waarvan de bibliotheekdefinitie niet kon worden geladen</section-template-binding-missing>
+            <data-migration-info>Wijzigingen in de gegevensstructuur verwerkt door Eenvoudige gegevensmigratie ({0})</data-migration-info>
+            <data-migration-data-loss>Wijzigingen in de gegevensstructuur met verwijderde of hernoemde besturingselementen ({0})</data-migration-data-loss>
             <data-migration-required>Wijzigingen in de gegevensstructuur ten opzichte van de gepubliceerde versie ({0})</data-migration-required>
             <invalid-process>Ongeldig proces "{0}": {1}</invalid-process>
             <unresolved-schema-type>Besturingselement "{0}" gebruikt onbekend XML Schema-type "{1}"</unresolved-schema-type>

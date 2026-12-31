@@ -2499,8 +2499,11 @@
         <warnings>Avisos</warnings>
         <compatibility>
             <compatible>A estrutura de dados deste formulário é compatível com os dados existentes da versão {0,number,integer}.</compatible>
-            <migration-required>Foram detetadas alterações estruturais em relação à versão {0,number,integer} (controlos adicionados, removidos ou movidos). Certifique-se de que a Migração Simples de Dados está ativada se existirem dados na base de dados.</migration-required>
-            <incompatible>Foram detetadas alterações incompatíveis de estrutura ou de tipo de dados em relação à versão {0,number,integer}. Substituir esta versão pode causar problemas com os dados existentes na base de dados.</incompatible>
+            <migration-enabled>Foram detetadas alterações estruturais em relação à versão {0,number,integer} (controlos adicionados ou movidos), que serão migradas automaticamente sem perda de dados porque a Migração Simples de Dados está ativada para este formulário.</migration-enabled>
+            <migration-data-loss>Foram removidos ou renomeados controlos ou secções em relação à versão {0,number,integer}. A Migração Simples de Dados está ativada para que os dados existentes sejam carregados, mas os valores guardados dos controlos removidos ou renomeados serão perdidos ao guardar. Publique uma nova versão se precisar de preservar os valores existentes.</migration-data-loss>
+            <migration-disabled>Foram detetadas alterações estruturais em relação à versão {0,number,integer} e a Migração Simples de Dados não está ativada para este formulário. Ative a Migração Simples de Dados nas definições do formulário ou publique uma nova versão se existirem dados na base de dados.</migration-disabled>
+            <migration-unavailable>Foram detetadas alterações estruturais em relação à versão {0,number,integer} e a Migração Simples de Dados não está disponível no Orbeon Forms CE. Substituir esta versão pode causar problemas com os dados existentes na base de dados.</migration-unavailable>
+            <incompatible>Foram detetadas alterações incompatíveis de estrutura ou de tipo de dados em relação à versão {0,number,integer}. Estas alterações não podem ser migradas automaticamente e podem causar problemas com os dados existentes na base de dados.</incompatible>
         </compatibility>
         <issue>
             <circular-dependency-calculate>Dependência circular nas fórmulas de Valor Calculado que envolvem os controlos: {0}</circular-dependency-calculate>
@@ -2510,8 +2513,13 @@
             <unresolved-control>Referência a um controlo desconhecido "{2}" em {0} ({1})</unresolved-control>
             <token-without-permissions>A ligação com token para o modo "{2}" em {0} ({1}) requer a permissão "Requer token" para: {3}</token-without-permissions>
             <container-repeat-changed>O contentor "{0}" mudou a definição de repetição ({1} para {2})</container-repeat-changed>
+            <container-repeat-ancestry-changed>O contentor "{0}" foi movido através de limites de repetição ({1} para {2})</container-repeat-ancestry-changed>
             <control-repeat-ancestry-changed>O controlo "{0}" foi movido através de limites de repetição ({1} para {2})</control-repeat-ancestry-changed>
+            <control-storage-kind-changed>O elemento "{0}" mudou a estrutura de "{1}" para "{2}"</control-storage-kind-changed>
             <incompatible-datatype-change>O controlo "{0}" mudou o tipo de dados de "{1}" para "{2}"</incompatible-datatype-change>
+            <section-template-binding-missing>A secção "{0}" utiliza o modelo de secção "{1}" cuja definição de biblioteca não pôde ser carregada</section-template-binding-missing>
+            <data-migration-info>Alterações da estrutura de dados tratadas pela Migração Simples de Dados ({0})</data-migration-info>
+            <data-migration-data-loss>Alterações da estrutura de dados com controlos removidos ou renomeados ({0})</data-migration-data-loss>
             <data-migration-required>Alterações da estrutura de dados em relação à versão publicada ({0})</data-migration-required>
             <invalid-process>Processo inválido "{0}": {1}</invalid-process>
             <unresolved-schema-type>O controlo "{0}" usa um tipo de XML Schema desconhecido "{1}"</unresolved-schema-type>

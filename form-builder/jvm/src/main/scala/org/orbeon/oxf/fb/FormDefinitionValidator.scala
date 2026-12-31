@@ -15,11 +15,13 @@ package org.orbeon.oxf.fb
 
 import java.text.MessageFormat
 import java.time.OffsetDateTime
-import enumeratum.EnumEntry.Lowercase
+import enumeratum.EnumEntry.{Hyphencase, Lowercase}
 import enumeratum.*
 import org.orbeon.dom.QName
+import org.orbeon.oxf.common.{Version, VersionSupport}
 import org.orbeon.oxf.fb.XMLNames.*
 import org.orbeon.oxf.fr.FormRunnerCommon.frc
+import org.orbeon.oxf.fr.SimpleDataMigration.DataMigrationBehavior
 import org.orbeon.oxf.fr.XMLNames.*
 import org.orbeon.oxf.fr.permission.*
 import org.orbeon.oxf.fr.process.{ProcessEditorParams, ProcessEditorUI, ProcessInterpreter, ProcessParser, SimpleProcessCommon}
@@ -29,7 +31,7 @@ import org.orbeon.oxf.fr.{AppForm, ButtonsEditorUI, FormRunner, FormRunnerAllowe
 import org.orbeon.oxf.properties.PropertySet
 import org.orbeon.oxf.util.CoreUtils.*
 import org.orbeon.oxf.util.StringUtils.*
-import org.orbeon.oxf.util.{AllowedExternalUrls, IndentedLogger, LoggerFactory, XPath}
+import org.orbeon.oxf.util.{AllowedExternalUrls, CoreCrossPlatformSupport, IndentedLogger, LoggerFactory, XPath, XPathCache}
 import org.orbeon.oxf.xforms.action.XFormsAPI.inScopeContainingDocumentOpt
 import org.orbeon.oxf.xforms.analysis.model.DependencyAnalyzer
 import org.orbeon.oxf.xforms.analysis.model.DependencyAnalyzer.BindNode
@@ -42,7 +44,7 @@ import org.orbeon.saxon.functions.FunctionLibrary
 import org.orbeon.saxon.om.{NodeInfo, StructuredQName}
 import org.orbeon.saxon.value.BooleanValue
 import org.orbeon.scaxon.NodeConversions.*
-import org.orbeon.scaxon.SimplePath.*
+import org.orbeon.scaxon.SimplePath.{URIQualifiedName, *}
 import org.orbeon.xforms.XFormsNames
 import org.orbeon.xforms.XFormsNames.*
 import org.orbeon.xml.NamespaceMapping
@@ -64,15 +66,30 @@ object ValidationSeverity extends Enum[ValidationSeverity] {
   case object Info    extends ValidationSeverity
 }
 
-sealed trait DataCompatibilityStatus extends EnumEntry with Lowercase
+sealed trait DataCompatibilityStatus extends EnumEntry with Hyphencase
 
 object DataCompatibilityStatus extends Enum[DataCompatibilityStatus] {
 
   val values: immutable.IndexedSeq[DataCompatibilityStatus] = findValues
 
-  case object Compatible        extends DataCompatibilityStatus
-  case object MigrationRequired extends DataCompatibilityStatus
-  case object Incompatible      extends DataCompatibilityStatus
+  case object Compatible           extends DataCompatibilityStatus
+  case object MigrationEnabled     extends DataCompatibilityStatus
+  case object MigrationDataLoss    extends DataCompatibilityStatus
+  case object MigrationDisabled    extends DataCompatibilityStatus
+  case object MigrationUnavailable extends DataCompatibilityStatus
+  case object Incompatible         extends DataCompatibilityStatus
+}
+
+sealed trait BindStorageKind extends EnumEntry with Hyphencase
+
+object BindStorageKind extends Enum[BindStorageKind] {
+
+  val values: immutable.IndexedSeq[BindStorageKind] = findValues
+
+  case object Container          extends BindStorageKind
+  case object ScalarValue        extends BindStorageKind
+  case object SingleAttachment   extends BindStorageKind
+  case object MultipleAttachment extends BindStorageKind
 }
 
 sealed trait ValidationIssue {
@@ -146,6 +163,17 @@ object ValidationIssue {
     val controlName: Option[String]     = Some(containerName)
   }
 
+  case class ContainerRepeatAncestryChanged(
+    containerName: String,
+    fromRepeats  : List[String],
+    toRepeats    : List[String]
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "container-repeat-ancestry-changed"
+    val controlName: Option[String]     = Some(containerName)
+  }
+
   case class ControlRepeatAncestryChanged(
     controlNameValue: String,
     fromRepeats     : List[String],
@@ -154,6 +182,17 @@ object ValidationIssue {
     val severity   : ValidationSeverity = ValidationSeverity.Warning
     val blocking   : Boolean            = false
     val code       : String             = "control-repeat-ancestry-changed"
+    val controlName: Option[String]     = Some(controlNameValue)
+  }
+
+  case class ControlStorageKindChanged(
+    controlNameValue: String,
+    fromKind        : BindStorageKind,
+    toKind          : BindStorageKind
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "control-storage-kind-changed"
     val controlName: Option[String]     = Some(controlNameValue)
   }
 
@@ -166,6 +205,37 @@ object ValidationIssue {
     val blocking   : Boolean            = false
     val code       : String             = "incompatible-datatype-change"
     val controlName: Option[String]     = Some(controlNameValue)
+  }
+
+  case class SectionTemplateBindingMissing(
+    sectionName : String,
+    templateName: String
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "section-template-binding-missing"
+    val controlName: Option[String]     = Some(sectionName)
+  }
+
+  case class DataMigrationInfo(
+    addedNames: List[String],
+    movedNames: List[String]
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Info
+    val blocking   : Boolean            = false
+    val code       : String             = "data-migration-info"
+    val controlName: Option[String]     = None
+  }
+
+  case class DataMigrationDataLoss(
+    addedNames  : List[String],
+    removedNames: List[String],
+    movedNames  : List[String]
+  ) extends ValidationIssue {
+    val severity   : ValidationSeverity = ValidationSeverity.Warning
+    val blocking   : Boolean            = false
+    val code       : String             = "data-migration-data-loss"
+    val controlName: Option[String]     = None
   }
 
   case class DataMigrationRequired(
@@ -398,6 +468,7 @@ object FormDefinitionValidator {
 
   val ValidationSeverity     : org.orbeon.oxf.fb.ValidationSeverity.type      = org.orbeon.oxf.fb.ValidationSeverity
   val DataCompatibilityStatus: org.orbeon.oxf.fb.DataCompatibilityStatus.type = org.orbeon.oxf.fb.DataCompatibilityStatus
+  val BindStorageKind        : org.orbeon.oxf.fb.BindStorageKind.type         = org.orbeon.oxf.fb.BindStorageKind
   val ValidationIssue        : org.orbeon.oxf.fb.ValidationIssue.type         = org.orbeon.oxf.fb.ValidationIssue
   import ValidationIssue.*
 
@@ -1903,97 +1974,490 @@ object FormDefinitionValidator {
       avt           = avt
     )
 
-  // --- Data Compatibility Comparison (#3985) ---
+  // --- Data Compatibility Comparison (#3985 / #5620) ---
+
+  private val BuiltInDatatypeNamespaces: Set[String] = Set(
+    "",
+    XF,
+    XS
+  )
+
+  private case class NormalizedDatatype(
+    customNamespaceOpt: Option[String],
+    localName         : String,
+    rawDisplay        : String
+  ) {
+    def displayAgainst(other: NormalizedDatatype): String =
+      if (rawDisplay != other.rawDisplay)
+        rawDisplay
+      else
+        customNamespaceOpt.map(ns => s"{$ns}$localName").getOrElse(localName)
+  }
 
   private case class BindDescriptor(
     name          : String,
     parentNameOpt : Option[String],
     repeatAncestry: List[String],
-    isContainer   : Boolean,
+    storageKind   : BindStorageKind,
     isRepeated    : Boolean,
-    datatype      : String,
+    datatype      : NormalizedDatatype,
     persist       : Boolean
+  ) {
+    def isContainer: Boolean = storageKind == BindStorageKind.Container
+  }
+
+  private case class ScopedComparisonDiff(
+    incompatibleIssues: List[ValidationIssue],
+    addedNames        : List[String],
+    removedNames      : List[String],
+    movedNames        : List[String]
   )
 
+  private val CreatedWithOrNewerCallRegex =
+    """(?:[A-Za-z_][A-Za-z0-9_.\-]*:)?created-with-or-newer\(\s*(?:'([^']*)'|"([^"]*)")\s*\)""".r
+
+  def resolveEffectiveDataMigrationBehavior(
+    currentFormRootElem             : NodeInfo,
+    isPE                            : Boolean                       = Version.isPE,
+    dataMigrationBehaviorOverrideOpt: Option[DataMigrationBehavior] = None
+  ): Option[DataMigrationBehavior] =
+    if (! isPE) {
+      None
+    } else if (dataMigrationBehaviorOverrideOpt.isDefined) {
+      dataMigrationBehaviorOverrideOpt
+    } else {
+      val curCtx          = new SafeFormDocContext(currentFormRootElem.rootElement)
+      val metadataRootOpt = curCtx.metadataRootElemOpt
+
+      val fromMetadataOpt =
+        metadataRootOpt
+          .flatMap(_.elemValueOpt("data-migration"))
+          .flatMap(_.trimAllToOpt)
+          .flatMap(DataMigrationBehavior.withNameOption)
+
+      fromMetadataOpt.orElse {
+        val app            = metadataRootOpt.flatMap(_.elemValueOpt(Names.AppName)).flatMap(_.trimAllToOpt).getOrElse(PropertySet.StarToken)
+        val form           = metadataRootOpt.flatMap(_.elemValueOpt(Names.FormName)).flatMap(_.trimAllToOpt).getOrElse(PropertySet.StarToken)
+        val profileOpt     = metadataRootOpt.flatMap(_.elemValueOpt("property-profile")).flatMap(_.trimAllToOpt)
+        val createdWithOpt = metadataRootOpt.flatMap(_.elemValueOpt(Names.CreatedWithVersion)).flatMap(_.trimAllToOpt)
+
+        val propOpt =
+          Try(
+            FormRunner.formRunnerRawProperty(
+              name               = "oxf.fr.detail.data-migration",
+              appForm            = AppForm(app, form),
+              propertyProfileOpt = profileOpt
+            )
+          ).toOption.flatten
+
+        val evaluatedOpt =
+          propOpt.flatMap { prop =>
+            val raw = prop.stringValue.trimAllToEmpty
+            DataMigrationBehavior.withNameOption(raw).orElse {
+              if (raw.contains("{")) {
+                val substituted =
+                  CreatedWithOrNewerCallRegex.replaceAllIn(
+                    raw,
+                    m => {
+                      val targetVer = Option(m.group(1)).getOrElse(m.group(2))
+                      val matches   = createdWithOpt.exists(v => VersionSupport.compare(v, targetVer).exists(_ >= 0))
+                      if (matches) "true()" else "false()"
+                    }
+                  )
+                Try(
+                  XPathCache.evaluateAsAvt(
+                    contextItem        = currentFormRootElem.rootElement,
+                    xpathString        = substituted,
+                    namespaceMapping   = prop.namespaceMapping,
+                    variableToValueMap = null,
+                    functionLibrary    = currentFunctionLibrary,
+                    functionContext    = null,
+                    baseURI            = null,
+                    locationData       = null,
+                    reporter           = null
+                  )
+                ).toOption
+                  .map(_.trimAllToEmpty)
+                  .flatMap(DataMigrationBehavior.withNameOption)
+              } else {
+                None
+              }
+            }
+          }
+
+        Some(evaluatedOpt.getOrElse(DataMigrationBehavior.Disabled))
+      }
+    }
+
   def compareFormDefinitions(
-    publishedFormRootElem: NodeInfo,
-    currentFormRootElem  : NodeInfo
+    publishedFormRootElem           : NodeInfo,
+    currentFormRootElem             : NodeInfo,
+    currentToolboxOpt               : Option[NodeInfo]              = None,
+    isPE                            : Boolean                       = Version.isPE,
+    dataMigrationBehaviorOverrideOpt: Option[DataMigrationBehavior] = None
   ): (DataCompatibilityStatus, List[ValidationIssue]) = {
 
-    val pubCtx = new SafeFormDocContext(publishedFormRootElem.rootElement)
-    val curCtx = new SafeFormDocContext(currentFormRootElem.rootElement)
+    val pubRoot = publishedFormRootElem.rootElement
+    val curRoot = currentFormRootElem.rootElement
+    val pubCtx  = new SafeFormDocContext(pubRoot)
+    val curCtx  = new SafeFormDocContext(curRoot)
 
-    val pubDescriptors = extractBindDescriptors(pubCtx).filter(_.persist)
-    val curDescriptors = extractBindDescriptors(curCtx).filter(_.persist)
+    val pubSectionTemplates: Map[String, URIQualifiedName] = extractSectionTemplateMap(pubCtx)
+    val curSectionTemplates: Map[String, URIQualifiedName] = extractSectionTemplateMap(curCtx)
+
+    val pubTopLevelPreview =
+      extractBindDescriptorsFromScope(
+        modelElemOpt                = pubCtx.modelElemOpt,
+        topLevelBindElemOpt         = pubCtx.topLevelBindElemOpt,
+        viewContainerElemOpt        = pubCtx.viewContainerElemOpt,
+        excludedSubtreeSectionNames = Set.empty
+      ).filter(_.persist)
+
+    val curTopLevelPreview =
+      extractBindDescriptorsFromScope(
+        modelElemOpt                = curCtx.modelElemOpt,
+        topLevelBindElemOpt         = curCtx.topLevelBindElemOpt,
+        viewContainerElemOpt        = curCtx.viewContainerElemOpt,
+        excludedSubtreeSectionNames = Set.empty
+      ).filter(_.persist)
+
+    val pubPreviewByName = pubTopLevelPreview.map(d => d.name -> d).toMap
+    val curPreviewByName = curTopLevelPreview.map(d => d.name -> d).toMap
+
+    // Sections present as persisted containers in both forms where at least one side uses a section template:
+    // compare their inner binds within that section's isolated scope rather than in the top-level pool.
+    val sharedTemplatedSections: List[String] =
+      curTopLevelPreview
+        .map(_.name)
+        .filter { sectionName =>
+          (pubSectionTemplates.contains(sectionName) || curSectionTemplates.contains(sectionName)) &&
+          pubPreviewByName.get(sectionName).exists(_.isContainer) &&
+          curPreviewByName.get(sectionName).exists(_.isContainer)
+        }
+
+    val sharedTemplatedSectionSet = sharedTemplatedSections.toSet
+
+    val pubMainDescriptors =
+      if (sharedTemplatedSectionSet.isEmpty)
+        pubTopLevelPreview
+      else
+        extractBindDescriptorsFromScope(
+          modelElemOpt                = pubCtx.modelElemOpt,
+          topLevelBindElemOpt         = pubCtx.topLevelBindElemOpt,
+          viewContainerElemOpt        = pubCtx.viewContainerElemOpt,
+          excludedSubtreeSectionNames = sharedTemplatedSectionSet
+        ).filter(_.persist)
+
+    val curMainDescriptors =
+      if (sharedTemplatedSectionSet.isEmpty)
+        curTopLevelPreview
+      else
+        extractBindDescriptorsFromScope(
+          modelElemOpt                = curCtx.modelElemOpt,
+          topLevelBindElemOpt         = curCtx.topLevelBindElemOpt,
+          viewContainerElemOpt        = curCtx.viewContainerElemOpt,
+          excludedSubtreeSectionNames = sharedTemplatedSectionSet
+        ).filter(_.persist)
+
+    val mainDiff = compareScopedDescriptors(pubMainDescriptors, curMainDescriptors, namePrefix = "")
+
+    val pubBindings: Map[URIQualifiedName, NodeInfo] =
+      FormBuilderPublishComparison.indexSectionTemplateBindings(pubRoot / XHHeadTest / XBLXBLTest)
+
+    val curBindings: Map[URIQualifiedName, NodeInfo] = {
+      val fromInline = FormBuilderPublishComparison.indexSectionTemplateBindings(curRoot / XHHeadTest / XBLXBLTest)
+      val fromToolbox =
+        currentToolboxOpt
+          .map { tb =>
+            val root = tb.rootElement
+            FormBuilderPublishComparison.indexSectionTemplateBindings((root / XHHeadTest / XBLXBLTest) ++ (root / XBLXBLTest))
+          }
+          .getOrElse(Map.empty)
+      fromInline ++ fromToolbox
+    }
+
+    val sectionTemplateIssues  = scala.collection.mutable.ListBuffer[ValidationIssue]()
+    val sectionTemplateAdded   = scala.collection.mutable.ListBuffer[String]()
+    val sectionTemplateRemoved = scala.collection.mutable.ListBuffer[String]()
+    val sectionTemplateMoved   = scala.collection.mutable.ListBuffer[String]()
+
+    // Also flag newly added templated sections whose XBL binding cannot be resolved
+    for {
+      (sectionName, compQName) <- curSectionTemplates.toList.sortBy(_._1)
+      if ! sharedTemplatedSectionSet(sectionName)
+      if curPreviewByName.contains(sectionName)
+      if ! curBindings.contains(compQName)
+    } locally {
+      sectionTemplateIssues += SectionTemplateBindingMissing(sectionName, compQName.localName)
+    }
+
+    for (sectionName <- sharedTemplatedSections) {
+      val pubSectionDesc = pubPreviewByName(sectionName)
+      val curSectionDesc = curPreviewByName(sectionName)
+
+      val sectionContainerCompatible =
+        pubSectionDesc.isRepeated == curSectionDesc.isRepeated &&
+          pubSectionDesc.repeatAncestry == curSectionDesc.repeatAncestry
+
+      if (sectionContainerCompatible) {
+        val pubInnerEither = resolveSectionInnerDescriptors(
+          ctx              = pubCtx,
+          sectionName      = sectionName,
+          templateQNameOpt = pubSectionTemplates.get(sectionName),
+          bindings         = pubBindings
+        )
+        val curInnerEither = resolveSectionInnerDescriptors(
+          ctx              = curCtx,
+          sectionName      = sectionName,
+          templateQNameOpt = curSectionTemplates.get(sectionName),
+          bindings         = curBindings
+        )
+
+        (pubInnerEither, curInnerEither) match {
+          case (_, Left(missingCurTemplate)) =>
+            sectionTemplateIssues += SectionTemplateBindingMissing(sectionName, missingCurTemplate)
+          case (Left(missingPubTemplate), _) =>
+            sectionTemplateIssues += SectionTemplateBindingMissing(sectionName, missingPubTemplate)
+          case (Right(pubInner), Right(curInner)) =>
+            val scopedDiff = compareScopedDescriptors(pubInner, curInner, namePrefix = s"$sectionName/")
+            sectionTemplateIssues  ++= scopedDiff.incompatibleIssues
+            sectionTemplateAdded   ++= scopedDiff.addedNames
+            sectionTemplateRemoved ++= scopedDiff.removedNames
+            sectionTemplateMoved   ++= scopedDiff.movedNames
+        }
+      }
+    }
+
+    val allIncompatibleIssues = mainDiff.incompatibleIssues ++ sectionTemplateIssues.toList
+    val allAddedNames         = mainDiff.addedNames         ++ sectionTemplateAdded.toList
+    val allRemovedNames       = mainDiff.removedNames       ++ sectionTemplateRemoved.toList
+    val allMovedNames         = mainDiff.movedNames         ++ sectionTemplateMoved.toList
+
+    val hasStructuralChanges =
+      allAddedNames.nonEmpty || allRemovedNames.nonEmpty || allMovedNames.nonEmpty
+
+    if (allIncompatibleIssues.nonEmpty) {
+      val migrationIssueOpt =
+        hasStructuralChanges.option(DataMigrationRequired(allAddedNames, allRemovedNames, allMovedNames))
+      (DataCompatibilityStatus.Incompatible, allIncompatibleIssues ++ migrationIssueOpt.toList)
+    } else if (! hasStructuralChanges) {
+      (DataCompatibilityStatus.Compatible, Nil)
+    } else {
+      val effectiveBehaviorOpt =
+        resolveEffectiveDataMigrationBehavior(
+          currentFormRootElem              = curRoot,
+          isPE                             = isPE,
+          dataMigrationBehaviorOverrideOpt = dataMigrationBehaviorOverrideOpt
+        )
+
+      effectiveBehaviorOpt match {
+        case None =>
+          // Orbeon Forms CE: Simple Data Migration is unavailable
+          (
+            DataCompatibilityStatus.MigrationUnavailable,
+            List(DataMigrationRequired(allAddedNames, allRemovedNames, allMovedNames))
+          )
+
+        case Some(DataMigrationBehavior.Enabled) =>
+          if (allRemovedNames.nonEmpty)
+            (
+              DataCompatibilityStatus.MigrationDataLoss,
+              List(DataMigrationDataLoss(allAddedNames, allRemovedNames, allMovedNames))
+            )
+          else
+            (
+              DataCompatibilityStatus.MigrationEnabled,
+              List(DataMigrationInfo(allAddedNames, allMovedNames))
+            )
+
+        case Some(DataMigrationBehavior.HolesOnly) if allRemovedNames.isEmpty && allMovedNames.isEmpty =>
+          (
+            DataCompatibilityStatus.MigrationEnabled,
+            List(DataMigrationInfo(allAddedNames, Nil))
+          )
+
+        case Some(_) =>
+          // `Disabled`, `Error`, or `HolesOnly` with moves/removals
+          (
+            DataCompatibilityStatus.MigrationDisabled,
+            List(DataMigrationRequired(allAddedNames, allRemovedNames, allMovedNames))
+          )
+      }
+    }
+  }
+
+  private def compareScopedDescriptors(
+    pubDescriptors: List[BindDescriptor],
+    curDescriptors: List[BindDescriptor],
+    namePrefix    : String
+  ): ScopedComparisonDiff = {
+
+    def prefixed(name: String): String = s"$namePrefix$name"
 
     val pubByName = pubDescriptors.map(d => d.name -> d).toMap
     val curByName = curDescriptors.map(d => d.name -> d).toMap
 
-    val incompatibleIssues = scala.collection.mutable.ListBuffer[ValidationIssue]()
+    val incompatibleIssues         = scala.collection.mutable.ListBuffer[ValidationIssue]()
+    val incompatibleNames          = scala.collection.mutable.Set[String]()
 
     for {
       cur <- curDescriptors
       pub <- pubByName.get(cur.name)
     } locally {
-      if (pub.isContainer || cur.isContainer) {
-        if (pub.isRepeated != cur.isRepeated)
-          incompatibleIssues += ContainerRepeatStatusChanged(cur.name, pub.isRepeated, cur.isRepeated)
+      val displayName = prefixed(cur.name)
+      if (pub.storageKind != cur.storageKind) {
+        incompatibleIssues += ControlStorageKindChanged(displayName, pub.storageKind, cur.storageKind)
+        incompatibleNames  += cur.name
+      } else if (cur.isContainer) {
+        if (pub.isRepeated != cur.isRepeated) {
+          incompatibleIssues += ContainerRepeatStatusChanged(displayName, pub.isRepeated, cur.isRepeated)
+          incompatibleNames  += cur.name
+        }
+        if (pub.repeatAncestry != cur.repeatAncestry) {
+          incompatibleIssues += ContainerRepeatAncestryChanged(displayName, pub.repeatAncestry, cur.repeatAncestry)
+          incompatibleNames  += cur.name
+        }
       } else {
-        if (pub.repeatAncestry != cur.repeatAncestry)
-          incompatibleIssues += ControlRepeatAncestryChanged(cur.name, pub.repeatAncestry, cur.repeatAncestry)
-        if (! isDatatypeChangeCompatible(pub.datatype, cur.datatype))
-          incompatibleIssues += IncompatibleDatatypeChange(cur.name, pub.datatype, cur.datatype)
+        if (pub.repeatAncestry != cur.repeatAncestry) {
+          incompatibleIssues += ControlRepeatAncestryChanged(displayName, pub.repeatAncestry, cur.repeatAncestry)
+          incompatibleNames  += cur.name
+        }
+        if (cur.storageKind == BindStorageKind.ScalarValue && ! isDatatypeChangeCompatible(pub.datatype, cur.datatype)) {
+          incompatibleIssues += IncompatibleDatatypeChange(
+            displayName,
+            pub.datatype.displayAgainst(cur.datatype),
+            cur.datatype.displayAgainst(pub.datatype)
+          )
+          incompatibleNames += cur.name
+        }
       }
     }
-
-    val incompatibleContainerNames =
-      incompatibleIssues.collect { case ContainerRepeatStatusChanged(name, _, _) => name }.toSet
 
     val addedNames =
       curDescriptors
         .filterNot(d => pubByName.contains(d.name))
-        .map(_.name)
+        .map(d => prefixed(d.name))
 
     val removedNames =
       pubDescriptors
         .filterNot(d => curByName.contains(d.name))
-        .map(_.name)
+        .map(d => prefixed(d.name))
 
     val movedNames =
       curDescriptors.flatMap { cur =>
         pubByName.get(cur.name).collect {
           case pub
             if pub.repeatAncestry == cur.repeatAncestry &&
-               pub.parentNameOpt != cur.parentNameOpt   &&
-               ! incompatibleContainerNames(cur.name) =>
-            cur.name
+               pub.parentNameOpt  != cur.parentNameOpt  &&
+               ! incompatibleNames(cur.name) =>
+            prefixed(cur.name)
         }
       }
 
-    val migrationIssueOpt =
-      (addedNames.nonEmpty || removedNames.nonEmpty || movedNames.nonEmpty).option(
-        DataMigrationRequired(addedNames, removedNames, movedNames)
-      )
-
-    val allIssues = incompatibleIssues.toList ++ migrationIssueOpt.toList
-
-    val status =
-      if (incompatibleIssues.nonEmpty)
-        DataCompatibilityStatus.Incompatible
-      else if (migrationIssueOpt.isDefined)
-        DataCompatibilityStatus.MigrationRequired
-      else
-        DataCompatibilityStatus.Compatible
-
-    (status, allIssues)
+    ScopedComparisonDiff(
+      incompatibleIssues = incompatibleIssues.toList,
+      addedNames         = addedNames,
+      removedNames       = removedNames,
+      movedNames         = movedNames
+    )
   }
 
-  private def extractBindDescriptors(ctx: SafeFormDocContext): List[BindDescriptor] = {
+  private def extractSectionTemplateMap(ctx: SafeFormDocContext): Map[String, URIQualifiedName] =
+    (
+      for {
+        viewBody    <- ctx.viewContainerElemOpt.toList
+        sectionElem <- viewBody.descendant(FRSectionTest)
+        sectionName <- FormRunner.getControlNameOpt(sectionElem).toList
+        compElem    <- FormRunner.findComponentElemForSection(sectionElem).toList
+      } yield
+        sectionName -> compElem.uriQualifiedName
+    ).toMap
+
+  private def resolveSectionInnerDescriptors(
+    ctx             : SafeFormDocContext,
+    sectionName     : String,
+    templateQNameOpt: Option[URIQualifiedName],
+    bindings        : Map[URIQualifiedName, NodeInfo]
+  ): Either[String, List[BindDescriptor]] =
+    templateQNameOpt match {
+      case Some(compQName) =>
+        bindings.get(compQName) match {
+          case None =>
+            Left(compQName.localName)
+          case Some(bindingElem) =>
+            val modelElemOpt        = (bindingElem / XBLImplementationTest / XFModelTest).headOption
+            val topLevelBindElemOpt = modelElemOpt.flatMap(m => (m / (XFBindTest || FBBindTest)).find(_.idOpt.contains(Names.FormBinds)))
+            val viewContainerOpt    = (bindingElem / (XBL -> "template")).headOption
+            Right(
+              extractBindDescriptorsFromScope(
+                modelElemOpt                = modelElemOpt,
+                topLevelBindElemOpt         = topLevelBindElemOpt,
+                viewContainerElemOpt        = viewContainerOpt,
+                excludedSubtreeSectionNames = Set.empty
+              ).filter(_.persist)
+            )
+        }
+      case None =>
+        // Inline section (e.g. merged from or replaced by a section template): extract binds relative to `sectionName`
+        val sectionBindOpt =
+          ctx.topLevelBindElemOpt.toList
+            .flatMap(_.descendant(XFBindTest || FBBindTest))
+            .find { b =>
+              b.attValueOpt("name").flatMap(_.trimAllToOpt)
+                .orElse(frc.controlNameFromIdOpt(b.id))
+                .contains(sectionName)
+            }
+        val sectionIterationNames: Set[String] =
+          (
+            for {
+              modelElem        <- ctx.modelElemOpt.toList
+              instance         <- modelElem / XFORMS_INSTANCE_QNAME
+              if instance.id == frc.templateId(sectionName)
+              instanceRootElem <- instance.firstChildOpt(*)
+            } yield
+              instanceRootElem.localname
+          ).toSet + s"$sectionName${frc.DefaultIterationSuffix}"
+
+        // If `sectionName` itself is repeated, unwrap its own iteration bind so inner descriptors stay relative to `sectionName`
+        val effectiveRootBindOpt =
+          sectionBindOpt.map { sb =>
+            val directChildren = (sb / (XFBindTest || FBBindTest)).toList
+            directChildren match {
+              case List(onlyChild)
+                if onlyChild.attValueOpt("name").flatMap(_.trimAllToOpt)
+                  .orElse(frc.controlNameFromIdOpt(onlyChild.id))
+                  .exists(sectionIterationNames.contains) =>
+                onlyChild
+              case _ =>
+                sb
+            }
+          }
+        val sectionElemOpt =
+          ctx.viewContainerElemOpt.toList
+            .flatMap(_.descendant(FRSectionTest))
+            .find(s => FormRunner.getControlNameOpt(s).contains(sectionName))
+
+        Right(
+          extractBindDescriptorsFromScope(
+            modelElemOpt                = ctx.modelElemOpt,
+            topLevelBindElemOpt         = effectiveRootBindOpt,
+            viewContainerElemOpt        = sectionElemOpt,
+            excludedSubtreeSectionNames = Set.empty
+          ).filter(_.persist)
+        )
+    }
+
+  private def extractBindDescriptorsFromScope(
+    modelElemOpt               : Option[NodeInfo],
+    topLevelBindElemOpt        : Option[NodeInfo],
+    viewContainerElemOpt       : Option[NodeInfo],
+    excludedSubtreeSectionNames: Set[String]
+  ): List[BindDescriptor] = {
 
     val templateIterationNames: Set[String] =
       (
         for {
-          modelElem        <- ctx.modelElemOpt.toList
+          modelElem        <- modelElemOpt.toList
           instance         <- modelElem / XFORMS_INSTANCE_QNAME
           if FormRunner.isTemplateId(instance.id)
           instanceRootElem <- instance.firstChildOpt(*)
@@ -2001,8 +2465,13 @@ object FormDefinitionValidator {
           instanceRootElem.localname
       ).toSet
 
+    val rootViewIdOpt = viewContainerElemOpt.flatMap(_.idOpt)
+
     val containerElemsInBody: List[NodeInfo] =
-      ctx.viewContainerElemOpt.toList.descendant(FRContainerTest).toList
+      viewContainerElemOpt.toList
+        .descendant(FRContainerTest)
+        .filterNot(e => rootViewIdOpt.isDefined && e.idOpt == rootViewIdOpt)
+        .toList
 
     val containerNamesInBody: Set[String] =
       containerElemsInBody
@@ -2015,6 +2484,25 @@ object FormDefinitionValidator {
         .flatMap(e => e.idOpt.flatMap(frc.controlNameFromIdOpt))
         .toSet
 
+    val nonContainerControlsInBody: List[NodeInfo] =
+      viewContainerElemOpt.toList
+        .descendant(*)
+        .filterNot(FormRunner.IsContainer)
+        .filter(e => e.idOpt.exists(frc.isIdForControl))
+        .toList
+
+    val multipleAttachmentNamesInBody: Set[String] =
+      nonContainerControlsInBody
+        .filter(frc.isMultipleAttachmentControl)
+        .flatMap(e => e.idOpt.flatMap(frc.controlNameFromIdOpt))
+        .toSet
+
+    val singleAttachmentNamesInBody: Set[String] =
+      nonContainerControlsInBody
+        .filter(e => frc.isAttachmentControl(e) && ! frc.isMultipleAttachmentControl(e))
+        .flatMap(e => e.idOpt.flatMap(frc.controlNameFromIdOpt))
+        .toSet
+
     def bindNameOpt(bind: NodeInfo): Option[String] =
       bind.attValueOpt("name").flatMap(_.trimAllToOpt)
         .orElse(frc.controlNameFromIdOpt(bind.id))
@@ -2022,14 +2510,26 @@ object FormDefinitionValidator {
     def isIterationBind(bindName: String): Boolean =
       templateIterationNames(bindName) || bindName.endsWith(frc.DefaultIterationSuffix)
 
-    def normalizeDatatype(rawOpt: Option[String]): String =
-      rawOpt
-        .flatMap(_.trimAllToOpt)
-        .map { raw =>
-          val idx = raw.indexOf(':')
-          if (idx >= 0) raw.substring(idx + 1) else raw
-        }
-        .getOrElse("string")
+    def normalizeDatatype(bind: NodeInfo): NormalizedDatatype =
+      bind.attValueOpt("type").flatMap(_.trimAllToOpt) match {
+        case None =>
+          NormalizedDatatype(None, "string", "string")
+        case Some(raw) =>
+          val resolvedOpt = Try(Option(bind.resolveQName(raw))).toOption.flatten
+          resolvedOpt match {
+            case Some(qn) =>
+              val uri       = Option(qn.namespace.uri).getOrElse("")
+              val localName = qn.localName
+              if (BuiltInDatatypeNamespaces(uri))
+                NormalizedDatatype(None, localName, localName)
+              else
+                NormalizedDatatype(Some(uri), localName, raw)
+            case None =>
+              val idx       = raw.indexOf(':')
+              val localName = if (idx >= 0) raw.substring(idx + 1) else raw
+              NormalizedDatatype(None, localName, raw)
+          }
+      }
 
     def isPersist(bind: NodeInfo): Boolean =
       ! (
@@ -2060,37 +2560,49 @@ object FormDefinitionValidator {
                   repeatedContainerNamesInBody(bindName)
               val isContainer =
                 childBinds.nonEmpty || containerNamesInBody(bindName)
+              val storageKind =
+                if (isContainer)
+                  BindStorageKind.Container
+                else if (multipleAttachmentNamesInBody(bindName))
+                  BindStorageKind.MultipleAttachment
+                else if (singleAttachmentNamesInBody(bindName))
+                  BindStorageKind.SingleAttachment
+                else
+                  BindStorageKind.ScalarValue
               val descriptor =
                 BindDescriptor(
                   name           = bindName,
                   parentNameOpt  = parentNameOpt,
                   repeatAncestry = repeatAncestry,
-                  isContainer    = isContainer,
+                  storageKind    = storageKind,
                   isRepeated     = isRepeated,
-                  datatype       = normalizeDatatype(bind.attValueOpt("type")),
+                  datatype       = normalizeDatatype(bind),
                   persist        = isPersist(bind)
                 )
-              descriptor :: walkBinds(
-                binds          = childBinds,
-                parentNameOpt  = Some(bindName),
-                repeatAncestry = repeatAncestry
-              )
+              if (excludedSubtreeSectionNames(bindName))
+                List(descriptor)
+              else
+                descriptor :: walkBinds(
+                  binds          = childBinds,
+                  parentNameOpt  = Some(bindName),
+                  repeatAncestry = repeatAncestry
+                )
             }
         }
       }
 
     val topLevelChildBinds =
-      ctx.topLevelBindElemOpt.toList.flatMap(b => (b / (XFBindTest || FBBindTest)).toList)
+      topLevelBindElemOpt.toList.flatMap(b => (b / (XFBindTest || FBBindTest)).toList)
 
     walkBinds(topLevelChildBinds, parentNameOpt = None, repeatAncestry = Nil)
   }
 
   private val WideningNumericTypes: Set[String] = Set("decimal", "double", "float")
 
-  private def isDatatypeChangeCompatible(fromDatatype: String, toDatatype: String): Boolean =
-    fromDatatype == toDatatype ||
-      toDatatype == "string"   ||
-      (fromDatatype == "integer" && WideningNumericTypes(toDatatype))
+  private def isDatatypeChangeCompatible(fromDatatype: NormalizedDatatype, toDatatype: NormalizedDatatype): Boolean =
+    (fromDatatype.customNamespaceOpt == toDatatype.customNamespaceOpt && fromDatatype.localName == toDatatype.localName) ||
+      (toDatatype.customNamespaceOpt.isEmpty && toDatatype.localName == "string")                                        ||
+      (fromDatatype.customNamespaceOpt.isEmpty && fromDatatype.localName == "integer" && toDatatype.customNamespaceOpt.isEmpty && WideningNumericTypes(toDatatype.localName))
 
   // --- Structural Validation (canonical deannotated form definition) ---
 
@@ -3418,6 +3930,15 @@ object FormDefinitionValidator {
           if (isRepeated)  "repeated" else "non-repeated"
         )
 
+      case ContainerRepeatAncestryChanged(containerName, fromRepeats, toRepeats) =>
+        formatWith(
+          "container-repeat-ancestry-changed",
+          "Container \"{0}\" moved across repeat boundaries ({1} to {2})",
+          containerName,
+          if (fromRepeats.isEmpty) "non-repeated" else fromRepeats.reverse.mkString("/"),
+          if (toRepeats.isEmpty)   "non-repeated" else toRepeats.reverse.mkString("/")
+        )
+
       case ControlRepeatAncestryChanged(controlNameValue, fromRepeats, toRepeats) =>
         formatWith(
           "control-repeat-ancestry-changed",
@@ -3427,6 +3948,15 @@ object FormDefinitionValidator {
           if (toRepeats.isEmpty)   "non-repeated" else toRepeats.reverse.mkString("/")
         )
 
+      case ControlStorageKindChanged(controlNameValue, fromKind, toKind) =>
+        formatWith(
+          "control-storage-kind-changed",
+          "Element \"{0}\" changed structure from \"{1}\" to \"{2}\"",
+          controlNameValue,
+          fromKind.entryName,
+          toKind.entryName
+        )
+
       case IncompatibleDatatypeChange(controlNameValue, fromDatatype, toDatatype) =>
         formatWith(
           "incompatible-datatype-change",
@@ -3434,6 +3964,39 @@ object FormDefinitionValidator {
           controlNameValue,
           fromDatatype,
           toDatatype
+        )
+
+      case SectionTemplateBindingMissing(sectionName, templateName) =>
+        formatWith(
+          "section-template-binding-missing",
+          "Section \"{0}\" uses section template \"{1}\" whose library definition could not be loaded",
+          sectionName,
+          templateName
+        )
+
+      case DataMigrationInfo(addedNames, movedNames) =>
+        val details =
+          List(
+            addedNames.nonEmpty.option(s"+${addedNames.mkString(", ")}"),
+            movedNames.nonEmpty.option(s"moved: ${movedNames.mkString(", ")}")
+          ).flatten.mkString("; ")
+        formatWith(
+          "data-migration-info",
+          "Data structure changes handled by Simple Data Migration ({0})",
+          details
+        )
+
+      case DataMigrationDataLoss(addedNames, removedNames, movedNames) =>
+        val details =
+          List(
+            addedNames.nonEmpty.option(s"+${addedNames.mkString(", ")}"),
+            removedNames.nonEmpty.option(s"-${removedNames.mkString(", ")}"),
+            movedNames.nonEmpty.option(s"moved: ${movedNames.mkString(", ")}")
+          ).flatten.mkString("; ")
+        formatWith(
+          "data-migration-data-loss",
+          "Data structure changes with removed or renamed controls ({0})",
+          details
         )
 
       case DataMigrationRequired(addedNames, removedNames, movedNames) =>
@@ -3617,11 +4180,14 @@ object FormDefinitionValidator {
   }
 
   def validateFormAsXml(
-    formDefinitionRootElem        : NodeInfo,
-    publishedFormDefinitionRootOpt: Option[NodeInfo]                       = None,
-    resourcesElemOpt              : Option[NodeInfo]                       = None,
-    includeStructureCheck         : Boolean                                = true,
-    bindingIndexOpt               : Option[BindingIndex[BindingDescriptor]] = None
+    formDefinitionRootElem          : NodeInfo,
+    publishedFormDefinitionRootOpt  : Option[NodeInfo]                       = None,
+    resourcesElemOpt                : Option[NodeInfo]                       = None,
+    includeStructureCheck           : Boolean                                = true,
+    bindingIndexOpt                 : Option[BindingIndex[BindingDescriptor]] = None,
+    currentToolboxOpt               : Option[NodeInfo]                       = None,
+    isPE                            : Boolean                                = Version.isPE,
+    dataMigrationBehaviorOverrideOpt: Option[DataMigrationBehavior]          = None
   ): NodeInfo = {
 
     val structureIssues =
@@ -3636,7 +4202,14 @@ object FormDefinitionValidator {
     val (compatibilityStatusOpt, compatibilityIssues) =
       publishedFormDefinitionRootOpt match {
         case Some(publishedRoot) =>
-          val (status, issues) = compareFormDefinitions(publishedRoot, formDefinitionRootElem)
+          val (status, issues) =
+            compareFormDefinitions(
+              publishedFormRootElem            = publishedRoot,
+              currentFormRootElem              = formDefinitionRootElem,
+              currentToolboxOpt                = currentToolboxOpt,
+              isPE                             = isPE,
+              dataMigrationBehaviorOverrideOpt = dataMigrationBehaviorOverrideOpt
+            )
           (Some(status), issues)
         case None =>
           (None, Nil)

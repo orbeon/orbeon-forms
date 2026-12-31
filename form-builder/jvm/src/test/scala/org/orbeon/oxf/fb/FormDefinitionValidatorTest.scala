@@ -17,6 +17,7 @@ import java.io.{File, FileInputStream}
 import org.orbeon.io.IOUtils.useAndClose
 import org.orbeon.oxf.fb.FormDefinitionValidator.*
 import org.orbeon.oxf.fb.ValidationIssue.*
+import org.orbeon.oxf.fr.SimpleDataMigration.DataMigrationBehavior
 import org.orbeon.oxf.fr.XMLNames.{XBL, XH}
 import org.orbeon.oxf.fr.permission.Operation
 import org.orbeon.oxf.fr.{FormDefinitionHash, Names}
@@ -628,35 +629,169 @@ class FormDefinitionValidatorTest
       assert(issues.isEmpty)
     }
 
-    it("must report MigrationRequired when controls are added, removed, or moved within the same repeat level") {
-      val migratedForm = toRootElem(
+    it("must distinguish MigrationEnabled, MigrationDataLoss, MigrationDisabled, and MigrationUnavailable based on changes and Simple Data Migration config (#5620)") {
+      def formWithChanges(
+        includeRemovedFieldC : Boolean,
+        createdWithVersionOpt: Option[String] = None,
+        dataMigrationMetaOpt : Option[String] = None,
+        appName              : String         = "acme",
+        formName             : String         = "order"
+      ): NodeInfo =
+        toRootElem(
+          <xh:html
+            xmlns:xh="http://www.w3.org/1999/xhtml"
+            xmlns:xf="http://www.w3.org/2002/xforms"
+            xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+            xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
+            <xh:head>
+              <xf:model id="fr-form-model">
+                <xf:instance id="fr-form-instance">
+                  <form>
+                    <section-1>
+                      <a/>
+                      <new-field/>
+                      <grid-2>
+                        <grid-2-iteration>
+                          <rep-field/>
+                        </grid-2-iteration>
+                      </grid-2>
+                    </section-1>
+                    <section-2>
+                      <b/>
+                      {if (includeRemovedFieldC) <c/> else scala.xml.NodeSeq.Empty}
+                    </section-2>
+                  </form>
+                </xf:instance>
+                <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                  <xf:bind id="section-1-bind" name="section-1" ref="section-1">
+                    <xf:bind id="a-bind" name="a" ref="a" type="xf:integer"/>
+                    <xf:bind id="new-field-bind" name="new-field" ref="new-field"/>
+                    <xf:bind id="grid-2-bind" name="grid-2" ref="grid-2">
+                      <xf:bind id="grid-2-iteration-bind" name="grid-2-iteration" ref="grid-2-iteration">
+                        <xf:bind id="rep-field-bind" name="rep-field" ref="rep-field"/>
+                      </xf:bind>
+                    </xf:bind>
+                  </xf:bind>
+                  <xf:bind id="section-2-bind" name="section-2" ref="section-2">
+                    <xf:bind id="b-bind" name="b" ref="b" type="xf:date"/>
+                    {if (includeRemovedFieldC) <xf:bind id="c-bind" name="c" ref="c"/> else scala.xml.NodeSeq.Empty}
+                  </xf:bind>
+                </xf:bind>
+                <xf:instance id="fr-form-metadata">
+                  <metadata>
+                    <application-name>{appName}</application-name>
+                    <form-name>{formName}</form-name>
+                    {createdWithVersionOpt.map(v => <created-with-version>{v}</created-with-version>).toSeq}
+                    {dataMigrationMetaOpt.map(v => <data-migration>{v}</data-migration>).toSeq}
+                  </metadata>
+                </xf:instance>
+                <xf:instance id="grid-2-template">
+                  <grid-2-iteration>
+                    <rep-field/>
+                  </grid-2-iteration>
+                </xf:instance>
+              </xf:model>
+            </xh:head>
+            <xh:body>
+              <fr:view>
+                <fr:body>
+                  <fr:section id="section-1-section" bind="section-1-bind">
+                    <fr:grid id="grid-1-grid">
+                      <fr:c x="1" y="1" w="6"><xf:input id="a-control" bind="a-bind"/></fr:c>
+                      <fr:c x="7" y="1" w="6"><xf:input id="new-field-control" bind="new-field-bind"/></fr:c>
+                    </fr:grid>
+                    <fr:grid id="grid-2-grid" bind="grid-2-bind" repeat="content">
+                      <fr:c x="1" y="1" w="12"><xf:input id="rep-field-control" bind="rep-field-bind"/></fr:c>
+                    </fr:grid>
+                  </fr:section>
+                  <fr:section id="section-2-section" bind="section-2-bind">
+                    <fr:grid id="grid-3-grid">
+                      <fr:c x="1" y="1" w="6"><xf:input id="b-control" bind="b-bind"/></fr:c>
+                      {if (includeRemovedFieldC) <fr:c x="7" y="1" w="6"><xf:input id="c-control" bind="c-bind"/></fr:c> else scala.xml.NodeSeq.Empty}
+                    </fr:grid>
+                  </fr:section>
+                </fr:body>
+              </fr:view>
+            </xh:body>
+          </xh:html>
+        )
+
+      // 1. Legacy form without `<created-with-version>` or `<data-migration>` -> default AVT evaluates to `disabled` -> MigrationDisabled
+      val legacyWithRemoval = formWithChanges(includeRemovedFieldC = false)
+      val (legacyStatus, legacyIssues) = compareFormDefinitions(baseForm, legacyWithRemoval, isPE = true)
+      assert(legacyStatus == DataCompatibilityStatus.MigrationDisabled)
+      assert(legacyIssues == List(DataMigrationRequired(
+        addedNames   = List("new-field"),
+        removedNames = List("c"),
+        movedNames   = List("b")
+      )))
+
+      // 2. Pre-2024.1 `<created-with-version>` without explicit `<data-migration>` -> default AVT evaluates to `disabled`
+      val pre2024Form = formWithChanges(includeRemovedFieldC = true, createdWithVersionOpt = Some("2023.1 PE"))
+      val (pre2024Status, pre2024Issues) = compareFormDefinitions(baseForm, pre2024Form, isPE = true)
+      assert(pre2024Status == DataCompatibilityStatus.MigrationDisabled)
+      assert(pre2024Issues == List(DataMigrationRequired(
+        addedNames   = List("new-field"),
+        removedNames = Nil,
+        movedNames   = List("b")
+      )))
+
+      // 3. 2024.1+ `<created-with-version>` with lossless additions + moves -> default AVT evaluates to `enabled` -> MigrationEnabled (Info issue)
+      val modernLosslessForm = formWithChanges(includeRemovedFieldC = true, createdWithVersionOpt = Some("2026.1-SNAPSHOT PE"))
+      val (modernLosslessStatus, modernLosslessIssues) = compareFormDefinitions(baseForm, modernLosslessForm, isPE = true)
+      assert(modernLosslessStatus == DataCompatibilityStatus.MigrationEnabled)
+      assert(modernLosslessIssues == List(DataMigrationInfo(
+        addedNames = List("new-field"),
+        movedNames = List("b")
+      )))
+      assert(modernLosslessIssues.forall(_.severity == ValidationSeverity.Info))
+
+      // 4. 2024.1+ `<created-with-version>` with removed/renamed control (`-c`, `+new-field`) -> MigrationDataLoss (Warning issue)
+      val modernDataLossForm = formWithChanges(includeRemovedFieldC = false, createdWithVersionOpt = Some("2026.1-SNAPSHOT PE"))
+      val (modernLossStatus, modernLossIssues) = compareFormDefinitions(baseForm, modernDataLossForm, isPE = true)
+      assert(modernLossStatus == DataCompatibilityStatus.MigrationDataLoss)
+      assert(modernLossIssues == List(DataMigrationDataLoss(
+        addedNames   = List("new-field"),
+        removedNames = List("c"),
+        movedNames   = List("b")
+      )))
+      assert(modernLossIssues.forall(_.severity == ValidationSeverity.Warning))
+
+      // 5. Explicit `<data-migration>disabled</data-migration>` or `<data-migration>error</data-migration>` overrides 2024.1+ default
+      val explicitDisabledForm = formWithChanges(
+        includeRemovedFieldC  = true,
+        createdWithVersionOpt = Some("2026.1 PE"),
+        dataMigrationMetaOpt  = Some("disabled")
+      )
+      assert(compareFormDefinitions(baseForm, explicitDisabledForm, isPE = true)._1 == DataCompatibilityStatus.MigrationDisabled)
+
+      val explicitErrorForm = formWithChanges(
+        includeRemovedFieldC  = true,
+        createdWithVersionOpt = Some("2026.1 PE"),
+        dataMigrationMetaOpt  = Some("error")
+      )
+      assert(compareFormDefinitions(baseForm, explicitErrorForm, isPE = true)._1 == DataCompatibilityStatus.MigrationDisabled)
+
+      // 6. Property override `oxf.fr.detail.data-migration.acme.order = enabled` enables migration on pre-2024.1 form
+      DynamicTestPropertyProvider.withOverrides(
+        "oxf.fr.detail.data-migration.acme.order" -> ("string", "enabled")
+      ) {
+        assert(compareFormDefinitions(baseForm, pre2024Form, isPE = true)._1 == DataCompatibilityStatus.MigrationEnabled)
+      }
+
+      // 7. `HolesOnly`: covers additions-only losslessly, but flags moves or removals as MigrationDisabled
+      val additionsOnlyForm = toRootElem(
         <xh:html
           xmlns:xh="http://www.w3.org/1999/xhtml"
           xmlns:xf="http://www.w3.org/2002/xforms"
-          xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
           xmlns:fr="http://orbeon.org/oxf/xml/form-runner">
           <xh:head>
             <xf:model id="fr-form-model">
-              <xf:instance id="fr-form-instance">
-                <form>
-                  <section-1>
-                    <a/>
-                    <new-field/>
-                    <grid-2>
-                      <grid-2-iteration>
-                        <rep-field/>
-                      </grid-2-iteration>
-                    </grid-2>
-                  </section-1>
-                  <section-2>
-                    <b/>
-                  </section-2>
-                </form>
-              </xf:instance>
               <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
                 <xf:bind id="section-1-bind" name="section-1" ref="section-1">
                   <xf:bind id="a-bind" name="a" ref="a" type="xf:integer"/>
-                  <xf:bind id="new-field-bind" name="new-field" ref="new-field"/>
+                  <xf:bind id="b-bind" name="b" ref="b" type="xf:date"/>
+                  <xf:bind id="added-bind" name="added" ref="added"/>
                   <xf:bind id="grid-2-bind" name="grid-2" ref="grid-2">
                     <xf:bind id="grid-2-iteration-bind" name="grid-2-iteration" ref="grid-2-iteration">
                       <xf:bind id="rep-field-bind" name="rep-field" ref="rep-field"/>
@@ -664,14 +799,10 @@ class FormDefinitionValidatorTest
                   </xf:bind>
                 </xf:bind>
                 <xf:bind id="section-2-bind" name="section-2" ref="section-2">
-                  <xf:bind id="b-bind" name="b" ref="b" type="xf:date"/>
+                  <xf:bind id="c-bind" name="c" ref="c"/>
                 </xf:bind>
               </xf:bind>
-              <xf:instance id="grid-2-template">
-                <grid-2-iteration>
-                  <rep-field/>
-                </grid-2-iteration>
-              </xf:instance>
+              <xf:instance id="grid-2-template"><grid-2-iteration><rep-field/></grid-2-iteration></xf:instance>
             </xf:model>
           </xh:head>
           <xh:body>
@@ -679,8 +810,9 @@ class FormDefinitionValidatorTest
               <fr:body>
                 <fr:section id="section-1-section" bind="section-1-bind">
                   <fr:grid id="grid-1-grid">
-                    <fr:c x="1" y="1" w="6"><xf:input id="a-control" bind="a-bind"/></fr:c>
-                    <fr:c x="7" y="1" w="6"><xf:input id="new-field-control" bind="new-field-bind"/></fr:c>
+                    <fr:c x="1" y="1" w="4"><xf:input id="a-control" bind="a-bind"/></fr:c>
+                    <fr:c x="5" y="1" w="4"><xf:input id="b-control" bind="b-bind"/></fr:c>
+                    <fr:c x="9" y="1" w="4"><xf:input id="added-control" bind="added-bind"/></fr:c>
                   </fr:grid>
                   <fr:grid id="grid-2-grid" bind="grid-2-bind" repeat="content">
                     <fr:c x="1" y="1" w="12"><xf:input id="rep-field-control" bind="rep-field-bind"/></fr:c>
@@ -688,7 +820,7 @@ class FormDefinitionValidatorTest
                 </fr:section>
                 <fr:section id="section-2-section" bind="section-2-bind">
                   <fr:grid id="grid-3-grid">
-                    <fr:c x="1" y="1" w="12"><xf:input id="b-control" bind="b-bind"/></fr:c>
+                    <fr:c x="1" y="1" w="12"><xf:input id="c-control" bind="c-bind"/></fr:c>
                   </fr:grid>
                 </fr:section>
               </fr:body>
@@ -696,12 +828,29 @@ class FormDefinitionValidatorTest
           </xh:body>
         </xh:html>
       )
+      assert(
+        compareFormDefinitions(
+          baseForm,
+          additionsOnlyForm,
+          isPE                             = true,
+          dataMigrationBehaviorOverrideOpt = Some(DataMigrationBehavior.HolesOnly)
+        )._1 == DataCompatibilityStatus.MigrationEnabled
+      )
+      assert(
+        compareFormDefinitions(
+          baseForm,
+          modernLosslessForm,
+          isPE                             = true,
+          dataMigrationBehaviorOverrideOpt = Some(DataMigrationBehavior.HolesOnly)
+        )._1 == DataCompatibilityStatus.MigrationDisabled
+      )
 
-      val (status, issues) = compareFormDefinitions(baseForm, migratedForm)
-      assert(status == DataCompatibilityStatus.MigrationRequired)
-      assert(issues == List(DataMigrationRequired(
+      // 8. Orbeon Forms CE (`isPE = false`) -> MigrationUnavailable even when `<data-migration>enabled</data-migration>`
+      val (ceStatus, ceIssues) = compareFormDefinitions(baseForm, modernLosslessForm, isPE = false)
+      assert(ceStatus == DataCompatibilityStatus.MigrationUnavailable)
+      assert(ceIssues == List(DataMigrationRequired(
         addedNames   = List("new-field"),
-        removedNames = List("c"),
+        removedNames = Nil,
         movedNames   = List("b")
       )))
     }
@@ -790,6 +939,408 @@ class FormDefinitionValidatorTest
       assert(issues.contains(IncompatibleDatatypeChange("a", "integer", "boolean")))
       assert(issues.contains(ControlRepeatAncestryChanged("b", Nil, List("grid-2-iteration"))))
       assert(issues.contains(ContainerRepeatStatusChanged("section-2", wasRepeated = false, isRepeated = true)))
+    }
+
+    it("must detect attachment multiplicity, attachment-vs-scalar, control-vs-container, container repeat-boundary moves, and cross-namespace schema type changes (#5620)") {
+      val publishedEdgeForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:ord="http://acme.example/schema/v1">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="main-bind" name="main" ref="main">
+                  <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                    <xf:bind id="single-to-multi-bind" name="single-to-multi" ref="single-to-multi" type="xf:anyURI"/>
+                    <xf:bind id="multi-to-single-bind" name="multi-to-single" ref="multi-to-single"/>
+                    <xf:bind id="att-to-text-bind" name="att-to-text" ref="att-to-text" type="xf:anyURI"/>
+                    <xf:bind id="att-to-image-bind" name="att-to-image" ref="att-to-image" type="xf:anyURI"/>
+                    <xf:bind id="leaf-to-container-bind" name="leaf-to-container" ref="leaf-to-container"/>
+                    <xf:bind id="code-diff-ns-bind" name="code-diff-ns" ref="code-diff-ns" type="ord:code"/>
+                    <xf:bind id="code-same-ns-bind" name="code-same-ns" ref="code-same-ns" type="ord:code"/>
+                  </xf:bind>
+                  <xf:bind id="empty-sub-bind" name="empty-sub" ref="empty-sub"/>
+                </xf:bind>
+                <xf:bind id="rep-sec-bind" name="rep-sec" ref="rep-sec">
+                  <xf:bind id="rep-sec-iteration-bind" name="rep-sec-iteration" ref="rep-sec-iteration">
+                    <xf:bind id="rep-grid-bind" name="rep-grid" ref="rep-grid"/>
+                  </xf:bind>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="rep-sec-template"><rep-sec-iteration><rep-grid/></rep-sec-iteration></xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="main-section" bind="main-bind">
+                  <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                    <fr:c x="1" y="1" w="4"><fr:attachment id="single-to-multi-control" bind="single-to-multi-bind" class="fr-attachment"/></fr:c>
+                    <fr:c x="5" y="1" w="4"><fr:attachment id="multi-to-single-control" bind="multi-to-single-bind" multiple="true" class="fr-attachment"/></fr:c>
+                    <fr:c x="9" y="1" w="4"><fr:attachment id="att-to-text-control" bind="att-to-text-bind" class="fr-attachment"/></fr:c>
+                    <fr:c x="1" y="2" w="3"><fr:attachment id="att-to-image-control" bind="att-to-image-bind" class="fr-attachment"/></fr:c>
+                    <fr:c x="4" y="2" w="3"><xf:input id="leaf-to-container-control" bind="leaf-to-container-bind"/></fr:c>
+                    <fr:c x="7" y="2" w="3"><xf:input id="code-diff-ns-control" bind="code-diff-ns-bind"/></fr:c>
+                    <fr:c x="10" y="2" w="3"><xf:input id="code-same-ns-control" bind="code-same-ns-bind"/></fr:c>
+                  </fr:grid>
+                  <fr:section id="empty-sub-section" bind="empty-sub-bind"/>
+                </fr:section>
+                <fr:section id="rep-sec-section" bind="rep-sec-bind" repeat="content">
+                  <fr:grid id="rep-grid-grid" bind="rep-grid-bind"/>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val updatedEdgeForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:ord="http://acme.example/schema/v2"
+          xmlns:ordv1="http://acme.example/schema/v1">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="main-bind" name="main" ref="main">
+                  <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                    <xf:bind id="single-to-multi-bind" name="single-to-multi" ref="single-to-multi"/>
+                    <xf:bind id="multi-to-single-bind" name="multi-to-single" ref="multi-to-single" type="xf:anyURI"/>
+                    <xf:bind id="att-to-text-bind" name="att-to-text" ref="att-to-text" type="xf:string"/>
+                    <xf:bind id="att-to-image-bind" name="att-to-image" ref="att-to-image" type="xf:anyURI"/>
+                    <xf:bind id="code-diff-ns-bind" name="code-diff-ns" ref="code-diff-ns" type="ord:code"/>
+                    <xf:bind id="code-same-ns-bind" name="code-same-ns" ref="code-same-ns" type="ordv1:code"/>
+                  </xf:bind>
+                  <xf:bind id="leaf-to-container-bind" name="leaf-to-container" ref="leaf-to-container"/>
+                </xf:bind>
+                <xf:bind id="rep-sec-bind" name="rep-sec" ref="rep-sec">
+                  <xf:bind id="rep-sec-iteration-bind" name="rep-sec-iteration" ref="rep-sec-iteration">
+                    <xf:bind id="rep-grid-bind" name="rep-grid" ref="rep-grid"/>
+                    <xf:bind id="empty-sub-bind" name="empty-sub" ref="empty-sub"/>
+                  </xf:bind>
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="rep-sec-template"><rep-sec-iteration><rep-grid/><empty-sub/></rep-sec-iteration></xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="main-section" bind="main-bind">
+                  <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                    <fr:c x="1" y="1" w="4"><fr:attachment id="single-to-multi-control" bind="single-to-multi-bind" multiple="true" class="fr-attachment"/></fr:c>
+                    <fr:c x="5" y="1" w="4"><fr:attachment id="multi-to-single-control" bind="multi-to-single-bind" class="fr-attachment"/></fr:c>
+                    <fr:c x="9" y="1" w="4"><xf:input id="att-to-text-control" bind="att-to-text-bind"/></fr:c>
+                    <fr:c x="1" y="2" w="4"><fr:image-attachment id="att-to-image-control" bind="att-to-image-bind" class="fr-attachment"/></fr:c>
+                    <fr:c x="5" y="2" w="4"><xf:input id="code-diff-ns-control" bind="code-diff-ns-bind"/></fr:c>
+                    <fr:c x="9" y="2" w="4"><xf:input id="code-same-ns-control" bind="code-same-ns-bind"/></fr:c>
+                  </fr:grid>
+                  <fr:section id="leaf-to-container-section" bind="leaf-to-container-bind"/>
+                </fr:section>
+                <fr:section id="rep-sec-section" bind="rep-sec-bind" repeat="content">
+                  <fr:grid id="rep-grid-grid" bind="rep-grid-bind"/>
+                  <fr:section id="empty-sub-section" bind="empty-sub-bind"/>
+                </fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val (status, issues) = compareFormDefinitions(publishedEdgeForm, updatedEdgeForm, isPE = true)
+      assert(status == DataCompatibilityStatus.Incompatible)
+
+      // 1. Single <-> Multiple attachment & Attachment -> Text Field
+      assert(issues.contains(ControlStorageKindChanged("single-to-multi", BindStorageKind.SingleAttachment, BindStorageKind.MultipleAttachment)))
+      assert(issues.contains(ControlStorageKindChanged("multi-to-single", BindStorageKind.MultipleAttachment, BindStorageKind.SingleAttachment)))
+      assert(issues.contains(ControlStorageKindChanged("att-to-text", BindStorageKind.SingleAttachment, BindStorageKind.ScalarValue)))
+
+      // 2. Single File Attachment -> Single Image Attachment stays compatible
+      assert(! issues.exists(_.controlName.contains("att-to-image")))
+
+      // 3. Leaf control -> Section container of the same name
+      assert(issues.contains(ControlStorageKindChanged("leaf-to-container", BindStorageKind.ScalarValue, BindStorageKind.Container)))
+
+      // 4. Empty container moved into repeated section
+      assert(issues.contains(ContainerRepeatAncestryChanged("empty-sub", Nil, List("rep-sec-iteration"))))
+
+      // 5. Same QName prefix `ord:code` pointing to a different XML Schema namespace URI is flagged,
+      //    while prefix rename `ord:code` -> `ordv1:code` in the same namespace URI is compatible
+      assert(issues.contains(IncompatibleDatatypeChange("code-diff-ns", "{http://acme.example/schema/v1}code", "{http://acme.example/schema/v2}code")))
+      assert(! issues.exists(_.controlName.contains("code-same-ns")))
+    }
+
+    it("must inspect section template binds for template updates, multiple instances, merged templates, and missing bindings (#5620)") {
+      def addrBinding(
+        streetType    : String  = "xf:string",
+        includeApt    : Boolean = false,
+        includeStreet2: Boolean = true,
+        streetLabel   : String  = "Street"
+      ): scala.xml.Elem =
+        <xbl:binding
+          xmlns:xbl="http://www.w3.org/ns/xbl"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library"
+          id="acme-addr-component"
+          element="component|addr"
+          class="fr-section-component">
+          <xbl:implementation>
+            <xf:model id="addr-model">
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                  <xf:bind id="street-bind" name="street" ref="street" type={streetType}/>
+                  {if (includeStreet2) <xf:bind id="street2-bind" name="street2" ref="street2"/> else scala.xml.NodeSeq.Empty}
+                  {if (includeApt) <xf:bind id="apt-bind" name="apt" ref="apt"/> else scala.xml.NodeSeq.Empty}
+                </xf:bind>
+              </xf:bind>
+              <xf:instance id="fr-form-resources">
+                <resources><resource xml:lang="en"><street><label>{streetLabel}</label></street></resource></resources>
+              </xf:instance>
+            </xf:model>
+          </xbl:implementation>
+          <xbl:template>
+            <xf:group id="fr-section-template-view">
+              <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                <fr:c x="1" y="1" w="6"><xf:input id="street-control" bind="street-bind"/></fr:c>
+                {if (includeStreet2) <fr:c x="7" y="1" w="6"><xf:input id="street2-control" bind="street2-bind"/></fr:c> else scala.xml.NodeSeq.Empty}
+                {if (includeApt) <fr:c x="1" y="2" w="6"><xf:input id="apt-control" bind="apt-bind"/></fr:c> else scala.xml.NodeSeq.Empty}
+              </fr:grid>
+            </xf:group>
+          </xbl:template>
+        </xbl:binding>
+
+      val publishedWithTwoTemplateSections = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:xbl="http://www.w3.org/ns/xbl"
+          xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="billing-bind" name="billing" ref="billing"/>
+                <xf:bind id="shipping-bind" name="shipping" ref="shipping"/>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata">
+                <metadata>
+                  <application-name>acme</application-name>
+                  <form-name>order</form-name>
+                  <data-migration>enabled</data-migration>
+                </metadata>
+              </xf:instance>
+            </xf:model>
+            <xbl:xbl>{addrBinding()}</xbl:xbl>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="billing-section" bind="billing-bind"><component:addr/></fr:section>
+                <fr:section id="shipping-section" bind="shipping-bind"><component:addr/></fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      val deannotatedCurrentForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="billing-bind" name="billing" ref="billing"/>
+                <xf:bind id="shipping-bind" name="shipping" ref="shipping"/>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata">
+                <metadata>
+                  <application-name>acme</application-name>
+                  <form-name>order</form-name>
+                  <data-migration>enabled</data-migration>
+                </metadata>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="billing-section" bind="billing-bind"><component:addr/></fr:section>
+                <fr:section id="shipping-section" bind="shipping-bind"><component:addr/></fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+
+      def toolbox(binding: scala.xml.Elem): NodeInfo =
+        toRootElem(<components xmlns:xbl="http://www.w3.org/ns/xbl"><xbl:xbl>{binding}</xbl:xbl></components>)
+
+      // 1. Label-only update in library section template -> Compatible
+      assert(
+        compareFormDefinitions(
+          publishedWithTwoTemplateSections,
+          deannotatedCurrentForm,
+          currentToolboxOpt = Some(toolbox(addrBinding(streetLabel = "Street Line 1"))),
+          isPE              = true
+        ) == (DataCompatibilityStatus.Compatible, Nil)
+      )
+
+      // 2. Added control `apt` in library section template -> MigrationEnabled with both section scopes listed
+      assert(
+        compareFormDefinitions(
+          publishedWithTwoTemplateSections,
+          deannotatedCurrentForm,
+          currentToolboxOpt = Some(toolbox(addrBinding(includeApt = true))),
+          isPE              = true
+        ) == (
+          DataCompatibilityStatus.MigrationEnabled,
+          List(DataMigrationInfo(addedNames = List("billing/apt", "shipping/apt"), movedNames = Nil))
+        )
+      )
+
+      // 3. Removed control `street2` in library section template -> MigrationDataLoss
+      assert(
+        compareFormDefinitions(
+          publishedWithTwoTemplateSections,
+          deannotatedCurrentForm,
+          currentToolboxOpt = Some(toolbox(addrBinding(includeStreet2 = false))),
+          isPE              = true
+        ) == (
+          DataCompatibilityStatus.MigrationDataLoss,
+          List(DataMigrationDataLoss(addedNames = Nil, removedNames = List("billing/street2", "shipping/street2"), movedNames = Nil))
+        )
+      )
+
+      // 4. Incompatible datatype change inside library section template -> Incompatible
+      val (incompatStatus, incompatIssues) =
+        compareFormDefinitions(
+          publishedWithTwoTemplateSections,
+          deannotatedCurrentForm,
+          currentToolboxOpt = Some(toolbox(addrBinding(streetType = "xf:integer"))),
+          isPE              = true
+        )
+      assert(incompatStatus == DataCompatibilityStatus.Incompatible)
+      assert(incompatIssues == List(
+        IncompatibleDatatypeChange("billing/street", "string", "integer"),
+        IncompatibleDatatypeChange("shipping/street", "string", "integer")
+      ))
+
+      // 5. Missing section template binding in toolbox -> Incompatible (never false Compatible)
+      val emptyToolbox = toRootElem(<components xmlns:xbl="http://www.w3.org/ns/xbl"><xbl:xbl/></components>)
+      val (missingStatus, missingIssues) =
+        compareFormDefinitions(
+          publishedWithTwoTemplateSections,
+          deannotatedCurrentForm,
+          currentToolboxOpt = Some(emptyToolbox),
+          isPE              = true
+        )
+      assert(missingStatus == DataCompatibilityStatus.Incompatible)
+      assert(missingIssues == List(
+        SectionTemplateBindingMissing("billing", "addr"),
+        SectionTemplateBindingMissing("shipping", "addr")
+      ))
+
+      // 6. Merging `billing` section template into inline controls without prefix/suffix preserves XML structure -> Compatible;
+      //    merging `shipping` with prefix `ship_` renames controls -> MigrationDataLoss
+      val mergedUnprefixedForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="billing-bind" name="billing" ref="billing">
+                  <xf:bind id="grid-1-bind" name="grid-1" ref="grid-1">
+                    <xf:bind id="street-bind" name="street" ref="street"/>
+                    <xf:bind id="street2-bind" name="street2" ref="street2"/>
+                  </xf:bind>
+                </xf:bind>
+                <xf:bind id="shipping-bind" name="shipping" ref="shipping"/>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata">
+                <metadata><data-migration>enabled</data-migration></metadata>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="billing-section" bind="billing-bind">
+                  <fr:grid id="grid-1-grid" bind="grid-1-bind">
+                    <fr:c x="1" y="1" w="6"><xf:input id="street-control" bind="street-bind"/></fr:c>
+                    <fr:c x="7" y="1" w="6"><xf:input id="street2-control" bind="street2-bind"/></fr:c>
+                  </fr:grid>
+                </fr:section>
+                <fr:section id="shipping-section" bind="shipping-bind"><component:addr/></fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+      assert(
+        compareFormDefinitions(
+          publishedWithTwoTemplateSections,
+          mergedUnprefixedForm,
+          currentToolboxOpt = Some(toolbox(addrBinding())),
+          isPE              = true
+        ) == (DataCompatibilityStatus.Compatible, Nil)
+      )
+
+      val mergedPrefixedForm = toRootElem(
+        <xh:html
+          xmlns:xh="http://www.w3.org/1999/xhtml"
+          xmlns:xf="http://www.w3.org/2002/xforms"
+          xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+          xmlns:component="http://orbeon.org/oxf/xml/form-builder/component/acme/library">
+          <xh:head>
+            <xf:model id="fr-form-model">
+              <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+                <xf:bind id="billing-bind" name="billing" ref="billing">
+                  <xf:bind id="bill-grid-1-bind" name="bill-grid-1" ref="bill-grid-1">
+                    <xf:bind id="bill-street-bind" name="bill-street" ref="bill-street"/>
+                    <xf:bind id="bill-street2-bind" name="bill-street2" ref="bill-street2"/>
+                  </xf:bind>
+                </xf:bind>
+                <xf:bind id="shipping-bind" name="shipping" ref="shipping"/>
+              </xf:bind>
+              <xf:instance id="fr-form-metadata">
+                <metadata><data-migration>enabled</data-migration></metadata>
+              </xf:instance>
+            </xf:model>
+          </xh:head>
+          <xh:body>
+            <fr:view>
+              <fr:body>
+                <fr:section id="billing-section" bind="billing-bind">
+                  <fr:grid id="bill-grid-1-grid" bind="bill-grid-1-bind">
+                    <fr:c x="1" y="1" w="6"><xf:input id="bill-street-control" bind="bill-street-bind"/></fr:c>
+                    <fr:c x="7" y="1" w="6"><xf:input id="bill-street2-control" bind="bill-street2-bind"/></fr:c>
+                  </fr:grid>
+                </fr:section>
+                <fr:section id="shipping-section" bind="shipping-bind"><component:addr/></fr:section>
+              </fr:body>
+            </fr:view>
+          </xh:body>
+        </xh:html>
+      )
+      assert(
+        compareFormDefinitions(
+          publishedWithTwoTemplateSections,
+          mergedPrefixedForm,
+          currentToolboxOpt = Some(toolbox(addrBinding())),
+          isPE              = true
+        )._1 == DataCompatibilityStatus.MigrationDataLoss
+      )
     }
   }
 

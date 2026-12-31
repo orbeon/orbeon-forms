@@ -2519,8 +2519,11 @@
         <warnings>التحذيرات</warnings>
         <compatibility>
             <compatible>بنية بيانات هذا النموذج متوافقة مع البيانات الموجودة للإصدار {0,number,integer}.</compatible>
-            <migration-required>تم اكتشاف تغييرات هيكلية مقارنة بالإصدار {0,number,integer} (عناصر تحكم مضافة أو محذوفة أو منقولة). تأكد من تفعيل ترحيل البيانات البسيط إذا كانت هناك بيانات موجودة في قاعدة البيانات.</migration-required>
-            <incompatible>تم اكتشاف تغييرات غير متوافقة في البنية أو في نوع البيانات مقارنة بالإصدار {0,number,integer}. قد يؤدي استبدال هذا الإصدار إلى مشكلات في البيانات الموجودة في قاعدة البيانات.</incompatible>
+            <migration-enabled>تم اكتشاف تغييرات هيكلية مقارنة بالإصدار {0,number,integer} (عناصر تحكم مضافة أو منقولة)، وسيتم ترحيلها تلقائيًا دون فقدان للبيانات لأن ترحيل البيانات البسيط مفعّل لهذا النموذج.</migration-enabled>
+            <migration-data-loss>تم حذف أو إعادة تسمية عناصر تحكم أو أقسام مقارنة بالإصدار {0,number,integer}. ترحيل البيانات البسيط مفعّل لذا ستُحمّل البيانات الموجودة، ولكن القيم المخزنة لعناصر التحكم المحذوفة أو المعاد تسميتها ستُفقد عند الحفظ. انشر إصدارًا جديدًا إذا كنت بحاجة إلى الاحتفاظ بالقيم الموجودة.</migration-data-loss>
+            <migration-disabled>تم اكتشاف تغييرات هيكلية مقارنة بالإصدار {0,number,integer}، وترحيل البيانات البسيط غير مفعّل لهذا النموذج. فعّل ترحيل البيانات البسيط في إعدادات النموذج أو انشر إصدارًا جديدًا إذا كانت هناك بيانات موجودة في قاعدة البيانات.</migration-disabled>
+            <migration-unavailable>تم اكتشاف تغييرات هيكلية مقارنة بالإصدار {0,number,integer}، وترحيل البيانات البسيط غير متاح في Orbeon Forms CE. قد يؤدي استبدال هذا الإصدار إلى مشكلات في البيانات الموجودة في قاعدة البيانات.</migration-unavailable>
+            <incompatible>تم اكتشاف تغييرات غير متوافقة في البنية أو في نوع البيانات مقارنة بالإصدار {0,number,integer}. لا يمكن ترحيل هذه التغييرات تلقائيًا وقد تؤدي إلى مشكلات في البيانات الموجودة في قاعدة البيانات.</incompatible>
         </compatibility>
         <issue>
             <circular-dependency-calculate>تبعية دائرية في صيغ القيمة المحسوبة تشمل عناصر التحكم: {0}</circular-dependency-calculate>
@@ -2530,8 +2533,13 @@
             <unresolved-control>مرجع إلى عنصر تحكم غير معروف "{2}" في {0} ({1})</unresolved-control>
             <token-without-permissions>الرابط مع رمز مميز لوضع "{2}" في {0} ({1}) يتطلب إذن "يتطلب رمز" لـ: {3}</token-without-permissions>
             <container-repeat-changed>الحاوية "{0}" غيّرت إعداد التكرار ({1} إلى {2})</container-repeat-changed>
+            <container-repeat-ancestry-changed>الحاوية "{0}" نُقلت عبر حدود التكرار ({1} إلى {2})</container-repeat-ancestry-changed>
             <control-repeat-ancestry-changed>عنصر التحكم "{0}" نُقل عبر حدود التكرار ({1} إلى {2})</control-repeat-ancestry-changed>
+            <control-storage-kind-changed>العنصر "{0}" غيّر بنيته من "{1}" إلى "{2}"</control-storage-kind-changed>
             <incompatible-datatype-change>عنصر التحكم "{0}" غيّر نوع البيانات من "{1}" إلى "{2}"</incompatible-datatype-change>
+            <section-template-binding-missing>القسم "{0}" يستخدم قالب القسم "{1}" الذي تعذر تحميل تعريف مكتبته</section-template-binding-missing>
+            <data-migration-info>تغييرات في بنية البيانات يتولاها ترحيل البيانات البسيط ({0})</data-migration-info>
+            <data-migration-data-loss>تغييرات في بنية البيانات تتضمن عناصر تحكم محذوفة أو معادًا تسميتها ({0})</data-migration-data-loss>
             <data-migration-required>تغييرات في بنية البيانات مقارنة بالإصدار المنشور ({0})</data-migration-required>
             <invalid-process>عملية غير صالحة "{0}": {1}</invalid-process>
             <unresolved-schema-type>عنصر التحكم "{0}" يستخدم نوع مخطط XML غير معروف "{1}"</unresolved-schema-type>

@@ -267,19 +267,19 @@ object FormBuilderPublishComparison {
       .map(_.uriQualifiedName)
       .toSet
 
+  def indexSectionTemplateBindings(xblElems: NodeColl): Map[URIQualifiedName, NodeInfo] =
+    (xblElems / XMLNames.XBLBindingTest)
+      .filter(b => b.attClasses("fr-section-component") && b.hasAtt("element"))
+      .map(b => FormRunner.bindingFirstURIQualifiedName(b) -> b)
+      .toMap
+
   def findUpdatedSectionTemplates(
     usedTemplates: Set[URIQualifiedName],
     publishedDoc : NodeInfo,
     toolboxDoc   : NodeInfo
   ): List[String] = {
-    def indexBindings(xblElems: NodeColl): Map[URIQualifiedName, NodeInfo] =
-      (xblElems / XMLNames.XBLBindingTest)
-        .filter(b => b.attClasses("fr-section-component") && b.hasAtt("element"))
-        .map(b => FormRunner.bindingFirstURIQualifiedName(b) -> b)
-        .toMap
-
-    val publishedBindings = indexBindings(publishedDoc.rootElement / XMLNames.XHHeadTest / XMLNames.XBLXBLTest)
-    val freshBindings     = indexBindings(toolboxDoc.rootElement / XMLNames.XBLXBLTest)
+    val publishedBindings = indexSectionTemplateBindings(publishedDoc.rootElement / XMLNames.XHHeadTest / XMLNames.XBLXBLTest)
+    val freshBindings     = indexSectionTemplateBindings(toolboxDoc.rootElement / XMLNames.XHHeadTest / XMLNames.XBLXBLTest ++ toolboxDoc.rootElement / XMLNames.XBLXBLTest)
 
     usedTemplates.toList
       .sortBy(qn => (qn.uri, qn.localName))
@@ -294,9 +294,22 @@ object FormBuilderPublishComparison {
       }
   }
 
-  private object Private {
+  def fetchFreshToolbox(
+    app          : String,
+    form         : String,
+    fbDoc        : NodeInfo
+  )(implicit
+    indentedLogger: IndentedLogger
+  ): Try[DocumentInfo] =
+    Try {
+      implicit val externalContext: ExternalContext = CoreCrossPlatformSupport.externalContext
+      val frDocCtx = new InDocFormRunnerDocContext(fbDoc.rootElement)
+      Transforms.loadComponentBindings(AppForm(app, form), frDocCtx)
+    }
 
-    val FallbackLogger = LoggerFactory.createLogger("org.orbeon.oxf.fb.FormBuilderPublishComparison")
+  private[fb] val FallbackLogger = LoggerFactory.createLogger("org.orbeon.oxf.fb.FormBuilderPublishComparison")
+
+  private object Private {
 
     def isHtmlFormDoc(node: NodeInfo): Boolean =
       node != null && node.rootElement.localname == "html"
@@ -323,18 +336,5 @@ object FormBuilderPublishComparison {
         .readPublishedFormDefinition(app, form, FormDefinitionVersion.Specific(version))
         .map(_._1._2)
     }
-
-    def fetchFreshToolbox(
-      app          : String,
-      form         : String,
-      fbDoc        : NodeInfo
-    )(implicit
-      indentedLogger: IndentedLogger
-    ): Try[DocumentInfo] =
-      Try {
-        implicit val externalContext: ExternalContext = CoreCrossPlatformSupport.externalContext
-        val frDocCtx = new InDocFormRunnerDocContext(fbDoc.rootElement)
-        Transforms.loadComponentBindings(AppForm(app, form), frDocCtx)
-      }
   }
 }

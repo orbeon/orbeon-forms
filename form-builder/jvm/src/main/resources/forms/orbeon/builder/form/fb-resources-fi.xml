@@ -2513,8 +2513,11 @@
         <warnings>Varoitukset</warnings>
         <compatibility>
             <compatible>Tämän lomakkeen tietorakenne on yhteensopiva version {0,number,integer} olemassa olevien tietojen kanssa.</compatible>
-            <migration-required>Versioon {0,number,integer} verrattuna havaittiin rakenteellisia muutoksia (lisättyjä, poistettuja tai siirrettyjä kenttiä). Varmista, että yksinkertainen tietojen migraatio on käytössä, jos tietokannassa on jo tietoja.</migration-required>
-            <incompatible>Versioon {0,number,integer} verrattuna havaittiin yhteensopimattomia rakenteen tai tietotyyppien muutoksia. Tämän version korvaaminen voi aiheuttaa ongelmia tietokannassa jo olevien tietojen kanssa.</incompatible>
+            <migration-enabled>Versioon {0,number,integer} verrattuna havaittiin rakenteellisia muutoksia (lisättyjä tai siirrettyjä kenttiä), jotka siirretään automaattisesti ilman tietojen menetystä, koska yksinkertainen tietojen migraatio on käytössä tälle lomakkeelle.</migration-enabled>
+            <migration-data-loss>Kenttiä tai osioita poistettiin tai nimettiin uudelleen versioon {0,number,integer} verrattuna. Yksinkertainen tietojen migraatio on käytössä, joten olemassa olevat tiedot latautuvat, mutta poistettujen tai uudelleennimettyjen kenttien tallennetut arvot menetetään tallennettaessa. Julkaise uusi versio, jos vanhat arvot täytyy säilyttää.</migration-data-loss>
+            <migration-disabled>Versioon {0,number,integer} verrattuna havaittiin rakenteellisia muutoksia, eikä yksinkertainen tietojen migraatio ole käytössä tälle lomakkeelle. Ota yksinkertainen tietojen migraatio käyttöön lomakkeen asetuksissa tai julkaise uusi versio, jos tietokannassa on jo tietoja.</migration-disabled>
+            <migration-unavailable>Versioon {0,number,integer} verrattuna havaittiin rakenteellisia muutoksia, eikä yksinkertainen tietojen migraatio ole käytettävissä Orbeon Forms CE:ssä. Tämän version korvaaminen voi aiheuttaa ongelmia tietokannassa jo olevien tietojen kanssa.</migration-unavailable>
+            <incompatible>Versioon {0,number,integer} verrattuna havaittiin yhteensopimattomia rakenteen tai tietotyyppien muutoksia. Näitä muutoksia ei voida migroida automaattisesti, ja ne voivat aiheuttaa ongelmia tietokannassa jo olevien tietojen kanssa.</incompatible>
         </compatibility>
         <issue>
             <circular-dependency-calculate>Kehäriippuvuus "Laskettu arvo" -kaavoissa, joihin liittyvät kentät: {0}</circular-dependency-calculate>
@@ -2524,8 +2527,13 @@
             <unresolved-control>Viittaus tuntemattomaan kenttään "{2}" kohteessa {0} ({1})</unresolved-control>
             <token-without-permissions>Tunnisteellinen linkki tilaan "{2}" kohteessa {0} ({1}) vaatii "Vaadi tunniste" -oikeuden seuraaville: {3}</token-without-permissions>
             <container-repeat-changed>Säilön "{0}" toistoasetus muuttui ({1} → {2})</container-repeat-changed>
+            <container-repeat-ancestry-changed>Säilö "{0}" siirtyi toiston rajan yli ({1} → {2})</container-repeat-ancestry-changed>
             <control-repeat-ancestry-changed>Kenttä "{0}" siirtyi toiston rajan yli ({1} → {2})</control-repeat-ancestry-changed>
+            <control-storage-kind-changed>Elementin "{0}" rakenne muuttui: "{1}" → "{2}"</control-storage-kind-changed>
             <incompatible-datatype-change>Kentän "{0}" tietotyyppi muuttui: "{1}" → "{2}"</incompatible-datatype-change>
+            <section-template-binding-missing>Osio "{0}" käyttää osiomallia "{1}", jonka kirjastomäärittelyä ei voitu ladata</section-template-binding-missing>
+            <data-migration-info>Yksinkertaisen tietojen migraation käsittelemät tietorakenteen muutokset ({0})</data-migration-info>
+            <data-migration-data-loss>Tietorakenteen muutokset, joissa on poistettuja tai uudelleennimettyjä kenttiä ({0})</data-migration-data-loss>
             <data-migration-required>Tietorakenteen muutoksia verrattuna julkaistuun versioon ({0})</data-migration-required>
             <invalid-process>Virheellinen prosessi "{0}": {1}</invalid-process>
             <unresolved-schema-type>Kenttä "{0}" käyttää tuntematonta XML-skeeman tyyppiä "{1}"</unresolved-schema-type>

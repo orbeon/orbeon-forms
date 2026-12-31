@@ -2511,8 +2511,11 @@
         <warnings>警告</warnings>
         <compatibility>
             <compatible>このフォームのデータ構造は、バージョン {0,number,integer} の既存データと互換性があります。</compatible>
-            <migration-required>バージョン {0,number,integer} と比べて構造の変更 (コントロールの追加、削除、移動) が検出されました。データベースに既存のデータがある場合は、簡易データ移行が有効になっていることを確認してください。</migration-required>
-            <incompatible>バージョン {0,number,integer} と比べて、互換性のない構造またはデータ型の変更が検出されました。このバージョンを上書きすると、データベースの既存データで問題が起きる可能性があります。</incompatible>
+            <migration-enabled>バージョン {0,number,integer} と比べて構造の変更 (コントロールの追加または移動) が検出されましたが、このフォームでは簡易データ移行が有効になっているため、データを失うことなく自動的に移行されます。</migration-enabled>
+            <migration-data-loss>バージョン {0,number,integer} と比べてコントロールまたはセクションが削除または名前変更されました。簡易データ移行が有効なため既存データは読み込まれますが、削除または名前変更されたコントロールの保存済み値は保存時に失われます。既存の値を保持する必要がある場合は、新しいバージョンとして公開してください。</migration-data-loss>
+            <migration-disabled>バージョン {0,number,integer} と比べて構造の変更が検出されましたが、このフォームでは簡易データ移行が有効になっていません。データベースに既存データがある場合は、フォーム設定で簡易データ移行を有効にするか、新しいバージョンとして公開してください。</migration-disabled>
+            <migration-unavailable>バージョン {0,number,integer} と比べて構造の変更が検出されましたが、Orbeon Forms CE では簡易データ移行を利用できません。このバージョンを上書きすると、データベースの既存データで問題が起きる可能性があります。</migration-unavailable>
+            <incompatible>バージョン {0,number,integer} と比べて、互換性のない構造またはデータ型の変更が検出されました。これらの変更は自動的に移行できず、データベースの既存データで問題が起きる可能性があります。</incompatible>
         </compatibility>
         <issue>
             <circular-dependency-calculate>計算値の式に循環依存があります。関係するコントロール：{0}</circular-dependency-calculate>
@@ -2522,8 +2525,13 @@
             <unresolved-control>{0} ({1}) が不明なコントロール「{2}」を参照しています</unresolved-control>
             <token-without-permissions>{0} ({1}) の「{2}」モードのトークン付きリンクには、次に対する「トークン必須」権限が必要です：{3}</token-without-permissions>
             <container-repeat-changed>コンテナ「{0}」の繰り返し設定が変更されました ({1} から {2})</container-repeat-changed>
+            <container-repeat-ancestry-changed>コンテナ「{0}」が繰り返しの境界をまたいで移動しました ({1} から {2})</container-repeat-ancestry-changed>
             <control-repeat-ancestry-changed>コントロール「{0}」が繰り返しの境界をまたいで移動しました ({1} から {2})</control-repeat-ancestry-changed>
+            <control-storage-kind-changed>要素「{0}」の構造が「{1}」から「{2}」に変更されました</control-storage-kind-changed>
             <incompatible-datatype-change>コントロール「{0}」のデータ型が「{1}」から「{2}」に変更されました</incompatible-datatype-change>
+            <section-template-binding-missing>セクション「{0}」はライブラリ定義を読み込めないセクションテンプレート「{1}」を使用しています</section-template-binding-missing>
+            <data-migration-info>簡易データ移行によって処理されるデータ構造の変更 ({0})</data-migration-info>
+            <data-migration-data-loss>削除または名前変更されたコントロールを含むデータ構造の変更 ({0})</data-migration-data-loss>
             <data-migration-required>公開済みバージョン ({0}) と比べてデータ構造が変更されています</data-migration-required>
             <invalid-process>無効なプロセス「{0}」：{1}</invalid-process>
             <unresolved-schema-type>コントロール「{0}」が不明なXMLスキーマ型「{1}」を使用しています</unresolved-schema-type>

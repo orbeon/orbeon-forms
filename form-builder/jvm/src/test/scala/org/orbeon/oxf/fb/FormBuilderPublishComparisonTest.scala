@@ -562,13 +562,16 @@ class FormBuilderPublishComparisonTest
                   setControlValueWithEventSearchNested(versionSelect1.effectiveId, item.externalValue(versionSelect1.mustEncodeValues))
                 }
 
-                // Select version 1 (overwrite) -> must detect `identical`
+                // Select version 1 (overwrite) -> must detect `identical` and `data-compatibility="compatible"` (including `_/library` section templates!)
                 selectVersion("1")
                 val overwriteComp = (publishInstance / "comparison").head
+                val overwriteVal  = (publishInstance / "validation").head
                 assert(overwriteComp.attValue("status") == "identical",
                   s"publishInstance=${org.orbeon.oxf.xml.TransformerUtils.tinyTreeToString(publishInstance)}")
                 assert(overwriteComp.attValue("mode") == "overwrite")
                 assert(overwriteComp.attValue("target-version") == "1")
+                assert(overwriteVal.attValue("data-compatibility") == "compatible",
+                  s"validation=${org.orbeon.oxf.xml.TransformerUtils.tinyTreeToString(overwriteVal)}")
 
                 // Switch to "next" (create new version) -> must still detect `identical` against latest v1
                 selectVersion("next")

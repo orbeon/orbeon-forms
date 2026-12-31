@@ -2500,8 +2500,11 @@
         <warnings>Advarsler</warnings>
         <compatibility>
             <compatible>Datastrukturen i dette skjemaet er kompatibel med eksisterende data for versjon {0,number,integer}.</compatible>
-            <migration-required>Strukturelle endringer ble funnet sammenlignet med versjon {0,number,integer} (kontroller lagt til, fjernet eller flyttet). Sørg for at Enkel datamigrering er aktivert hvis det finnes data i databasen.</migration-required>
-            <incompatible>Inkompatible endringer i struktur eller datatype ble funnet sammenlignet med versjon {0,number,integer}. Å overskrive denne versjonen kan gi problemer med eksisterende data i databasen.</incompatible>
+            <migration-enabled>Strukturelle endringer ble funnet sammenlignet med versjon {0,number,integer} (kontroller lagt til eller flyttet), som vil bli migrert automatisk uten tap av data fordi Enkel datamigrering er aktivert for dette skjemaet.</migration-enabled>
+            <migration-data-loss>Kontroller eller seksjoner ble fjernet eller omdøpt sammenlignet med versjon {0,number,integer}. Enkel datamigrering er aktivert slik at eksisterende data lastes inn, men lagrede verdier for fjernede eller omdøpte kontroller går tapt ved lagring. Publiser en ny versjon hvis du må beholde eksisterende verdier.</migration-data-loss>
+            <migration-disabled>Strukturelle endringer ble funnet sammenlignet med versjon {0,number,integer}, og Enkel datamigrering er ikke aktivert for dette skjemaet. Aktiver Enkel datamigrering i skjemainnstillingene eller publiser en ny versjon hvis det finnes data i databasen.</migration-disabled>
+            <migration-unavailable>Strukturelle endringer ble funnet sammenlignet med versjon {0,number,integer}, og Enkel datamigrering er ikke tilgjengelig i Orbeon Forms CE. Å overskrive denne versjonen kan gi problemer med eksisterende data i databasen.</migration-unavailable>
+            <incompatible>Inkompatible endringer i struktur eller datatype ble funnet sammenlignet med versjon {0,number,integer}. Disse endringene kan ikke migreres automatisk og kan gi problemer med eksisterende data i databasen.</incompatible>
         </compatibility>
         <issue>
             <circular-dependency-calculate>Sirkulær avhengighet i formler for Beregnet verdi med kontrollene: {0}</circular-dependency-calculate>
@@ -2511,8 +2514,13 @@
             <unresolved-control>Referanse til ukjent kontroll «{2}» i {0} ({1})</unresolved-control>
             <token-without-permissions>Lenke med token for modusen «{2}» i {0} ({1}) krever tillatelsen «Krev token» for: {3}</token-without-permissions>
             <container-repeat-changed>Beholderen «{0}» endret gjentakelsesinnstilling ({1} til {2})</container-repeat-changed>
+            <container-repeat-ancestry-changed>Beholderen «{0}» ble flyttet over grensene for en gjentakelse ({1} til {2})</container-repeat-ancestry-changed>
             <control-repeat-ancestry-changed>Kontrollen «{0}» ble flyttet over grensene for en gjentakelse ({1} til {2})</control-repeat-ancestry-changed>
+            <control-storage-kind-changed>Elementet «{0}» endret struktur fra «{1}» til «{2}»</control-storage-kind-changed>
             <incompatible-datatype-change>Kontrollen «{0}» endret datatype fra «{1}» til «{2}»</incompatible-datatype-change>
+            <section-template-binding-missing>Seksjonen «{0}» bruker seksjonsmalen «{1}» med en bibliotekdefinisjon som ikke kunne lastes inn</section-template-binding-missing>
+            <data-migration-info>Endringer i datastrukturen håndtert av Enkel datamigrering ({0})</data-migration-info>
+            <data-migration-data-loss>Endringer i datastrukturen med fjernede eller omdøpte kontroller ({0})</data-migration-data-loss>
             <data-migration-required>Endringer i datastrukturen sammenlignet med publisert versjon ({0})</data-migration-required>
             <invalid-process>Ugyldig prosess «{0}»: {1}</invalid-process>
             <unresolved-schema-type>Kontrollen «{0}» bruker den ukjente XML-skjematypen «{1}»</unresolved-schema-type>

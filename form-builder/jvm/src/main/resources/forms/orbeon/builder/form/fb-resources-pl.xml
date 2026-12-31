@@ -2516,8 +2516,11 @@
         <warnings>Ostrzeżenia</warnings>
         <compatibility>
             <compatible>Struktura danych tego formularza jest zgodna z istniejącymi danymi wersji {0,number,integer}.</compatible>
-            <migration-required>Wykryto zmiany strukturalne w porównaniu z wersją {0,number,integer} (dodane, usunięte lub przeniesione kontrolki). Jeśli w bazie danych są już dane, upewnij się, że Prosta migracja danych jest włączona.</migration-required>
-            <incompatible>Wykryto niezgodne zmiany struktury lub typów danych w porównaniu z wersją {0,number,integer}. Nadpisanie tej wersji może spowodować problemy z istniejącymi danymi w bazie danych.</incompatible>
+            <migration-enabled>Wykryto zmiany strukturalne w porównaniu z wersją {0,number,integer} (dodane lub przeniesione kontrolki), które zostaną automatycznie zmigrowane bez utraty danych, ponieważ Prosta migracja danych jest włączona dla tego formularza.</migration-enabled>
+            <migration-data-loss>Usunięto lub zmieniono nazwy kontrolek albo sekcji w porównaniu z wersją {0,number,integer}. Prosta migracja danych jest włączona, więc istniejące dane zostaną wczytane, ale zapisane wartości usuniętych lub przemianowanych kontrolek zostaną utracone przy zapisie. Opublikuj nową wersję, jeśli musisz zachować istniejące wartości.</migration-data-loss>
+            <migration-disabled>Wykryto zmiany strukturalne w porównaniu z wersją {0,number,integer}, a Prosta migracja danych nie jest włączona dla tego formularza. Włącz Prostą migrację danych w ustawieniach formularza lub opublikuj nową wersję, jeśli w bazie danych są już dane.</migration-disabled>
+            <migration-unavailable>Wykryto zmiany strukturalne w porównaniu z wersją {0,number,integer}, a Prosta migracja danych nie jest dostępna w Orbeon Forms CE. Nadpisanie tej wersji może spowodować problemy z istniejącymi danymi w bazie danych.</migration-unavailable>
+            <incompatible>Wykryto niezgodne zmiany struktury lub typów danych w porównaniu z wersją {0,number,integer}. Tych zmian nie można automatycznie zmigrować i mogą one spowodować problemy z istniejącymi danymi w bazie danych.</incompatible>
         </compatibility>
         <issue>
             <circular-dependency-calculate>Zależność cykliczna w formułach Wartość obliczana, obejmująca kontrolki: {0}</circular-dependency-calculate>
@@ -2527,8 +2530,13 @@
             <unresolved-control>Odwołanie do nieznanej kontrolki „{2}” w {0} ({1})</unresolved-control>
             <token-without-permissions>Link z tokenem dla trybu „{2}” w {0} ({1}) wymaga uprawnienia „Wymaga tokenu” dla: {3}</token-without-permissions>
             <container-repeat-changed>Kontener „{0}” zmienił ustawienie powtarzania ({1} na {2})</container-repeat-changed>
+            <container-repeat-ancestry-changed>Kontener „{0}” został przeniesiony przez granicę powtórzenia ({1} na {2})</container-repeat-ancestry-changed>
             <control-repeat-ancestry-changed>Kontrolka „{0}” została przeniesiona przez granicę powtórzenia ({1} na {2})</control-repeat-ancestry-changed>
+            <control-storage-kind-changed>Element „{0}” zmienił strukturę z „{1}” na „{2}”</control-storage-kind-changed>
             <incompatible-datatype-change>Kontrolka „{0}” zmieniła typ danych z „{1}” na „{2}”</incompatible-datatype-change>
+            <section-template-binding-missing>Sekcja „{0}” używa szablonu sekcji „{1}”, którego definicji z biblioteki nie udało się wczytać</section-template-binding-missing>
+            <data-migration-info>Zmiany struktury danych obsługiwane przez Prostą migrację danych ({0})</data-migration-info>
+            <data-migration-data-loss>Zmiany struktury danych z usuniętymi lub przemianowanymi kontrolkami ({0})</data-migration-data-loss>
             <data-migration-required>Zmiany struktury danych w porównaniu z opublikowaną wersją ({0})</data-migration-required>
             <invalid-process>Nieprawidłowy proces „{0}”: {1}</invalid-process>
             <unresolved-schema-type>Kontrolka „{0}” używa nieznanego typu schematu XML „{1}”</unresolved-schema-type>

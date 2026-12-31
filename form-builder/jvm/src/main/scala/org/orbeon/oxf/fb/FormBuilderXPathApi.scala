@@ -1801,14 +1801,50 @@ object FormBuilderXPathApi {
     formDefinitionRootElem               : NodeInfo,
     publishedFormDefinitionRootElemOrNull: NodeInfo,
     resourcesElemOrNull                  : NodeInfo
-  ): NodeInfo =
+  ): NodeInfo = {
+    val publishedOpt = Option(publishedFormDefinitionRootElemOrNull)
+    val currentToolboxOpt =
+      if (publishedOpt.isDefined && formDefinitionRootElem != null) {
+        val usedTemplates = FormBuilderPublishComparison.findUsedSectionTemplateQNames(formDefinitionRootElem)
+        val inlineBindings =
+          FormBuilderPublishComparison.indexSectionTemplateBindings(
+            formDefinitionRootElem.rootElement / fr.XMLNames.XHHeadTest / fr.XMLNames.XBLXBLTest
+          )
+        if ((usedTemplates -- inlineBindings.keySet).nonEmpty) {
+          val (app, form) = extractEditedAppForm(formDefinitionRootElem)
+          val indentedLogger: org.orbeon.oxf.util.IndentedLogger =
+            XFormsAPI.inScopeContainingDocumentOpt
+              .map(_.getIndentedLogger("form-builder"))
+              .getOrElse(new org.orbeon.oxf.util.IndentedLogger(FormBuilderPublishComparison.FallbackLogger))
+          FormBuilderPublishComparison
+            .fetchFreshToolbox(app, form, formDefinitionRootElem)(indentedLogger)
+            .toOption
+            .map(_.rootElement)
+            .orElse {
+              Try {
+                val bindings = FormBuilderDocContext().componentBindings
+                if (bindings.nonEmpty)
+                  Some(elemToNodeInfo(<components xmlns:xbl="http://www.w3.org/ns/xbl"><xbl:xbl>{bindings}</xbl:xbl></components>))
+                else
+                  None
+              }.toOption.flatten
+            }
+        } else {
+          None
+        }
+      } else {
+        None
+      }
+
     FormDefinitionValidator.validateFormAsXml(
       formDefinitionRootElem         = formDefinitionRootElem,
-      publishedFormDefinitionRootOpt = Option(publishedFormDefinitionRootElemOrNull),
+      publishedFormDefinitionRootOpt = publishedOpt,
       resourcesElemOpt               = Option(resourcesElemOrNull),
       includeStructureCheck          = true,
-      bindingIndexOpt                = Try(FormBuilderDocContext().bindingIndex).toOption
+      bindingIndexOpt                = Try(FormBuilderDocContext().bindingIndex).toOption,
+      currentToolboxOpt              = currentToolboxOpt
     )
+  }
 
   //@XPathFunction
   def validateFormStructure(

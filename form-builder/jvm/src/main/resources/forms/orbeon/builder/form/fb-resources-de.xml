@@ -2470,8 +2470,11 @@
         <warnings>Warnungen</warnings>
         <compatibility>
             <compatible>Die Datenstruktur dieses Formulars ist mit vorhandenen Daten der Version {0,number,integer} kompatibel.</compatible>
-            <migration-required>Gegenüber Version {0,number,integer} wurden strukturelle Änderungen festgestellt (hinzugefügte, entfernte oder verschobene Steuerelemente). Stellen Sie sicher, dass die einfache Datenmigration aktiviert ist, wenn in der Datenbank bereits Daten vorhanden sind.</migration-required>
-            <incompatible>Gegenüber Version {0,number,integer} wurden inkompatible Änderungen an der Struktur oder an Datentypen festgestellt. Das Überschreiben dieser Version kann Probleme mit vorhandenen Daten in der Datenbank verursachen.</incompatible>
+            <migration-enabled>Gegenüber Version {0,number,integer} wurden strukturelle Änderungen festgestellt (hinzugefügte oder verschobene Steuerelemente), die automatisch ohne Datenverlust migriert werden, da die einfache Datenmigration für dieses Formular aktiviert ist.</migration-enabled>
+            <migration-data-loss>Gegenüber Version {0,number,integer} wurden Steuerelemente oder Abschnitte entfernt oder umbenannt. Die einfache Datenmigration ist aktiviert, sodass vorhandene Daten geladen werden, aber gespeicherte Werte für entfernte oder umbenannte Steuerelemente beim Speichern verloren gehen. Veröffentlichen Sie eine neue Version, wenn vorhandene Werte erhalten bleiben sollen.</migration-data-loss>
+            <migration-disabled>Gegenüber Version {0,number,integer} wurden strukturelle Änderungen festgestellt, und die einfache Datenmigration ist für dieses Formular nicht aktiviert. Aktivieren Sie die einfache Datenmigration in den Formulareinstellungen oder veröffentlichen Sie eine neue Version, wenn bereits Daten in der Datenbank vorhanden sind.</migration-disabled>
+            <migration-unavailable>Gegenüber Version {0,number,integer} wurden strukturelle Änderungen festgestellt, und die einfache Datenmigration ist in Orbeon Forms CE nicht verfügbar. Das Überschreiben dieser Version kann Probleme mit vorhandenen Daten in der Datenbank verursachen.</migration-unavailable>
+            <incompatible>Gegenüber Version {0,number,integer} wurden inkompatible Änderungen an der Struktur oder an Datentypen festgestellt. Diese Änderungen können nicht automatisch migriert werden und können Probleme mit vorhandenen Daten in der Datenbank verursachen.</incompatible>
         </compatibility>
         <issue>
             <circular-dependency-calculate>Zirkuläre Abhängigkeit in Formeln für berechnete Werte mit den Steuerelementen: {0}</circular-dependency-calculate>
@@ -2481,8 +2484,13 @@
             <unresolved-control>Verweis auf unbekanntes Steuerelement „{2}“ in {0} ({1})</unresolved-control>
             <token-without-permissions>Link mit Token für den Modus „{2}“ in {0} ({1}) erfordert die Berechtigung „Token erforderlich“ für: {3}</token-without-permissions>
             <container-repeat-changed>Container „{0}“ hat die Wiederholungseinstellung geändert ({1} zu {2})</container-repeat-changed>
+            <container-repeat-ancestry-changed>Container „{0}“ wurde über Wiederholungsgrenzen hinweg verschoben ({1} zu {2})</container-repeat-ancestry-changed>
             <control-repeat-ancestry-changed>Steuerelement „{0}“ wurde über Wiederholungsgrenzen hinweg verschoben ({1} zu {2})</control-repeat-ancestry-changed>
+            <control-storage-kind-changed>Element „{0}“ hat die Struktur von „{1}“ zu „{2}“ geändert</control-storage-kind-changed>
             <incompatible-datatype-change>Steuerelement „{0}“ hat den Datentyp von „{1}“ zu „{2}“ geändert</incompatible-datatype-change>
+            <section-template-binding-missing>Abschnitt „{0}“ verwendet die Abschnittsvorlage „{1}“, deren Bibliotheksdefinition nicht geladen werden konnte</section-template-binding-missing>
+            <data-migration-info>Durch die einfache Datenmigration verarbeitete Änderungen der Datenstruktur ({0})</data-migration-info>
+            <data-migration-data-loss>Änderungen der Datenstruktur mit entfernten oder umbenannten Steuerelementen ({0})</data-migration-data-loss>
             <data-migration-required>Änderungen der Datenstruktur gegenüber der veröffentlichten Version ({0})</data-migration-required>
             <invalid-process>Ungültiger Prozess „{0}“: {1}</invalid-process>
             <unresolved-schema-type>Steuerelement „{0}“ verwendet den unbekannten XML-Schema-Typ „{1}“</unresolved-schema-type>

@@ -2537,8 +2537,11 @@
         <warnings>Warnings</warnings>
         <compatibility>
             <compatible>The data structure of this form is compatible with existing data for version {0,number,integer}.</compatible>
-            <migration-required>Structural changes were detected compared to version {0,number,integer} (added, removed, or moved controls). Make sure Simple Data Migration is enabled if there is existing data in the database.</migration-required>
-            <incompatible>Incompatible structural or data type changes were detected compared to version {0,number,integer}. Overwriting this version may cause issues with existing data in the database.</incompatible>
+            <migration-enabled>Structural changes were detected compared to version {0,number,integer} (added or moved controls), which will be migrated automatically without data loss because Simple Data Migration is enabled for this form.</migration-enabled>
+            <migration-data-loss>Controls or sections were removed or renamed compared to version {0,number,integer}. Simple Data Migration is enabled so existing data will load, but stored values for removed or renamed controls will be lost when saved. Publish a new version if you need to preserve existing values.</migration-data-loss>
+            <migration-disabled>Structural changes were detected compared to version {0,number,integer}, and Simple Data Migration is not enabled for this form. Enable Simple Data Migration in Form Settings or publish a new version if there is existing data in the database.</migration-disabled>
+            <migration-unavailable>Structural changes were detected compared to version {0,number,integer}, and Simple Data Migration is not available in Orbeon Forms CE. Overwriting this version may cause issues with existing data in the database.</migration-unavailable>
+            <incompatible>Incompatible structural or data type changes were detected compared to version {0,number,integer}. These changes cannot be migrated automatically and may cause issues with existing data in the database.</incompatible>
         </compatibility>
         <issue>
             <circular-dependency-calculate>Circular dependency in Calculated Value formulas involving controls: {0}</circular-dependency-calculate>
@@ -2548,8 +2551,13 @@
             <unresolved-control>Reference to unknown control "{2}" in {0} ({1})</unresolved-control>
             <token-without-permissions>Link with token for "{2}" mode in {0} ({1}) requires "Require token" permission for: {3}</token-without-permissions>
             <container-repeat-changed>Container "{0}" changed repeat setting ({1} to {2})</container-repeat-changed>
+            <container-repeat-ancestry-changed>Container "{0}" moved across repeat boundaries ({1} to {2})</container-repeat-ancestry-changed>
             <control-repeat-ancestry-changed>Control "{0}" moved across repeat boundaries ({1} to {2})</control-repeat-ancestry-changed>
+            <control-storage-kind-changed>Element "{0}" changed structure from "{1}" to "{2}"</control-storage-kind-changed>
             <incompatible-datatype-change>Control "{0}" changed data type from "{1}" to "{2}"</incompatible-datatype-change>
+            <section-template-binding-missing>Section "{0}" uses section template "{1}" whose library definition could not be loaded</section-template-binding-missing>
+            <data-migration-info>Data structure changes handled by Simple Data Migration ({0})</data-migration-info>
+            <data-migration-data-loss>Data structure changes with removed or renamed controls ({0})</data-migration-data-loss>
             <data-migration-required>Data structure changes compared to published version ({0})</data-migration-required>
             <invalid-process>Invalid process "{0}": {1}</invalid-process>
             <unresolved-schema-type>Control "{0}" uses unknown XML Schema type "{1}"</unresolved-schema-type>

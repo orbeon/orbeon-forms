@@ -1722,7 +1722,7 @@
                     <xf:case id="fr-message-success">
                         <xsl:if test="$messages-delay gt 0">
                             <xf:action event="xforms-select">
-                                <xf:dispatch name="fr-clear-message" targetid="fr-persistence-model" delay="{$messages-delay}">
+                                <xf:dispatch name="fr-clear-message" targetid="fr-persistence-model" delay="{$messages-delay}" xxf:allow-duplicates="true">
                                     <xf:property name="seq" value="instance('fr-persistence-instance')/message/@seq/string()"/>
                                 </xf:dispatch>
                             </xf:action>
@@ -1747,7 +1747,7 @@
                     <xf:case id="fr-message-error">
                         <xsl:if test="$messages-delay gt 0">
                             <xf:action event="xforms-select">
-                                <xf:dispatch name="fr-clear-message" targetid="fr-persistence-model" delay="{$messages-delay}">
+                                <xf:dispatch name="fr-clear-message" targetid="fr-persistence-model" delay="{$messages-delay}" xxf:allow-duplicates="true">
                                     <xf:property name="seq" value="instance('fr-persistence-instance')/message/@seq/string()"/>
                                 </xf:dispatch>
                             </xf:action>
@@ -1772,7 +1772,7 @@
                     <xf:case id="fr-message-info">
                         <xsl:if test="$messages-delay gt 0">
                             <xf:action event="xforms-select">
-                                <xf:dispatch name="fr-clear-message" targetid="fr-persistence-model" delay="{$messages-delay}">
+                                <xf:dispatch name="fr-clear-message" targetid="fr-persistence-model" delay="{$messages-delay}" xxf:allow-duplicates="true">
                                     <xf:property name="seq" value="instance('fr-persistence-instance')/message/@seq/string()"/>
                                 </xf:dispatch>
                             </xf:action>

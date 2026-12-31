@@ -165,7 +165,7 @@ class ReadFormProcessor extends ProcessorImpl {
   }
 }
 
-private object ReadFormProcessor {
+private[fr] object ReadFormProcessor {
 
   private val Logger = LoggerFactory.createLogger(classOf[ReadFormProcessor])
 
@@ -242,26 +242,31 @@ private object ReadFormProcessor {
     OutgoingRequest(outgoingRequestHeaders, pathQuery)
   }
 
+  def parseHeadResponseHeaders(
+    headers: Map[String, List[String]]
+  ): (Option[Instant], Option[AppForm], Option[FormDefinitionVersion.Specific]) = {
+    val lastModifiedOpt          = headerFromRFC1123OrIso(headers, Headers.OrbeonLastModified, Headers.LastModified)
+    val formDefinitionVersionOpt = Headers.firstItemIgnoreCase(headers, Version.OrbeonFormDefinitionVersion)
+
+    val appFormOpt =
+      AppForm(
+        Headers.firstItemIgnoreCase(headers, OrbeonFormDefinitionApp).flatMap(_.trimAllToOpt),
+        Headers.firstItemIgnoreCase(headers, OrbeonFormDefinitionForm).flatMap(_.trimAllToOpt)
+      )
+
+    (
+      lastModifiedOpt,
+      appFormOpt,
+      formDefinitionVersionOpt.map(_.toInt).map(FormDefinitionVersion.Specific.apply)
+    )
+  }
+
   def issueHeadOrThrow(outgoingRequest: OutgoingRequest): (Option[Instant], Option[AppForm], Option[FormDefinitionVersion.Specific]) =
     ConnectionResult.trySuccessConnection(issueRequest(HttpMethod.HEAD, outgoingRequest))
       .map { cxr =>
-
-        val lastModifiedOpt          = headerFromRFC1123OrIso(cxr.headers, Headers.OrbeonLastModified, Headers.LastModified)
-        val formDefinitionVersionOpt = Headers.firstItemIgnoreCase(cxr.headers, Version.OrbeonFormDefinitionVersion)
-
-        val appFormOpt =
-          AppForm(
-            Headers.firstItemIgnoreCase(cxr.headers, OrbeonFormDefinitionApp).flatMap(_.trimAllToOpt),
-            Headers.firstItemIgnoreCase(cxr.headers, OrbeonFormDefinitionForm).flatMap(_.trimAllToOpt)
-          )
-
+        val result = parseHeadResponseHeaders(cxr.headers)
         cxr.close()
-
-        (
-          lastModifiedOpt,
-          appFormOpt,
-          formDefinitionVersionOpt.map(_.toInt).map(FormDefinitionVersion.Specific.apply)
-        )
+        result
       }
       .get // throws in case of connection `Failure`
 

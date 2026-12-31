@@ -45,7 +45,11 @@ import scala.collection.mutable.ListBuffer
 
 
 object FormRunnerSupport {
-  private val FindUUIDInHTMLBodyRE = """<script src="\/orbeon\/xforms-server\/form\/dynamic\/([^.]+)\.js"""".r
+  private val FindUUIDInHTMLBodyRE        = """<script src="\/orbeon\/xforms-server\/form\/dynamic\/([^.]+)\.js"""".r
+  private val SqliteAppFormColumnDefRegex = """(?i)\b(app|form)(\s+VARCHAR\(255\)(?:\s+NOT\s+NULL)?)""".r
+
+  def makeSqliteDdlCaseInsensitiveAppForm(statements: Seq[String]): Seq[String] =
+    statements.map(SqliteAppFormColumnDefRegex.replaceAllIn(_, "$1$2 COLLATE NOCASE"))
 }
 
 trait FormRunnerSupport extends DocumentTestBase {
@@ -72,7 +76,10 @@ trait FormRunnerSupport extends DocumentTestBase {
       positions.toList
     }
 
-  def withTempSQLite[T](thunk: Connection => T): T = {
+  def withTempSQLite[T](thunk: Connection => T): T =
+    withTempSQLite(caseInsensitiveAppForm = false)(thunk)
+
+  def withTempSQLite[T](caseInsensitiveAppForm: Boolean)(thunk: Connection => T): T = {
     val sqliteFile = java.nio.file.Files.createTempFile("orbeon-bg-sqlite-", ".sqlite")
     System.setProperty("orbeon.test.sqlite.path", sqliteFile.toAbsolutePath.toString)
     DynamicTestPropertyProvider.withOverrides("oxf.fr.persistence.sqlite.active" -> ("boolean", "true")) {
@@ -80,15 +87,21 @@ trait FormRunnerSupport extends DocumentTestBase {
       try {
         Class.forName("org.sqlite.JDBC")
         useAndClose(DriverManager.getConnection(s"jdbc:sqlite:${sqliteFile.toAbsolutePath}?busy_timeout=60000")) { connection =>
-          val stringStatements = SqlReader.read("2026.1/sqlite-2026_1.sql")
+          val rawStatements = SqlReader.read("2026.1/sqlite-2026_1.sql")
+          val statements    =
+            if (caseInsensitiveAppForm)
+              makeSqliteDdlCaseInsensitiveAppForm(rawStatements)
+            else
+              rawStatements
           useAndClose(connection.createStatement()) { sqlStatement =>
-            stringStatements.foreach(sqlStatement.executeUpdate)
+            statements.foreach(sqlStatement.executeUpdate)
           }
           thunk(connection)
         }
       } finally {
         System.clearProperty("orbeon.test.sqlite.path")
         org.orbeon.oxf.fr.persistence.PersistencePropertyProvider.invalidateCache()
+        java.nio.file.Files.deleteIfExists(sqliteFile)
       }
     }
   }

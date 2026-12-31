@@ -250,9 +250,10 @@ class SummaryAndHomeE2eTest extends E2eFunSpec {
           assert(new200.status() == 200)
         }
 
-        // Trigger database reindexing from `.fr-admin-actions-end` and wait for completion
+        // Trigger database reindexing from `.fr-admin-actions-end` and wait for completion.
+        // Match `"Reindex database(s)"` rather than `"Reindex"` so Playwright does not substring-match `"Stop reindexing"`.
         val reindexBtn = adminPage.locator(".fr-admin-actions-end button")
-          .filter(new Locator.FilterOptions().setHasText("Reindex"))
+          .filter(new Locator.FilterOptions().setHasText("Reindex database(s)"))
           .first()
         PlaywrightLocatorSupport.waitForVisible(reindexBtn)
         reindexBtn.click()
@@ -265,8 +266,13 @@ class SummaryAndHomeE2eTest extends E2eFunSpec {
         xfAdmin.ajaxServer.waitForAllEventsProcessed()
         PlaywrightLocatorSupport.waitForHidden(reindexConfirm)
 
-        eventually(500.millis, 30.seconds) {
-          assert(reindexBtn.isVisible, "Expected Reindex button to return to ready (`stopped`/`done`) state after completion")
+        val reindexStatus = adminPage.locator(".fr-reindex-status")
+        eventually(500.millis, 90.seconds) {
+          assert(reindexBtn.isVisible, "Expected Reindex button to return to ready (`done`) state after completion")
+          assert(
+            reindexStatus.isVisible && reindexStatus.innerText().contains("The reindexing operation is finished"),
+            "Expected `.fr-reindex-status` to report reindexing completion"
+          )
         }
         PlaywrightLocatorSupport.assertNoXFormsErrorDialog(adminPage)
       }

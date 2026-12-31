@@ -520,7 +520,10 @@ class FormBuilderPage(val page: Page, val ajaxServer: AjaxServer) {
   def openPublishDialog(): Locator = {
     page.locator(".fr-publish-button button").first().click()
     ajaxServer.waitForAllEventsProcessed()
-    PlaywrightLocatorSupport.waitForVisible(page.locator("dialog#fb-publish-dialog[open]"))
+    val dlg = PlaywrightLocatorSupport.waitForVisible(page.locator("dialog#fb-publish-dialog[open]"))
+    PlaywrightLocatorSupport.waitForVisible(dlg.locator("#fb-publish-publish button"))
+    ajaxServer.waitForAllEventsProcessed()
+    dlg
   }
 
   def insertNewSection(): Unit = {

@@ -152,21 +152,46 @@
                 </xf:header>
 
                 <!--
-                    Update the current form definition version globally so that `fr:form-version()` will work too. But note that
-                    the `resource` provider doesn't return a version, in particular, so we set it to `1`.
+                    Update the current form definition version and app/form names globally so that `fr:form-version()`,
+                    `fr:app-name()`, and `fr:form-name()` reflect the persistence layer's values (#7172). Note that the
+                    `resource` provider doesn't return these headers, so fall back to `1` and the current app/form names.
                  -->
-                <xf:setvalue
-                    event="xforms-submit-done"
-                    ref="$parameters/form-version"
-                    value="
-                        (
-                            event('response-headers')[
-                                lower-case(name) = 'orbeon-form-definition-version'
-                            ]/value[
-                                . castable as xs:integer
-                            ],
-                            1
-                        )[1]"/>
+                <xf:action event="xforms-submit-done">
+                    <xf:setvalue
+                        ref="$parameters/form-version"
+                        value="
+                            (
+                                event('response-headers')[
+                                    lower-case(name) = 'orbeon-form-definition-version'
+                                ]/value[
+                                    . castable as xs:integer
+                                ],
+                                1
+                            )[1]"/>
+                    <xf:setvalue
+                        ref="$parameters/app"
+                        value="
+                            (
+                                event('response-headers')[
+                                    lower-case(name) = 'orbeon-form-definition-app'
+                                ]/value[
+                                    xxf:non-blank()
+                                ]/xxf:trim(),
+                                string(.)
+                            )[1]"/>
+                    <xf:setvalue
+                        ref="$parameters/form"
+                        value="
+                            (
+                                event('response-headers')[
+                                    lower-case(name) = 'orbeon-form-definition-form'
+                                ]/value[
+                                    xxf:non-blank()
+                                ]/xxf:trim(),
+                                string(.)
+                            )[1]"/>
+                    <xf:recalculate/>
+                </xf:action>
 
                 <xf:action event="xforms-submit-error">
                     <!-- TODO: i18n -->
@@ -779,33 +804,63 @@
             </xf:action>
             <xf:action event="fr-versions-read" observer="fr-versioning-model">
 
-                <!-- 404 if requested version is not available -->
-                <xf:action if="exists($requested-version) and not(event('versions') = $requested-version)" type="xpath">
-                    frf:sendError(404)
+                <xf:var name="was-restricted-to-latest" value="not($show-version-selector)"/>
+                <xf:var name="db-app-opt"               value="(event('forms-metadata')/form/application-name[xxf:non-blank()]/xxf:trim())[1]"/>
+                <xf:var name="db-form-opt"              value="(event('forms-metadata')/form/form-name       [xxf:non-blank()]/xxf:trim())[1]"/>
+                <xf:var name="app-form-changed"         value="exists($db-app-opt) and exists($db-form-opt) and ($db-app-opt != $app or $db-form-opt != $form)"/>
+
+                <xf:action if="$app-form-changed">
+                    <xf:setvalue ref="$parameters/app"  value="$db-app-opt"/>
+                    <xf:setvalue ref="$parameters/form" value="$db-form-opt"/>
+                    <xf:recalculate/>
                 </xf:action>
 
-                <xf:setvalue
-                    ref="$parameters/form-version"
+                <xf:var
+                    name="must-reload-all-versions"
                     value="
-                        if (empty($requested-version)) then
-                            (: Pick latest available version :)
-                            max(event('versions'))
-                        else
-                            (: Should be a NOP since the parameter is already stored :)
-                            $requested-version"/>
+                        $app-form-changed and
+                        $was-restricted-to-latest and
+                        xxf:property(string-join(('oxf.fr.summary.show-version-selector', $db-app-opt, $db-form-opt), '.')) = true()"/>
 
-                <xf:send submission="fr-get-source-form-submission">
-                    <xf:property name="form-definition-version" value="fr:form-version()"/>
-                </xf:send>
+                <xf:action if="$must-reload-all-versions">
+                    <xf:dispatch name="fr-read-versions" targetid="fr-versioning-model">
+                        <xf:property name="app"                        value="$db-app-opt"/>
+                        <xf:property name="form"                       value="$db-form-opt"/>
+                        <xf:property name="restrict-to-latest-version" value="false()"/>
+                        <xf:property name="all-forms"                  value="false()"/>
+                    </xf:dispatch>
+                </xf:action>
+                <xf:action if="not($must-reload-all-versions)">
 
-                <!-- Send a "Not Found" error if the form definition is not found OR if the form is not available. -->
-                <!-- NOTE: `fr-read-versions` only returns available versions so we don't need to check availability here. -->
-                <xf:action
-                    if="empty(instance('fr-source-form-instance')/xh:head/xf:model) or
-                        $source-form-metadata/available = 'false'"
-                    type="xpath">
+                    <!-- 404 if requested version is not available -->
+                    <xf:action if="exists($requested-version) and not(event('versions') = $requested-version)" type="xpath">
+                        frf:sendError(404)
+                    </xf:action>
 
-                    frf:sendError(404)
+                    <xf:setvalue
+                        ref="$parameters/form-version"
+                        value="
+                            if (empty($requested-version)) then
+                                (: Pick latest available version :)
+                                max(event('versions'))
+                            else
+                                (: Should be a NOP since the parameter is already stored :)
+                                $requested-version"/>
+
+                    <xf:send submission="fr-get-source-form-submission">
+                        <xf:property name="form-definition-version" value="fr:form-version()"/>
+                    </xf:send>
+
+                    <!-- Send a "Not Found" error if the form definition is not found OR if the form is not available. -->
+                    <!-- NOTE: `fr-read-versions` only returns available versions so we don't need to check availability here. -->
+                    <xf:action
+                        if="empty(instance('fr-source-form-instance')/xh:head/xf:model) or
+                            $source-form-metadata/available = 'false'"
+                        type="xpath">
+
+                        frf:sendError(404)
+                    </xf:action>
+
                 </xf:action>
 
             </xf:action>

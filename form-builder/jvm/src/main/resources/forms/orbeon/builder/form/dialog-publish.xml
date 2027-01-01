@@ -547,11 +547,18 @@
                                     <xf:output value="$form-resources/dialog-publish/open-summary"/>
                                 </xh:a>
                             </xh:li>
-                            <xh:li>
-                                <xh:a href="/fr/admin?fr-search-app=exact:{$app}&amp;fr-search-form=exact:{$form}" target="_blank">
-                                    <xf:output value="$form-resources/dialog-publish/view-admin"/>
-                                </xh:a>
-                            </xh:li>
+                            <xf:group
+                                id="fb-publish-post-link-admin-group"
+                                ref=".[$has-forms-admin-permission]">
+                                <xh:li>
+                                    <xh:a
+                                        id="fb-publish-post-view-admin"
+                                        href="/fr/admin?fr-search-app=exact:{encode-for-uri($app)}&amp;fr-search-form=exact:{encode-for-uri($form)}"
+                                        target="_blank">
+                                        <xf:output value="$form-resources/dialog-publish/view-admin"/>
+                                    </xh:a>
+                                </xh:li>
+                            </xf:group>
                             <xh:li>
                                 <xh:a href="/fr/orbeon/builder/summary?fr-search-app=exact:{$app}&amp;fr-search-form=exact:{$form}" target="_blank">
                                     <xf:output value="$form-resources/dialog-publish/view-form-builder-summary"/>
@@ -765,8 +772,11 @@
             name="can-open-latest-summary"
             value="$latest-available and $form != 'library' and $latest-operations = ('*', 'update', 'read', 'delete', 'list')"/>
         <xf:var
+            name="has-forms-admin-permission"
+            value="xxf:non-blank($app) and xxf:non-blank($form) and frf:hasFormsAdminPermissionForAppForm($app, $form)"/>
+        <xf:var
             name="can-open-admin"
-            value="$latest-version gt 0 and exists($latest-form-metadata) and xxf:non-blank($app) and xxf:non-blank($form) and frf:hasFormsAdminPermissionForAppForm($app, $form)"/>
+            value="$latest-version gt 0 and exists($latest-form-metadata) and $has-forms-admin-permission"/>
         <xf:var
             name="latest-summary-version-param"
             value="

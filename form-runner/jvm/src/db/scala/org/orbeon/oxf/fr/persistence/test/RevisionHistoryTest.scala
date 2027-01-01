@@ -14,6 +14,7 @@
 package org.orbeon.oxf.fr.persistence.test
 
 import cats.implicits.catsSyntaxOptionId
+import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.fr.AppForm
 import org.orbeon.oxf.fr.FormRunnerPersistence.{DataXml, FormXhtml}
 import org.orbeon.oxf.fr.Version.Specific
@@ -21,6 +22,7 @@ import org.orbeon.oxf.fr.persistence.db.Connect
 import org.orbeon.oxf.fr.persistence.http.{HttpAssert, HttpCall}
 import org.orbeon.oxf.http.StatusCode
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport, XFormsSupport}
+import org.orbeon.oxf.util.CoreUtils.BooleanOps
 import org.orbeon.oxf.util.{ContentTypes, IndentedLogger, LoggerFactory, XPath}
 import org.orbeon.oxf.xml.dom.Converter.ScalaElemConverterOps
 import org.orbeon.scaxon.SimplePath.{NodeInfoOps, NodeInfoSeqOps}
@@ -28,6 +30,7 @@ import org.orbeon.xforms.XFormsCrossPlatformSupport
 import org.scalatest.funspec.AnyFunSpecLike
 
 import java.nio.charset.StandardCharsets
+import scala.xml.NodeSeq
 
 
 class RevisionHistoryTest
@@ -799,6 +802,14 @@ class RevisionHistoryTest
           val version    = Specific(1)
           val documentId = "test-doc-redacted"
 
+          val redactedNames =
+            List("password", "ssn", "hidden") :::
+              Version.isPE.list("signature")  :::
+              List("wpaint", "attachment", "attachments")
+          val allControlNames = "name" :: redactedNames
+          val migrationJson   =
+            s"""{"migrations":[{"containerPath":[{"value":"section-1"}],"newGridElem":{"value":"grid-1"},"afterElem":null,"content":[${allControlNames.map(n => s"""{"value":"$n"}""").mkString(",")}],"topLevel":true}]}"""
+
           val formDef =
             <xh:html
               xmlns:xh="http://www.w3.org/1999/xhtml"
@@ -816,7 +827,11 @@ class RevisionHistoryTest
                           <password/>
                           <ssn/>
                           <hidden/>
-                          <signature/>
+                          {if (Version.isPE) <signature/> else NodeSeq.Empty}
+                          <wpaint>
+                            <image filename="" mediatype="" size=""/>
+                            <annotation/>
+                          </wpaint>
                           <attachment filename="" mediatype="" size=""/>
                           <attachments/>
                         </grid-1>
@@ -830,7 +845,8 @@ class RevisionHistoryTest
                         <xf:bind id="password-bind"    name="password"    ref="password"/>
                         <xf:bind id="ssn-bind"         name="ssn"         ref="ssn"/>
                         <xf:bind id="hidden-bind"      name="hidden"      ref="hidden"/>
-                        <xf:bind id="signature-bind"   name="signature"   ref="signature"   type="xf:anyURI"/>
+                        {if (Version.isPE) <xf:bind id="signature-bind" name="signature" ref="signature" type="xf:anyURI"/> else NodeSeq.Empty}
+                        <xf:bind id="wpaint-bind"      name="wpaint"      ref="wpaint"/>
                         <xf:bind id="attachment-bind"  name="attachment"  ref="attachment"  type="xf:anyURI"/>
                         <xf:bind id="attachments-bind" name="attachments" ref="attachments"/>
                       </xf:bind>
@@ -841,7 +857,7 @@ class RevisionHistoryTest
                       <application-name>{appForm.app}</application-name>
                       <form-name>{appForm.form}</form-name>
                       <title xml:lang="en">Redacted Diffs Form</title>
-                      <migration version="2019.1.0">{"""{"migrations":[{"containerPath":[{"value":"section-1"}],"newGridElem":{"value":"grid-1"},"afterElem":null,"content":[{"value":"name"},{"value":"password"},{"value":"ssn"},{"value":"hidden"},{"value":"signature"},{"value":"attachment"},{"value":"attachments"}],"topLevel":true}]}"""}</migration>
+                      <migration version="2019.1.0">{migrationJson}</migration>
                     </metadata>
                   </xf:instance>
                   <xf:instance id="fr-form-resources" xxf:readonly="true" xxf:exclude-result-prefixes="#all">
@@ -852,7 +868,8 @@ class RevisionHistoryTest
                         <password><label>Password</label></password>
                         <ssn><label>SSN</label></ssn>
                         <hidden><label>Hidden</label></hidden>
-                        <signature><label>Signature</label></signature>
+                        {if (Version.isPE) <signature><label>Signature</label></signature> else NodeSeq.Empty}
+                        <wpaint><label>Image Annotation</label></wpaint>
                         <attachment><label>Attachment</label></attachment>
                         <attachments><label>Attachments</label></attachments>
                       </resource>
@@ -879,9 +896,17 @@ class RevisionHistoryTest
                           <fr:hidden id="hidden-control" bind="hidden-bind">
                             <xf:label ref="$form-resources/hidden/label"/>
                           </fr:hidden>
-                          <fr:handwritten-signature id="signature-control" bind="signature-bind">
-                            <xf:label ref="$form-resources/signature/label"/>
-                          </fr:handwritten-signature>
+                          {
+                            if (Version.isPE)
+                              <fr:handwritten-signature id="signature-control" bind="signature-bind">
+                                <xf:label ref="$form-resources/signature/label"/>
+                              </fr:handwritten-signature>
+                            else
+                              NodeSeq.Empty
+                          }
+                          <fr:wpaint id="wpaint-control" bind="wpaint-bind">
+                            <xf:label ref="$form-resources/wpaint/label"/>
+                          </fr:wpaint>
                           <fr:attachment id="attachment-control" bind="attachment-bind" class="fr-attachment">
                             <xf:label ref="$form-resources/attachment/label"/>
                           </fr:attachment>
@@ -913,7 +938,11 @@ class RevisionHistoryTest
                 <password>secret-1</password>
                 <ssn>123-45-6789</ssn>
                 <hidden>tok-1</hidden>
-                <signature>data:image/png;base64,AAA</signature>
+                {if (Version.isPE) <signature>data:image/png;base64,AAA</signature> else NodeSeq.Empty}
+                <wpaint>
+                  <image filename="" mediatype="" size=""/>
+                  <annotation/>
+                </wpaint>
                 <attachment filename="a.pdf" mediatype="application/pdf" size="10">/fr/service/persistence/crud/a/b/data/1/a.bin</attachment>
                 <attachments/>
               </section-1>
@@ -926,7 +955,11 @@ class RevisionHistoryTest
                 <password>secret-2</password>
                 <ssn>987-65-4321</ssn>
                 <hidden>tok-2</hidden>
-                <signature>data:image/png;base64,BBB</signature>
+                {if (Version.isPE) <signature>data:image/png;base64,BBB</signature> else NodeSeq.Empty}
+                <wpaint>
+                  <image filename="bg.png" mediatype="image/png" size="50">/fr/service/persistence/crud/a/b/data/1/bg.bin</image>
+                  <annotation>data:image/png;base64,ANNOTATED</annotation>
+                </wpaint>
                 <attachment filename="b.pdf" mediatype="application/pdf" size="20">/fr/service/persistence/crud/a/b/data/1/b.bin</attachment>
                 <attachments>
                   <_ filename="c.pdf" mediatype="application/pdf" size="30">/fr/service/persistence/crud/a/b/data/1/c.bin</_>
@@ -968,12 +1001,12 @@ class RevisionHistoryTest
           assert(documents.size == 2)
 
           val diffsByName = (documents.head / "diffs" / "diff").map(d => d.attValue("name") -> d).toMap
-          assert(diffsByName.keySet == Set("name", "password", "ssn", "hidden", "signature", "attachment", "attachments"))
+          assert(diffsByName.keySet == allControlNames.toSet)
 
           assert((diffsByName("name") / "from").headOption.map(_.stringValue).contains("Alice"))
           assert((diffsByName("name") / "to"  ).headOption.map(_.stringValue).contains("Bob"))
 
-          for (redactedName <- List("password", "ssn", "hidden", "signature", "attachment", "attachments")) {
+          for (redactedName <- redactedNames) {
             val diff = diffsByName(redactedName)
             assert(diff.attValue("type") == "value-changed")
             assert((diff / "from").isEmpty, s"Expected <from> omitted for $redactedName")

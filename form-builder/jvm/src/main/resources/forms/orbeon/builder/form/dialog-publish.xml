@@ -750,7 +750,7 @@
         <xf:var name="form"                      value="instance()/form/string()"/>
         <xf:var name="versioning-supported"      value="instance()/versioning-supported = 'true'"/>
         <xf:var name="version-selection-enabled" value="instance()/version-selection-enabled = 'true'"/>
-        <xf:var name="latest-version"            value="instance()/latest-version/data(.)"/>
+        <xf:var name="latest-version"            value="xs:integer((instance()/latest-version[. castable as xs:integer], -1)[1])"/>
         <xf:var name="versions"                  value="instance()/versions/version"/>
         <xf:var
             name="latest-available"

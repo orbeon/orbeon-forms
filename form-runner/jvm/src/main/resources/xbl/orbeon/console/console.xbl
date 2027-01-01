@@ -248,7 +248,10 @@
             </xf:model>
         </xbl:implementation>
         <xbl:template>
-            <xf:group id="console-group" model="console-model" class="fr-console-group fr-console-{instance('console-instance')/layout}">
+            <xf:group
+                id="console-group"
+                model="console-model"
+                class="fr-console-group fr-console-{instance('console-instance')/layout}{' fr-console-has-messages'[exists(instance('formulas-instance')/*)]}">
                 <fr:tabbable>
                     <fr:tab>
                         <xf:label ref="fr:r('formula-errors')"/>

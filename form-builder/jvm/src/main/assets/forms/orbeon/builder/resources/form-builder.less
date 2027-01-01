@@ -6569,12 +6569,15 @@ body.orbeon {
 
                 flex-grow: 0;
 
+                &:not(:has(.fr-console-has-messages)) {
+                    display: none;
+                }
+
                 .fb-console-title {
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
                     background-color: var(--orbeon-fb-console-title-background-color);
-                    margin: 0 -1px;
                     border: none;
                     font-size: 14px;
                     line-height: 32px;                                     // was 2rem (16px root)
@@ -6589,7 +6592,9 @@ body.orbeon {
                 }
 
                 .xbl-fr-console {
-                    padding: 10px;
+                    &:has(.fr-console-open) {
+                        padding: 10px;
+                    }
 
                     .fr-console-close {
                         display: none;

@@ -1693,7 +1693,7 @@
         </service-supports-paging>
         <resource>
             <label>Resource URL</label>
-            <hint>HTTP URL at which the service reside</hint>
+            <hint>HTTP URL at which the service resides</hint>
             <disallowed-alert>This service URL is not allowed for this form</disallowed-alert>
         </resource>
         <method>

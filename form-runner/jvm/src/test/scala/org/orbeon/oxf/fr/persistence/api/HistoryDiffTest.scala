@@ -13,9 +13,11 @@
  */
 package org.orbeon.oxf.fr.persistence.api
 
+import org.orbeon.oxf.common.Version
 import org.orbeon.oxf.fr.importexport.FormDefinitionWithSectionTemplatesOps
 import org.orbeon.oxf.fr.persistence.api.HistoryDiff.MigratedDataWithStage
 import org.orbeon.oxf.test.{DocumentTestBase, ResourceManagerSupport}
+import org.orbeon.oxf.util.CoreUtils.BooleanOps
 import org.orbeon.oxf.util.{IndentedLogger, LoggerFactory, StaticXPath}
 import org.orbeon.oxf.xml.XMLReceiverSupport.*
 import org.orbeon.saxon.om.NodeInfo
@@ -24,6 +26,7 @@ import org.orbeon.scaxon.SimplePath.*
 import org.scalatest.funspec.AnyFunSpecLike
 
 import java.time.Instant
+import scala.xml.NodeSeq
 
 
 class HistoryDiffTest
@@ -52,11 +55,11 @@ class HistoryDiffTest
                             <plain-input/>
                             <iban-field/>
                             <ein-field/>
-                            <typed-sig/>
+                            {if (Version.isPE) <typed-sig/> else NodeSeq.Empty}
                             <secret-field/>
                             <ssn-field/>
                             <hidden-field/>
-                            <signature-field/>
+                            {if (Version.isPE) <signature-field/> else NodeSeq.Empty}
                             <wpaint-field>
                                 <image filename="" mediatype="" size=""/>
                                 <annotation/>
@@ -89,11 +92,11 @@ class HistoryDiffTest
                         <xf:bind id="plain-input-bind"           name="plain-input"           ref="plain-input"/>
                         <xf:bind id="iban-field-bind"            name="iban-field"            ref="iban-field"/>
                         <xf:bind id="ein-field-bind"             name="ein-field"             ref="ein-field"/>
-                        <xf:bind id="typed-sig-bind"             name="typed-sig"             ref="typed-sig"/>
+                        {if (Version.isPE) <xf:bind id="typed-sig-bind"       name="typed-sig"       ref="typed-sig"/> else NodeSeq.Empty}
                         <xf:bind id="secret-field-bind"          name="secret-field"          ref="secret-field"/>
                         <xf:bind id="ssn-field-bind"             name="ssn-field"             ref="ssn-field"/>
                         <xf:bind id="hidden-field-bind"          name="hidden-field"          ref="hidden-field"/>
-                        <xf:bind id="signature-field-bind"       name="signature-field"       ref="signature-field"       type="xf:anyURI"/>
+                        {if (Version.isPE) <xf:bind id="signature-field-bind" name="signature-field" ref="signature-field" type="xf:anyURI"/> else NodeSeq.Empty}
                         <xf:bind id="wpaint-field-bind"          name="wpaint-field"          ref="wpaint-field"/>
                         <xf:bind id="single-attach-bind"         name="single-attach"         ref="single-attach"         type="xf:anyURI"/>
                         <xf:bind id="multi-attach-bind"          name="multi-attach"          ref="multi-attach"/>
@@ -134,11 +137,11 @@ class HistoryDiffTest
                             <plain-input><label>Plain Input</label></plain-input>
                             <iban-field><label>IBAN</label></iban-field>
                             <ein-field><label>EIN</label></ein-field>
-                            <typed-sig><label>Typed Signature</label></typed-sig>
+                            {if (Version.isPE) <typed-sig><label>Typed Signature</label></typed-sig> else NodeSeq.Empty}
                             <secret-field><label>Password</label></secret-field>
                             <ssn-field><label>SSN</label></ssn-field>
                             <hidden-field><label>Hidden</label></hidden-field>
-                            <signature-field><label>Signature</label></signature-field>
+                            {if (Version.isPE) <signature-field><label>Signature</label></signature-field> else NodeSeq.Empty}
                             <wpaint-field><label>Diagram</label></wpaint-field>
                             <single-attach><label>Single File</label></single-attach>
                             <multi-attach><label>Multiple Files</label></multi-attach>
@@ -216,11 +219,11 @@ class HistoryDiffTest
                                 <xf:input id="plain-input-control" bind="plain-input-bind"/>
                                 <fr:iban id="iban-field-control" bind="iban-field-bind"/>
                                 <fr:us-ein id="ein-field-control" bind="ein-field-bind"/>
-                                <fr:typed-signature id="typed-sig-control" bind="typed-sig-bind"/>
+                                {if (Version.isPE) <fr:typed-signature id="typed-sig-control" bind="typed-sig-bind"/> else NodeSeq.Empty}
                                 <xf:secret id="secret-field-control" bind="secret-field-bind"/>
                                 <fr:us-ssn id="ssn-field-control" bind="ssn-field-bind"><fr:encrypt/></fr:us-ssn>
                                 <fr:hidden id="hidden-field-control" bind="hidden-field-bind"/>
-                                <fr:handwritten-signature id="signature-field-control" bind="signature-field-bind"/>
+                                {if (Version.isPE) <fr:handwritten-signature id="signature-field-control" bind="signature-field-bind"/> else NodeSeq.Empty}
                                 <fr:wpaint id="wpaint-field-control" bind="wpaint-field-bind"/>
                                 <fr:attachment id="single-attach-control" bind="single-attach-bind" class="fr-attachment"/>
                                 <fr:attachment id="multi-attach-control" bind="multi-attach-bind" multiple="true" class="fr-attachment"/>
@@ -258,11 +261,11 @@ class HistoryDiffTest
             <plain-input>Alice</plain-input>
             <iban-field>DE89370400440532013000</iban-field>
             <ein-field>12-3456789</ein-field>
-            <typed-sig>Alice Smith</typed-sig>
+            {if (Version.isPE) <typed-sig>Alice Smith</typed-sig> else NodeSeq.Empty}
             <secret-field>old-password</secret-field>
             <ssn-field>123-45-6789</ssn-field>
             <hidden-field>token-1</hidden-field>
-            <signature-field>data:image/png;base64,OLD</signature-field>
+            {if (Version.isPE) <signature-field>data:image/png;base64,OLD</signature-field> else NodeSeq.Empty}
             <wpaint-field>
                 <image filename="" mediatype="" size=""/>
                 <annotation/>
@@ -303,11 +306,11 @@ class HistoryDiffTest
             <plain-input>Bob</plain-input>
             <iban-field>FR7630006000011234567890189</iban-field>
             <ein-field>98-7654321</ein-field>
-            <typed-sig>Bob Jones</typed-sig>
+            {if (Version.isPE) <typed-sig>Bob Jones</typed-sig> else NodeSeq.Empty}
             <secret-field>new-password</secret-field>
             <ssn-field>987-65-4321</ssn-field>
             <hidden-field>token-2</hidden-field>
-            <signature-field>data:image/png;base64,NEW</signature-field>
+            {if (Version.isPE) <signature-field>data:image/png;base64,NEW</signature-field> else NodeSeq.Empty}
             <wpaint-field>
                 <image filename="bg.png" mediatype="image/png" size="50">/fr/service/persistence/crud/acme/test/data/1/bg.bin</image>
                 <annotation>data:image/png;base64,ANNOTATED</annotation>
@@ -386,38 +389,38 @@ class HistoryDiffTest
       val diffsByName =
         (diffsElem / "diff").map(d => (d.attValue("name"), d.attValueOpt("section-name")) -> d).toMap
 
-      val expectedVisible: Map[(String, Option[String]), (String, String)] = Map(
-        ("plain-input",   None)                -> ("Alice", "Bob"),
-        ("iban-field",    None)                -> ("DE89370400440532013000", "FR7630006000011234567890189"),
-        ("ein-field",     None)                -> ("12-3456789", "98-7654321"),
-        ("typed-sig",     None)                -> ("Alice Smith", "Bob Jones"),
-        ("secret-opt-in", None)                -> ("opt-in-old", "opt-in-new"),
-        ("tpl-plain",     Some("tpl-section")) -> ("tpl-old", "tpl-new")
-      )
+      val expectedVisible: Map[(String, Option[String]), (String, String)] =
+        Map(
+          ("plain-input",   None)                -> ("Alice", "Bob"),
+          ("iban-field",    None)                -> ("DE89370400440532013000", "FR7630006000011234567890189"),
+          ("ein-field",     None)                -> ("12-3456789", "98-7654321"),
+          ("secret-opt-in", None)                -> ("opt-in-old", "opt-in-new"),
+          ("tpl-plain",     Some("tpl-section")) -> ("tpl-old", "tpl-new")
+        ) ++ Version.isPE.list(("typed-sig", None) -> ("Alice Smith", "Bob Jones"))
 
-      val expectedRedacted: List[(String, Option[String])] = List(
-        ("secret-field",          None),
-        ("ssn-field",             None),
-        ("hidden-field",          None),
-        ("signature-field",       None),
-        ("wpaint-field",          None),
-        ("single-attach",         None),
-        ("multi-attach",          None),
-        ("image-attach",          None),
-        ("audio-attach",          None),
-        ("video-attach",          None),
-        ("static-image",          None),
-        ("raw-upload",            None),
-        ("binary-field",          None),
-        ("encrypted-input",       None),
-        ("encrypted-class-input", None),
-        ("encrypted-iban",        None),
-        ("custom-redacted",       None),
-        ("control-opt-out",       None),
-        ("grid-secret",           None),
-        ("tpl-secret",            Some("tpl-section")),
-        ("tpl-ssn",               Some("tpl-section"))
-      )
+      val expectedRedacted: List[(String, Option[String])] =
+        List(
+          ("secret-field",          None),
+          ("ssn-field",             None),
+          ("hidden-field",          None),
+          ("wpaint-field",          None),
+          ("single-attach",         None),
+          ("multi-attach",          None),
+          ("image-attach",          None),
+          ("audio-attach",          None),
+          ("video-attach",          None),
+          ("static-image",          None),
+          ("raw-upload",            None),
+          ("binary-field",          None),
+          ("encrypted-input",       None),
+          ("encrypted-class-input", None),
+          ("encrypted-iban",        None),
+          ("custom-redacted",       None),
+          ("control-opt-out",       None),
+          ("grid-secret",           None),
+          ("tpl-secret",            Some("tpl-section")),
+          ("tpl-ssn",               Some("tpl-section"))
+        ) ::: Version.isPE.list(("signature-field", None))
 
       for ((key, (expectedFrom, expectedTo)) <- expectedVisible) {
         val diff = diffsByName.getOrElse(key, fail(s"Missing diff for $key"))

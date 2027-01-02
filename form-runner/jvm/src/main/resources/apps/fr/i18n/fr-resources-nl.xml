@@ -837,7 +837,7 @@
         </charts>
     </analytics>
     <landing>
-        <title>Landing</title>
+        <title>Startpagina</title>
         <titles>
             <forms>Formulieren</forms>
             <published-forms>Gepubliceerde forms</published-forms>
@@ -1007,6 +1007,7 @@
         </export-purge>
     </home>
     <import>
+        <title>Gegevens importeren</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; Annuleren</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; Uploaden</upload>

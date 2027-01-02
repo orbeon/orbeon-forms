@@ -832,7 +832,7 @@
     </analytics>
 
     <landing>
-        <title>Landing</title>
+        <title>Startside</title>
         <titles>
             <forms>Blanketter</forms>
             <published-forms>Offentliggjorte blanketter</published-forms>
@@ -1002,6 +1002,7 @@
         </export-purge>
     </home>
     <import>
+        <title>Importér data</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; Afbryd</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; Upload</upload>

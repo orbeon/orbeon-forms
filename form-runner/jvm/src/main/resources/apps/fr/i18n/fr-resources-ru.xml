@@ -830,7 +830,7 @@
         </charts>
     </analytics>
     <landing>
-        <title>Landing</title>
+        <title>Начальная страница</title>
         <titles>
             <forms>Формы</forms>
             <published-forms>Опубликованные формы</published-forms>
@@ -1000,6 +1000,7 @@
         </export-purge>
     </home>
     <import>
+        <title>Импорт данных</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; Отмена</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; Загрузить</upload>

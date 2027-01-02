@@ -994,6 +994,7 @@
         </export-purge>
     </home>
     <import>
+        <title>データのインポート</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; キャンセル</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; アップロード</upload>

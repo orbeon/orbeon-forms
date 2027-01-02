@@ -837,7 +837,7 @@
         </charts>
     </analytics>
     <landing>
-        <title>Landing</title>
+        <title>Startside</title>
         <titles>
             <forms>Skjemaer</forms>
             <published-forms>Publiserte skjema</published-forms>
@@ -1007,6 +1007,7 @@
         </export-purge>
     </home>
     <import>
+        <title>Importer data</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; Avbryt</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; Last opp</upload>

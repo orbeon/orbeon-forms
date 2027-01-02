@@ -1007,6 +1007,7 @@
         </export-purge>
     </home>
     <import>
+        <title>استيراد البيانات</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; إلغاء</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; رفع</upload>

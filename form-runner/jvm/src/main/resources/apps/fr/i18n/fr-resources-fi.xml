@@ -838,7 +838,7 @@
     </analytics>
 
     <landing>
-        <title>Landing</title>
+        <title>Aloitussivu</title>
         <titles>
             <forms>Lomakkeet</forms>
             <published-forms>Julkaistut lomakkeet</published-forms>
@@ -1008,6 +1008,7 @@
         </export-purge>
     </home>
     <import>
+        <title>Tietojen tuonti</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; Peruuta</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; Lataa</upload>

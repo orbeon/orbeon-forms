@@ -835,7 +835,7 @@
         </charts>
     </analytics>
     <landing>
-        <title>Landing</title>
+        <title>Ana Sayfa</title>
         <titles>
             <forms>Formlar</forms>
             <published-forms>Yayınlanan Formlar</published-forms>
@@ -1005,6 +1005,7 @@
         </export-purge>
     </home>
     <import>
+        <title>Veri İçe Aktarma</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; İptal</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; Yükle</upload>

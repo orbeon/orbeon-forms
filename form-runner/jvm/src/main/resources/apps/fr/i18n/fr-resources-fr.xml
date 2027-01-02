@@ -840,7 +840,7 @@
         </charts>
     </analytics>
     <landing>
-        <title>Landing</title>
+        <title>Accueil</title>
         <titles>
             <forms>Formulaires</forms>
             <published-forms>Formulaires publiés</published-forms>
@@ -943,7 +943,7 @@
         <titles>
             <publish-confirmation>Confirmer le changement de disponibilité de formulaires</publish-confirmation>
             <credentials>Autorisation du serveur distant</credentials>
-            <status>Status</status>
+            <status>Statut</status>
             <view>Voir</view>
             <new>Nouveau</new>
             <local>Local</local>
@@ -1010,6 +1010,7 @@
         </export-purge>
     </home>
     <import>
+        <title>Import de données</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; Annuler</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; Télécharger</upload>

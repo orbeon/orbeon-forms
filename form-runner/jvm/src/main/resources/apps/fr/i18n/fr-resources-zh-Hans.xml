@@ -832,7 +832,7 @@
         </charts>
     </analytics>
     <landing>
-        <title>Landing</title>
+        <title>首页</title>
         <titles>
             <forms>表单</forms>
             <published-forms>已发布的表单</published-forms>
@@ -1002,6 +1002,7 @@
         </export-purge>
     </home>
     <import>
+        <title>导入数据</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; 取消</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; 上传</upload>

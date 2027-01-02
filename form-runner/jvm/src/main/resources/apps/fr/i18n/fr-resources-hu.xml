@@ -838,7 +838,7 @@
     </analytics>
 
     <landing>
-        <title>Landing</title>
+        <title>Kezdőlap</title>
         <titles>
             <forms>Űrlapok</forms>
             <published-forms>Közzétett űrlapok</published-forms>
@@ -1008,6 +1008,7 @@
         </export-purge>
     </home>
     <import>
+        <title>Adatok importálása</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; Mégse</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; Feltöltés</upload>

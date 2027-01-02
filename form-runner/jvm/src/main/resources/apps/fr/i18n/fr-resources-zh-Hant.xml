@@ -837,7 +837,7 @@
         </charts>
     </analytics>
     <landing>
-        <title>Landing</title>
+        <title>首頁</title>
         <titles>
             <forms>表單</forms>
             <published-forms>已發布的表單</published-forms>
@@ -1007,6 +1007,7 @@
         </export-purge>
     </home>
     <import>
+        <title>導入數據</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; 取消</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; 上傳</upload>

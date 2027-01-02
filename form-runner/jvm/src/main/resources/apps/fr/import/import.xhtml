@@ -22,6 +22,7 @@
     xml:lang="{xxf:instance('fr-fr-language-instance')}">
 
     <xh:head>
+        <xh:title><xf:output ref="$fr-resources/import/title"/></xh:title>
         <xh:link rel="stylesheet" href="/apps/fr/style/form-runner-import.css" type="text/css" media="all"/>
         <xf:model
             id="fr-form-model"
@@ -580,9 +581,6 @@
                 <metadata xmlns="">
                     <application-name>orbeon</application-name>
                     <form-name>runner</form-name>
-                    <title xml:lang="en">Import Data</title>
-                    <title xml:lang="de">Form Runner Excel Importieren</title>
-                    <title xml:lang="fr">Import de données</title>
                     <description/>
                     <author>Orbeon, Inc.</author>
                     <created-with-version>2018.2</created-with-version>
@@ -1207,7 +1205,13 @@
                                 <xf:filename
                                     ref="
                                         concat(
-                                            fr:form-title(),
+                                            (
+                                                frf:formTitleFromMetadataElem(
+                                                    instance('fb-publish-form-metadata')/form[form-version = instance('fr-form-instance')/version/selected-version],
+                                                    $fr-lang
+                                                )[xxf:non-blank()],
+                                                xxf:r('import.title', '|fr-fr-resources|')
+                                            )[1],
                                             ' - ',
                                             fr:app-name(),
                                             ' - ',

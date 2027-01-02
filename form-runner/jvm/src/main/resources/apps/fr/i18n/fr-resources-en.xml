@@ -1007,6 +1007,7 @@
         </export-purge>
     </home>
     <import>
+        <title>Import Data</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; Cancel</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; Upload</upload>

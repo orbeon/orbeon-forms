@@ -838,7 +838,7 @@
     </analytics>
 
     <landing>
-        <title>Landing</title>
+        <title>Pagina iniziale</title>
         <titles>
             <forms>Moduli</forms>
             <published-forms>Moduli pubblicati</published-forms>
@@ -1008,6 +1008,7 @@
         </export-purge>
     </home>
     <import>
+        <title>Importazione dati</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; Cancella</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; Carica</upload>

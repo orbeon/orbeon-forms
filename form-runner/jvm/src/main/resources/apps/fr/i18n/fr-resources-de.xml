@@ -588,7 +588,7 @@
         <pages>
             <summary>Form Runner-Übersicht</summary>
             <home>Formularverwaltung</home>
-            <landing>Landing</landing>
+            <landing>Startseite</landing>
             <console>Verwaltungskonsole</console>
             <analytics>Formularanalyse</analytics>
         </pages>
@@ -837,7 +837,7 @@
         </charts>
     </analytics>
     <landing>
-        <title>Landing</title>
+        <title>Startseite</title>
         <titles>
             <forms>Formulare</forms>
             <published-forms>Veröffentlichte Formulare</published-forms>
@@ -1007,6 +1007,7 @@
         </export-purge>
     </home>
     <import>
+        <title>Daten importieren</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; Abbrechen</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; Hochladen</upload>

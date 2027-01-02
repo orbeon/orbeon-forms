@@ -837,7 +837,7 @@
         </charts>
     </analytics>
     <landing>
-        <title>Landing</title>
+        <title>Início</title>
         <titles>
             <forms>Formulários</forms>
             <published-forms>Formulários publicados</published-forms>
@@ -1007,6 +1007,7 @@
         </export-purge>
     </home>
     <import>
+        <title>Importar dados</title>
         <buttons>
             <cancel>&lt;i class="fa fa-fw fa-times"&gt;&lt;/i&gt; Cancelar</cancel>
             <upload>&lt;i class="fa fa-fw fa-chevron-right"&gt;&lt;/i&gt; Carregar</upload>

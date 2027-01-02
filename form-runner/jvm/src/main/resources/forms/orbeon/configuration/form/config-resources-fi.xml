@@ -46,6 +46,8 @@
         <label>Suodata asetuksia</label>
         <hint>Hae asetuksen nimellä, kuvauksella tai oxf.*-ominaisuuden nimellä</hint>
         <clear>Tyhjennä suodatin</clear>
+        <no-matches>Vastaavia asetuksia ei löytynyt</no-matches>
+        <no-matches-hint>Luettelemattomat &lt;code&gt;oxf.*&lt;/code&gt;-ominaisuudet voidaan lisätä kohdassa Mukautetut ominaisuudet.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Virheellinen asetuksen arvo</invalid-value>

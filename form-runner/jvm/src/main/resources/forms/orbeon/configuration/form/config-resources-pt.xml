@@ -46,6 +46,8 @@
         <label>Filtrar definições</label>
         <hint>Pesquisar por nome de definição, descrição ou nome de propriedade oxf.*</hint>
         <clear>Limpar filtro</clear>
+        <no-matches>Nenhuma definição correspondente encontrada</no-matches>
+        <no-matches-hint>As propriedades &lt;code&gt;oxf.*&lt;/code&gt; não listadas podem ser adicionadas em Propriedades personalizadas.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Valor de definição inválido</invalid-value>

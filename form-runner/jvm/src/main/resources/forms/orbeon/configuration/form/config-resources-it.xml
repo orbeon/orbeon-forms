@@ -46,6 +46,8 @@
         <label>Filtra impostazioni</label>
         <hint>Cerca per nome dell'impostazione, descrizione o proprietà oxf.*</hint>
         <clear>Cancella filtro</clear>
+        <no-matches>Nessuna impostazione corrispondente trovata</no-matches>
+        <no-matches-hint>Le proprietà &lt;code&gt;oxf.*&lt;/code&gt; non elencate possono essere aggiunte in Proprietà personalizzate.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Valore dell'impostazione non valido</invalid-value>

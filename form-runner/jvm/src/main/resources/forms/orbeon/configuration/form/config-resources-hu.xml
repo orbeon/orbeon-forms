@@ -46,6 +46,8 @@
         <label>Beállítások szűrése</label>
         <hint>Keresés beállítás neve, leírása vagy oxf.* tulajdonságnév alapján</hint>
         <clear>Szűrő törlése</clear>
+        <no-matches>Nem találhatók egyező beállítások</no-matches>
+        <no-matches-hint>A nem szereplő &lt;code&gt;oxf.*&lt;/code&gt; tulajdonságok az Egyéni tulajdonságok alatt adhatók hozzá.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Érvénytelen beállításérték</invalid-value>

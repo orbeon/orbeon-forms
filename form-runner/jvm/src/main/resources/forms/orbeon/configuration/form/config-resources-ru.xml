@@ -46,6 +46,8 @@
         <label>Фильтр параметров</label>
         <hint>Поиск по названию параметра, описанию или имени свойства oxf.*</hint>
         <clear>Очистить фильтр</clear>
+        <no-matches>Совпадающие параметры не найдены</no-matches>
+        <no-matches-hint>Неуказанные свойства &lt;code&gt;oxf.*&lt;/code&gt; можно добавить в разделе «Пользовательские свойства».</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Недопустимое значение параметра</invalid-value>

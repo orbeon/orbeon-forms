@@ -46,6 +46,8 @@
         <label>تصفية الإعدادات</label>
         <hint>البحث حسب اسم الإعداد أو الوصف أو اسم خاصية oxf.*</hint>
         <clear>مسح التصفية</clear>
+        <no-matches>لم يتم العثور على إعدادات مطابقة</no-matches>
+        <no-matches-hint>يمكن إضافة خصائص &lt;code&gt;oxf.*&lt;/code&gt; غير المدرجة ضمن الخصائص المخصصة.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>قيمة إعداد غير صالحة</invalid-value>

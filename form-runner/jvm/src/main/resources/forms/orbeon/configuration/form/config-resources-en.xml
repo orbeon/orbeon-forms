@@ -46,6 +46,8 @@
         <label>Filter settings</label>
         <hint>Search by setting name, description, or oxf.* property name</hint>
         <clear>Clear filter</clear>
+        <no-matches>No matching settings found</no-matches>
+        <no-matches-hint>Unlisted &lt;code&gt;oxf.*&lt;/code&gt; properties can be added under Custom Properties.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Invalid setting value</invalid-value>

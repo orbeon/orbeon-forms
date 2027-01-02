@@ -46,6 +46,8 @@
         <label>篩選設定</label>
         <hint>依設定名稱、描述或 oxf.* 屬性名稱搜尋</hint>
         <clear>清除篩選</clear>
+        <no-matches>找不到相符的設定</no-matches>
+        <no-matches-hint>未列出的 &lt;code&gt;oxf.*&lt;/code&gt; 屬性可在「自訂屬性」中新增。</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>無效的設定值</invalid-value>

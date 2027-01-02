@@ -46,6 +46,8 @@
         <label>設定を絞り込む</label>
         <hint>設定名、説明、または oxf.* プロパティ名で検索</hint>
         <clear>フィルターをクリア</clear>
+        <no-matches>一致する設定が見つかりません</no-matches>
+        <no-matches-hint>一覧にない &lt;code&gt;oxf.*&lt;/code&gt; プロパティは「カスタムプロパティ」で追加できます。</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>設定値が無効です</invalid-value>

@@ -46,6 +46,8 @@
         <label>Filtrer les paramètres</label>
         <hint>Rechercher par nom, description ou propriété oxf.*</hint>
         <clear>Effacer le filtre</clear>
+        <no-matches>Aucun paramètre correspondant trouvé</no-matches>
+        <no-matches-hint>Les propriétés &lt;code&gt;oxf.*&lt;/code&gt; non répertoriées peuvent être ajoutées dans Propriétés personnalisées.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Valeur de paramètre invalide</invalid-value>

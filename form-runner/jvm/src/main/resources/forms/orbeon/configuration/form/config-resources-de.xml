@@ -46,6 +46,8 @@
         <label>Einstellungen filtern</label>
         <hint>Nach Einstellungsname, Beschreibung oder oxf.*-Eigenschaftsname suchen</hint>
         <clear>Filter löschen</clear>
+        <no-matches>Keine passenden Einstellungen gefunden</no-matches>
+        <no-matches-hint>Nicht aufgeführte &lt;code&gt;oxf.*&lt;/code&gt;-Eigenschaften können unter Benutzerdefinierte Eigenschaften hinzugefügt werden.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Ungültiger Einstellungswert</invalid-value>

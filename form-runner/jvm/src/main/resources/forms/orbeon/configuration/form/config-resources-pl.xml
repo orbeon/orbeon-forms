@@ -46,6 +46,8 @@
         <label>Filtruj ustawienia</label>
         <hint>Szukaj według nazwy ustawienia, opisu lub nazwy właściwości oxf.*</hint>
         <clear>Wyczyść filtr</clear>
+        <no-matches>Nie znaleziono pasujących ustawień</no-matches>
+        <no-matches-hint>Niewymienione właściwości &lt;code&gt;oxf.*&lt;/code&gt; można dodać w sekcji Właściwości niestandardowe.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Nieprawidłowa wartość ustawienia</invalid-value>

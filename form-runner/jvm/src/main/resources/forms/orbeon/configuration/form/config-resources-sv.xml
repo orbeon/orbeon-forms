@@ -46,6 +46,8 @@
         <label>Filtrera inställningar</label>
         <hint>Sök efter inställningsnamn, beskrivning eller oxf.*-egenskapsnamn</hint>
         <clear>Rensa filter</clear>
+        <no-matches>Inga matchande inställningar hittades</no-matches>
+        <no-matches-hint>Olistade &lt;code&gt;oxf.*&lt;/code&gt;-egenskaper kan läggas till under Anpassade egenskaper.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Ogiltigt inställningsvärde</invalid-value>

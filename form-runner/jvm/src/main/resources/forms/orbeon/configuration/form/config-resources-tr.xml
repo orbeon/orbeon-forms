@@ -46,6 +46,8 @@
         <label>Ayarları filtrele</label>
         <hint>Ayar adına, açıklamaya veya oxf.* özellik adına göre ara</hint>
         <clear>Filtreyi temizle</clear>
+        <no-matches>Eşleşen ayar bulunamadı</no-matches>
+        <no-matches-hint>Listelenmeyen &lt;code&gt;oxf.*&lt;/code&gt; özellikleri Özel Özellikler altında eklenebilir.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Geçersiz ayar değeri</invalid-value>

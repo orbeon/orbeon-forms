@@ -46,6 +46,8 @@
         <label>Filtrar els paràmetres</label>
         <hint>Cercar per nom de paràmetre, descripció o nom de propietat oxf.*</hint>
         <clear>Esborrar el filtre</clear>
+        <no-matches>No s'han trobat paràmetres coincidents</no-matches>
+        <no-matches-hint>Les propietats &lt;code&gt;oxf.*&lt;/code&gt; no llistades es poden afegir a Propietats personalitzades.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Valor de paràmetre no vàlid</invalid-value>

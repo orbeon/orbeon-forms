@@ -46,6 +46,8 @@
         <label>Instellingen filteren</label>
         <hint>Zoeken op instellingsnaam, omschrijving of oxf.*-eigenschapsnaam</hint>
         <clear>Filter wissen</clear>
+        <no-matches>Geen overeenkomende instellingen gevonden</no-matches>
+        <no-matches-hint>Niet-vermelde &lt;code&gt;oxf.*&lt;/code&gt;-eigenschappen kunnen worden toegevoegd onder Aangepaste eigenschappen.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Ongeldige instellingswaarde</invalid-value>

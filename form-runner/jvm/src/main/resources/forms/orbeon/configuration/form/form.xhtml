@@ -1127,10 +1127,10 @@
                 display: block;
                 margin-bottom: 24px;
             }
-            .orbeon .fr-config-filtering .fr-config-category-tabs &gt; .tabs-left &gt; .tab-content &gt; .tab-pane:not(:has(:is(.fr-config-value-control, .fr-config-select1, .fr-config-tristate):not(.xforms-disabled))):not(:has(.xbl-fr-grid .xforms-control:not(.xforms-disabled):not(.xforms-disabled *))):not(:has(.fr-config-filter-match:not(.xforms-hidden))) {
+            .orbeon .fr-config-filtering .fr-config-category-tabs &gt; .tabs-left &gt; .tab-content &gt; .tab-pane:not(:has(:is(.fr-config-value-control, .fr-config-select1, .fr-config-tristate):not(.xforms-disabled):not(.xforms-disabled *))):not(:has(.fr-config-filter-match:not(.xforms-hidden):not(.xforms-disabled):not(.xforms-disabled *))) {
                 display: none !important;
             }
-            .orbeon .fr-config-filtering .fr-config-subgroup:not(:has(:is(.fr-config-value-control, .fr-config-select1, .fr-config-tristate):not(.xforms-disabled))):not(:has(.fr-config-filter-match:not(.xforms-hidden))) {
+            .orbeon .fr-config-filtering .fr-config-subgroup:not(:has(:is(.fr-config-value-control, .fr-config-select1, .fr-config-tristate):not(.xforms-disabled):not(.xforms-disabled *))):not(:has(.fr-config-filter-match:not(.xforms-hidden):not(.xforms-disabled):not(.xforms-disabled *))) {
                 display: none !important;
             }
             .orbeon .fr-config-filtering .fr-config-toggle-card:not(:has(.fr-config-tristate:not(.xforms-disabled))) {
@@ -1138,6 +1138,50 @@
             }
             .orbeon .fr-config-filtering .fr-config-toggle-group:not(:has(.fr-config-tristate:not(.xforms-disabled))) {
                 display: none !important;
+            }
+            .orbeon .fr-config-no-results {
+                display: none;
+                flex: 1;
+                min-width: 0;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 0.75em;
+                padding: 3.5em 1em;
+                text-align: center;
+                color: var(--orbeon-hint-color);
+            }
+            .orbeon .fr-config-no-results-icon {
+                font-size: 1.8em;
+                opacity: 0.55;
+            }
+            .orbeon .fr-config-no-results-text {
+                margin: 0;
+                font-size: 1.02em;
+            }
+            .orbeon .fr-config-no-results-hint {
+                margin: 0;
+                max-inline-size: 36em;
+                font-size: 0.9em;
+                line-height: 1.45;
+            }
+            .orbeon .fr-config-no-results-hint.xforms-hidden {
+                display: none;
+            }
+            .orbeon .fr-config-no-results-hint code {
+                display: inline-block;
+                padding: 1px 5px;
+                font-size: 0.92em;
+                border-radius: 3px;
+                background-color: var(--orbeon-control-read-only-background-color);
+                color: inherit;
+                white-space: nowrap;
+            }
+            .orbeon .fr-config-filtering .fr-config-category-tabs:not(:has(&gt; .tabs-left &gt; .tab-content &gt; .tab-pane:not(.xforms-hidden) :is(.fr-config-value-control:not(.xforms-disabled):not(.xforms-disabled *), .fr-config-select1:not(.xforms-disabled):not(.xforms-disabled *), .fr-config-tristate:not(.xforms-disabled):not(.xforms-disabled *), .fr-config-filter-match:not(.xforms-hidden):not(.xforms-disabled):not(.xforms-disabled *)))) {
+                display: none;
+            }
+            .orbeon .fr-config-filtering .fr-config-category-tabs:not(:has(&gt; .tabs-left &gt; .tab-content &gt; .tab-pane:not(.xforms-hidden) :is(.fr-config-value-control:not(.xforms-disabled):not(.xforms-disabled *), .fr-config-select1:not(.xforms-disabled):not(.xforms-disabled *), .fr-config-tristate:not(.xforms-disabled):not(.xforms-disabled *), .fr-config-filter-match:not(.xforms-hidden):not(.xforms-disabled):not(.xforms-disabled *)))) + .fr-config-no-results {
+                display: flex;
             }
             /* Compact 2-column tri-state toggle card (e.g. Form Builder visibility options) */
             .orbeon .fr-config-toggle-card {
@@ -4263,6 +4307,7 @@
                                 </xh:div>
                                 <xf:group
                                     id="resources-filter-group"
+                                    class="fr-config-filter-match"
                                     ref=".[
                                         let $f := lower-case(xxf:trim(instance('fr-configuration-ui-instance')/filter))
                                         return
@@ -11918,6 +11963,7 @@
                                 </xh:div>
                                 <xf:group
                                     id="custom-properties-filter-group"
+                                    class="fr-config-filter-match"
                                     ref=".[
                                         let $f := lower-case(xxf:trim(instance('fr-configuration-ui-instance')/filter))
                                         return
@@ -11992,6 +12038,25 @@
                                 </xf:group>
                             </fr:tab>
                                 </fr:tabbable>
+                                <xh:div class="fr-config-no-results" role="status">
+                                    <xh:i class="fa fa-magnifying-glass fr-config-no-results-icon" aria-hidden="true"/>
+                                    <xh:p class="fr-config-no-results-text">
+                                        <xf:output ref="$form-resources/filter/no-matches"/>
+                                    </xh:p>
+                                    <xh:div class="fr-config-no-results-hint {'xforms-hidden'[not($is-global-scope)]}">
+                                        <xf:output mediatype="text/html" ref="$form-resources/filter/no-matches-hint"/>
+                                    </xh:div>
+                                    <xf:trigger
+                                        id="empty-state-clear-filter-button"
+                                        ref="instance('fr-configuration-ui-instance')/filter[xxf:non-blank()]"
+                                        class="fr-config-no-results-reset">
+                                        <xf:label ref="$form-resources/filter/clear"/>
+                                        <xf:action event="DOMActivate">
+                                            <xf:setvalue ref="instance('fr-configuration-ui-instance')/filter" value="''"/>
+                                            <xf:setfocus control="filter-settings-control"/>
+                                        </xf:action>
+                                    </xf:trigger>
+                                </xh:div>
                             </xh:div>
 
                             <!-- Hidden validation sentinels so filtered-out settings on the active scope and overridden values on unselected scopes participate in Form Runner ErrorSummary / validate-all -->

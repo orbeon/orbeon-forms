@@ -46,6 +46,8 @@
         <label>筛选设置</label>
         <hint>按设置名称、描述或 oxf.* 属性名称搜索</hint>
         <clear>清除筛选</clear>
+        <no-matches>未找到匹配的设置</no-matches>
+        <no-matches-hint>未列出的 &lt;code&gt;oxf.*&lt;/code&gt; 属性可在“自定义属性”中添加。</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>无效的设置值</invalid-value>

@@ -46,6 +46,8 @@
         <label>Filtrer indstillinger</label>
         <hint>Søg efter indstillingsnavn, beskrivelse eller oxf.*-egenskabsnavn</hint>
         <clear>Ryd filter</clear>
+        <no-matches>Ingen matchende indstillinger fundet</no-matches>
+        <no-matches-hint>Ikke-listede &lt;code&gt;oxf.*&lt;/code&gt;-egenskaber kan tilføjes under Brugerdefinerede egenskaber.</no-matches-hint>
     </filter>
     <alerts>
         <invalid-value>Ugyldig indstillingsværdi</invalid-value>

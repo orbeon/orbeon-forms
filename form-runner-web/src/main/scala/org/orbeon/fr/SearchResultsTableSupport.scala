@@ -55,6 +55,66 @@ object SearchResultsTableSupport {
   val StickyEdgeClass           = "fr-sticky-edge"
   val ScrolledStartClass        = "is-scrolled-start"
   val CanScrollEndClass         = "can-scroll-end"
+  val SearchBoxSuffixSelector   =
+    ".orbeon .fr-home-search-box > .fr-search-box-suffix, .orbeon .fr-summary-search-box > .fr-search-box-suffix"
+  val SearchSuffixPaddingCssVar = "--fr-search-suffix-padding"
+
+  private[fr] def compressWidthsToFit(
+    widths       : Vector[Double],
+    floors       : Vector[Double],
+    manualMask   : Vector[Boolean],
+    wrapperWidth : Int
+  ): Option[Vector[Double]] = {
+    val total  = widths.sum
+    val excess = total - wrapperWidth.toDouble
+    if (wrapperWidth <= 0 || excess <= 0.0) {
+      None
+    } else {
+      val slacks = widths.indices.map { i =>
+        if (manualMask(i)) 0.0 else math.max(0.0, widths(i) - floors(i))
+      }
+      val totalSlack = slacks.sum
+      if (totalSlack < excess) {
+        None
+      } else {
+        val ratio = excess / totalSlack
+        val compressed = widths.indices.map { i =>
+          if (slacks(i) > 0.0) math.max(floors(i), math.floor(widths(i) - slacks(i) * ratio))
+          else widths(i)
+        }.toArray
+
+        var diff    = math.round(compressed.sum - wrapperWidth.toDouble).toInt
+        var changed = true
+        while (diff > 0 && changed) {
+          changed = false
+          var i = 0
+          while (diff > 0 && i < compressed.length) {
+            if (! manualMask(i) && compressed(i) > floors(i)) {
+              compressed(i) -= 1.0
+              diff -= 1
+              changed = true
+            }
+            i += 1
+          }
+        }
+        changed = true
+        while (diff < 0 && changed) {
+          changed = false
+          var i = 0
+          while (diff < 0 && i < compressed.length) {
+            if (slacks(i) > 0.0 && compressed(i) < widths(i)) {
+              compressed(i) += 1.0
+              diff += 1
+              changed = true
+            }
+            i += 1
+          }
+        }
+
+        Some(compressed.toVector)
+      }
+    }
+  }
 
   private[fr] def adjustWidthsForOverflowPeek(
     widths       : Vector[Double],
@@ -131,6 +191,11 @@ object SearchResultsTableSupport {
         TableSelector,
         tableElem => syncTable(tableElem)
       )
+      DomSupport.onElementFoundOrAdded(
+        dom.document.body,
+        SearchBoxSuffixSelector,
+        suffixElem => observeAndSyncSearchBoxSuffix(suffixElem)
+      )
       dom.document.addEventListener("orbeon:form-loaded", (_: dom.Event) => syncAll())
       AjaxClient.ajaxResponseProcessed.add(_ => syncAll())
       val fonts = dom.document.asInstanceOf[js.Dynamic].fonts
@@ -156,6 +221,8 @@ object SearchResultsTableSupport {
       state.cellObserver.foreach(_.disconnect())
     }
     statesByScope.clear()
+    searchSuffixObserver.foreach(_.disconnect())
+    searchSuffixObserver = None
     if (clearManual)
       clearStoredWidthsForCurrentPath(keepManual = false)
     else
@@ -171,6 +238,7 @@ object SearchResultsTableSupport {
     dom.document
       .querySelectorAllT(TableSelector)
       .foreach(tableElem => syncTable(tableElem, forceRemeasure = shouldUnlock))
+    syncAllSearchBoxSuffixes()
   }
 
   def syncTable(tableElem: html.Element, forceRemeasure: Boolean = false): Unit =
@@ -203,10 +271,12 @@ object SearchResultsTableSupport {
                     hasActiveSearchUrlParam &&
                     tryRestoreLockedWidthsFromSession(sig, state)
 
-                if (! restoredFromSession)
+                if (! restoredFromSession) {
                   measureInitialWidths(tableElem, cols, state)
-                else
+                } else {
+                  ensureMeasurementMetrics(tableElem, cols, state)
                   ensureActionsColumnFits(tableElem, cols, state)
+                }
 
                 state.isLocked = true
                 persistToSession(sig, state)
@@ -274,6 +344,12 @@ object SearchResultsTableSupport {
     val DynamicTextHeadroomCh    = 2.5
     val DynamicNumHeadroomCh     = 1.5
     val DynamicCompactHeadroomCh = 1.0
+    val FitFlexMinCh             = 16.0
+    val FitDynamicMinCh          = 12.0
+    val FitMetadataDateMinCh     = 9.0
+    val FitMetadataTextMinCh     = 12.0
+    val SearchSuffixGapPx        = 8.0
+    val DefaultSearchSuffixInset = 6.0
     val PillsMinCh               = 15.0
     val PillsMaxCh               = 19.0
     val DefaultPillsGapPx        = 5.0
@@ -356,6 +432,8 @@ object SearchResultsTableSupport {
       val versionPillWidthByShape : mutable.HashMap[(Int, Boolean), Double] = mutable.HashMap.empty,
       val triggerWidthByDigits    : mutable.HashMap[Int, Double]            = mutable.HashMap.empty,
       var cachedPillsGapPxOpt     : Option[Double]                          = None,
+      var measuredCh              : Double                                  = 0.0,
+      var measuredPadPx           : Double                                  = 0.0,
       var memoGeneration          : Int                                     = 0,
       var isLocked                : Boolean                                 = false,
       var lastSignature           : Option[Vector[String]]                  = None,
@@ -377,10 +455,60 @@ object SearchResultsTableSupport {
       }
     }
 
-    var initialized   : Boolean                              = false
-    var unlockPending : Boolean                              = false
-    val tableStates   : WeakMap[html.Element, TableState]    = new WeakMap[html.Element, TableState]()
-    val statesByScope : mutable.LinkedHashMap[String, TableState] = mutable.LinkedHashMap.empty
+    var initialized          : Boolean                              = false
+    var unlockPending        : Boolean                              = false
+    val tableStates          : WeakMap[html.Element, TableState]    = new WeakMap[html.Element, TableState]()
+    val statesByScope        : mutable.LinkedHashMap[String, TableState] = mutable.LinkedHashMap.empty
+    var searchSuffixObserver : Option[ResizeObserver]               = None
+    val observedSuffixes     : WeakMap[html.Element, Boolean]       = new WeakMap[html.Element, Boolean]()
+
+    def getOrCreateSearchSuffixObserver(): Option[ResizeObserver] =
+      if (! hasResizeObserver) {
+        None
+      } else {
+        if (searchSuffixObserver.isEmpty) {
+          searchSuffixObserver = Some(
+            new ResizeObserver((entries, _) =>
+              entries.foreach { entry =>
+                if (entry.target.isInstanceOf[html.Element])
+                  syncSearchBoxSuffixPadding(entry.target.asInstanceOf[html.Element])
+              }
+            )
+          )
+        }
+        searchSuffixObserver
+      }
+
+    def observeAndSyncSearchBoxSuffix(suffixElem: html.Element): Unit = {
+      if (! observedSuffixes.has(suffixElem)) {
+        observedSuffixes.set(suffixElem, true)
+        getOrCreateSearchSuffixObserver().foreach(_.observe(suffixElem))
+      }
+      syncSearchBoxSuffixPadding(suffixElem)
+    }
+
+    def syncAllSearchBoxSuffixes(): Unit =
+      dom.document
+        .querySelectorAllT(SearchBoxSuffixSelector)
+        .foreach(observeAndSyncSearchBoxSuffix)
+
+    def syncSearchBoxSuffixPadding(suffixElem: html.Element): Unit =
+      Option(suffixElem.parentElement).foreach { boxElem =>
+        val suffixW = math.ceil(suffixElem.getBoundingClientRect().width)
+        if (suffixW > 0.0) {
+          val st = dom.window.getComputedStyle(suffixElem)
+          val endInset =
+            DomSupport.parseDoubleIgnoreTail(st.getPropertyValue("inset-inline-end"))
+              .orElse(DomSupport.parseDoubleIgnoreTail(st.right))
+              .getOrElse(DefaultSearchSuffixInset)
+          val padPx = math.ceil(suffixW + endInset + SearchSuffixGapPx).toInt
+          val value = s"${padPx}px"
+          if (boxElem.style.getPropertyValue(SearchSuffixPaddingCssVar) != value)
+            boxElem.style.setProperty(SearchSuffixPaddingCssVar, value)
+        } else if (boxElem.style.getPropertyValue(SearchSuffixPaddingCssVar).nonEmpty) {
+          boxElem.style.removeProperty(SearchSuffixPaddingCssVar)
+        }
+      }
 
     def hasResizeObserver: Boolean =
       ! js.isUndefined(dom.window.asInstanceOf[js.Dynamic].ResizeObserver)
@@ -862,6 +990,8 @@ object SearchResultsTableSupport {
       state     : TableState
     ): Unit = {
       val (ch, padPx)  = measureFontAndPadding(tableElem)
+      state.measuredCh    = ch
+      state.measuredPadPx = padPx
       val flexKeyOpt   = findFlexColumnKeyOpt(cols)
       val dataColCount = cols.count(_.isDataColumn)
 
@@ -1003,6 +1133,7 @@ object SearchResultsTableSupport {
 
       missingCols.foreach { col =>
         val (_, headerMin) = headerWidths.getOrElse(col.key, 0.0 -> measureHeaderMinWidth(col.thElem))
+        state.headerMinWidths.put(col.key, headerMin)
         val maxCellW  =
           rows.iterator.flatMap { r =>
             findVisibleRowCells(r).lift(col.index).map(measureCellIntrinsicWidth(_, padPx, Some(state), wrapperElemOpt))
@@ -1057,6 +1188,62 @@ object SearchResultsTableSupport {
       colgroup.childrenT.toVector
     }
 
+    def ensureMeasurementMetrics(
+      tableElem : html.Element,
+      cols      : Vector[ColumnDescriptor],
+      state     : TableState
+    ): (Double, Double) = {
+      val metrics =
+        if (state.measuredCh > 0.0) {
+          (state.measuredCh, state.measuredPadPx)
+        } else {
+          val measured = measureFontAndPadding(tableElem)
+          state.measuredCh    = measured._1
+          state.measuredPadPx = measured._2
+          measured
+        }
+      val missingHeaderCols = cols.filterNot(c => state.headerMinWidths.contains(c.key))
+      if (missingHeaderCols.nonEmpty) {
+        val measuredHeaders = measureHeaderWidthsBatch(missingHeaderCols, Map.empty)
+        missingHeaderCols.foreach { c =>
+          val headerMin = measuredHeaders.get(c.key).map(_._2).getOrElse(measureHeaderMinWidth(c.thElem))
+          state.headerMinWidths.put(c.key, headerMin)
+        }
+      }
+      metrics
+    }
+
+    def fitFloorForColumn(
+      col       : ColumnDescriptor,
+      rawWidth  : Double,
+      isFlex    : Boolean,
+      headerMin : Double,
+      isManual  : Boolean,
+      ch        : Double,
+      padPx     : Double
+    ): Double =
+      if (isManual || ! col.isDataColumn) {
+        rawWidth
+      } else {
+        val kindFloorPx = col.kind match {
+          case ColumnKind.Status =>
+            math.ceil(StatusMinCh * ch + padPx)
+          case ColumnKind.Version =>
+            headerMin
+          case ColumnKind.MetadataDate =>
+            math.ceil(FitMetadataDateMinCh * ch + padPx)
+          case ColumnKind.MetadataUser | ColumnKind.MetadataStage =>
+            math.ceil(FitMetadataTextMinCh * ch + padPx)
+          case ColumnKind.Dynamic if isFlex =>
+            math.ceil(FitFlexMinCh * ch + padPx)
+          case ColumnKind.Dynamic =>
+            math.ceil(FitDynamicMinCh * ch + padPx)
+          case _ =>
+            rawWidth
+        }
+        math.min(rawWidth, math.max(MinManualWidthPx, math.max(headerMin, kindFloorPx)))
+      }
+
     def applyWidthsToColgroup(
       wrapperElem : html.Element,
       tableElem   : html.Element,
@@ -1072,23 +1259,46 @@ object SearchResultsTableSupport {
       val rawWidths  = cols.map(c => math.round(state.lockedWidths.getOrElse(c.key, 100.0)).toDouble)
       val totalMin   = rawWidths.sum
 
-      val fitsContainer = wrapperWidth > 0 && ! manualFlex && totalMin <= wrapperWidth
+      val fitsNaturally = wrapperWidth > 0 && ! manualFlex && totalMin <= wrapperWidth
+      val compressedOpt =
+        if (fitsNaturally || wrapperWidth <= 0 || manualFlex) {
+          None
+        } else {
+          val (ch, padPx) = ensureMeasurementMetrics(tableElem, cols, state)
+          val fitFloors = cols.zip(rawWidths).map { case (c, w) =>
+            fitFloorForColumn(
+              col       = c,
+              rawWidth  = w,
+              isFlex    = flexKeyOpt.contains(c.key),
+              headerMin = state.headerMinWidths.getOrElse(c.key, MinManualWidthPx),
+              isManual  = state.manualWidths.contains(c.key),
+              ch        = ch,
+              padPx     = padPx
+            )
+          }
+          val manualMask = cols.map(c => state.manualWidths.contains(c.key) || ! c.isDataColumn)
+          compressWidthsToFit(rawWidths, fitFloors, manualMask, wrapperWidth)
+        }
+
+      val fitsContainer = fitsNaturally || compressedOpt.isDefined
 
       val appliedWidths: Vector[Double] =
-        if (fitsContainer) {
+        if (fitsNaturally) {
           val nonFlexSum = cols.zip(rawWidths).collect { case (c, w) if ! flexKeyOpt.contains(c.key) => w }.sum
           cols.zip(rawWidths).map { case (c, w) =>
             if (flexKeyOpt.contains(c.key)) math.max(w, wrapperWidth.toDouble - nonFlexSum)
             else w
           }
         } else {
-          val floors = cols.zip(rawWidths).map { case (c, w) =>
-            val hMin = state.headerMinWidths.getOrElse(c.key, MinManualWidthPx)
-            if (! c.isDataColumn) w
-            else math.max(MinManualWidthPx, math.max(hMin, math.floor(w * 0.78)))
+          compressedOpt.getOrElse {
+            val floors = cols.zip(rawWidths).map { case (c, w) =>
+              val hMin = state.headerMinWidths.getOrElse(c.key, MinManualWidthPx)
+              if (! c.isDataColumn) w
+              else math.max(MinManualWidthPx, math.max(hMin, math.floor(w * 0.78)))
+            }
+            val manualMask = cols.map(c => state.manualWidths.contains(c.key) || ! c.isDataColumn)
+            adjustWidthsForOverflowPeek(rawWidths, floors, manualMask, wrapperWidth)
           }
-          val manualMask = cols.map(c => state.manualWidths.contains(c.key) || ! c.isDataColumn)
-          adjustWidthsForOverflowPeek(rawWidths, floors, manualMask, wrapperWidth)
         }
 
       cols.zip(colElems).zip(appliedWidths).foreach { case ((col, colElem), appliedPx) =>

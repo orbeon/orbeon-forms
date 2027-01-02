@@ -165,12 +165,17 @@
     }
 
     .fr-summary-search-box {
+      --fr-search-suffix-padding: 12px;
       position: relative;
       display: inline-flex;
       align-items: center;
       flex: 1 1 200px;
       min-inline-size: 150px;
       max-inline-size: 360px;
+
+      &:has(.fr-search-count:not(.xforms-disabled)) {
+        --fr-search-suffix-padding: 4.5em;
+      }
 
       .fr-search-free-input {
         flex: 1 1 auto;
@@ -184,7 +189,7 @@
 
         input {
           width: 100%;
-          padding-inline-end: 3.6em;
+          padding-inline-end: var(--fr-search-suffix-padding);
 
           &[readonly] {
             background-color: var(--orbeon-search-free-input-read-only-background-color);

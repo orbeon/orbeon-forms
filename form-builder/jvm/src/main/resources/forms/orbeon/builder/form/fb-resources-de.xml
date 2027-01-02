@@ -1448,6 +1448,11 @@
         <source>
             <alert>Bitte stellen Sie sicher, dass der Inhalt richtig formatiertes XML ist</alert>
         </source>
+        <discard-confirm>
+            <message>Ungespeicherte Änderungen verwerfen?</message>
+            <keep-editing>Weiter bearbeiten</keep-editing>
+            <discard>Änderungen verwerfen</discard>
+        </discard-confirm>
     </dialog-edit-source>
         <dialog-view-source>
         <label>Quelltext anzeigen</label>

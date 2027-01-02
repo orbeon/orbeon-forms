@@ -1490,6 +1490,11 @@
         <source>
             <alert>内容が整形式のXMLであることを確認してください</alert>
         </source>
+        <discard-confirm>
+            <message>保存されていない変更を破棄しますか？</message>
+            <keep-editing>編集を続ける</keep-editing>
+            <discard>変更を破棄</discard>
+        </discard-confirm>
     </dialog-edit-source>
     <dialog-view-source>
         <label>ソースを表示</label>

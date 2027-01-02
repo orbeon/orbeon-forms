@@ -1498,6 +1498,11 @@
         <source>
             <alert>Innehållet måste vara välformad XML.</alert>
         </source>
+        <discard-confirm>
+            <message>Ignorera osparade ändringar?</message>
+            <keep-editing>Fortsätt redigera</keep-editing>
+            <discard>Ignorera ändringar</discard>
+        </discard-confirm>
     </dialog-edit-source>
     <dialog-view-source>
         <label>Visa källkod</label>

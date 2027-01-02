@@ -1451,6 +1451,11 @@
         <source>
             <alert>Si prega di assicurarsi che il contenuto sia in formato XML regolare</alert>
         </source>
+        <discard-confirm>
+            <message>Scartare le modifiche non salvate?</message>
+            <keep-editing>Continua a modificare</keep-editing>
+            <discard>Scarta modifiche</discard>
+        </discard-confirm>
     </dialog-edit-source>
     <dialog-view-source>
         <label>Visualizza fonte</label>

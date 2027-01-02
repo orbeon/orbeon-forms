@@ -1492,6 +1492,11 @@
         <source>
             <alert>Ole hyvä ja varmista, että XML-sisältö on muotoutunut oikein</alert>
         </source>
+        <discard-confirm>
+            <message>Hylätäänkö tallentamattomat muutokset?</message>
+            <keep-editing>Jatka muokkaamista</keep-editing>
+            <discard>Hylkää muutokset</discard>
+        </discard-confirm>
     </dialog-edit-source>
     <dialog-view-source>
         <label>Näytä lähde</label>

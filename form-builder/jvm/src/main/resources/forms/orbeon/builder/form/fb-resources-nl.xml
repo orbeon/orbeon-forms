@@ -1479,6 +1479,11 @@
         <source>
             <alert>Zorg dat de inhoud well-formed XML is</alert>
         </source>
+        <discard-confirm>
+            <message>Niet-opgeslagen wijzigingen negeren?</message>
+            <keep-editing>Doorgaan met bewerken</keep-editing>
+            <discard>Wijzigingen negeren</discard>
+        </discard-confirm>
     </dialog-edit-source>
     <dialog-view-source>
         <label>Bron tonen</label>

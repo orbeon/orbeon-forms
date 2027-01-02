@@ -1516,6 +1516,11 @@
         <source>
             <alert>Please make sure the content is well-formed XML</alert>
         </source>
+        <discard-confirm>
+            <message>Discard unsaved changes?</message>
+            <keep-editing>Keep Editing</keep-editing>
+            <discard>Discard Changes</discard>
+        </discard-confirm>
     </dialog-edit-source>
     <dialog-view-source>
         <label>View Source</label>

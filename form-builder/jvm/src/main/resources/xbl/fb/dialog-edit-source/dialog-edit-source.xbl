@@ -50,6 +50,9 @@
                         )"/>
 
                 <xxf:show dialog="dialog"/>
+                <xf:action type="javascript">
+                    ORBEON.xforms.XBL.instanceForControl(this).dialogOpening();
+                </xf:action>
             </xbl:handler>
 
             <xbl:handler event="DOMActivate" observer="apply-trigger code-mirror" if="valid(source)">
@@ -81,12 +84,18 @@
             </xbl:handler>
 
             <xbl:handler event="DOMActivate" observer="cancel-trigger">
+                <xxf:hide dialog="dialog"/>
+            </xbl:handler>
+
+            <xbl:handler event="xxforms-dialog-close" observer="dialog">
                 <xf:delete ref="instance()/validation/*"/>
                 <xf:setvalue ref="instance()/validation/@valid" value="'true'"/>
                 <xf:setvalue ref="instance()/validation/@blocking" value="'false'"/>
                 <xf:setvalue ref="source"/>
                 <xf:setvalue ref="instance()/confirmed-source"/>
-                <xxf:hide dialog="dialog"/>
+                <xf:action type="javascript">
+                    ORBEON.xforms.XBL.instanceForControl(this).dialogClosing();
+                </xf:action>
             </xbl:handler>
 
         </xbl:handlers>
@@ -190,15 +199,29 @@
                     </xh:button>
                 </xh:div>
                 <xh:div class="fr-dialog-buttons">
-                    <xh:span>
+                    <xh:span class="fb-edit-source-default-buttons">
                         <xf:trigger appearance="xxf:primary" id="apply-trigger" ref="apply-trigger">
                             <xf:label ref="$resources/apply/label"/>
                         </xf:trigger>
                         <xf:output value="$resources/or/label"/>
-                        <xf:trigger appearance="minimal" id="cancel-trigger">
+                        <xf:trigger appearance="minimal" id="cancel-trigger" class="fb-edit-source-cancel-trigger">
                             <xf:label ref="$resources/cancel/label"/>
                         </xf:trigger>
                     </xh:span>
+                    <xh:div class="fb-edit-source-discard-confirm" hidden="hidden" role="status">
+                        <xh:span class="fb-edit-source-discard-message" id="fb-edit-source-discard-message">
+                            <xh:i class="fa fa-triangle-exclamation fb-edit-source-discard-icon" aria-hidden="true"/>
+                            <xf:output value="$resources/dialog-edit-source/discard-confirm/message"/>
+                        </xh:span>
+                        <xh:span class="fb-edit-source-discard-actions">
+                            <xh:button type="button" class="btn btn-danger fb-edit-source-discard-button">
+                                <xf:output value="$resources/dialog-edit-source/discard-confirm/discard"/>
+                            </xh:button>
+                            <xh:button type="button" class="btn btn-primary fb-edit-source-keep-editing-button">
+                                <xf:output value="$resources/dialog-edit-source/discard-confirm/keep-editing"/>
+                            </xh:button>
+                        </xh:span>
+                    </xh:div>
                 </xh:div>
             </xxf:dialog>
         </xbl:template>

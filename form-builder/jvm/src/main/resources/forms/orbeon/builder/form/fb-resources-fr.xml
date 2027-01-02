@@ -1517,6 +1517,11 @@
         <source>
             <alert>Veuillez vous assûrer que le contenu soit du XML bien formé</alert>
         </source>
+        <discard-confirm>
+            <message>Abandonner les modifications non enregistrées ?</message>
+            <keep-editing>Continuer l'édition</keep-editing>
+            <discard>Abandonner les modifications</discard>
+        </discard-confirm>
     </dialog-edit-source>
     <dialog-view-source>
         <label>Code source</label>

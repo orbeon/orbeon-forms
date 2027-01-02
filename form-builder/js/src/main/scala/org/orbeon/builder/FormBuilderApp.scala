@@ -70,6 +70,7 @@ object FormBuilderApp extends App {
     GridWallDnD
     FormSettings
     DialogControlSettings
+    DialogEditSource
     TestPreview.init()
 
     BrowserCheck.checkSupportedBrowser()

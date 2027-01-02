@@ -1478,6 +1478,11 @@
         <source>
             <alert>Por favor verifique que o conteúdo é um XML bem formado.</alert>
         </source>
+        <discard-confirm>
+            <message>Descartar alterações não guardadas?</message>
+            <keep-editing>Continuar a editar</keep-editing>
+            <discard>Descartar alterações</discard>
+        </discard-confirm>
     </dialog-edit-source>
     <dialog-view-source>
         <label>Ver Fonte</label>

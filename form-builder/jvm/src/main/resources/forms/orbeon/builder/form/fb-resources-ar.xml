@@ -1498,6 +1498,11 @@
         <source>
             <alert>يرجى التأكد من أن المحتوى هو XML صحيح البنية</alert>
         </source>
+        <discard-confirm>
+            <message>هل تريد تجاهل التغييرات غير المحفوظة؟</message>
+            <keep-editing>متابعة التحرير</keep-editing>
+            <discard>تجاهل التغييرات</discard>
+        </discard-confirm>
     </dialog-edit-source>
     <dialog-view-source>
         <label>عرض المصدر</label>

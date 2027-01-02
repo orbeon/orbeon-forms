@@ -20,7 +20,7 @@ object CodeMirror {
 
   XFormsXbl.declareCompanion("fr|code-mirror", js.constructorOf[CodeMirrorCompanion])
 
-  private class CodeMirrorCompanion(containerElem: html.Element) extends XBLCompanion {
+  class CodeMirrorCompanion(containerElem: html.Element) extends XBLCompanion {
 
     private var editor                   : facades.CodeMirror          = null
     private var searchBarOpt             : Option[CodeMirrorSearchBar] = None
@@ -30,6 +30,7 @@ object CodeMirror {
     private var isInternalFocusMove      : Boolean                     = false
     private var isReadOnlyState          : Boolean                     = false
     private var userChangedSinceLastBlur : Boolean                     = false
+    private var lastExternalValue        : String                      = ""
 
     private var containerFocusOutFn      : Option[js.Function1[dom.FocusEvent, Unit]]    = None
     private var containerKeyDownFn       : Option[js.Function1[dom.KeyboardEvent, Unit]] = None
@@ -68,7 +69,7 @@ object CodeMirror {
             "Shift-Ctrl-G"  -> js.Any.fromFunction0(() => searchBarOpt.foreach(_.navigate(backwards = true))),
             "F3"            -> js.Any.fromFunction0(() => searchBarOpt.foreach(_.navigate(backwards = false))),
             "Shift-F3"      -> js.Any.fromFunction0(() => searchBarOpt.foreach(_.navigate(backwards = true))),
-            "Esc"           -> js.Any.fromFunction0(handleEscape _)
+            "Esc"           -> (false: js.Any)
           )
         )
       )
@@ -114,8 +115,13 @@ object CodeMirror {
       // CodeMirror 5 calls preventDefault() on handled shortcuts without calling stopPropagation().
       // Stop propagation here so Mousetrap and enclosing dialog keydown listeners don't double-handle them.
       val onContainerKeyDown: js.Function1[dom.KeyboardEvent, Unit] = (e: dom.KeyboardEvent) => {
-        if (e.defaultPrevented)
+        if (e.key == "Escape" && searchBar.isOpen) {
+          e.preventDefault()
           e.stopPropagation()
+          searchBar.close()
+        } else if (e.defaultPrevented) {
+          e.stopPropagation()
+        }
       }
       containerElem.addEventListener("keydown", onContainerKeyDown)
       this.containerKeyDownFn = Some(onContainerKeyDown)
@@ -209,6 +215,9 @@ object CodeMirror {
       this.resizeObserverOpt = None
       this.handlers.foreach { case (key, value) => this.editor.off(key, value) }
       this.handlers.clear()
+      this.hasFocus                 = false
+      this.userChangedSinceLastBlur = false
+      this.lastExternalValue        = ""
       this.editor = null
       containerElem.querySelectorT(".xbl-fr-code-mirror-editor").replaceChildren()
     }
@@ -239,15 +248,6 @@ object CodeMirror {
       try f()
       finally this.isInternalFocusMove = false
     }
-
-    private def handleEscape(): js.Any =
-      this.searchBarOpt match {
-        case Some(bar) if bar.isOpen =>
-          bar.close()
-          js.undefined
-        case _ =>
-          facades.CodeMirror.Pass
-      }
 
     private def codeMirrorFocus(): Unit = this.hasFocus = true
 
@@ -303,24 +303,34 @@ object CodeMirror {
     }
 
     override def xformsUpdateValue(newValue: String): js.UndefOr[js.Promise[Unit] | JQueryPromise[js.Function1[js.Any, js.Any], js.Any]] = {
-      val doUpdate = ! this.hasFocus && newValue != this.editor.getValue()
-      if (doUpdate) {
+      if (! this.hasFocus) {
         val editor = this.editor
-        val promise = Promise[Unit]()
+        if (newValue != editor.getValue()) {
+          val promise = Promise[Unit]()
 
-        js.timers.setTimeout(0) {
-          editor.setValue(newValue)
-          editor.refresh() // For the gutter with the line numbers not to show over the content
-          this.searchBarOpt.foreach(_.onExternalValueUpdate(newValue))
-          promise.success(())
+          js.timers.setTimeout(0) {
+            if (this.editor != null) {
+              editor.setValue(newValue)
+              editor.refresh() // For the gutter with the line numbers not to show over the content
+              this.lastExternalValue = editor.getValue()
+              this.searchBarOpt.foreach(_.onExternalValueUpdate(newValue))
+            }
+            promise.success(())
+          }
+
+          js.defined(promise.future.toJSPromise)
+            .asInstanceOf[js.UndefOr[js.Promise[Unit] | JQueryPromise[js.Function1[js.Any, js.Any], js.Any]]] // HACK: otherwise this doesn't compile with `-Xsource-features:v2.13.14`
+        } else {
+          this.lastExternalValue = editor.getValue()
+          js.undefined
         }
-
-        js.defined(promise.future.toJSPromise)
-          .asInstanceOf[js.UndefOr[js.Promise[Unit] | JQueryPromise[js.Function1[js.Any, js.Any], js.Any]]] // HACK: otherwise this doesn't compile with `-Xsource-features:v2.13.14`
       } else {
         js.undefined
       }
     }
+
+    def isModifiedSinceExternalUpdate(): Boolean =
+      this.editor != null && this.editor.getValue() != this.lastExternalValue
 
     override def xformsCommitCurrentValue(): Unit =
       if (! this.isReadOnlyState)

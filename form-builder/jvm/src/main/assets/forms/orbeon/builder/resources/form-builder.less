@@ -5807,7 +5807,55 @@ body.orbeon {
             flex-grow: 1;       // Body to take all the space available
             .fr-dialog-buttons {
                 padding: 10px;
+                margin-top: 0;
+                border-top: 1px solid transparent;
+
+                .fb-edit-source-default-buttons[hidden] {
+                    display: none;
+                }
+
+                .fb-edit-source-discard-confirm {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                    flex-wrap: wrap;
+                    text-align: start;
+
+                    &[hidden] {
+                        display: none;
+                    }
+
+                    .fb-edit-source-discard-message {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        font-weight: 500;
+                        color: var(--orbeon-base-color);
+                    }
+
+                    .fb-edit-source-discard-icon {
+                        color: var(--orbeon-warning-color);
+                        flex-shrink: 0;
+                    }
+
+                    .fb-edit-source-discard-actions {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        margin-inline-start: auto;
+
+                        button {
+                            margin-top: 5px;
+                            margin-bottom: 5px;
+                        }
+                    }
+                }
             }
+        }
+        &.fb-edit-source-confirming-discard .xxforms-dialog-body .fr-dialog-buttons {
+            border-top-color: color-mix(in oklab, var(--orbeon-warning-color) 35%, var(--orbeon-base-border-color));
+            background-color: color-mix(in oklab, var(--orbeon-warning-color) 10%, var(--orbeon-dialog-background-color));
         }
         .fb-edit-source-validation-banner {
             flex-shrink: 0;

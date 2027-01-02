@@ -1495,6 +1495,11 @@
         <source>
             <alert>Upewnij się, że treść jest poprawnie zbudowanym XML-em</alert>
         </source>
+        <discard-confirm>
+            <message>Odrzucić niezapisane zmiany?</message>
+            <keep-editing>Kontynuuj edycję</keep-editing>
+            <discard>Odrzuć zmiany</discard>
+        </discard-confirm>
     </dialog-edit-source>
     <dialog-view-source>
         <label>Podgląd źródła</label>

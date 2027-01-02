@@ -1479,6 +1479,11 @@
         <source>
             <alert>Vennligst sørg for at innholdet er velformet XML</alert>
         </source>
+        <discard-confirm>
+            <message>Forkaste ulagrede endringer?</message>
+            <keep-editing>Fortsett å redigere</keep-editing>
+            <discard>Forkast endringer</discard>
+        </discard-confirm>
     </dialog-edit-source>
     <dialog-view-source>
         <label>Vis kildekode</label>

@@ -1490,6 +1490,11 @@
         <source>
             <alert>Пожалуйста, убедитесь в корректности XML</alert>
         </source>
+        <discard-confirm>
+            <message>Отменить несохранённые изменения?</message>
+            <keep-editing>Продолжить редактирование</keep-editing>
+            <discard>Отменить изменения</discard>
+        </discard-confirm>
     </dialog-edit-source>
     <dialog-view-source>
         <label>Просмотреть код</label>

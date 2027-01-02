@@ -184,6 +184,133 @@
     }
   }
 
+  // Theme-aware styling for CodeMirror's `default` theme (adapts to light and dark modes)
+  .CodeMirror.cm-s-default {
+    background-color: var(--orbeon-control-background-color);
+    color: var(--orbeon-control-color);
+
+    .CodeMirror-scrollbar-filler,
+    .CodeMirror-gutter-filler {
+      background-color: var(--orbeon-control-background-color);
+    }
+
+    .CodeMirror-gutters {
+      background-color: var(--orbeon-base-muted-background-color);
+      border-right-color: var(--orbeon-base-border-color);
+    }
+
+    .CodeMirror-linenumber,
+    .CodeMirror-guttermarker-subtle {
+      color: var(--orbeon-hint-on-tint-color);
+    }
+
+    .CodeMirror-guttermarker {
+      color: var(--orbeon-base-color);
+    }
+
+    .CodeMirror-foldmarker {
+      color: var(--orbeon-link-color);
+      text-shadow: none;
+    }
+
+    .CodeMirror-cursor {
+      border-left-color: var(--orbeon-control-color);
+    }
+
+    div.CodeMirror-secondarycursor {
+      border-left-color: var(--orbeon-hint-color);
+    }
+
+    .CodeMirror-ruler {
+      border-left-color: var(--orbeon-base-border-color);
+    }
+
+    .CodeMirror-selected {
+      background-color: color-mix(in oklab, var(--orbeon-accent-color) 18%, transparent);
+    }
+
+    &.CodeMirror-focused .CodeMirror-selected,
+    .CodeMirror-line::selection,
+    .CodeMirror-line > span::selection,
+    .CodeMirror-line > span > span::selection {
+      background-color: color-mix(in oklab, var(--orbeon-accent-color) 28%, transparent);
+    }
+
+    .CodeMirror-activeline-background {
+      background-color: color-mix(in oklab, var(--orbeon-accent-color) 8%, transparent);
+    }
+
+    span.CodeMirror-matchingbracket {
+      color: var(--orbeon-syntax-string-color);
+    }
+
+    span.CodeMirror-nonmatchingbracket {
+      color: var(--orbeon-error-color);
+    }
+
+    .CodeMirror-matchingtag {
+      background-color: color-mix(in oklab, var(--orbeon-accent-color) 20%, transparent);
+    }
+
+    .cm-tag,
+    .cm-variable-3,
+    .cm-type,
+    .cm-qualifier {
+      color: var(--orbeon-syntax-tag-color);
+    }
+
+    .cm-attribute,
+    .cm-property {
+      color: var(--orbeon-syntax-parameter-color);
+    }
+
+    .cm-string,
+    .cm-string-2 {
+      color: var(--orbeon-syntax-string-color);
+    }
+
+    .cm-number {
+      color: var(--orbeon-syntax-number-color);
+    }
+
+    .cm-keyword,
+    .cm-atom,
+    .cm-builtin,
+    .cm-meta {
+      color: var(--orbeon-syntax-keyword-color);
+    }
+
+    .cm-def,
+    .cm-variable-2 {
+      color: var(--orbeon-syntax-function-color);
+    }
+
+    .cm-comment,
+    .cm-quote {
+      color: var(--orbeon-syntax-comment-color);
+    }
+
+    .cm-bracket,
+    .cm-punctuation,
+    .cm-operator {
+      color: var(--orbeon-syntax-punctuation-color);
+    }
+
+    .cm-header,
+    .cm-link {
+      color: var(--orbeon-link-color);
+    }
+
+    .cm-hr {
+      color: var(--orbeon-hint-color);
+    }
+
+    .cm-error,
+    .cm-invalidchar {
+      color: var(--orbeon-error-color);
+    }
+  }
+
   // Two-tier search match highlighting inside CodeMirror
   .CodeMirror {
     .cm-fr-cm-search-match {
